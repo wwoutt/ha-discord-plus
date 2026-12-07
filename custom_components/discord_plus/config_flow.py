@@ -1,0 +1,109 @@
+"""Config flow voor Discord Plus."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import nextcord
+import voluptuous as vol
+
+from homeassistant.config_entries import (
+    ConfigEntry,
+    ConfigFlow,
+    ConfigFlowResult,
+    OptionsFlow,
+)
+from homeassistant.core import callback
+from homeassistant.helpers.selector import (
+    TextSelector,
+    TextSelectorConfig,
+    TextSelectorType,
+)
+
+from . import core_discord_entries, parse_user_ids
+from .const import CONF_ALLOWED_USERS, CONF_API_TOKEN, CONF_NOTIFY_NAME, DOMAIN
+
+
+async def _check_token(token: str) -> str | None:
+    client = nextcord.Client(intents=nextcord.Intents.none())
+    try:
+        await client.login(token)
+    except nextcord.LoginFailure:
+        return "invalid_auth"
+    except (nextcord.HTTPException, OSError):
+        return "cannot_connect"
+    finally:
+        await client.close()
+    return None
+
+
+class DiscordPlusConfigFlow(ConfigFlow, domain=DOMAIN):
+    VERSION = 1
+
+    async def async_step_user(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        await self.async_set_unique_id(DOMAIN)
+        self._abort_if_unique_id_configured()
+        errors: dict[str, str] = {}
+        core = core_discord_entries(self.hass)
+        default_name = core[0].data.get("name") or core[0].title if core else "Discord"
+
+        if user_input is not None:
+            token = (user_input.get(CONF_API_TOKEN) or "").strip()
+            if not token and core:
+                # Token overnemen van de officiële integratie (migratie).
+                token = core[0].data.get("api_token", "")
+            if not parse_user_ids(user_input[CONF_ALLOWED_USERS]):
+                errors[CONF_ALLOWED_USERS] = "no_users"
+            elif not token:
+                errors["base"] = "no_token"
+            elif err := await _check_token(token):
+                errors["base"] = err
+            if not errors:
+                return self.async_create_entry(
+                    title="Discord Plus",
+                    data={
+                        CONF_API_TOKEN: token,
+                        CONF_ALLOWED_USERS: user_input[CONF_ALLOWED_USERS],
+                        CONF_NOTIFY_NAME: user_input[CONF_NOTIFY_NAME],
+                    },
+                )
+
+        schema = vol.Schema(
+            {
+                vol.Required(CONF_ALLOWED_USERS): str,
+                vol.Required(CONF_NOTIFY_NAME, default=default_name): str,
+                vol.Optional(CONF_API_TOKEN): TextSelector(
+                    TextSelectorConfig(type=TextSelectorType.PASSWORD)
+                ),
+            }
+        )
+        return self.async_show_form(step_id="user", data_schema=schema, errors=errors)
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
+        return DiscordPlusOptionsFlow()
+
+
+class DiscordPlusOptionsFlow(OptionsFlow):
+    async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        errors: dict[str, str] = {}
+        current = self.config_entry.options.get(
+            CONF_ALLOWED_USERS, self.config_entry.data.get(CONF_ALLOWED_USERS, "")
+        )
+        if user_input is not None:
+            if not parse_user_ids(user_input[CONF_ALLOWED_USERS]):
+                errors[CONF_ALLOWED_USERS] = "no_users"
+            else:
+                return self.async_create_entry(data=user_input)
+        return self.async_show_form(
+            step_id="init",
+            data_schema=vol.Schema(
+                {vol.Required(CONF_ALLOWED_USERS, default=current): str}
+            ),
+            errors=errors,
+        )

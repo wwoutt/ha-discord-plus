@@ -1,0 +1,180 @@
+"""Gedeelde verzendlogica: tekst, afbeeldingen, URL-bijlagen, embeds en knoppen."""
+
+from __future__ import annotations
+
+import asyncio
+import io
+import logging
+import os
+from typing import Any
+
+import aiohttp
+import nextcord
+import voluptuous as vol
+
+from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
+import homeassistant.helpers.config_validation as cv
+
+from .const import MAX_DOWNLOAD_BYTES, MAX_MESSAGE
+
+_LOGGER = logging.getLogger(__name__)
+
+STYLES = {
+    "primary": nextcord.ButtonStyle.primary,
+    "secondary": nextcord.ButtonStyle.secondary,
+    "success": nextcord.ButtonStyle.success,
+    "danger": nextcord.ButtonStyle.danger,
+}
+
+BUTTON_SCHEMA = vol.Schema(
+    {
+        vol.Required("label"): vol.All(cv.string, vol.Length(min=1, max=80)),
+        vol.Required("custom_id"): vol.All(cv.string, vol.Length(min=1, max=100)),
+        vol.Optional("style", default="secondary"): vol.In(list(STYLES)),
+        vol.Optional("emoji"): cv.string,
+    }
+)
+BUTTONS_SCHEMA = vol.All(cv.ensure_list, [BUTTON_SCHEMA], vol.Length(max=25))
+
+
+def build_embed(embedding: dict[str, Any] | None) -> list[nextcord.Embed]:
+    """Bouw een embed zoals de officiële Discord-integratie dat doet."""
+    if not embedding:
+        return []
+    embed = nextcord.Embed(
+        title=embedding.get("title"),
+        description=embedding.get("description"),
+        color=embedding.get("color"),
+        url=embedding.get("url"),
+    )
+    for field in embedding.get("fields") or []:
+        embed.add_field(**field)
+    if "footer" in embedding:
+        embed.set_footer(**embedding["footer"])
+    if "author" in embedding:
+        embed.set_author(**embedding["author"])
+    if "thumbnail" in embedding:
+        embed.set_thumbnail(**embedding["thumbnail"])
+    if "image" in embedding:
+        embed.set_image(**embedding["image"])
+    return [embed]
+
+
+def build_view(buttons: list[dict[str, Any]] | None) -> nextcord.ui.View | None:
+    """Knoppen-view. Niet in de view-store: klikken gaan via on_interaction."""
+    if not buttons:
+        return None
+    view = nextcord.ui.View(timeout=None, prevent_update=False)
+    for i, btn in enumerate(buttons):
+        view.add_item(
+            nextcord.ui.Button(
+                label=btn["label"],
+                custom_id=btn["custom_id"],
+                style=STYLES[btn.get("style", "secondary")],
+                emoji=btn.get("emoji"),
+                row=i // 5,
+            )
+        )
+    return view
+
+
+async def _read_images(hass: HomeAssistant, paths: list[str]) -> list[tuple[bytes, str]]:
+    def _read() -> list[tuple[bytes, str]]:
+        out = []
+        for path in paths:
+            if not hass.config.is_allowed_path(path):
+                _LOGGER.warning("Pad niet toegestaan: %s", path)
+                continue
+            if not os.path.isfile(path):
+                _LOGGER.warning("Geen bestand: %s", path)
+                continue
+            with open(path, "rb") as fh:
+                out.append((fh.read(), os.path.basename(path)))
+        return out
+
+    return await hass.async_add_executor_job(_read)
+
+
+async def _download(
+    hass: HomeAssistant, url: str, verify_ssl: bool
+) -> tuple[bytes, str] | None:
+    if not hass.config.is_allowed_external_url(url):
+        _LOGGER.error("URL niet toegestaan: %s", url)
+        return None
+    session = async_get_clientsession(hass)
+    try:
+        async with session.get(
+            url,
+            ssl=verify_ssl,
+            timeout=aiohttp.ClientTimeout(total=30),
+            raise_for_status=True,
+        ) as resp:
+            length = resp.headers.get("Content-Length")
+            if length is not None and int(length) > MAX_DOWNLOAD_BYTES:
+                _LOGGER.error("Bijlage te groot: %s bytes", length)
+                return None
+            data = bytearray()
+            async for chunk, _ in resp.content.iter_chunks():
+                data.extend(chunk)
+                if len(data) > MAX_DOWNLOAD_BYTES:
+                    _LOGGER.error("Bijlage te groot (> %s bytes)", MAX_DOWNLOAD_BYTES)
+                    return None
+            return bytes(data), os.path.basename(url.split("?")[0]) or "bijlage"
+    except (aiohttp.ClientError, asyncio.TimeoutError) as err:
+        _LOGGER.error("Download mislukt %s: %s", url, err)
+        return None
+
+
+async def async_send(
+    hass: HomeAssistant,
+    client: nextcord.Client,
+    targets: list[str | int],
+    message: str,
+    *,
+    images: list[str] | None = None,
+    urls: list[str] | None = None,
+    verify_ssl: bool = True,
+    embed: dict[str, Any] | None = None,
+    buttons: list[dict[str, Any]] | None = None,
+) -> list[str]:
+    """Verstuur naar kanalen (of gebruikers via DM). Geeft de bericht-ID's terug."""
+    attachments = await _read_images(hass, images or [])
+    for url in urls or []:
+        if (item := await _download(hass, url, verify_ssl)) is not None:
+            attachments.append(item)
+    embeds = build_embed(embed)
+
+    sent: list[str] = []
+    for target in targets:
+        try:
+            target_id = int(str(target).strip())
+        except ValueError:
+            _LOGGER.warning("Ongeldig doel-ID: %s", target)
+            continue
+        files = [nextcord.File(io.BytesIO(data), filename=name) for data, name in attachments]
+        try:
+            channel = client.get_channel(target_id)
+            if channel is None:
+                try:
+                    channel = await client.fetch_channel(target_id)
+                except nextcord.NotFound:
+                    try:
+                        channel = await client.fetch_user(target_id)
+                    except nextcord.NotFound:
+                        _LOGGER.warning("Kanaal/gebruiker niet gevonden: %s", target_id)
+                        continue
+            msg = await asyncio.wait_for(
+                channel.send(
+                    content=(message or "")[:MAX_MESSAGE] or None,
+                    files=files or None,
+                    embeds=embeds or None,
+                    view=build_view(buttons),
+                ),
+                timeout=30,
+            )
+            sent.append(str(msg.id))
+        except (nextcord.HTTPException, asyncio.TimeoutError, OSError) as err:
+            raise HomeAssistantError(f"Versturen naar Discord mislukt: {err}") from err
+    return sent

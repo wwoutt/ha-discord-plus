@@ -1,0 +1,259 @@
+"""Discord Plus: volledige vervanging van de Discord-integratie, met echte knoppen.
+
+- notify.<naam> (zelfde gedrag als de officiële integratie: target, images, urls,
+  embed, verify_ssl) + data.buttons.
+- discord_plus.send_message (met message_id als antwoord).
+- Klik op een knop -> event discord_plus_klik, alleen voor toegestane gebruikers.
+"""
+
+from __future__ import annotations
+
+import logging
+from typing import Any
+
+import nextcord
+import voluptuous as vol
+
+from homeassistant.components import persistent_notification
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import CONF_NAME, Platform
+from homeassistant.core import (
+    HomeAssistant,
+    ServiceCall,
+    ServiceResponse,
+    SupportsResponse,
+)
+from homeassistant.exceptions import (
+    ConfigEntryAuthFailed,
+    ConfigEntryNotReady,
+    HomeAssistantError,
+)
+from homeassistant.helpers import discovery
+import homeassistant.helpers.config_validation as cv
+from homeassistant.helpers.typing import ConfigType
+from homeassistant.util import slugify
+
+from .const import (
+    ATTR_BUTTONS,
+    ATTR_CHANNEL_ID,
+    ATTR_EMBED,
+    ATTR_IMAGES,
+    ATTR_MESSAGE,
+    ATTR_URLS,
+    ATTR_VERIFY_SSL,
+    CONF_ALLOWED_USERS,
+    CONF_API_TOKEN,
+    CONF_ENTRY,
+    CONF_NOTIFY_NAME,
+    DATA_HASS_CONFIG,
+    DOMAIN,
+    EVENT_BUTTON,
+    SERVICE_SEND,
+)
+from .sender import BUTTONS_SCHEMA, async_send
+
+_LOGGER = logging.getLogger(__name__)
+
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+SEND_SCHEMA = vol.Schema(
+    {
+        vol.Required(ATTR_CHANNEL_ID): vol.Any(cv.string, [cv.string]),
+        vol.Required(ATTR_MESSAGE): cv.string,
+        vol.Optional(ATTR_BUTTONS, default=[]): BUTTONS_SCHEMA,
+        vol.Optional(ATTR_IMAGES, default=[]): vol.All(cv.ensure_list, [cv.string]),
+        vol.Optional(ATTR_URLS, default=[]): vol.All(cv.ensure_list, [cv.string]),
+        vol.Optional(ATTR_VERIFY_SSL, default=True): cv.boolean,
+        vol.Optional(ATTR_EMBED): dict,
+    }
+)
+
+
+def parse_user_ids(raw: str | list | None) -> set[int]:
+    """Zet '123, 456' om naar {123, 456}."""
+    if raw is None:
+        return set()
+    parts = raw if isinstance(raw, list) else str(raw).replace(";", ",").split(",")
+    return {int(p) for p in (str(x).strip() for x in parts) if p.isdigit()}
+
+
+def core_discord_entries(hass: HomeAssistant) -> list[ConfigEntry]:
+    return hass.config_entries.async_entries("discord")
+
+
+class DiscordPlusClient(nextcord.Client):
+    """Discord gateway-client: verstuurt berichten en ontvangt knop-klikken."""
+
+    def __init__(self, hass: HomeAssistant, allowed: set[int]) -> None:
+        nextcord.VoiceClient.warn_nacl = False
+        super().__init__(
+            intents=nextcord.Intents.none(),
+            lazy_load_commands=False,
+            rollout_associate_known=False,
+            rollout_delete_unknown=False,
+            rollout_register_new=False,
+            rollout_update_known=False,
+        )
+        self.hass = hass
+        self.allowed = allowed
+
+    async def on_ready(self) -> None:
+        _LOGGER.info("Discord Plus verbonden als %s", self.user)
+
+    async def on_interaction(self, interaction: nextcord.Interaction) -> None:
+        if interaction.type != nextcord.InteractionType.component:
+            return
+        data = interaction.data or {}
+        custom_id = str(data.get("custom_id", ""))
+        user = interaction.user
+        user_id = user.id if user else 0
+
+        if user_id not in self.allowed:
+            _LOGGER.warning(
+                "Discord-knop '%s' geweigerd voor %s (ID %s)", custom_id, user, user_id
+            )
+            try:
+                await interaction.response.send_message(
+                    f"⛔ Geen toegang. Jouw Discord-ID is `{user_id}`.", ephemeral=True
+                )
+            except nextcord.HTTPException:
+                pass
+            return
+
+        label = custom_id
+        try:
+            for row in interaction.message.components if interaction.message else []:
+                for child in getattr(row, "children", []):
+                    if getattr(child, "custom_id", None) == custom_id and child.label:
+                        label = child.label
+        except Exception:  # noqa: BLE001
+            pass
+
+        self.hass.bus.async_fire(
+            EVENT_BUTTON,
+            {
+                "custom_id": custom_id,
+                "label": label,
+                "user_id": str(user_id),
+                "user_name": str(user),
+                "channel_id": str(interaction.channel_id),
+                "message_id": str(interaction.message.id) if interaction.message else None,
+            },
+        )
+        try:
+            await interaction.response.send_message(
+                f"✅ Ontvangen: **{label}**", ephemeral=True
+            )
+        except nextcord.HTTPException as err:
+            _LOGGER.debug("Kon klik niet bevestigen: %s", err)
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    hass.data[DATA_HASS_CONFIG] = config
+    return True
+
+
+async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    token = entry.data.get(CONF_API_TOKEN)
+    if not token:
+        raise ConfigEntryAuthFailed("Geen bot-token opgeslagen")
+    allowed = parse_user_ids(
+        entry.options.get(CONF_ALLOWED_USERS, entry.data.get(CONF_ALLOWED_USERS))
+    )
+
+    client = DiscordPlusClient(hass, allowed)
+    try:
+        await client.login(token)
+    except nextcord.LoginFailure as err:
+        await client.close()
+        raise ConfigEntryAuthFailed(f"Ongeldig bot-token: {err}") from err
+    except (nextcord.HTTPException, OSError) as err:
+        await client.close()
+        raise ConfigEntryNotReady(f"Discord niet bereikbaar: {err}") from err
+
+    task = entry.async_create_background_task(
+        hass, client.connect(reconnect=True), "discord_plus_gateway"
+    )
+    entry.runtime_data = client
+
+    async def _close(*_: Any) -> None:
+        await client.close()
+        task.cancel()
+
+    entry.async_on_unload(_close)
+    entry.async_on_unload(entry.add_update_listener(_options_updated))
+
+    # notify.<naam>: pas registreren als de officiële Discord-integratie weg is,
+    # anders botsen de twee notify-services met dezelfde naam.
+    notify_name = entry.data.get(CONF_NOTIFY_NAME) or "Discord"
+    if core_discord_entries(hass):
+        persistent_notification.async_create(
+            hass,
+            "Discord Plus draait, maar de notify-service "
+            f"**notify.{slugify(notify_name)}** wordt pas overgenomen als de "
+            "officiële Discord-integratie verwijderd is. Verwijder die en herlaad "
+            "daarna Discord Plus.",
+            title="Discord Plus: oude Discord-integratie nog actief",
+            notification_id="discord_plus_migratie",
+        )
+    else:
+        persistent_notification.async_dismiss(hass, "discord_plus_migratie")
+        hass.async_create_task(
+            discovery.async_load_platform(
+                hass,
+                Platform.NOTIFY,
+                DOMAIN,
+                {CONF_NAME: notify_name, CONF_ENTRY: entry},
+                hass.data.get(DATA_HASS_CONFIG, {}),
+            )
+        )
+
+    if not hass.services.has_service(DOMAIN, SERVICE_SEND):
+        _register_services(hass)
+    return True
+
+
+async def _options_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    client: DiscordPlusClient = entry.runtime_data
+    client.allowed = parse_user_ids(
+        entry.options.get(CONF_ALLOWED_USERS, entry.data.get(CONF_ALLOWED_USERS))
+    )
+
+
+async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    if not [
+        e
+        for e in hass.config_entries.async_loaded_entries(DOMAIN)
+        if e.entry_id != entry.entry_id
+    ]:
+        hass.services.async_remove(DOMAIN, SERVICE_SEND)
+    return True
+
+
+def _register_services(hass: HomeAssistant) -> None:
+    async def _send(call: ServiceCall) -> ServiceResponse:
+        entries = hass.config_entries.async_loaded_entries(DOMAIN)
+        if not entries:
+            raise HomeAssistantError("Discord Plus is niet geladen")
+        client: DiscordPlusClient = entries[0].runtime_data
+        targets = call.data[ATTR_CHANNEL_ID]
+        ids = await async_send(
+            hass,
+            client,
+            targets if isinstance(targets, list) else [targets],
+            call.data[ATTR_MESSAGE],
+            images=call.data[ATTR_IMAGES],
+            urls=call.data[ATTR_URLS],
+            verify_ssl=call.data[ATTR_VERIFY_SSL],
+            embed=call.data.get(ATTR_EMBED),
+            buttons=call.data[ATTR_BUTTONS],
+        )
+        return {"message_ids": ids, "message_id": ids[0] if ids else None}
+
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_SEND,
+        _send,
+        schema=SEND_SCHEMA,
+        supports_response=SupportsResponse.OPTIONAL,
+    )

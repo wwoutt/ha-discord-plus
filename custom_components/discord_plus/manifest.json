@@ -1,0 +1,13 @@
+{
+  "domain": "discord_plus",
+  "name": "Discord Plus",
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://www.home-assistant.io/integrations/discord",
+  "integration_type": "service",
+  "iot_class": "cloud_push",
+  "loggers": ["nextcord"],
+  "requirements": ["nextcord==3.1.0"],
+  "version": "1.2.0"
+}

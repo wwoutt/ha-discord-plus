@@ -1,0 +1,74 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Discord Plus",
+        "description": "Volledige Discord-integratie: vervangt de officiële Discord-integratie (notify met afbeeldingen, URL's en embeds) en voegt echte knoppen toe. Laat het token leeg om het token van je bestaande Discord-integratie over te nemen. Alleen de genoemde Discord-gebruikers mogen op knoppen drukken.",
+        "data": {
+          "allowed_user_ids": "Toegestane Discord-gebruikers-ID's (komma-gescheiden)",
+          "api_token": "Bot-token (optioneel)",
+          "notify_name": "Naam notify-service (notify.<naam>)"
+        }
+      }
+    },
+    "error": {
+      "no_users": "Vul minstens één numeriek Discord-gebruikers-ID in",
+      "no_token": "Geen token gevonden: vul er een in of stel eerst de Discord-integratie in",
+      "invalid_auth": "Ongeldig bot-token",
+      "cannot_connect": "Kan Discord niet bereiken"
+    },
+    "abort": {
+      "already_configured": "Is al ingesteld",
+      "reauth_successful": "OK"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Toegestane gebruikers",
+        "data": {
+          "allowed_user_ids": "Toegestane Discord-gebruikers-ID's (komma-gescheiden)"
+        }
+      }
+    },
+    "error": {
+      "no_users": "Vul minstens één numeriek Discord-gebruikers-ID in"
+    }
+  },
+  "services": {
+    "send_message": {
+      "name": "Bericht met knoppen versturen",
+      "description": "Stuurt een Discord-bericht met optionele knoppen en afbeeldingen. Een klik geeft het event discord_plus_klik.",
+      "fields": {
+        "channel_id": {
+          "name": "Kanaal-ID",
+          "description": "ID van het Discord-kanaal."
+        },
+        "message": {
+          "name": "Bericht",
+          "description": "Tekst (max 2000 tekens)."
+        },
+        "buttons": {
+          "name": "Knoppen",
+          "description": "Lijst met {label, custom_id, style (primary/secondary/success/danger), emoji}."
+        },
+        "images": {
+          "name": "Afbeeldingen",
+          "description": "Lijst met bestandspaden (moeten toegestaan zijn)."
+        },
+        "urls": {
+          "name": "URL's",
+          "description": "Bijlagen downloaden van URL's (max 8 MB)."
+        },
+        "verify_ssl": {
+          "name": "SSL controleren",
+          "description": "SSL controleren bij downloaden."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Embed zoals bij de Discord-integratie (title, description, color, url, fields, footer, author, thumbnail, image)."
+        }
+      }
+    }
+  }
+}

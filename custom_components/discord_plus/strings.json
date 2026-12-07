@@ -1,0 +1,74 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Discord Plus",
+        "description": "Full Discord integration: replaces the official Discord integration (notify with images, URLs and embeds) and adds real buttons. Leave the token empty to take over the token of your existing Discord integration. Only the listed Discord users may press buttons.",
+        "data": {
+          "allowed_user_ids": "Allowed Discord user IDs (comma separated)",
+          "api_token": "Bot token (optional)",
+          "notify_name": "Notify service name (notify.<name>)"
+        }
+      }
+    },
+    "error": {
+      "no_users": "Enter at least one numeric Discord user ID",
+      "no_token": "No token found: enter one or set up the Discord integration first",
+      "invalid_auth": "Invalid bot token",
+      "cannot_connect": "Cannot reach Discord"
+    },
+    "abort": {
+      "already_configured": "Already configured",
+      "reauth_successful": "OK"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Allowed users",
+        "data": {
+          "allowed_user_ids": "Allowed Discord user IDs (comma separated)"
+        }
+      }
+    },
+    "error": {
+      "no_users": "Enter at least one numeric Discord user ID"
+    }
+  },
+  "services": {
+    "send_message": {
+      "name": "Send message with buttons",
+      "description": "Sends a Discord message with optional buttons and images. A click fires the discord_plus_klik event.",
+      "fields": {
+        "channel_id": {
+          "name": "Channel ID",
+          "description": "Discord channel ID."
+        },
+        "message": {
+          "name": "Message",
+          "description": "Text (max 2000 chars)."
+        },
+        "buttons": {
+          "name": "Buttons",
+          "description": "List of {label, custom_id, style, emoji}."
+        },
+        "images": {
+          "name": "Images",
+          "description": "List of file paths (must be allowed)."
+        },
+        "urls": {
+          "name": "URLs",
+          "description": "Download attachments from URLs (max 8 MB)."
+        },
+        "verify_ssl": {
+          "name": "Verify SSL",
+          "description": "Verify SSL when downloading."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Embed like the Discord integration."
+        }
+      }
+    }
+  }
+}

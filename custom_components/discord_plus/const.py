@@ -1,0 +1,25 @@
+"""Constanten voor Discord Plus."""
+
+DOMAIN = "discord_plus"
+
+CONF_API_TOKEN = "api_token"
+CONF_ALLOWED_USERS = "allowed_user_ids"
+CONF_NOTIFY_NAME = "notify_name"
+CONF_ENTRY = "entry"
+
+DATA_HASS_CONFIG = "discord_plus_hass_config"
+
+EVENT_BUTTON = "discord_plus_klik"
+
+SERVICE_SEND = "send_message"
+
+ATTR_CHANNEL_ID = "channel_id"
+ATTR_MESSAGE = "message"
+ATTR_BUTTONS = "buttons"
+ATTR_IMAGES = "images"
+ATTR_URLS = "urls"
+ATTR_VERIFY_SSL = "verify_ssl"
+ATTR_EMBED = "embed"
+
+MAX_MESSAGE = 2000
+MAX_DOWNLOAD_BYTES = 8_000_000

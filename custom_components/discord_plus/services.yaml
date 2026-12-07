@@ -1,0 +1,33 @@
+send_message:
+  fields:
+    channel_id:
+      required: true
+      example: "123456789012345678"
+      selector:
+        text:
+    message:
+      required: true
+      example: "Print loopt goed"
+      selector:
+        text:
+          multiline: true
+    buttons:
+      example: '[{"label": "Pauzeer", "custom_id": "pb_pauzeer", "style": "danger"}]'
+      selector:
+        object:
+    images:
+      example: '["/config/www/foto.jpg"]'
+      selector:
+        object:
+    urls:
+      example: '["https://example.com/foto.jpg"]'
+      selector:
+        object:
+    verify_ssl:
+      default: true
+      selector:
+        boolean:
+    embed:
+      example: '{"title": "Titel", "description": "Tekst", "color": 16711680}'
+      selector:
+        object:
