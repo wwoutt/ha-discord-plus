@@ -45,7 +45,7 @@ Restart HA afterwards. Turn it back off later: debug logging is noisy.
 | The click works, but my automation does not start | Check the `custom_id` in your trigger (case sensitive). Listen to `discord_plus_klik` in Developer tools → Events to see what comes in. |
 | "⚠️ Failed: …" after a control action | HA could not run the action, for example because the device is unreachable. The rest of the message says why. |
 | The control panel is out of date | Click 🔄 Refresh. The panel only updates after a click. |
-| A role does not see an entity in `/ha` | Check that role on the Entities tab. Locks and covers only count through domain, area or label with "Also sensitive domains". |
+| A role does not see an entity in `/ha` | Check that role's card in the panel (Control entities). Locks and covers only count through domain, area or label with "Also sensitive domains". |
 
 ## `/ha`
 
@@ -63,7 +63,7 @@ Restart HA afterwards. Turn it back off later: debug logging is noisy.
 | I do not see **Discord Plus** in the sidebar | Only HA administrators see it. Refresh the page after installing. Hidden? Profile → Change sidebar. |
 | "Could not load the roles from Discord" | Discord temporarily unreachable. Refresh after a minute. Existing rules keep working. |
 | "not found in Discord (anymore)" next to a role | The role was deleted in Discord. Remove the rule. |
-| My button is not in the table | Buttons only show up after Discord Plus has sent them once. Use a pattern until then. |
+| My button is not in the list | Buttons only show up after Discord Plus has sent them once. Use **All buttons** or a pattern until then. |
 
 ## Replacing the bot token
 

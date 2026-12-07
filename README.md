@@ -31,15 +31,16 @@ access-controlled Discord buttons.
 
 ## Permissions per Discord role
 Open **Discord Plus** in the sidebar (HA admins only).
-- **Admins** (Discord user IDs, Settings tab) may use every button and control everything.
-- **Add role** (Buttons tab): pick a role from your Discord server and tick which buttons that role may use.
-  Buttons show up in the table once Discord Plus has sent them. With **Extra patterns**
-  (e.g. `pb_*`) you allow a whole group of buttons at once.
+- **Admins** (Discord user IDs; the panel shows their Discord name) may use every button and
+  control everything.
+- **Roles**: add a role from your Discord server and tick which buttons its members may press
+  (or all buttons). Buttons show up once Discord Plus has sent them. Under **Advanced** you can
+  allow a group of buttons with a pattern such as `pb_*`.
 - Saving applies right away, without a restart. Someone without permission gets "⛔ No access"
   in Discord and no event is fired. The event contains `roles` (role IDs of the person who clicked).
 
 ## Control Home Assistant from Discord
-On the **Entities** tab of the panel you give each Discord role access to entities: by domain
+In the same role card you give each Discord role access to entities: by type
 (e.g. all lights), area, label or single entities. Supported are lights, switches,
 input_booleans, fans, automations, scenes, scripts, buttons, media players, covers and locks,
 with fixed actions only (no free service calls). Covers and locks count as sensitive: through
@@ -64,7 +65,7 @@ Three ways to control:
      title: Living room
      entities: [light.living_room, switch.tv, scene.movie_night]
    ```
-3. **`/ha`**: enable it on the **Settings** tab. `/ha entity:<pick> action:<pick>`;
+3. **`/ha`**: enable it at the bottom of the panel. `/ha entity:<pick> action:<pick>`;
    the suggestions only show what you may control, and without an action you get the state. Only
    `/ha` is registered; the bot's other commands stay. If it does not work, re-invite the bot
    with the `applications.commands` scope. Added the bot to a new Discord server? Reload

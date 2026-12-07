@@ -32,22 +32,22 @@ Want to start something else from Discord? Make it a **script**; scripts can be 
 
 ## Setting permissions
 
-Sidebar panel **Discord Plus** → **Entities** tab.
+Sidebar panel **Discord Plus** → **Roles** → open the card of a role (or add one with
+**+ Add a Discord role…**) → part **Control entities**.
 
-1. At the bottom, pick a role and click **Add role**.
-2. Give that role entities in one or more ways:
-   - **Domains**: for example `light` = all lights;
+1. Give that role entities in one or more ways:
+   - **Types**: for example Light = all lights;
    - **Areas**: all supported entities in that area (the area of the entity, or otherwise the
      area of its device);
    - **Labels**: all supported entities with that label. Tip: create a label "Discord" in HA and
      put it on exactly what may be shared;
    - **Single entities**: search and tick. Entities already allowed through domain, area or label
      are shown ticked in grey with the reason.
-3. **Sensitive domains**: locks and covers only count through domain, area or label once you tick
+2. **Sensitive domains**: locks and covers only count through domain, area or label once you tick
    **"Also sensitive domains …"**. A lock you tick as a **single entity** is always allowed. That
    way you can give a role "everything in the living room" without the front door slipping in.
-4. Top right of the role you see how many entities that role can control.
-5. **Save.**
+3. The card header shows how many entities that role can control.
+4. **Save** in the bar at the bottom.
 
 Admins may control every supported entity; you do not need to set anything for them.
 
@@ -122,7 +122,7 @@ Tip: put the panel in its own channel and pin the message.
 
 ### Enabling
 
-1. Sidebar panel → **Settings** tab → tick **Enable /ha on my Discord servers** → **Save**.
+1. Sidebar panel → part **Slash command /ha** → tick **Enable /ha on my Discord servers** → **Save**.
 2. It can take up to a minute before `/ha` shows up in Discord. Press Ctrl+R to refresh Discord
    if needed.
 

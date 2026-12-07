@@ -91,7 +91,7 @@ in time". The action may still complete.
 | Add integration | Notify service name | Becomes `notify.<name>`; changing it later = remove and re-add the integration |
 | Add integration | Bot token | Empty = take over from the official Discord integration |
 | Integration → Configure | Admins | Same list as in the panel |
-| Panel → Buttons | Permissions per role | Allowed `custom_id`s and patterns (`*`, `?`) |
+| Panel → Roles → Buttons in messages | Permissions per role | Allowed `custom_id`s and patterns (`*`, `?`) |
 | Panel → Entities | Permissions per role | Domains, areas, labels, single entities, sensitive yes/no |
 | Panel → Settings | Admins, `/ha` | `/ha` on/off |
 

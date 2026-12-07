@@ -37,6 +37,7 @@ async def async_register_panel(hass: HomeAssistant) -> None:
         )
         websocket_api.async_register_command(hass, ws_get_permissions)
         websocket_api.async_register_command(hass, ws_save_permissions)
+        websocket_api.async_register_command(hass, ws_user_names)
         hass.data[DATA_REGISTERED] = True
     if PANEL_URL in hass.data.get(frontend.DATA_PANELS, {}):
         return
@@ -122,10 +123,12 @@ async def ws_get_permissions(
         roles = await client.async_guild_roles()
     except (nextcord.HTTPException, OSError) as err:
         roles_error = str(err)
+    payload = permissions_payload(client, roles, roles_error)
     connection.send_result(
         msg["id"],
         {
-            **permissions_payload(client, roles, roles_error),
+            **payload,
+            "admin_names": await client.async_user_names(payload["admins"]),
             **entities_payload(hass),
             "texts": client.i18n.panel(
                 client.i18n.lang(msg.get("language"), hass.config.language)
@@ -171,3 +174,18 @@ def ws_save_permissions(
             "slash_command": options.get(CONF_SLASH, False),
         },
     )
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): "discord_plus/user_names", vol.Required("ids"): [str]}
+)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_user_names(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict
+) -> None:
+    """Namen bij Discord-gebruikers-ID's, om een nieuwe beheerder meteen te herkennen."""
+    if (entry := _loaded_entry(hass)) is None:
+        connection.send_error(msg["id"], "not_loaded", "Discord Plus is not loaded")
+        return
+    connection.send_result(msg["id"], await entry.runtime_data.async_user_names(msg["ids"][:25]))

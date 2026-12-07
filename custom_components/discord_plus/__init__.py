@@ -124,6 +124,7 @@ class DiscordPlusClient(nextcord.Client):
     entity_rules: EntityRules = {}  # rol-ID -> entiteiten/ruimtes/domeinen/labels
     slash_enabled: bool = False
     _roles_cache: tuple[float, list[dict[str, Any]]] | None = None
+    _user_names: dict[str, str | None] | None = None  # gebruikers-ID -> naam (None: bestaat niet)
 
     def __init__(self, hass: HomeAssistant, allowed: set[int]) -> None:
         nextcord.VoiceClient.warn_nacl = False
@@ -224,6 +225,26 @@ class DiscordPlusClient(nextcord.Client):
             )
         except nextcord.HTTPException as err:
             _LOGGER.debug("Could not confirm the click: %s", err)
+
+    async def async_user_names(self, ids: list[str]) -> dict[str, str | None]:
+        """Discord-namen bij gebruikers-ID's (REST, gecachet), zodat het paneel namen toont."""
+        if self._user_names is None:
+            self._user_names = {}
+        out: dict[str, str | None] = {}
+        for user_id in ids:
+            if not user_id.isdigit():
+                continue
+            if user_id not in self._user_names:
+                try:
+                    user = self.get_user(int(user_id)) or await self.fetch_user(int(user_id))
+                    self._user_names[user_id] = user.global_name or user.name
+                except nextcord.NotFound:
+                    self._user_names[user_id] = None
+                except (nextcord.HTTPException, OSError):
+                    out[user_id] = None  # tijdelijk probleem: niet onthouden
+                    continue
+            out[user_id] = self._user_names[user_id]
+        return out
 
     async def async_guild_roles(self) -> list[dict[str, Any]]:
         """Rollen van alle servers waar de bot in zit (REST, 60 s gecachet), voor het paneel."""

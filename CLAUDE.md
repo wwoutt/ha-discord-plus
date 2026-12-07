@@ -94,6 +94,7 @@ Persoonlijke setup (HA-adres, notify-naam, kanalen, automatiseringen) staat in
 ## Status
 - v1.6.0: vertaalbaar (en standaard, nl erbij), docs in het Engels.
 - v1.7.0: 10 extra talen (de, es, fr, it, pt-BR, pl, ru, zh-Hans, ja, ko), door AI vertaald; review door moedertaalsprekers welkom.
+- v1.8.0: paneel herschreven tot één pagina (beheerders met Discord-naam via ws `discord_plus/user_names`, kaart per rol met knoppen + entiteiten, "Alle knoppen" = patroon `*`, opslaanbalk onderaan). Rollen zonder rechten verdwijnen bij herladen (backend normaliseert ze weg).
 - Releases: nieuwe versie = `version` in manifest.json ophogen + sectie `## X.Y.Z - datum` bovenaan CHANGELOG.md (test controleert dat ze gelijk zijn). Push naar main laat `.github/workflows/release.yml` automatisch release `vX.Y.Z` maken met die sectie als notes; HACS toont die als versienummer.
 - v1.5.0: entiteiten bedienen (knoppen, bedieningspaneel, `/ha`);
   unit-tests + paneel met nepdata getest, nog niet live.

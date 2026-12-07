@@ -4,6 +4,17 @@ All notable changes to Discord Plus. Versions follow [semantic versioning](https
 `MAJOR.MINOR.PATCH`, where a new feature raises MINOR and a fix raises PATCH. Every version here
 is published as a GitHub release, which is what HACS shows as the version number.
 
+## 1.8.0 - 2026-12-07
+
+### Changed
+- The Discord Plus sidebar panel is one simple page instead of three tabs: admins at the top,
+  one card per Discord role with both its buttons and its entities, and the `/ha` switch.
+- Admins are added one at a time and shown with their Discord name, so a wrong ID stands out.
+- New option per role: **All buttons, including future ones**. Patterns moved under
+  **Advanced**.
+- Entity types show their Home Assistant name (Light, Switch, …) instead of the domain.
+- Save and Undo appear in a bar at the bottom as soon as something changes.
+
 ## 1.7.0 - 2026-12-07
 
 ### Added
