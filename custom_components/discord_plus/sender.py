@@ -177,4 +177,6 @@ async def async_send(
             sent.append(str(msg.id))
         except (nextcord.HTTPException, asyncio.TimeoutError, OSError) as err:
             raise HomeAssistantError(f"Versturen naar Discord mislukt: {err}") from err
+    if sent and buttons and (known := getattr(client, "known", None)) is not None:
+        known.add(buttons)  # voor het rechtenpaneel
     return sent

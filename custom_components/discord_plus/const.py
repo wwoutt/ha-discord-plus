@@ -6,6 +6,12 @@ CONF_API_TOKEN = "api_token"
 CONF_ALLOWED_USERS = "allowed_user_ids"
 CONF_NOTIFY_NAME = "notify_name"
 CONF_ENTRY = "entry"
+CONF_ROLE_RULES = "role_rules"
+
+PANEL_URL = "discord-plus"
+PANEL_COMPONENT = "discord-plus-panel"
+STATIC_URL = "/discord_plus_static"
+STORE_KNOWN_BUTTONS = "discord_plus.known_buttons"
 
 DATA_HASS_CONFIG = "discord_plus_hass_config"
 

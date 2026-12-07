@@ -6,6 +6,7 @@ beveiligde Discord-knoppen toe.
 - `notify.<naam>`: tekst, `images`, `urls`, `verify_ssl`, `embed` (zoals core) + **`buttons`**
 - `discord_plus.send_message`: idem, geeft `message_id` terug
 - Event `discord_plus_klik` bij een klik — alleen voor toegestane Discord-gebruikers
+- Zijbalkpaneel **Discord Plus** (alleen HA-admins): beheerders en per Discord-rol welke knoppen mogen
 
 > Onofficieel project; niet verbonden aan Discord of Home Assistant. Nog niet uitgebreid live getest.
 
@@ -17,6 +18,15 @@ beveiligde Discord-knoppen toe.
    Vul je Discord-gebruikers-ID in (Discord: Ontwikkelaarsmodus → rechtsklik op jezelf → ID kopiëren).
    Token leeg laten = overnemen van de bestaande Discord-integratie.
 3. Verwijder de officiële Discord-integratie en herlaad Discord Plus.
+
+## Rechten per Discord-rol
+Open **Discord Plus** in de zijbalk (alleen voor HA-beheerders).
+- **Beheerders** (Discord-gebruikers-ID's) mogen alle knoppen gebruiken.
+- **Rol toevoegen**: kies een rol uit je Discord-server en vink aan welke knoppen die rol mag gebruiken.
+  Knoppen verschijnen in de tabel zodra Discord Plus ze een keer verstuurd heeft. Met
+  **Extra patronen** (bv. `pb_*`) geef je een hele groep knoppen in één keer vrij.
+- Opslaan werkt meteen, zonder herstart. Wie geen recht heeft, krijgt in Discord "⛔ Geen toegang"
+  en er komt geen event. Het event bevat `roles` (rol-ID's van wie klikte).
 
 ## Voorbeeld
 ```yaml

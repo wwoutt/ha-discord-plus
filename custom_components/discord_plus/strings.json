@@ -3,16 +3,16 @@
     "step": {
       "user": {
         "title": "Discord Plus",
-        "description": "Full Discord integration: replaces the official Discord integration (notify with images, URLs and embeds) and adds real buttons. Leave the token empty to take over the token of your existing Discord integration. Only the listed Discord users may press buttons.",
+        "description": "Full Discord integration: replaces the official Discord integration (notify with images, URLs and embeds) and adds real buttons. Leave the token empty to take over the token of your existing Discord integration. Only the listed Discord users (admins) may press buttons; rights per Discord role are set in the Discord Plus sidebar panel.",
         "data": {
-          "allowed_user_ids": "Allowed Discord user IDs (comma separated)",
+          "allowed_user_ids": "Admins: Discord user IDs that may use every button (comma separated)",
           "api_token": "Bot token (optional)",
           "notify_name": "Notify service name (becomes notify.name)"
         }
       },
       "reauth_confirm": {
         "title": "New bot token for {name}",
-        "description": "The stored Discord bot token no longer works (for example after \"Reset Token\" in the Discord Developer Portal). Enter the new token. Allowed users and the notify service stay the same.",
+        "description": "The stored Discord bot token no longer works (for example after \"Reset Token\" in the Discord Developer Portal). Enter the new token. Admins, role rights and the notify service stay the same.",
         "data": {
           "api_token": "Bot token"
         }
@@ -32,9 +32,9 @@
   "options": {
     "step": {
       "init": {
-        "title": "Allowed users",
+        "title": "Admins",
         "data": {
-          "allowed_user_ids": "Allowed Discord user IDs (comma separated)"
+          "allowed_user_ids": "Admins: Discord user IDs that may use every button (comma separated)"
         }
       }
     },

@@ -47,6 +47,19 @@ Persoonlijke setup (HA-adres, notify-naam, kanalen, automatiseringen) staat in
   mislukte setup, dus er hangt dan geen update-listener aan de entry (anders logt HA
   "should use it for scheduling a reload", breekt in 2026.12). Reauth ook bij runtime-intrekking
   starten? Dan eerst die listener laten herladen bij tokenwijziging.
+- Rechten (v1.4): `permissions.py` — beheerders (`allowed_user_ids`) mogen alles; per Discord-rol
+  `options["role_rules"] = {rol_id: {"name", "allow": [custom_id of fnmatch-patroon]}}`.
+  Rol-ID's van de klikker uit `Member._roles` (zit in de interactie zelf, geen intent/guild-cache nodig).
+  Event `discord_plus_klik` heeft nu ook `roles`. Options flow voegt samen met bestaande opties
+  (anders wist hij `role_rules`).
+- `known.py` — `Store` `discord_plus.known_buttons`: elke verstuurde knop (custom_id → label), voor het paneel.
+- `panel.py` + `frontend/discord-plus-panel.js` — zijbalkpaneel `/discord-plus` (alleen admins):
+  tabel rollen × bekende knoppen + patronen; websocket `discord_plus/get_permissions` (haalt rollen via
+  REST `fetch_guilds`/`fetch_roles`, 60 s cache, `managed` rollen weggelaten) en
+  `discord_plus/save_permissions` (schrijft opties → update-listener past live toe). Statisch pad en
+  ws-commando's één keer per HA-run (kunnen niet afgemeld worden); paneel weg bij unload.
+  JS zonder build/libraries; Discord-data alleen via `textContent` (rolnamen zijn door anderen te kiezen).
+  Teksten paneel: NL/EN in `TEXT` in de JS zelf (houd ze gelijk, net als de translations).
 
 ## Status
 - Unit-tests groen (`pytest`, zie onder). Live getest 2026-12-07 op HA 2026.11.2 (v1.3.0): setup met

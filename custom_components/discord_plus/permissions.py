@@ -1,0 +1,64 @@
+"""Rechten: welke Discord-gebruiker of -rol mag welke knop (custom_id) gebruiken.
+
+- Beheerders (gebruikers-ID's) mogen alle knoppen.
+- Per rol een lijst toegestane custom_id's of patronen (fnmatch, bv. ``pb_*``).
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterable, Mapping
+from fnmatch import fnmatchcase
+from typing import Any
+
+from .const import CONF_ALLOWED_USERS, CONF_ROLE_RULES
+
+Rules = dict[str, dict[str, Any]]
+
+
+def is_allowed(
+    user_id: int,
+    role_ids: Iterable[int],
+    custom_id: str,
+    admins: set[int],
+    rules: Mapping[str, Mapping[str, Any]],
+) -> bool:
+    """True als de gebruiker beheerder is of een rol heeft die deze knop mag."""
+    if user_id in admins:
+        return True
+    for role_id in role_ids:
+        rule = rules.get(str(role_id))
+        if rule and any(fnmatchcase(custom_id, p) for p in rule.get("allow", [])):
+            return True
+    return False
+
+
+def normalize_rules(raw: Any) -> Rules:
+    """Maak regels uit opties/websocket veilig: numerieke rol-ID's, unieke niet-lege patronen."""
+    out: Rules = {}
+    if not isinstance(raw, Mapping):
+        return out
+    for role_id, rule in raw.items():
+        role_id = str(role_id).strip()
+        if not role_id.isdigit() or not isinstance(rule, Mapping):
+            continue
+        allow: list[str] = []
+        for pattern in rule.get("allow") or []:
+            if isinstance(pattern, str) and (p := pattern.strip()) and p not in allow:
+                allow.append(p)
+        if allow:
+            out[role_id] = {"name": str(rule.get("name") or role_id).strip(), "allow": allow}
+    return out
+
+
+def build_options(
+    options: Mapping[str, Any], admins: Iterable[str], rules: Any
+) -> dict[str, Any]:
+    """Nieuwe entry-opties met beheerders en rolregels; andere opties blijven staan."""
+    ids = [a.strip() for a in admins if str(a).strip().isdigit()]
+    if not ids:
+        raise ValueError("Minstens één beheerder (numeriek Discord-gebruikers-ID) is verplicht")
+    return {
+        **options,
+        CONF_ALLOWED_USERS: ", ".join(ids),
+        CONF_ROLE_RULES: normalize_rules(rules),
+    }

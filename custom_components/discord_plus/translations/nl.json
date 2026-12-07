@@ -3,16 +3,16 @@
     "step": {
       "user": {
         "title": "Discord Plus",
-        "description": "Volledige Discord-integratie: vervangt de officiële Discord-integratie (notify met afbeeldingen, URL's en embeds) en voegt echte knoppen toe. Laat het token leeg om het token van je bestaande Discord-integratie over te nemen. Alleen de genoemde Discord-gebruikers mogen op knoppen drukken.",
+        "description": "Volledige Discord-integratie: vervangt de officiële Discord-integratie (notify met afbeeldingen, URL's en embeds) en voegt echte knoppen toe. Laat het token leeg om het token van je bestaande Discord-integratie over te nemen. Alleen de genoemde Discord-gebruikers (beheerders) mogen op knoppen drukken; rechten per Discord-rol stel je in via het zijbalkpaneel Discord Plus.",
         "data": {
-          "allowed_user_ids": "Toegestane Discord-gebruikers-ID's (komma-gescheiden)",
+          "allowed_user_ids": "Beheerders: Discord-gebruikers-ID's die alle knoppen mogen gebruiken (komma-gescheiden)",
           "api_token": "Bot-token (optioneel)",
           "notify_name": "Naam notify-service (wordt notify.naam)"
         }
       },
       "reauth_confirm": {
         "title": "Nieuw bot-token voor {name}",
-        "description": "Het opgeslagen Discord-bot-token werkt niet meer (bijvoorbeeld na \"Reset Token\" in de Discord Developer Portal). Vul het nieuwe token in. Toegestane gebruikers en de notify-service blijven hetzelfde.",
+        "description": "Het opgeslagen Discord-bot-token werkt niet meer (bijvoorbeeld na \"Reset Token\" in de Discord Developer Portal). Vul het nieuwe token in. Beheerders, rolrechten en de notify-service blijven hetzelfde.",
         "data": {
           "api_token": "Bot-token"
         }
@@ -32,9 +32,9 @@
   "options": {
     "step": {
       "init": {
-        "title": "Toegestane gebruikers",
+        "title": "Beheerders",
         "data": {
-          "allowed_user_ids": "Toegestane Discord-gebruikers-ID's (komma-gescheiden)"
+          "allowed_user_ids": "Beheerders: Discord-gebruikers-ID's die alle knoppen mogen gebruiken (komma-gescheiden)"
         }
       }
     },

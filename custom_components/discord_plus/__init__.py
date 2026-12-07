@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import logging
+import time
 from typing import Any
 
 import nextcord
@@ -45,11 +46,15 @@ from .const import (
     CONF_API_TOKEN,
     CONF_ENTRY,
     CONF_NOTIFY_NAME,
+    CONF_ROLE_RULES,
     DATA_HASS_CONFIG,
     DOMAIN,
     EVENT_BUTTON,
     SERVICE_SEND,
 )
+from .known import KnownButtons
+from .panel import async_register_panel, async_remove_panel
+from .permissions import Rules, is_allowed, normalize_rules
 from .sender import BUTTONS_SCHEMA, async_send
 
 _LOGGER = logging.getLogger(__name__)
@@ -84,6 +89,10 @@ def core_discord_entries(hass: HomeAssistant) -> list[ConfigEntry]:
 class DiscordPlusClient(nextcord.Client):
     """Discord gateway-client: verstuurt berichten en ontvangt knop-klikken."""
 
+    rules: Rules = {}  # rol-ID -> {"name", "allow": [custom_id of patroon]}
+    known: KnownButtons | None = None
+    _roles_cache: tuple[float, list[dict[str, Any]]] | None = None
+
     def __init__(self, hass: HomeAssistant, allowed: set[int]) -> None:
         nextcord.VoiceClient.warn_nacl = False
         super().__init__(
@@ -107,14 +116,18 @@ class DiscordPlusClient(nextcord.Client):
         custom_id = str(data.get("custom_id", ""))
         user = interaction.user
         user_id = user.id if user else 0
+        # Member._roles: rol-ID's uit de interactie zelf (geen guild-cache/intent nodig).
+        role_ids = [int(r) for r in getattr(user, "_roles", None) or []]
 
-        if user_id not in self.allowed:
+        if not is_allowed(user_id, role_ids, custom_id, self.allowed, self.rules):
             _LOGGER.warning(
-                "Discord-knop '%s' geweigerd voor %s (ID %s)", custom_id, user, user_id
+                "Discord-knop '%s' geweigerd voor %s (ID %s, rollen %s)",
+                custom_id, user, user_id, role_ids,
             )
             try:
                 await interaction.response.send_message(
-                    f"⛔ Geen toegang. Jouw Discord-ID is `{user_id}`.", ephemeral=True
+                    f"⛔ Geen toegang tot deze knop. Jouw Discord-ID is `{user_id}`.",
+                    ephemeral=True,
                 )
             except nextcord.HTTPException:
                 pass
@@ -136,6 +149,7 @@ class DiscordPlusClient(nextcord.Client):
                 "label": label,
                 "user_id": str(user_id),
                 "user_name": str(user),
+                "roles": [str(r) for r in role_ids],
                 "channel_id": str(interaction.channel_id),
                 "message_id": str(interaction.message.id) if interaction.message else None,
             },
@@ -146,6 +160,29 @@ class DiscordPlusClient(nextcord.Client):
             )
         except nextcord.HTTPException as err:
             _LOGGER.debug("Kon klik niet bevestigen: %s", err)
+
+    async def async_guild_roles(self) -> list[dict[str, Any]]:
+        """Rollen van alle servers waar de bot in zit (REST, 60 s gecachet), voor het paneel."""
+        now = time.monotonic()
+        if self._roles_cache and now - self._roles_cache[0] < 60:
+            return self._roles_cache[1]
+        roles: list[dict[str, Any]] = []
+        async for guild in self.fetch_guilds(limit=None):
+            for role in await guild.fetch_roles():
+                if role.managed:  # rollen van bots/integraties
+                    continue
+                roles.append(
+                    {
+                        "id": str(role.id),
+                        "name": "@everyone" if role.is_default() else role.name,
+                        "guild": guild.name,
+                        "position": role.position,
+                        "color": role.colour.value,
+                    }
+                )
+        roles.sort(key=lambda r: (r["guild"], -r["position"]))
+        self._roles_cache = (now, roles)
+        return roles
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
@@ -162,6 +199,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     )
 
     client = DiscordPlusClient(hass, allowed)
+    client.rules = normalize_rules(entry.options.get(CONF_ROLE_RULES))
+    client.known = KnownButtons(hass)
+    await client.known.async_load()
     try:
         await client.login(token)
     except nextcord.LoginFailure as err:
@@ -210,6 +250,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     if not hass.services.has_service(DOMAIN, SERVICE_SEND):
         _register_services(hass)
+    await async_register_panel(hass)
     return True
 
 
@@ -218,9 +259,11 @@ async def _options_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
     client.allowed = parse_user_ids(
         entry.options.get(CONF_ALLOWED_USERS, entry.data.get(CONF_ALLOWED_USERS))
     )
+    client.rules = normalize_rules(entry.options.get(CONF_ROLE_RULES))
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    async_remove_panel(hass)
     if not [
         e
         for e in hass.config_entries.async_loaded_entries(DOMAIN)

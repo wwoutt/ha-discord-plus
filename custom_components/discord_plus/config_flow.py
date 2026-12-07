@@ -135,7 +135,10 @@ class DiscordPlusOptionsFlow(OptionsFlow):
             if not parse_user_ids(user_input[CONF_ALLOWED_USERS]):
                 errors[CONF_ALLOWED_USERS] = "no_users"
             else:
-                return self.async_create_entry(data=user_input)
+                # Samenvoegen: rolregels uit het zijbalkpaneel blijven staan.
+                return self.async_create_entry(
+                    data={**self.config_entry.options, **user_input}
+                )
         return self.async_show_form(
             step_id="init",
             data_schema=vol.Schema(
