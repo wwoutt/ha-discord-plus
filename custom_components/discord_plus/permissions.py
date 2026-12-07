@@ -61,7 +61,7 @@ def build_options(
     """Nieuwe entry-opties; wat niet meegegeven is (None) en andere opties blijven staan."""
     ids = [a.strip() for a in admins if str(a).strip().isdigit()]
     if not ids:
-        raise ValueError("Minstens één beheerder (numeriek Discord-gebruikers-ID) is verplicht")
+        raise ValueError("At least one admin (numeric Discord user ID) is required")
     out = {
         **options,
         CONF_ALLOWED_USERS: ", ".join(ids),

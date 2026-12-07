@@ -17,7 +17,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 import homeassistant.helpers.config_validation as cv
 
-from .const import MAX_DOWNLOAD_BYTES, MAX_MESSAGE
+from .const import DOMAIN, MAX_DOWNLOAD_BYTES, MAX_MESSAGE
 from .entity_rights import PREFIX, control_id
 
 _LOGGER = logging.getLogger(__name__)
@@ -33,13 +33,13 @@ def _entity_button(button: dict[str, Any]) -> dict[str, Any]:
     """Bedieningsknop: ``entity_id`` + ``action`` wordt custom_id ``dp:<actie>:<entity_id>``."""
     has_entity = "entity_id" in button or "action" in button
     if has_entity == ("custom_id" in button):
-        raise vol.Invalid("Geef óf custom_id, óf entity_id met action")
+        raise vol.Invalid("Give either custom_id, or entity_id with action")
     if not has_entity:
         if str(button["custom_id"]).startswith(PREFIX):
-            raise vol.Invalid(f"custom_id mag niet met '{PREFIX}' beginnen (gereserveerd)")
+            raise vol.Invalid(f"custom_id may not start with '{PREFIX}' (reserved)")
         return button
     if "entity_id" not in button or "action" not in button:
-        raise vol.Invalid("Een bedieningsknop heeft entity_id én action nodig")
+        raise vol.Invalid("A control button needs both entity_id and action")
     try:
         custom_id = control_id(button["action"], button["entity_id"])
     except ValueError as err:
@@ -110,10 +110,10 @@ async def _read_images(hass: HomeAssistant, paths: list[str]) -> list[tuple[byte
         out = []
         for path in paths:
             if not hass.config.is_allowed_path(path):
-                _LOGGER.warning("Pad niet toegestaan: %s", path)
+                _LOGGER.warning("Path not allowed: %s", path)
                 continue
             if not os.path.isfile(path):
-                _LOGGER.warning("Geen bestand: %s", path)
+                _LOGGER.warning("Not a file: %s", path)
                 continue
             with open(path, "rb") as fh:
                 out.append((fh.read(), os.path.basename(path)))
@@ -126,7 +126,7 @@ async def _download(
     hass: HomeAssistant, url: str, verify_ssl: bool
 ) -> tuple[bytes, str] | None:
     if not hass.config.is_allowed_external_url(url):
-        _LOGGER.error("URL niet toegestaan: %s", url)
+        _LOGGER.error("URL not allowed: %s", url)
         return None
     session = async_get_clientsession(hass)
     try:
@@ -138,17 +138,17 @@ async def _download(
         ) as resp:
             length = resp.headers.get("Content-Length")
             if length is not None and int(length) > MAX_DOWNLOAD_BYTES:
-                _LOGGER.error("Bijlage te groot: %s bytes", length)
+                _LOGGER.error("Attachment too large: %s bytes", length)
                 return None
             data = bytearray()
             async for chunk, _ in resp.content.iter_chunks():
                 data.extend(chunk)
                 if len(data) > MAX_DOWNLOAD_BYTES:
-                    _LOGGER.error("Bijlage te groot (> %s bytes)", MAX_DOWNLOAD_BYTES)
+                    _LOGGER.error("Attachment too large (> %s bytes)", MAX_DOWNLOAD_BYTES)
                     return None
             return bytes(data), os.path.basename(url.split("?")[0]) or "bijlage"
     except (aiohttp.ClientError, asyncio.TimeoutError) as err:
-        _LOGGER.error("Download mislukt %s: %s", url, err)
+        _LOGGER.error("Download failed %s: %s", url, err)
         return None
 
 
@@ -176,7 +176,7 @@ async def async_send(
         try:
             target_id = int(str(target).strip())
         except ValueError:
-            _LOGGER.warning("Ongeldig doel-ID: %s", target)
+            _LOGGER.warning("Invalid target ID: %s", target)
             continue
         files = [nextcord.File(io.BytesIO(data), filename=name) for data, name in attachments]
         try:
@@ -188,7 +188,7 @@ async def async_send(
                     try:
                         channel = await client.fetch_user(target_id)
                     except nextcord.NotFound:
-                        _LOGGER.warning("Kanaal/gebruiker niet gevonden: %s", target_id)
+                        _LOGGER.warning("Channel/user not found: %s", target_id)
                         continue
             msg = await asyncio.wait_for(
                 channel.send(
@@ -201,7 +201,11 @@ async def async_send(
             )
             sent.append(str(msg.id))
         except (nextcord.HTTPException, asyncio.TimeoutError, OSError) as err:
-            raise HomeAssistantError(f"Versturen naar Discord mislukt: {err}") from err
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="send_failed",
+                translation_placeholders={"error": str(err)},
+            ) from err
     if sent and buttons and (known := getattr(client, "known", None)) is not None:
         known.add(buttons)  # voor het rechtenpaneel
     return sent

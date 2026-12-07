@@ -95,5 +95,122 @@
         }
       }
     }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Discord Plus is niet geladen"
+    },
+    "not_connected": {
+      "message": "Discord Plus is niet verbonden met Discord"
+    },
+    "send_failed": {
+      "message": "Versturen naar Discord mislukt: {error}"
+    },
+    "invalid_buttons": {
+      "message": "Ongeldige knoppen: {error}"
+    }
+  },
+  "bot_messages": {
+    "received": "✅ Ontvangen: **{label}**",
+    "no_access_button": "⛔ Geen toegang tot deze knop. Jouw Discord-ID is `{user_id}`.",
+    "no_access_control": "⛔ Geen toegang tot deze bediening. Jouw Discord-ID is `{user_id}`.",
+    "no_access_entity": "⛔ Geen toegang tot `{entity_id}` (of het bestaat niet).",
+    "failed": "⚠️ Mislukt: {error}",
+    "slash_disabled": "⛔ /ha staat uit in Home Assistant.",
+    "action_not_possible": "⚠️ '{action}' kan niet op `{entity_id}`.",
+    "timeout": "Home Assistant reageerde niet op tijd",
+    "does_not_exist": "bestaat niet",
+    "refresh": "Vernieuw",
+    "panel_title": "Bediening",
+    "logbook_name": "{user} (Discord)",
+    "logbook_message": "koos '{action}'",
+    "core_active_title": "Discord Plus: oude Discord-integratie nog actief",
+    "core_active_message": "Discord Plus draait, maar de notify-service **notify.{service}** wordt pas overgenomen als de officiële Discord-integratie verwijderd is. Verwijder die en herlaad daarna Discord Plus.",
+    "actions": {
+      "status": "Status",
+      "toggle": "Schakel",
+      "turn_on": "Aan",
+      "turn_off": "Uit",
+      "press": "Druk",
+      "media_play_pause": "Afspelen/pauze",
+      "open_cover": "Open",
+      "close_cover": "Sluit",
+      "stop_cover": "Stop",
+      "lock": "Vergrendel",
+      "unlock": "Ontgrendel"
+    },
+    "states": {
+      "on": "aan",
+      "off": "uit",
+      "open": "open",
+      "closed": "dicht",
+      "opening": "gaat open",
+      "closing": "gaat dicht",
+      "locked": "op slot",
+      "unlocked": "niet op slot",
+      "locking": "gaat op slot",
+      "unlocking": "gaat van slot",
+      "jammed": "klemt",
+      "playing": "speelt",
+      "paused": "gepauzeerd",
+      "idle": "inactief",
+      "standby": "stand-by",
+      "unavailable": "niet beschikbaar",
+      "unknown": "onbekend"
+    },
+    "slash": {
+      "description": "Bedien Home Assistant",
+      "option_entity": "entiteit",
+      "option_entity_description": "Welke entiteit",
+      "option_action": "actie",
+      "option_action_description": "Wat doen (standaard: status)"
+    }
+  },
+  "sidebar_panel": {
+    "title": "Discord Plus",
+    "intro": "Bepaal wie op Discord-knoppen mag drukken. Beheerders mogen alles; per Discord-rol vink je aan welke knoppen die rol mag gebruiken.",
+    "admins": "Beheerders",
+    "adminsHelp": "Discord-gebruikers-ID's, komma-gescheiden. Mogen alle knoppen en alle bedienbare entiteiten gebruiken. Minstens één verplicht.",
+    "roles": "Rollen en knoppen",
+    "role": "Rol",
+    "patterns": "Extra patronen",
+    "patternsHelp": "bv. pb_* of licht_aan, komma-gescheiden",
+    "noButtons": "Nog geen knoppen bekend. Knoppen verschijnen hier zodra Discord Plus een bericht met knoppen verstuurt; tot dan kun je patronen gebruiken.",
+    "noRules": "Nog geen rollen toegevoegd: alleen beheerders kunnen knoppen gebruiken.",
+    "addRole": "Rol toevoegen",
+    "chooseRole": "Kies een rol…",
+    "remove": "Verwijderen",
+    "viaPattern": "Toegestaan via patroon",
+    "notFound": "niet (meer) gevonden in Discord",
+    "rolesError": "Kon de rollen niet ophalen uit Discord",
+    "save": "Opslaan",
+    "saved": "Opgeslagen. Wijzigingen werken meteen.",
+    "unsaved": "Niet-opgeslagen wijzigingen",
+    "loading": "Laden…",
+    "error": "Fout",
+    "tabButtons": "Knoppen",
+    "tabEntities": "Entiteiten",
+    "tabSettings": "Instellingen",
+    "entitiesIntro": "Bepaal per Discord-rol welke Home Assistant-entiteiten die rol mag bedienen: via bedieningsknoppen (entity_id + action), het bedieningspaneel-bericht (discord_plus.send_control_panel) of /ha. Beheerders mogen alle bedienbare entiteiten.",
+    "entityRoles": "Rollen en entiteiten",
+    "noEntityRules": "Nog geen rollen toegevoegd: alleen beheerders kunnen entiteiten bedienen.",
+    "domains": "Domeinen",
+    "areas": "Ruimtes",
+    "labels": "Labels",
+    "entities": "Losse entiteiten",
+    "filter": "Zoeken op naam of entity_id…",
+    "sensitive": "Ook gevoelige domeinen (gordijnen/rolluiken, sloten) via domein, ruimte of label",
+    "sensitiveHelp": "Los aangevinkte entiteiten mogen altijd, ook als ze gevoelig zijn.",
+    "countOne": "{n} entiteit bedienbaar",
+    "countOther": "{n} entiteiten bedienbaar",
+    "viaArea": "via ruimte",
+    "viaDomain": "via domein",
+    "viaLabel": "via label",
+    "noArea": "geen ruimte",
+    "more": "…en nog {n}. Verfijn de zoekopdracht.",
+    "slash": "Slash-commando /ha",
+    "slashLabel": "/ha aanzetten op mijn Discord-servers",
+    "slashHelp": "Registreert alleen /ha (andere commando's blijven staan). In de keuzelijst ziet iemand alleen wat die mag bedienen. Uitzetten verwijdert /ha weer. Werkt /ha niet, nodig de bot dan opnieuw uit met de scope applications.commands.",
+    "needAdmin": "Minstens één beheerder (een numeriek Discord-gebruikers-ID) is verplicht."
   }
 }

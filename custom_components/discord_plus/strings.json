@@ -95,5 +95,122 @@
         }
       }
     }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Discord Plus is not loaded"
+    },
+    "not_connected": {
+      "message": "Discord Plus is not connected to Discord"
+    },
+    "send_failed": {
+      "message": "Sending to Discord failed: {error}"
+    },
+    "invalid_buttons": {
+      "message": "Invalid buttons: {error}"
+    }
+  },
+  "bot_messages": {
+    "received": "✅ Received: **{label}**",
+    "no_access_button": "⛔ No access to this button. Your Discord ID is `{user_id}`.",
+    "no_access_control": "⛔ No access to this control. Your Discord ID is `{user_id}`.",
+    "no_access_entity": "⛔ No access to `{entity_id}` (or it does not exist).",
+    "failed": "⚠️ Failed: {error}",
+    "slash_disabled": "⛔ /ha is disabled in Home Assistant.",
+    "action_not_possible": "⚠️ '{action}' is not possible on `{entity_id}`.",
+    "timeout": "Home Assistant did not respond in time",
+    "does_not_exist": "does not exist",
+    "refresh": "Refresh",
+    "panel_title": "Controls",
+    "logbook_name": "{user} (Discord)",
+    "logbook_message": "chose '{action}'",
+    "core_active_title": "Discord Plus: old Discord integration still active",
+    "core_active_message": "Discord Plus is running, but the notify service **notify.{service}** is only taken over once the official Discord integration is removed. Remove it and then reload Discord Plus.",
+    "actions": {
+      "status": "Status",
+      "toggle": "Toggle",
+      "turn_on": "On",
+      "turn_off": "Off",
+      "press": "Press",
+      "media_play_pause": "Play/pause",
+      "open_cover": "Open",
+      "close_cover": "Close",
+      "stop_cover": "Stop",
+      "lock": "Lock",
+      "unlock": "Unlock"
+    },
+    "states": {
+      "on": "on",
+      "off": "off",
+      "open": "open",
+      "closed": "closed",
+      "opening": "opening",
+      "closing": "closing",
+      "locked": "locked",
+      "unlocked": "unlocked",
+      "locking": "locking",
+      "unlocking": "unlocking",
+      "jammed": "jammed",
+      "playing": "playing",
+      "paused": "paused",
+      "idle": "idle",
+      "standby": "standby",
+      "unavailable": "unavailable",
+      "unknown": "unknown"
+    },
+    "slash": {
+      "description": "Control Home Assistant",
+      "option_entity": "entity",
+      "option_entity_description": "Which entity",
+      "option_action": "action",
+      "option_action_description": "What to do (default: status)"
+    }
+  },
+  "sidebar_panel": {
+    "title": "Discord Plus",
+    "intro": "Choose who may press Discord buttons. Admins may use every button; per Discord role you tick which buttons that role may use.",
+    "admins": "Admins",
+    "adminsHelp": "Discord user IDs, comma separated. May use every button and control every supported entity. At least one is required.",
+    "roles": "Roles and buttons",
+    "role": "Role",
+    "patterns": "Extra patterns",
+    "patternsHelp": "e.g. pb_* or light_on, comma separated",
+    "noButtons": "No buttons known yet. Buttons show up here once Discord Plus sends a message with buttons; until then you can use patterns.",
+    "noRules": "No roles added yet: only admins can use buttons.",
+    "addRole": "Add role",
+    "chooseRole": "Choose a role…",
+    "remove": "Remove",
+    "viaPattern": "Allowed through pattern",
+    "notFound": "not found in Discord (anymore)",
+    "rolesError": "Could not load the roles from Discord",
+    "save": "Save",
+    "saved": "Saved. Changes apply right away.",
+    "unsaved": "Unsaved changes",
+    "loading": "Loading…",
+    "error": "Error",
+    "tabButtons": "Buttons",
+    "tabEntities": "Entities",
+    "tabSettings": "Settings",
+    "entitiesIntro": "Choose per Discord role which Home Assistant entities that role may control: through control buttons (entity_id + action), the control panel message (discord_plus.send_control_panel) or /ha. Admins may control every supported entity.",
+    "entityRoles": "Roles and entities",
+    "noEntityRules": "No roles added yet: only admins can control entities.",
+    "domains": "Domains",
+    "areas": "Areas",
+    "labels": "Labels",
+    "entities": "Single entities",
+    "filter": "Search by name or entity_id…",
+    "sensitive": "Also sensitive domains (covers, locks) through domain, area or label",
+    "sensitiveHelp": "Entities ticked one by one are always allowed, even sensitive ones.",
+    "countOne": "{n} entity controllable",
+    "countOther": "{n} entities controllable",
+    "viaArea": "via area",
+    "viaDomain": "via domain",
+    "viaLabel": "via label",
+    "noArea": "no area",
+    "more": "…and {n} more. Refine the search.",
+    "slash": "Slash command /ha",
+    "slashLabel": "Enable /ha on my Discord servers",
+    "slashHelp": "Registers only /ha (other commands stay). People only see what they may control in the suggestions. Disabling removes /ha again. If /ha does not work, re-invite the bot with the applications.commands scope.",
+    "needAdmin": "At least one admin (a numeric Discord user ID) is required."
   }
 }

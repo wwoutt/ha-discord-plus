@@ -1,10 +1,11 @@
-"""Home Assistant bedienen vanuit Discord: knoppen, bedieningspaneel-bericht.
+"""Control Home Assistant from Discord: control buttons and the control panel message.
 
-- ``async_control``: vaste actie op één entiteit (service-call met Context + logboekregel).
-- Bedieningspaneel: bericht met toestandsregels en per entiteit een knop, plus
-  ``dp:refresh``. Na een klik wordt het bericht opnieuw opgebouwd uit zijn eigen
-  knoppen (geen opslag nodig).
-- ``handle_control_click``: klik op een ``dp:``-knop, met rechten per rol op entiteiten.
+- ``async_control``: fixed action on one entity (service call with a Context + logbook entry).
+- Control panel: message with state lines and a button per entity, plus ``dp:refresh``.
+  After a click the message is rebuilt from its own buttons (nothing stored).
+- ``handle_control_click``: click on a ``dp:`` button, with per-role entity permissions.
+- Texts come from the translation files (see ``i18n.py``): private replies in the
+  Discord language of the user, public texts in the Home Assistant language.
 """
 
 from __future__ import annotations
@@ -30,6 +31,7 @@ from .entity_rights import (
     panel_action,
     parse_control_id,
 )
+from .i18n import DEFAULT_LANGUAGE, I18n
 
 if TYPE_CHECKING:
     from . import DiscordPlusClient
@@ -37,7 +39,7 @@ if TYPE_CHECKING:
 _LOGGER = logging.getLogger(__name__)
 
 PANEL_MARK = "🎛️"
-MAX_PANEL_ENTITIES = 24  # 25 knoppen min de vernieuwknop
+MAX_PANEL_ENTITIES = 24  # 25 buttons minus the refresh button
 SERVICE_TIMEOUT = 15
 
 EMOJI = {
@@ -54,38 +56,6 @@ EMOJI = {
     "cover": "🪟",
     "lock": "🔒",
 }
-ACTION_LABEL = {
-    STATUS: "Status",
-    "toggle": "Schakel",
-    "turn_on": "Aan",
-    "turn_off": "Uit",
-    "press": "Druk",
-    "media_play_pause": "Afspelen/pauze",
-    "open_cover": "Open",
-    "close_cover": "Sluit",
-    "stop_cover": "Stop",
-    "lock": "Vergrendel",
-    "unlock": "Ontgrendel",
-}
-STATE_TEXT = {
-    "on": "aan",
-    "off": "uit",
-    "open": "open",
-    "closed": "dicht",
-    "opening": "gaat open",
-    "closing": "gaat dicht",
-    "locked": "op slot",
-    "unlocked": "niet op slot",
-    "locking": "gaat op slot",
-    "unlocking": "gaat van slot",
-    "jammed": "klemt",
-    "playing": "speelt",
-    "paused": "gepauzeerd",
-    "idle": "inactief",
-    "standby": "stand-by",
-    "unavailable": "niet beschikbaar",
-    "unknown": "onbekend",
-}
 STATE_STYLE = {
     "on": "success",
     "open": "success",
@@ -93,64 +63,89 @@ STATE_STYLE = {
     "unlocked": "danger",
     "jammed": "danger",
 }
-STATELESS = {"scene", "button", "input_button"}  # toestand is een tijdstempel
+STATELESS = {"scene", "button", "input_button"}  # state is a timestamp
+
+
+class ControlError(HomeAssistantError):
+    """Error with a translatable text (key in ``bot_messages``)."""
+
+    def __init__(self, key: str, **values: Any) -> None:
+        super().__init__(key)
+        self.key = key
+        self.values = values
+
+
+def error_text(i18n: I18n, lang: str, err: HomeAssistantError) -> str:
+    if isinstance(err, ControlError):
+        return i18n.text(lang, err.key, **err.values)
+    return str(err)
+
+
+def action_label(i18n: I18n, lang: str, action: str) -> str:
+    return i18n.text(lang, f"actions.{action}")
 
 
 def _name(state: Any, entity_id: str) -> str:
     return (getattr(state, "name", None) or entity_id) if state else entity_id
 
 
-def state_line(hass: HomeAssistant, entity_id: str) -> str:
+def state_line(hass: HomeAssistant, entity_id: str, i18n: I18n, lang: str) -> str:
     domain = split_entity_id(entity_id)[0]
     state = hass.states.get(entity_id)
     emoji = EMOJI.get(domain, "•")
     if state is None:
-        return f"{emoji} {entity_id}: bestaat niet"
+        return f"{emoji} {entity_id}: {i18n.text(lang, 'does_not_exist')}"
     name = _name(state, entity_id)
-    if domain in STATELESS and state.state not in ("unavailable",):
+    if domain in STATELESS and state.state != "unavailable":
         return f"{emoji} {name}"
-    return f"{emoji} {name}: {STATE_TEXT.get(state.state, state.state)}"
+    text = i18n.text(lang, f"states.{state.state}")
+    if text == f"states.{state.state}":  # no translation for this state: show it as is
+        text = state.state
+    return f"{emoji} {name}: {text}"
 
 
-async def async_control(hass: HomeAssistant, entity_id: str, action: str, who: str) -> str:
-    """Voer een toegestane actie uit en geef de nieuwe toestandsregel terug."""
+async def async_control(
+    hass: HomeAssistant, i18n: I18n, entity_id: str, action: str, who: str
+) -> None:
+    """Run an allowed action. Raises ``HomeAssistantError`` when it cannot."""
     domain = split_entity_id(entity_id)[0]
-    if not action_allowed(domain, action):
-        raise HomeAssistantError(f"Actie '{action}' kan niet op {entity_id}")
     if hass.states.get(entity_id) is None:
-        raise HomeAssistantError(f"{entity_id} bestaat niet")
-    if action != STATUS:
-        context = Context()
-        try:
-            async with asyncio.timeout(SERVICE_TIMEOUT):
-                await hass.services.async_call(
-                    domain, action, {"entity_id": entity_id}, blocking=True, context=context
-                )
-        except TimeoutError as err:
-            raise HomeAssistantError("Home Assistant reageerde niet op tijd") from err
-        except ServiceNotFound as err:
-            raise HomeAssistantError(str(err)) from err
-        hass.bus.async_fire(
-            "logbook_entry",
-            {
-                "name": f"{who} (Discord)",
-                "message": f"koos '{ACTION_LABEL[action]}'",
-                "domain": DOMAIN,
-                "entity_id": entity_id,
-            },
-            context=context,
-        )
-    return state_line(hass, entity_id)
+        raise ControlError("no_access_entity", entity_id=entity_id)
+    if not action_allowed(domain, action):
+        raise ControlError("action_not_possible", action=action, entity_id=entity_id)
+    if action == STATUS:
+        return
+    context = Context()
+    try:
+        async with asyncio.timeout(SERVICE_TIMEOUT):
+            await hass.services.async_call(
+                domain, action, {"entity_id": entity_id}, blocking=True, context=context
+            )
+    except TimeoutError as err:
+        raise ControlError("timeout") from err
+    except ServiceNotFound as err:
+        raise HomeAssistantError(str(err)) from err
+    lang = i18n.lang(hass.config.language)
+    hass.bus.async_fire(
+        "logbook_entry",
+        {
+            "name": i18n.text(lang, "logbook_name", user=who),
+            "message": i18n.text(lang, "logbook_message", action=action_label(i18n, lang, action)),
+            "domain": DOMAIN,
+            "entity_id": entity_id,
+        },
+        context=context,
+    )
 
 
 def build_panel(
-    hass: HomeAssistant, header: str, entity_ids: Iterable[str]
+    hass: HomeAssistant, header: str, entity_ids: Iterable[str], i18n: I18n, lang: str
 ) -> tuple[str, list[dict[str, Any]]]:
-    """Tekst en knoppen van een bedieningspaneel-bericht."""
+    """Text and buttons of a control panel message."""
     lines = [header]
     buttons: list[dict[str, Any]] = []
     for entity_id in list(entity_ids)[:MAX_PANEL_ENTITIES]:
-        lines.append(state_line(hass, entity_id))
+        lines.append(state_line(hass, entity_id, i18n, lang))
         state = hass.states.get(entity_id)
         value = state.state if state else None
         domain = split_entity_id(entity_id)[0]
@@ -163,13 +158,18 @@ def build_panel(
             }
         )
     buttons.append(
-        {"label": "Vernieuw", "custom_id": f"dp:{REFRESH}", "style": "secondary", "emoji": "🔄"}
+        {
+            "label": i18n.text(lang, "refresh")[:80],
+            "custom_id": f"dp:{REFRESH}",
+            "style": "secondary",
+            "emoji": "🔄",
+        }
     )
     return "\n".join(lines)[:MAX_MESSAGE], buttons
 
 
 def panel_entities(components: Iterable[Any]) -> list[str]:
-    """Entiteiten van een bedieningspaneel, in volgorde, uit de knoppen van het bericht."""
+    """Entities of a control panel, in order, from the buttons of the message."""
     out: list[str] = []
     for row in components:
         for child in getattr(row, "children", []):
@@ -187,11 +187,13 @@ def _is_panel(components: Iterable[Any]) -> bool:
     )
 
 
-async def _rebuild_panel(hass: HomeAssistant, message: Any) -> None:
-    from .sender import build_view  # import hier: sender importeert control niet terug
+async def _rebuild_panel(client: DiscordPlusClient, message: Any) -> None:
+    from .sender import build_view  # imported here: sender does not import control back
 
     header = (message.content or PANEL_MARK).split("\n", 1)[0]
-    content, buttons = build_panel(hass, header, panel_entities(message.components))
+    content, buttons = build_panel(
+        client.hass, header, panel_entities(message.components), client.i18n, client.public_lang
+    )
     await message.edit(content=content, view=build_view(buttons))
 
 
@@ -202,8 +204,10 @@ async def handle_control_click(
     role_ids: list[int],
     custom_id: str,
 ) -> None:
-    """Klik op een ``dp:``-knop (bedieningsknop of bedieningspaneel)."""
+    """Click on a ``dp:`` button (control button or control panel)."""
     hass = client.hass
+    i18n = client.i18n
+    lang = client.lang_for(interaction)
     message = interaction.message
     components = message.components if message else []
     action, entity_id = parse_control_id(custom_id) or (None, None)
@@ -211,31 +215,32 @@ async def handle_control_click(
     if action == REFRESH:
         await interaction.response.defer()
         if message and _is_panel(components):
-            await _rebuild_panel(hass, message)
+            await _rebuild_panel(client, message)
         return
 
     if entity_id is None or not may_control(
         user_id, role_ids, entity_facts(hass, entity_id), client.allowed, client.entity_rules
     ):
-        _LOGGER.warning("Discord-bediening '%s' geweigerd voor ID %s", custom_id, user_id)
+        _LOGGER.warning("Discord control '%s' denied for ID %s", custom_id, user_id)
         await interaction.response.send_message(
-            f"⛔ Geen toegang tot deze bediening. Jouw Discord-ID is `{user_id}`.",
-            ephemeral=True,
+            i18n.text(lang, "no_access_control", user_id=user_id), ephemeral=True
         )
         return
 
     await interaction.response.defer(ephemeral=True, with_message=True)
     user = interaction.user
     try:
-        line = await async_control(hass, entity_id, action, str(user))
+        await async_control(hass, i18n, entity_id, action, str(user))
     except HomeAssistantError as err:
-        await interaction.followup.send(f"⚠️ Mislukt: {err}", ephemeral=True)
+        await interaction.followup.send(
+            i18n.text(lang, "failed", error=error_text(i18n, lang, err)), ephemeral=True
+        )
         return
     hass.bus.async_fire(
         EVENT_BUTTON,
         {
             "custom_id": custom_id,
-            "label": ACTION_LABEL.get(action, action),
+            "label": action_label(i18n, DEFAULT_LANGUAGE, action),
             "entity_id": entity_id,
             "action": action,
             "user_id": str(user_id),
@@ -247,7 +252,7 @@ async def handle_control_click(
     )
     if message and _is_panel(components):
         try:
-            await _rebuild_panel(hass, message)
+            await _rebuild_panel(client, message)
         except nextcord.HTTPException as err:
-            _LOGGER.debug("Paneel niet bijgewerkt: %s", err)
-    await interaction.followup.send(f"✅ {line}", ephemeral=True)
+            _LOGGER.debug("Control panel not updated: %s", err)
+    await interaction.followup.send(f"✅ {state_line(hass, entity_id, i18n, lang)}", ephemeral=True)

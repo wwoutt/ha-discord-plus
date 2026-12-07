@@ -17,6 +17,9 @@ from custom_components.discord_plus.control import (
     state_line,
 )
 from custom_components.discord_plus.entity_rights import EntityFacts
+from custom_components.discord_plus.i18n import I18n, load_translations
+
+I18N = I18n(load_translations())
 
 STATES = {
     "light.bank": SimpleNamespace(entity_id="light.bank", state="on", name="Bank"),
@@ -29,20 +32,22 @@ def _hass():
     hass = MagicMock()
     hass.states.get.side_effect = STATES.get
     hass.services.async_call = AsyncMock()
+    hass.config.language = "en"
     return hass
 
 
 def test_state_line():
     hass = _hass()
-    assert state_line(hass, "light.bank") == "💡 Bank: aan"
-    assert state_line(hass, "lock.voordeur") == "🔒 Voordeur: op slot"
-    assert state_line(hass, "scene.film") == "🎬 Film"  # tijdstempel tonen heeft geen zin
-    assert state_line(hass, "light.weg") == "💡 light.weg: bestaat niet"
+    assert state_line(hass, "light.bank", I18N, "nl") == "💡 Bank: aan"
+    assert state_line(hass, "light.bank", I18N, "en") == "💡 Bank: on"
+    assert state_line(hass, "lock.voordeur", I18N, "nl") == "🔒 Voordeur: op slot"
+    assert state_line(hass, "scene.film", I18N, "en") == "🎬 Film"  # tijdstempel tonen heeft geen zin
+    assert state_line(hass, "light.weg", I18N, "en") == "💡 light.weg: does not exist"
 
 
 async def test_async_control_calls_service_and_logs():
     hass = _hass()
-    line = await async_control(hass, "light.bank", "toggle", "piet")
+    await async_control(hass, I18N, "light.bank", "toggle", "piet")
     call = hass.services.async_call.await_args
     assert call.args == ("light", "toggle", {"entity_id": "light.bank"})
     assert call.kwargs["blocking"] is True
@@ -50,12 +55,12 @@ async def test_async_control_calls_service_and_logs():
     assert event.args[0] == "logbook_entry"
     assert event.args[1]["entity_id"] == "light.bank" and "piet" in event.args[1]["name"]
     assert event.kwargs["context"] is call.kwargs["context"]
-    assert line == "💡 Bank: aan"
+    assert event.args[1]["message"] == "chose 'Toggle'"  # HA-taal: Engels
 
 
 async def test_async_control_status_does_not_call_service():
     hass = _hass()
-    assert await async_control(hass, "light.bank", "status", "piet") == "💡 Bank: aan"
+    await async_control(hass, I18N, "light.bank", "status", "piet")
     hass.services.async_call.assert_not_called()
 
 
@@ -65,11 +70,11 @@ async def test_async_control_status_does_not_call_service():
 )
 async def test_async_control_refuses(entity_id, action):
     with pytest.raises(HomeAssistantError):
-        await async_control(_hass(), entity_id, action, "piet")
+        await async_control(_hass(), I18N, entity_id, action, "piet")
 
 
 def test_build_panel_and_read_back():
-    content, buttons = build_panel(_hass(), "🎛️ **Huis**", ["light.bank", "lock.voordeur", "scene.film"])
+    content, buttons = build_panel(_hass(), "🎛️ **Huis**", ["light.bank", "lock.voordeur", "scene.film"], I18N, "nl")
     assert content.splitlines() == ["🎛️ **Huis**", "💡 Bank: aan", "🔒 Voordeur: op slot", "🎬 Film"]
     ids = [b["custom_id"] for b in buttons]
     assert ids == ["dp:toggle:light.bank", "dp:unlock:lock.voordeur", "dp:turn_on:scene.film", "dp:refresh"]
@@ -86,6 +91,7 @@ def _client(entity_rules=None):
     client.hass = _hass()
     client.allowed, client.rules = {111}, {}
     client.entity_rules = entity_rules or {}
+    client.i18n = I18N
     return client
 
 
@@ -93,6 +99,7 @@ def _click(user_id, roles, custom_id, ids=()):
     rows = [SimpleNamespace(children=[SimpleNamespace(custom_id=c, label=c) for c in ids])]
     return SimpleNamespace(
         type=nextcord.InteractionType.component,
+        locale="nl",  # Discord van de klikker staat op Nederlands
         data={"custom_id": custom_id},
         user=SimpleNamespace(id=user_id, _roles=roles, __str__=lambda s: "piet"),
         channel_id=42,
@@ -134,7 +141,8 @@ async def test_click_on_panel_rebuilds_message():
     with patch("custom_components.discord_plus.control.entity_facts", return_value=FACTS):
         await DiscordPlusClient.on_interaction(client, inter)
     kwargs = inter.message.edit.await_args.kwargs
-    assert kwargs["content"].splitlines() == ["🎛️ **Huis**", "💡 Bank: aan"]
+    assert kwargs["content"].splitlines() == ["🎛️ **Huis**", "💡 Bank: on"]  # openbaar: HA-taal
+    assert inter.followup.send.await_args.args[0] == "✅ 💡 Bank: aan"  # privé: Discord-taal
     assert kwargs["view"] is not None
 
 

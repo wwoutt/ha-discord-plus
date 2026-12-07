@@ -34,7 +34,7 @@ Response (with `response_variable`): `message_id` (first message) and `message_i
 |---|---|---|---|
 | `channel_id` | yes | text or list | Channel ID(s) |
 | `entities` | yes | list | 1 to 24 entities from the [supported domains](05-control.md#what-can-be-controlled) |
-| `title` | no | text | Heading of the panel (default "Bediening", max. 200 characters) |
+| `title` | no | text | Heading of the panel (default "Controls" in the Home Assistant language, max. 200 characters) |
 
 Response: `message_id` and `message_ids`.
 
@@ -69,19 +69,19 @@ not fire an event.
 
 ## Control actions
 
-| Action | Name in Discord | Domains |
+| Action | Name in Discord (English) | Domains |
 |---|---|---|
 | `status` | Status | all supported |
-| `toggle` | Schakel | light, switch, input_boolean, fan, automation, cover |
-| `turn_on` | Aan | light, switch, input_boolean, fan, automation, scene, script, media_player |
-| `turn_off` | Uit | light, switch, input_boolean, fan, automation, media_player |
-| `press` | Druk | button, input_button |
-| `media_play_pause` | Afspelen/pauze | media_player |
-| `open_cover` / `close_cover` / `stop_cover` | Open / Sluit / Stop | cover |
-| `lock` / `unlock` | Vergrendel / Ontgrendel | lock |
+| `toggle` | Toggle | light, switch, input_boolean, fan, automation, cover |
+| `turn_on` | On | light, switch, input_boolean, fan, automation, scene, script, media_player |
+| `turn_off` | Off | light, switch, input_boolean, fan, automation, media_player |
+| `press` | Press | button, input_button |
+| `media_play_pause` | Play/pause | media_player |
+| `open_cover` / `close_cover` / `stop_cover` | Open / Close / Stop | cover |
+| `lock` / `unlock` | Lock / Unlock | lock |
 
-An action waits at most 15 seconds for HA; if it takes longer you get "Home Assistant reageerde
-niet op tijd" ("Home Assistant did not respond in time"). The action may still complete.
+An action waits at most 15 seconds for HA; if it takes longer you get "Home Assistant did not respond
+in time". The action may still complete.
 
 ## Settings
 

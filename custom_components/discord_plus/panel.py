@@ -104,14 +104,16 @@ def permissions_payload(client: Any, roles: list, roles_error: str | None) -> di
     }
 
 
-@websocket_api.websocket_command({vol.Required("type"): "discord_plus/get_permissions"})
+@websocket_api.websocket_command(
+    {vol.Required("type"): "discord_plus/get_permissions", vol.Optional("language"): str}
+)
 @websocket_api.require_admin
 @websocket_api.async_response
 async def ws_get_permissions(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict
 ) -> None:
     if (entry := _loaded_entry(hass)) is None:
-        connection.send_error(msg["id"], "not_loaded", "Discord Plus is niet geladen")
+        connection.send_error(msg["id"], "not_loaded", "Discord Plus is not loaded")
         return
     client = entry.runtime_data
     roles: list[dict[str, Any]] = []
@@ -122,7 +124,13 @@ async def ws_get_permissions(
         roles_error = str(err)
     connection.send_result(
         msg["id"],
-        {**permissions_payload(client, roles, roles_error), **entities_payload(hass)},
+        {
+            **permissions_payload(client, roles, roles_error),
+            **entities_payload(hass),
+            "texts": client.i18n.panel(
+                client.i18n.lang(msg.get("language"), hass.config.language)
+            ),
+        },
     )
 
 
@@ -141,7 +149,7 @@ def ws_save_permissions(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict
 ) -> None:
     if (entry := _loaded_entry(hass)) is None:
-        connection.send_error(msg["id"], "not_loaded", "Discord Plus is niet geladen")
+        connection.send_error(msg["id"], "not_loaded", "Discord Plus is not loaded")
         return
     try:
         options = build_options(

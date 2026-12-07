@@ -22,6 +22,7 @@ from .const import (
     ATTR_URLS,
     ATTR_VERIFY_SSL,
     CONF_ENTRY,
+    DOMAIN,
 )
 from .sender import BUTTONS_SCHEMA, async_send
 
@@ -52,7 +53,7 @@ class DiscordPlusNotificationService(BaseNotificationService):
     async def async_send_message(self, message: str = "", **kwargs: Any) -> None:
         targets = kwargs.get(ATTR_TARGET)
         if not targets:
-            _LOGGER.error("Geen target opgegeven")
+            _LOGGER.error("No target given")
             return
         data = kwargs.get(ATTR_DATA) or {}
         buttons = None
@@ -60,11 +61,15 @@ class DiscordPlusNotificationService(BaseNotificationService):
             try:
                 buttons = BUTTONS_SCHEMA(data[ATTR_BUTTONS])
             except vol.Invalid as err:
-                raise HomeAssistantError(f"Ongeldige knoppen: {err}") from err
+                raise HomeAssistantError(
+                    translation_domain=DOMAIN,
+                    translation_key="invalid_buttons",
+                    translation_placeholders={"error": str(err)},
+                ) from err
 
         client = getattr(self._entry, "runtime_data", None)
         if client is None:
-            raise HomeAssistantError("Discord Plus is niet verbonden")
+            raise HomeAssistantError(translation_domain=DOMAIN, translation_key="not_connected")
 
         await async_send(
             self.hass,

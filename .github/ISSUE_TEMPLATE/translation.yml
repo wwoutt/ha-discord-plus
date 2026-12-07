@@ -1,0 +1,50 @@
+name: Translation
+description: Send a translation of Discord Plus as a file (no pull request needed)
+title: "Translation: "
+labels: ["translation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for translating! Start from
+        [`en.json`](https://github.com/wwoutt/ha-discord-plus/blob/main/custom_components/discord_plus/translations/en.json),
+        translate only the values (not the keys), keep placeholders like `{label}` as they are,
+        and save it as `<language>.json`. The rules are in
+        [CONTRIBUTING.md](https://github.com/wwoutt/ha-discord-plus/blob/main/CONTRIBUTING.md#rules-for-translators).
+  - type: input
+    id: language
+    attributes:
+      label: Language
+      description: Name of the language and its code as Home Assistant uses it.
+      placeholder: "German (de)"
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: New or update?
+      options:
+        - New language
+        - Update of an existing translation
+    validations:
+      required: true
+  - type: textarea
+    id: file
+    attributes:
+      label: Translation file
+      description: Drag the .json file into this box, or paste its full contents.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Anything the maintainer should know (texts you were unsure about, etc.).
+  - type: checkboxes
+    id: license
+    attributes:
+      label: License
+      options:
+        - label: I agree that my translation is published under the MIT license of this project.
+          required: true

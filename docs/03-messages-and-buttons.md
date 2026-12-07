@@ -109,7 +109,7 @@ data:
   message_id: "333333333333333333"
 ```
 
-Someone who is not allowed gets "⛔ Geen toegang" ("no access") and there is **no** event. So your
+Someone who is not allowed gets "⛔ No access to this button" and there is **no** event. So your
 automation does not need to check who clicked (it may, with `user_id` or `roles`).
 
 ## Examples

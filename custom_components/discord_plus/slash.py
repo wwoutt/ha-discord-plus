@@ -1,9 +1,10 @@
-"""Slash-commando ``/ha`` met autocomplete, per Discord-server geregistreerd.
+"""Slash command ``/ha`` with autocomplete, registered per Discord server.
 
-- Registratie per server met een upsert van alleen dit commando (nooit een
-  bulk-overschrijving: andere commando's van de bot blijven staan).
-- Uitzetten verwijdert alleen ``/ha``.
-- Autocomplete toont alleen entiteiten die de gebruiker mag bedienen.
+- Registered per server with an upsert of this command only (never a bulk overwrite:
+  the bot's other commands stay). Disabling removes only ``/ha``.
+- Autocomplete only shows entities the user may control.
+- English names and descriptions; every other language with a translation file is
+  added as a Discord localization, so people see /ha in their own Discord language.
 """
 
 from __future__ import annotations
@@ -17,7 +18,7 @@ from homeassistant.core import split_entity_id
 from homeassistant.exceptions import HomeAssistantError
 
 from .const import EVENT_BUTTON
-from .control import ACTION_LABEL, async_control
+from .control import action_label, async_control, error_text, state_line
 from .entity_rights import (
     ACTIONS,
     STATUS,
@@ -26,6 +27,7 @@ from .entity_rights import (
     entity_facts,
     may_control,
 )
+from .i18n import DEFAULT_LANGUAGE, I18n
 
 if TYPE_CHECKING:
     from . import DiscordPlusClient
@@ -33,68 +35,80 @@ if TYPE_CHECKING:
 _LOGGER = logging.getLogger(__name__)
 
 COMMAND_NAME = "ha"
-OPT_ENTITY = "entiteit"
-OPT_ACTION = "actie"
+OPT_ENTITY = "entity"
+OPT_ACTION = "action"
 MAX_CHOICES = 25
 
 ALL_ACTIONS = [STATUS] + list(dict.fromkeys(a for acts in ACTIONS.values() for a in acts))
 
 
-def command_payload() -> dict[str, Any]:
+def command_payload(i18n: I18n) -> dict[str, Any]:
+    def text(key: str) -> str:
+        return i18n.text(DEFAULT_LANGUAGE, key)
+
+    def localized(key: str) -> dict[str, str]:
+        return i18n.localizations(key)
+
     return {
         "name": COMMAND_NAME,
         "type": 1,
-        "description": "Bedien Home Assistant",
-        "description_localizations": {"en-US": "Control Home Assistant", "en-GB": "Control Home Assistant"},
+        "description": text("slash.description"),
+        "description_localizations": localized("slash.description"),
         "options": [
             {
                 "type": 3,
                 "name": OPT_ENTITY,
-                "description": "Welke entiteit",
-                "description_localizations": {"en-US": "Which entity", "en-GB": "Which entity"},
+                "name_localizations": localized("slash.option_entity"),
+                "description": text("slash.option_entity_description"),
+                "description_localizations": localized("slash.option_entity_description"),
                 "required": True,
                 "autocomplete": True,
             },
             {
                 "type": 3,
                 "name": OPT_ACTION,
-                "description": "Wat doen (standaard: status)",
-                "description_localizations": {
-                    "en-US": "What to do (default: status)",
-                    "en-GB": "What to do (default: status)",
-                },
+                "name_localizations": localized("slash.option_action"),
+                "description": text("slash.option_action_description"),
+                "description_localizations": localized("slash.option_action_description"),
                 "required": False,
-                "choices": [{"name": ACTION_LABEL[a], "value": a} for a in ALL_ACTIONS],
+                "choices": [
+                    {
+                        "name": text(f"actions.{a}"),
+                        "name_localizations": localized(f"actions.{a}"),
+                        "value": a,
+                    }
+                    for a in ALL_ACTIONS
+                ],
             },
         ],
     }
 
 
 async def async_sync_command(client: DiscordPlusClient, enabled: bool) -> None:
-    """Zet ``/ha`` aan of uit op alle servers waar de bot in zit."""
+    """Turn ``/ha`` on or off on every server the bot is in."""
     app_id = client.application_id
     if app_id is None:
         return
     async for guild in client.fetch_guilds(limit=None):
         try:
             if enabled:
-                await client.http.upsert_guild_command(app_id, guild.id, command_payload())
+                await client.http.upsert_guild_command(app_id, guild.id, command_payload(client.i18n))
             else:
                 for cmd in await client.http.get_guild_commands(app_id, guild.id):
                     if cmd.get("name") == COMMAND_NAME:
                         await client.http.delete_guild_command(app_id, guild.id, cmd["id"])
         except nextcord.Forbidden:
             _LOGGER.warning(
-                "Kan /ha niet instellen op server '%s': nodig de bot opnieuw uit met de "
-                "scope applications.commands",
+                "Cannot set up /ha on server '%s': invite the bot again with the "
+                "applications.commands scope",
                 guild.name,
             )
         except nextcord.HTTPException as err:
-            _LOGGER.warning("Kan /ha niet instellen op server '%s': %s", guild.name, err)
+            _LOGGER.warning("Cannot set up /ha on server '%s': %s", guild.name, err)
 
 
 def _options(interaction: nextcord.Interaction) -> tuple[dict[str, Any], str | None]:
-    """Optiewaarden en de naam van de optie waarop autocomplete draait."""
+    """Option values and the name of the option autocomplete runs for."""
     values: dict[str, Any] = {}
     focused = None
     for opt in (interaction.data or {}).get("options", []) or []:
@@ -137,36 +151,40 @@ async def handle_command(client: DiscordPlusClient, interaction: nextcord.Intera
     action = str(values.get(OPT_ACTION) or STATUS)
     user_id, role_ids = _user(interaction)
     hass = client.hass
+    i18n = client.i18n
+    lang = client.lang_for(interaction)
     await interaction.response.defer(ephemeral=True)
 
     async def reply(text: str) -> None:
         await interaction.followup.send(text, ephemeral=True)
 
     if not client.slash_enabled:
-        await reply("⛔ /ha staat uit in Home Assistant.")
+        await reply(i18n.text(lang, "slash_disabled"))
         return
     if (
         "." not in entity_id
         or hass.states.get(entity_id) is None
         or not may_control(user_id, role_ids, entity_facts(hass, entity_id), client.allowed, client.entity_rules)
     ):
-        _LOGGER.warning("/ha %s geweigerd voor ID %s", entity_id, user_id)
-        await reply(f"⛔ Geen toegang tot `{entity_id}` (of het bestaat niet).")
+        _LOGGER.warning("/ha %s denied for ID %s", entity_id, user_id)
+        await reply(i18n.text(lang, "no_access_entity", entity_id=entity_id))
         return
     if not action_allowed(split_entity_id(entity_id)[0], action):
-        await reply(f"⚠️ '{ACTION_LABEL.get(action, action)}' kan niet op `{entity_id}`.")
+        await reply(
+            i18n.text(lang, "action_not_possible", action=action_label(i18n, lang, action), entity_id=entity_id)
+        )
         return
     try:
-        line = await async_control(hass, entity_id, action, str(interaction.user))
+        await async_control(hass, i18n, entity_id, action, str(interaction.user))
     except HomeAssistantError as err:
-        await reply(f"⚠️ Mislukt: {err}")
+        await reply(i18n.text(lang, "failed", error=error_text(i18n, lang, err)))
         return
     if action != STATUS:
         hass.bus.async_fire(
             EVENT_BUTTON,
             {
                 "custom_id": f"dp:{action}:{entity_id}",
-                "label": f"/ha {ACTION_LABEL.get(action, action)}",
+                "label": f"/ha {action_label(i18n, DEFAULT_LANGUAGE, action)}",
                 "entity_id": entity_id,
                 "action": action,
                 "user_id": str(user_id),
@@ -176,4 +194,5 @@ async def handle_command(client: DiscordPlusClient, interaction: nextcord.Intera
                 "message_id": None,
             },
         )
+    line = state_line(hass, entity_id, i18n, lang)
     await reply(line if action == STATUS else f"✅ {line}")

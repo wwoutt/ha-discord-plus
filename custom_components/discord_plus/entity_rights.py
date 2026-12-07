@@ -118,12 +118,12 @@ def normalize_entity_rules(raw: Any) -> EntityRules:
 def control_id(action: str, entity_id: str) -> str:
     """custom_id voor een bedieningsknop: ``dp:<actie>:<entity_id>``."""
     if not valid_entity_id(entity_id):
-        raise ValueError(f"Ongeldige entity_id: {entity_id}")
+        raise ValueError(f"Invalid entity_id: {entity_id}")
     if not action_allowed(split_entity_id(entity_id)[0], action):
-        raise ValueError(f"Actie {action} niet toegestaan voor {entity_id}")
+        raise ValueError(f"Action {action} is not allowed for {entity_id}")
     cid = f"{PREFIX}{action}:{entity_id}"
     if len(cid) > 100:
-        raise ValueError(f"entity_id te lang voor een Discord-knop: {entity_id}")
+        raise ValueError(f"entity_id too long for a Discord button: {entity_id}")
     return cid
 
 

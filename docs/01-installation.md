@@ -106,7 +106,7 @@ The bot now comes online in Discord, and **Discord Plus** appears in the HA side
 
 2. In a second tab open Developer tools → **Events**, enter `discord_plus_klik` under "Listen to
    events" and click **Start listening**.
-3. Click **Press me** in Discord. You see "✅ Ontvangen: Press me" ("received", only visible to
+3. Click **Press me** in Discord. You see "✅ Received: **Press me**" (only visible to
    you), and in HA the event appears with, among others, `custom_id: test_button` and your `user_id`.
 
 Does that work? Then everything is ready. Continue with:

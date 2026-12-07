@@ -60,6 +60,7 @@ from .const import (
     SERVICE_SEND,
 )
 from .control import MAX_PANEL_ENTITIES, PANEL_MARK, build_panel, handle_control_click
+from .i18n import I18n, async_get_i18n
 from .entity_rights import (
     ACTIONS,
     EntityRules,
@@ -95,7 +96,7 @@ PANEL_SCHEMA = vol.Schema(
             cv.entities_domain(list(ACTIONS)),
             vol.Length(min=1, max=MAX_PANEL_ENTITIES),
         ),
-        vol.Optional(ATTR_TITLE, default="Bediening"): vol.All(
+        vol.Optional(ATTR_TITLE): vol.All(
             cv.string, vol.Length(max=200)
         ),
     }
@@ -118,6 +119,7 @@ class DiscordPlusClient(nextcord.Client):
     """Discord gateway-client: verstuurt berichten en ontvangt knop-klikken."""
 
     rules: Rules = {}  # rol-ID -> {"name", "allow": [custom_id of patroon]}
+    i18n: I18n = I18n({})  # vervangen in async_setup_entry
     known: KnownButtons | None = None
     entity_rules: EntityRules = {}  # rol-ID -> entiteiten/ruimtes/domeinen/labels
     slash_enabled: bool = False
@@ -136,8 +138,17 @@ class DiscordPlusClient(nextcord.Client):
         self.hass = hass
         self.allowed = allowed
 
+    @property
+    def public_lang(self) -> str:
+        """Language for public texts: the Home Assistant language (English if not translated)."""
+        return self.i18n.lang(self.hass.config.language)
+
+    def lang_for(self, interaction: nextcord.Interaction | None) -> str:
+        """Language for a private reply: Discord language of the user, else Home Assistant's."""
+        return self.i18n.lang(getattr(interaction, "locale", None), self.hass.config.language)
+
     async def on_ready(self) -> None:
-        _LOGGER.info("Discord Plus verbonden als %s", self.user)
+        _LOGGER.info("Discord Plus connected as %s", self.user)
         # Alleen aanzetten: uit gebeurt in _options_updated (dan bestaat het nog).
         if self.slash_enabled:
             await self.async_sync_slash()
@@ -146,7 +157,7 @@ class DiscordPlusClient(nextcord.Client):
         try:
             await async_sync_command(self, self.slash_enabled)
         except (nextcord.HTTPException, OSError) as err:
-            _LOGGER.warning("/ha bijwerken mislukt: %s", err)
+            _LOGGER.warning("Updating /ha failed: %s", err)
 
     async def on_interaction(self, interaction: nextcord.Interaction) -> None:
         try:
@@ -157,7 +168,7 @@ class DiscordPlusClient(nextcord.Client):
             elif interaction.type == nextcord.InteractionType.component:
                 await self._on_click(interaction)
         except nextcord.HTTPException as err:
-            _LOGGER.debug("Discord-interactie niet beantwoord: %s", err)
+            _LOGGER.debug("Discord interaction not answered: %s", err)
 
     async def _on_click(self, interaction: nextcord.Interaction) -> None:
         data = interaction.data or {}
@@ -173,12 +184,12 @@ class DiscordPlusClient(nextcord.Client):
 
         if not is_allowed(user_id, role_ids, custom_id, self.allowed, self.rules):
             _LOGGER.warning(
-                "Discord-knop '%s' geweigerd voor %s (ID %s, rollen %s)",
+                "Discord button '%s' denied for %s (ID %s, roles %s)",
                 custom_id, user, user_id, role_ids,
             )
             try:
                 await interaction.response.send_message(
-                    f"⛔ Geen toegang tot deze knop. Jouw Discord-ID is `{user_id}`.",
+                    self.i18n.text(self.lang_for(interaction), "no_access_button", user_id=user_id),
                     ephemeral=True,
                 )
             except nextcord.HTTPException:
@@ -208,10 +219,11 @@ class DiscordPlusClient(nextcord.Client):
         )
         try:
             await interaction.response.send_message(
-                f"✅ Ontvangen: **{label}**", ephemeral=True
+                self.i18n.text(self.lang_for(interaction), "received", label=label),
+                ephemeral=True,
             )
         except nextcord.HTTPException as err:
-            _LOGGER.debug("Kon klik niet bevestigen: %s", err)
+            _LOGGER.debug("Could not confirm the click: %s", err)
 
     async def async_guild_roles(self) -> list[dict[str, Any]]:
         """Rollen van alle servers waar de bot in zit (REST, 60 s gecachet), voor het paneel."""
@@ -245,12 +257,13 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     token = entry.data.get(CONF_API_TOKEN)
     if not token:
-        raise ConfigEntryAuthFailed("Geen bot-token opgeslagen")
+        raise ConfigEntryAuthFailed("No bot token stored")
     allowed = parse_user_ids(
         entry.options.get(CONF_ALLOWED_USERS, entry.data.get(CONF_ALLOWED_USERS))
     )
 
     client = DiscordPlusClient(hass, allowed)
+    client.i18n = await async_get_i18n(hass)
     _apply_options(client, entry)
     client.known = KnownButtons(hass)
     await client.known.async_load()
@@ -258,10 +271,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         await client.login(token)
     except nextcord.LoginFailure as err:
         await client.close()
-        raise ConfigEntryAuthFailed(f"Ongeldig bot-token: {err}") from err
+        raise ConfigEntryAuthFailed(f"Invalid bot token: {err}") from err
     except (nextcord.HTTPException, OSError) as err:
         await client.close()
-        raise ConfigEntryNotReady(f"Discord niet bereikbaar: {err}") from err
+        raise ConfigEntryNotReady(f"Cannot reach Discord: {err}") from err
 
     task = entry.async_create_background_task(
         hass, client.connect(reconnect=True), "discord_plus_gateway"
@@ -279,13 +292,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # anders botsen de twee notify-services met dezelfde naam.
     notify_name = entry.data.get(CONF_NOTIFY_NAME) or "Discord"
     if core_discord_entries(hass):
+        lang = client.public_lang
         persistent_notification.async_create(
             hass,
-            "Discord Plus draait, maar de notify-service "
-            f"**notify.{slugify(notify_name)}** wordt pas overgenomen als de "
-            "officiële Discord-integratie verwijderd is. Verwijder die en herlaad "
-            "daarna Discord Plus.",
-            title="Discord Plus: oude Discord-integratie nog actief",
+            client.i18n.text(lang, "core_active_message", service=slugify(notify_name)),
+            title=client.i18n.text(lang, "core_active_title"),
             notification_id="discord_plus_migratie",
         )
     else:
@@ -340,7 +351,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 def _client(hass: HomeAssistant) -> DiscordPlusClient:
     entries = hass.config_entries.async_loaded_entries(DOMAIN)
     if not entries:
-        raise HomeAssistantError("Discord Plus is niet geladen")
+        raise HomeAssistantError(translation_domain=DOMAIN, translation_key="not_loaded")
     return entries[0].runtime_data
 
 
@@ -372,8 +383,10 @@ def _register_services(hass: HomeAssistant) -> None:
     async def _send_panel(call: ServiceCall) -> ServiceResponse:
         client = _client(hass)
         targets = call.data[ATTR_CHANNEL_ID]
+        lang = client.public_lang
+        title = call.data.get(ATTR_TITLE) or client.i18n.text(lang, "panel_title")
         content, buttons = build_panel(
-            hass, f"{PANEL_MARK} **{call.data[ATTR_TITLE]}**", call.data[ATTR_ENTITIES]
+            hass, f"{PANEL_MARK} **{title}**", call.data[ATTR_ENTITIES], client.i18n, lang
         )
         ids = await async_send(
             hass,

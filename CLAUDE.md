@@ -72,6 +72,15 @@ Persoonlijke setup (HA-adres, notify-naam, kanalen, automatiseringen) staat in
     Bij unload blijft `/ha` op Discord staan (antwoordt dan niet). Nieuwe server: integratie herladen
     (zonder guilds-intent geen join-event).
   - Service `discord_plus.send_control_panel` (channel_id, entities ≤ 24, title).
+- Vertalingen (v1.6): `i18n.py`. Eén bestand per taal: `translations/<taal>.json` met de HA-secties
+  plus eigen secties `bot_messages` (Discord-teksten, logboek, melding) en `sidebar_panel` (paneel).
+  HA laadt onbekende secties mee en valideert placeholders tegen Engels; geen probleem. Engels is
+  standaard en terugval. Taal: privé-antwoorden `interaction.locale` → HA-taal → en; openbaar
+  (paneelbericht, logboek, melding) HA-taal. `/ha`: Engelse namen (`entity`, `action`) + Discord
+  `*_localizations` uit alle vertaalbestanden. Paneel krijgt teksten via `get_permissions` (`language`
+  → `texts`). Service-fouten via HA `exceptions` (translation_key). Logs in het Engels.
+  `scripts/check_translations.py` (alleen stdlib) controleert sleutels/placeholders/limieten; draait in
+  pytest en in `.github/workflows/translations.yml`. Bijdragen: `CONTRIBUTING.md` + issue-formulier.
 - `known.py` — (slaat `dp:`-knoppen over) `Store` `discord_plus.known_buttons`: elke verstuurde knop (custom_id → label), voor het paneel.
 - `panel.py` + `frontend/discord-plus-panel.js` — zijbalkpaneel `/discord-plus` (alleen admins):
   tabbladen Knoppen (rollen × bekende knoppen + patronen), Entiteiten (per rol domeinen/ruimtes/labels/
@@ -83,7 +92,8 @@ Persoonlijke setup (HA-adres, notify-naam, kanalen, automatiseringen) staat in
   Teksten paneel: NL/EN in `TEXT` in de JS zelf (houd ze gelijk, net als de translations).
 
 ## Status
-- v1.5.0 (branch `feature/entity-control`): entiteiten bedienen (knoppen, bedieningspaneel, `/ha`);
+- v1.6.0: vertaalbaar (en standaard, nl erbij), docs in het Engels.
+- v1.5.0: entiteiten bedienen (knoppen, bedieningspaneel, `/ha`);
   unit-tests + paneel met nepdata getest, nog niet live.
 - Unit-tests groen (`pytest`, zie onder). Live getest 2026-12-07 op HA 2026.11.2 (v1.3.0): setup met
   token overgenomen uit core, `send_message` met knop, klik → ephemeral "✅ Ontvangen" + event. Reauth nog niet live getest.
@@ -120,5 +130,6 @@ en `version` in `manifest.json` ophogen.
 ## Regels
 - Nooit het bot-token loggen, committen of in diagnostics tonen.
 - Gedrag van `notify.<naam>` compatibel houden met core `discord`.
+- Gebruikersteksten alleen in `translations/*.json` (en.json = strings.json); daarna `python3 scripts/check_translations.py`.
 - Allowlist-check blijft verplicht vóór elk event; geen publieke webhooks.
 - UI-teksten: `translations/nl.json` + `en.json` + `strings.json` (= en) synchroon houden.

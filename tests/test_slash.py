@@ -7,7 +7,10 @@ import nextcord
 
 from custom_components.discord_plus import DiscordPlusClient
 from custom_components.discord_plus.entity_rights import EntityFacts
+from custom_components.discord_plus.i18n import I18n, load_translations
 from custom_components.discord_plus.slash import async_sync_command, command_payload
+
+I18N = I18n(load_translations())
 
 STATES = {
     "light.bank": SimpleNamespace(entity_id="light.bank", state="on", name="Bank"),
@@ -30,12 +33,15 @@ def _client(enabled=True):
     client.hass.services.async_call = AsyncMock()
     client.allowed, client.rules, client.entity_rules = {111}, {}, ROLE
     client.slash_enabled = enabled
+    client.hass.config.language = "en"
+    client.i18n = I18N
     return client
 
 
-def _inter(kind, user_id, roles, options):
+def _inter(kind, user_id, roles, options, locale=None):
     return SimpleNamespace(
         type=kind,
+        locale=locale,
         data={"name": "ha", "options": options},
         user=SimpleNamespace(id=user_id, _roles=roles, __str__=lambda s: "piet"),
         channel_id=42,
@@ -46,10 +52,13 @@ def _inter(kind, user_id, roles, options):
 
 
 def test_payload_has_autocomplete_and_choices():
-    payload = command_payload()
-    assert payload["name"] == "ha"
+    payload = command_payload(I18N)
+    assert payload["name"] == "ha" and payload["description"] == "Control Home Assistant"
     entity, action = payload["options"]
+    assert entity["name"] == "entity" and entity["name_localizations"]["nl"] == "entiteit"
     assert entity["autocomplete"] is True and entity["required"] is True
+    toggle = next(c for c in action["choices"] if c["value"] == "toggle")
+    assert toggle["name"] == "Toggle" and toggle["name_localizations"]["nl"] == "Schakel"
     values = [c["value"] for c in action["choices"]]
     assert values[0] == "status" and "toggle" in values and len(values) <= 25
 
@@ -57,7 +66,7 @@ def test_payload_has_autocomplete_and_choices():
 async def test_autocomplete_only_shows_allowed_entities():
     client = _client()
     inter = _inter(nextcord.InteractionType.application_command_autocomplete, 222, [555],
-                   [{"name": "entiteit", "value": "", "focused": True}])
+                   [{"name": "entity", "value": "", "focused": True}])
     with PATCH_FACTS_ER:
         await DiscordPlusClient.on_interaction(client, inter)
     assert inter.response.send_autocomplete.await_args.args[0] == {"Bank (light.bank)": "light.bank"}
@@ -66,7 +75,7 @@ async def test_autocomplete_only_shows_allowed_entities():
 async def test_autocomplete_filters_on_query_for_admin():
     client = _client()
     inter = _inter(nextcord.InteractionType.application_command_autocomplete, 111, [],
-                   [{"name": "entiteit", "value": "keu", "focused": True}])
+                   [{"name": "entity", "value": "keu", "focused": True}])
     with PATCH_FACTS_ER:
         await DiscordPlusClient.on_interaction(client, inter)
     assert inter.response.send_autocomplete.await_args.args[0] == {"Keuken (light.keuken)": "light.keuken"}
@@ -75,7 +84,7 @@ async def test_autocomplete_filters_on_query_for_admin():
 async def test_command_controls_allowed_entity():
     client = _client()
     inter = _inter(nextcord.InteractionType.application_command, 222, [555],
-                   [{"name": "entiteit", "value": "light.bank"}, {"name": "actie", "value": "turn_off"}])
+                   [{"name": "entity", "value": "light.bank"}, {"name": "action", "value": "turn_off"}])
     with PATCH_FACTS:
         await DiscordPlusClient.on_interaction(client, inter)
     assert client.hass.services.async_call.await_args.args[:2] == ("light", "turn_off")
@@ -85,7 +94,7 @@ async def test_command_controls_allowed_entity():
 async def test_command_denied_for_other_entity():
     client = _client()
     inter = _inter(nextcord.InteractionType.application_command, 222, [555],
-                   [{"name": "entiteit", "value": "light.keuken"}, {"name": "actie", "value": "toggle"}])
+                   [{"name": "entity", "value": "light.keuken"}, {"name": "action", "value": "toggle"}])
     with PATCH_FACTS:
         await DiscordPlusClient.on_interaction(client, inter)
     client.hass.services.async_call.assert_not_called()
@@ -95,19 +104,28 @@ async def test_command_denied_for_other_entity():
 async def test_command_refused_when_disabled():
     client = _client(enabled=False)
     inter = _inter(nextcord.InteractionType.application_command, 111, [],
-                   [{"name": "entiteit", "value": "light.bank"}])
+                   [{"name": "entity", "value": "light.bank"}])
     await DiscordPlusClient.on_interaction(client, inter)
     client.hass.services.async_call.assert_not_called()
-    assert "staat uit" in inter.followup.send.await_args.args[0]
+    assert "disabled" in inter.followup.send.await_args.args[0]
 
 
 async def test_status_is_default_and_does_not_call_service():
     client = _client()
     inter = _inter(nextcord.InteractionType.application_command, 111, [],
-                   [{"name": "entiteit", "value": "light.bank"}])
+                   [{"name": "entity", "value": "light.bank"}])
     with PATCH_FACTS:
         await DiscordPlusClient.on_interaction(client, inter)
     client.hass.services.async_call.assert_not_called()
+    assert inter.followup.send.await_args.args[0] == "💡 Bank: on"
+
+
+async def test_reply_follows_discord_language():
+    client = _client()
+    inter = _inter(nextcord.InteractionType.application_command, 111, [],
+                   [{"name": "entity", "value": "light.bank"}], locale="nl")
+    with PATCH_FACTS:
+        await DiscordPlusClient.on_interaction(client, inter)
     assert inter.followup.send.await_args.args[0] == "💡 Bank: aan"
 
 

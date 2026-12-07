@@ -56,10 +56,9 @@ See [5. Control, Setting permissions](05-control.md#setting-permissions).
 
 ## What happens when someone is not allowed?
 
-- On a button: only that person sees "⛔ Geen toegang tot deze knop. Jouw Discord-ID is …"
-  ("No access to this button. Your Discord ID is …"). No event reaches HA. The HA log
+- On a button: only that person sees "⛔ No access to this button. Your Discord ID is …". No event reaches HA. The HA log
   (Settings → System → Logs) shows a warning with name, ID and roles.
-- On `/ha`: "⛔ Geen toegang" ("no access"), and the entity is not in the suggestions.
+- On `/ha`: "⛔ No access to …", and the entity is not in the suggestions.
 
 Handy: let someone press a button, then they can send you their ID.
 

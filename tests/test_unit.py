@@ -9,6 +9,9 @@ import voluptuous as vol
 
 from custom_components.discord_plus import DiscordPlusClient, parse_user_ids
 from custom_components.discord_plus.const import EVENT_BUTTON
+from custom_components.discord_plus.i18n import I18n, load_translations
+
+I18N = I18n(load_translations())
 from custom_components.discord_plus.sender import BUTTONS_SCHEMA, build_embed, build_view
 
 
@@ -63,6 +66,8 @@ async def test_interaction_allowed_fires_event():
     hass = MagicMock()
     client = DiscordPlusClient.__new__(DiscordPlusClient)  # geen netwerk
     client.hass, client.allowed = hass, {111}
+    client.i18n = I18N
+    hass.config.language = "en"
     inter = _interaction(111)
     await DiscordPlusClient.on_interaction(client, inter)
     hass.bus.async_fire.assert_called_once()
@@ -77,6 +82,8 @@ async def test_interaction_denied_no_event():
     hass = MagicMock()
     client = DiscordPlusClient.__new__(DiscordPlusClient)
     client.hass, client.allowed = hass, {111}
+    client.i18n = I18N
+    hass.config.language = "en"
     inter = _interaction(999)
     await DiscordPlusClient.on_interaction(client, inter)
     hass.bus.async_fire.assert_not_called()

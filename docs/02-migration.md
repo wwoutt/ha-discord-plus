@@ -45,8 +45,7 @@ Do this **before** you remove the old integration: only then can Discord Plus ta
      stores it itself.
 3. Submit.
 
-You now get a notification **"Discord Plus: oude Discord-integratie nog actief"** ("old Discord
-integration still active"). That is expected: as long as the old integration exists, Discord
+You now get a notification **"Discord Plus: old Discord integration still active"**. That is expected: as long as the old integration exists, Discord
 Plus leaves the notify action to it, so there are never two actions with the same name.
 
 ## Step 4. Remove the old integration

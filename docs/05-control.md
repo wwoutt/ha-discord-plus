@@ -71,9 +71,8 @@ data:
 
 - You can mix control buttons and normal buttons in one message.
 - After a click Discord Plus runs the action and the person who clicked sees the new state, for
-  example "✅ 💡 Living room: uit" ("off").
-- If that person may not control the entity: "⛔ Geen toegang tot deze bediening" ("no access to
-  this control").
+  example "✅ 💡 Living room: off".
+- If that person may not control the entity: "⛔ No access to this control".
 - The action must fit the domain; otherwise HA already refuses the action when sending.
 
 ## b. Control panel
@@ -93,18 +92,17 @@ data:
     - cover.front_shutter
 ```
 
-In Discord it looks like this (state words are currently Dutch: *aan* = on, *uit* = off,
-*open* = open, *dicht* = closed, *op slot* = locked):
+In Discord it looks like this (in the Home Assistant language):
 
 ```text
 🎛️ Living room
-💡 Living room: aan
-💡 Reading lamp: uit
-🔌 TV: aan
+💡 Living room: on
+💡 Reading lamp: off
+🔌 TV: on
 🎬 Movie night
 🪟 Front shutter: open
 [💡 Living room] [💡 Reading lamp] [🔌 TV] [🎬 Movie night] [🪟 Front shutter]
-[🔄 Vernieuw]
+[🔄 Refresh]
 ```
 
 - A button does the logical action: toggle for lights, switches and covers; start for scenes and
@@ -112,7 +110,7 @@ In Discord it looks like this (state words are currently Dutch: *aan* = on, *uit
   on the current state.
 - Green = on, open or playing; grey = off; red = lock not locked; blue = scene, button.
 - After every click the message updates itself. Changed something outside Discord? Click
-  **🔄 Vernieuw** ("refresh").
+  **🔄 Refresh**.
 - Everyone in the channel sees the states. Only people with permission can control. So pick a
   channel with only the right people in it.
 - The panel keeps working after a restart. Want a different panel? Send a new one and delete the
@@ -132,20 +130,19 @@ Only `/ha` is created; your bot's other commands stay. Disabling removes only `/
 
 ### Using
 
-Type `/ha` in a channel on your server. The options have Dutch names:
+Type `/ha` in a channel on your server:
 
-- **entiteit** (entity): start typing; the suggestions only show what you may control (max. 25
+- **entity**: start typing; the suggestions only show what you may control (max. 25
   results, search by name or `entity_id`);
-- **actie** (action, optional): for example *Schakel* (toggle), *Aan* (on), *Uit* (off),
-  *Druk* (press), *Vergrendel* (lock). Leave it empty to get the **status**.
+- **action** (optional): for example *Toggle*, *On*, *Off*, *Press*, *Lock*. Leave it empty to get the **status**.
 
-Only you see the answer, for example "✅ 💡 Reading lamp: aan".
+Only you see the answer, for example "✅ 💡 Reading lamp: on".
 
 ### Good to know
 - `/ha` only works on servers, not in direct messages.
 - `/ha` does not show up? The bot must be invited with the `applications.commands` scope
   (see [Install, step 2](01-installation.md#step-2-add-the-bot-to-your-server)). The HA log then
-  shows "Kan /ha niet instellen op server …" ("cannot set up /ha on server …").
+  shows "Cannot set up /ha on server …".
 - Added the bot to a **new server**? Reload Discord Plus (Devices & services → Discord Plus →
   ⋮ → Reload), then `/ha` appears there too.
 - In Discord itself you can limit who sees `/ha`: Server Settings → Integrations → your bot →
@@ -154,7 +151,7 @@ Only you see the answer, for example "✅ 💡 Reading lamp: aan".
 ## Logbook and automations
 
 - Every action is shown in the HA **logbook** for that entity, for example
-  "jan (Discord) koos 'Schakel'" ("jan (Discord) chose 'Toggle'").
+  "jan (Discord) chose 'Toggle'".
 - Every successful control action also fires the event `discord_plus_klik`, with extra
   `entity_id` and `action`. So automations can react to it, for example a notification when
   someone opens the front door from Discord:

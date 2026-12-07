@@ -11,8 +11,9 @@ integration and adds three things:
 
 > Unofficial project, not affiliated with Discord or Home Assistant.
 
-> **Language note:** the messages the bot shows in Discord (and some log messages) are currently
-> in Dutch. This documentation quotes them as they are and gives the English meaning.
+> **Languages:** English is the default and Dutch is included. Discord replies and `/ha` follow
+> each person's Discord language, public texts follow the Home Assistant language. See
+> [8. Languages and translating](08-languages.md).
 
 ## Contents
 
@@ -25,6 +26,7 @@ integration and adds three things:
 | [5. Control Home Assistant from Discord](05-control.md) | Control buttons, control panel and `/ha` |
 | [6. Reference](06-reference.md) | All fields, limits, event data and options |
 | [7. Troubleshooting, replacing the token, removing](07-troubleshooting.md) | When something does not work |
+| [8. Languages and translating](08-languages.md) | Which language is shown where, and adding your own |
 
 ## How it works
 
@@ -47,7 +49,7 @@ flowchart LR
 - **Sending** works through `notify.<name>` (works like the official integration) or through the
   action `discord_plus.send_message`. The second one returns the ID of the message.
 - **Clicks**: every click is checked first. If the person is not allowed, only that person sees
-  "⛔ Geen toegang" ("no access") and nothing happens in HA. If allowed, HA fires the event
+  "⛔ No access" and nothing happens in HA. If allowed, HA fires the event
   `discord_plus_klik` and the person who clicked gets a confirmation only they can see.
 - **Control**: on a control button, a click on the control panel or `/ha`, Discord Plus itself
   runs a fixed action (for example toggling a light), if the person's role may control that

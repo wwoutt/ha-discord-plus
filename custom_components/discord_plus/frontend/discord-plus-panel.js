@@ -1,96 +1,14 @@
-// Discord Plus: zijbalkpaneel voor beheerders en rechten per Discord-rol
-// (tabbladen Knoppen, Entiteiten en Instellingen).
-// Geen build-stap en geen externe libraries. Data van Discord (rolnamen) komt
-// alleen via textContent in de pagina, nooit via innerHTML.
+// Discord Plus: sidebar panel for admins and permissions per Discord role
+// (tabs Buttons, Entities and Settings).
+// No build step and no external libraries. Data from Discord (role names) only
+// enters the page through textContent, never through innerHTML.
 
-const TEXT = {
-  nl: {
-    title: "Discord Plus",
-    intro: "Bepaal wie op Discord-knoppen mag drukken. Beheerders mogen alles; per Discord-rol vink je aan welke knoppen die rol mag gebruiken.",
-    admins: "Beheerders",
-    adminsHelp: "Discord-gebruikers-ID's, komma-gescheiden. Mogen alle knoppen en alle bedienbare entiteiten gebruiken. Minstens één verplicht.",
-    roles: "Rollen en knoppen",
-    role: "Rol",
-    patterns: "Extra patronen",
-    patternsHelp: "bv. pb_* of licht_aan, komma-gescheiden",
-    noButtons: "Nog geen knoppen bekend. Knoppen verschijnen hier zodra Discord Plus een bericht met knoppen verstuurt; tot dan kun je patronen gebruiken.",
-    noRules: "Nog geen rollen toegevoegd: alleen beheerders kunnen knoppen gebruiken.",
-    addRole: "Rol toevoegen",
-    chooseRole: "Kies een rol…",
-    remove: "Verwijderen",
-    viaPattern: "Toegestaan via patroon",
-    notFound: "niet (meer) gevonden in Discord",
-    rolesError: "Kon de rollen niet ophalen uit Discord",
-    save: "Opslaan",
-    saved: "Opgeslagen. Wijzigingen werken meteen.",
-    unsaved: "Niet-opgeslagen wijzigingen",
-    loading: "Laden…",
-    error: "Fout",
-    tabButtons: "Knoppen",
-    tabEntities: "Entiteiten",
-    tabSettings: "Instellingen",
-    entitiesIntro: "Bepaal per Discord-rol welke Home Assistant-entiteiten die rol mag bedienen: via bedieningsknoppen (entity_id + action), het bedieningspaneel-bericht (discord_plus.send_control_panel) of /ha. Beheerders mogen alle bedienbare entiteiten.",
-    entityRoles: "Rollen en entiteiten",
-    noEntityRules: "Nog geen rollen toegevoegd: alleen beheerders kunnen entiteiten bedienen.",
-    domains: "Domeinen",
-    areas: "Ruimtes",
-    labels: "Labels",
-    entities: "Losse entiteiten",
-    filter: "Zoeken op naam of entity_id…",
-    sensitive: "Ook gevoelige domeinen (gordijnen/rolluiken, sloten) via domein, ruimte of label",
-    sensitiveHelp: "Los aangevinkte entiteiten mogen altijd, ook als ze gevoelig zijn.",
-    count: (n) => `${n} entiteit${n === 1 ? "" : "en"} bedienbaar`,
-    via: { area: "via ruimte", domain: "via domein", label: "via label" },
-    noArea: "geen ruimte",
-    more: (n) => `…en nog ${n}. Verfijn de zoekopdracht.`,
-    slash: "Slash-commando /ha",
-    slashLabel: "/ha aanzetten op mijn Discord-servers",
-    slashHelp: "Registreert alleen /ha (andere commando's blijven staan). In de keuzelijst ziet iemand alleen wat die mag bedienen. Uitzetten verwijdert /ha weer. Werkt /ha niet, nodig de bot dan opnieuw uit met de scope applications.commands.",
-  },
-  en: {
-    title: "Discord Plus",
-    intro: "Choose who may press Discord buttons. Admins may use every button; per Discord role you tick which buttons that role may use.",
-    admins: "Admins",
-    adminsHelp: "Discord user IDs, comma separated. May use every button and control every supported entity. At least one is required.",
-    roles: "Roles and buttons",
-    role: "Role",
-    patterns: "Extra patterns",
-    patternsHelp: "e.g. pb_* or light_on, comma separated",
-    noButtons: "No buttons known yet. Buttons show up here once Discord Plus sends a message with buttons; until then you can use patterns.",
-    noRules: "No roles added yet: only admins can use buttons.",
-    addRole: "Add role",
-    chooseRole: "Choose a role…",
-    remove: "Remove",
-    viaPattern: "Allowed through pattern",
-    notFound: "not found in Discord (anymore)",
-    rolesError: "Could not load the roles from Discord",
-    save: "Save",
-    saved: "Saved. Changes apply right away.",
-    unsaved: "Unsaved changes",
-    loading: "Loading…",
-    error: "Error",
-    tabButtons: "Buttons",
-    tabEntities: "Entities",
-    tabSettings: "Settings",
-    entitiesIntro: "Choose per Discord role which Home Assistant entities that role may control: through control buttons (entity_id + action), the control panel message (discord_plus.send_control_panel) or /ha. Admins may control every supported entity.",
-    entityRoles: "Roles and entities",
-    noEntityRules: "No roles added yet: only admins can control entities.",
-    domains: "Domains",
-    areas: "Areas",
-    labels: "Labels",
-    entities: "Single entities",
-    filter: "Search by name or entity_id…",
-    sensitive: "Also sensitive domains (covers, locks) through domain, area or label",
-    sensitiveHelp: "Entities ticked one by one are always allowed, even sensitive ones.",
-    count: (n) => `${n} entit${n === 1 ? "y" : "ies"} controllable`,
-    via: { area: "via area", domain: "via domain", label: "via label" },
-    noArea: "no area",
-    more: (n) => `…and ${n} more. Refine the search.`,
-    slash: "Slash command /ha",
-    slashLabel: "Enable /ha on my Discord servers",
-    slashHelp: "Registers only /ha (other commands stay). People only see what they may control in the suggestions. Disabling removes /ha again. If /ha does not work, re-invite the bot with the applications.commands scope.",
-  },
-};
+// Texts come from translations/<language>.json (section "sidebar_panel") via the
+// websocket; these few are only used until that answer arrives.
+const FALLBACK = { title: "Discord Plus", loading: "Loading…", error: "Error" };
+
+// "{n} entities" + {n: 3} -> "3 entities"
+const fmt = (text, values) => String(text ?? "").replace(/\{(\w+)\}/g, (m, k) => (k in values ? values[k] : m));
 
 const MAX_LIST = 200;
 
@@ -190,7 +108,7 @@ class DiscordPlusPanel extends HTMLElement {
     if (this._menu) this._menu.hass = hass;
     if (!this._loaded) {
       this._loaded = true;
-      this._t = TEXT[(hass.language || "en").startsWith("nl") ? "nl" : "en"];
+      this._t = { ...FALLBACK };
       this._load();
     }
   }
@@ -203,7 +121,8 @@ class DiscordPlusPanel extends HTMLElement {
   async _load() {
     this._render();
     try {
-      const data = await this._hass.callWS({ type: "discord_plus/get_permissions" });
+      const data = await this._hass.callWS({ type: "discord_plus/get_permissions", language: this._hass.language });
+      this._t = { ...FALLBACK, ...(data.texts || {}) };
       this._data = {
         admins: data.admins.join(", "),
         rules: JSON.parse(JSON.stringify(data.rules || {})),
@@ -251,7 +170,7 @@ class DiscordPlusPanel extends HTMLElement {
       this._statusErr = false;
       this._render();
     } catch (err) {
-      this._status = `${this._t.error}: ${err.message || err.code || err}`;
+      this._status = `${this._t.error}: ${err.code === "invalid" && this._t.needAdmin ? this._t.needAdmin : err.message || err.code || err}`;
       this._statusErr = true;
       this._renderStatus();
     } finally {
@@ -430,7 +349,7 @@ class DiscordPlusPanel extends HTMLElement {
     const list = el("div", { class: "list" });
     const update = () => {
       const n = d.entities.filter((e) => entityReason(rule, e, d.sensitive)).length;
-      badge.textContent = t.count(n);
+      badge.textContent = this._count(n);
       this._renderEntityList(list, roleId);
     };
     const toggle = (key, value) => (e) => {
@@ -478,6 +397,10 @@ class DiscordPlusPanel extends HTMLElement {
     return card;
   }
 
+  _count(n) {
+    return fmt(n === 1 ? this._t.countOne : this._t.countOther, { n });
+  }
+
   _renderEntityList(list, roleId) {
     const t = this._t;
     const d = this._data;
@@ -498,14 +421,14 @@ class DiscordPlusPanel extends HTMLElement {
             this._markDirty();
             this._renderEntityList(list, roleId);
             list.closest(".card").querySelector(".badge").textContent =
-              t.count(d.entities.filter((x) => entityReason(rule, x, d.sensitive)).length);
+              this._count(d.entities.filter((x) => entityReason(rule, x, d.sensitive)).length);
           },
         }),
         el("span", { class: "main" }, e.name || e.entity_id, el("span", { class: "eid", text: e.entity_id })),
-        el("span", { class: "why", text: viaOther ? t.via[reason] : (e.area ? areaName.get(e.area) || e.area : t.noArea) }),
+        el("span", { class: "why", text: viaOther ? t[`via${reason[0].toUpperCase()}${reason.slice(1)}`] : (e.area ? areaName.get(e.area) || e.area : t.noArea) }),
       );
     }));
-    if (matches.length > MAX_LIST) list.append(el("div", { class: "item help", text: t.more(matches.length - MAX_LIST) }));
+    if (matches.length > MAX_LIST) list.append(el("div", { class: "item help", text: fmt(t.more, { n: matches.length - MAX_LIST }) }));
   }
 
   _ruleRow(roleId) {

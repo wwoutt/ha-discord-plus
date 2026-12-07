@@ -12,13 +12,13 @@ access-controlled Discord buttons.
 - Control entities from Discord per role: control buttons, a control panel message and `/ha`
 
 > Unofficial project; not affiliated with Discord or Home Assistant. Not yet extensively tested in real use.
-> The messages the bot shows in Discord are currently in Dutch.
+> Available in English and Dutch; [translations are welcome](CONTRIBUTING.md#translating-discord-plus).
 
 📖 **Full documentation: [docs/](docs/README.md)**: [install from scratch](docs/01-installation.md),
 [migrate from the official integration](docs/02-migration.md),
 [messages and buttons](docs/03-messages-and-buttons.md), [permissions](docs/04-permissions.md),
-[control from Discord](docs/05-control.md), [reference](docs/06-reference.md) and
-[troubleshooting](docs/07-troubleshooting.md).
+[control from Discord](docs/05-control.md), [reference](docs/06-reference.md),
+[troubleshooting](docs/07-troubleshooting.md) and [languages](docs/08-languages.md).
 
 ## Installation
 1. With HACS: ⋮ → Custom repositories → `https://github.com/wwoutt/ha-discord-plus` (type Integration),
@@ -35,8 +35,8 @@ Open **Discord Plus** in the sidebar (HA admins only).
 - **Add role** (Buttons tab): pick a role from your Discord server and tick which buttons that role may use.
   Buttons show up in the table once Discord Plus has sent them. With **Extra patterns**
   (e.g. `pb_*`) you allow a whole group of buttons at once.
-- Saving applies right away, without a restart. Someone without permission gets "⛔ Geen toegang"
-  ("no access") in Discord and no event is fired. The event contains `roles` (role IDs of the person who clicked).
+- Saving applies right away, without a restart. Someone without permission gets "⛔ No access"
+  in Discord and no event is fired. The event contains `roles` (role IDs of the person who clicked).
 
 ## Control Home Assistant from Discord
 On the **Entities** tab of the panel you give each Discord role access to entities: by domain
@@ -64,7 +64,7 @@ Three ways to control:
      title: Living room
      entities: [light.living_room, switch.tv, scene.movie_night]
    ```
-3. **`/ha`**: enable it on the **Settings** tab. `/ha entiteit:<pick> actie:<pick>`;
+3. **`/ha`**: enable it on the **Settings** tab. `/ha entity:<pick> action:<pick>`;
    the suggestions only show what you may control, and without an action you get the state. Only
    `/ha` is registered; the bot's other commands stay. If it does not work, re-invite the bot
    with the `applications.commands` scope. Added the bot to a new Discord server? Reload
@@ -90,6 +90,13 @@ triggers:
     event_type: discord_plus_klik
     event_data: {custom_id: pb_resume}
 ```
+
+## Languages
+English is the default, Dutch is included. Home Assistant screens and the sidebar panel follow your
+Home Assistant language; private replies in Discord and `/ha` follow each person's Discord
+language; public texts (control panel message, logbook) follow the Home Assistant language.
+Want Discord Plus in your language? One file per language, no programming needed: see
+[CONTRIBUTING.md](CONTRIBUTING.md#translating-discord-plus).
 
 ## License
 MIT, see [LICENSE](LICENSE).

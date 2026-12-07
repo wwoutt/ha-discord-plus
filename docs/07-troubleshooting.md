@@ -13,8 +13,6 @@ logger:
 
 Restart HA afterwards. Turn it back off later: debug logging is noisy.
 
-Log messages of Discord Plus are currently in Dutch; the tables below give the English meaning.
-
 ## When adding the integration
 
 | Message | Solution |
@@ -29,33 +27,33 @@ Log messages of Discord Plus are currently in Dutch; the tables below give the E
 
 | Problem | Cause and solution |
 |---|---|
-| Notification **"Discord Plus: oude Discord-integratie nog actief"** ("old Discord integration still active") | The official Discord integration still exists. Remove it and reload Discord Plus ([Migrate, step 4](02-migration.md#step-4-remove-the-old-integration)). |
+| Notification **"Discord Plus: old Discord integration still active"** | The official Discord integration still exists. Remove it and reload Discord Plus ([Migrate, step 4](02-migration.md#step-4-remove-the-old-integration)). |
 | `notify.<name>` does not exist | Same cause as above, or Discord Plus is not loaded. Check Devices & services. |
-| "Versturen naar Discord mislukt: 403 … Missing Access / Missing Permissions" ("sending to Discord failed") | The bot may not post in that channel (or no attachments/embeds). Give the bot the [needed permissions](06-reference.md#what-the-bot-needs-from-discord) in that channel. |
-| Log: "Kanaal/gebruiker niet gevonden" ("channel/user not found") | Wrong ID, or the bot is not in that server. Copy the ID again. |
-| Image missing, log: "Pad niet toegestaan" ("path not allowed") | Add the folder to `allowlist_external_dirs` ([explanation](03-messages-and-buttons.md#images-and-attachments)). |
-| Attachment missing, log: "URL niet toegestaan" ("URL not allowed") or "Bijlage te groot" ("attachment too large") | Add the URL to `allowlist_external_urls`; max. 8 MB. |
+| "Sending to Discord failed: 403 … Missing Access / Missing Permissions" | The bot may not post in that channel (or no attachments/embeds). Give the bot the [needed permissions](06-reference.md#what-the-bot-needs-from-discord) in that channel. |
+| Log: "Channel/user not found" | Wrong ID, or the bot is not in that server. Copy the ID again. |
+| Image missing, log: "Path not allowed" | Add the folder to `allowlist_external_dirs` ([explanation](03-messages-and-buttons.md#images-and-attachments)). |
+| Attachment missing, log: "URL not allowed" or "Attachment too large" | Add the URL to `allowlist_external_urls`; max. 8 MB. |
 | DM does not arrive | The recipient must share a server with the bot and allow DMs from server members. |
-| "Ongeldige knoppen" ("invalid buttons") | See the button fields in the [reference](06-reference.md#button). Often: `custom_id` and `entity_id` together, or an action that does not fit the domain. |
+| "Invalid buttons" | See the button fields in the [reference](06-reference.md#button). Often: `custom_id` and `entity_id` together, or an action that does not fit the domain. |
 
 ## Clicks and control
 
 | Problem | Cause and solution |
 |---|---|
-| "⛔ Geen toegang …" ("no access") | That person is not an admin and has no role with permission for that button or entity. Set it up in the [panel](04-permissions.md). The ID is in the message. |
+| "⛔ No access …" | That person is not an admin and has no role with permission for that button or entity. Set it up in the [panel](04-permissions.md). The ID is in the message. |
 | Discord says **"This interaction failed"** | Discord Plus is not running (HA restarting, integration disabled or removed) or did not answer within 3 seconds. Check that Discord Plus is loaded. |
 | The click works, but my automation does not start | Check the `custom_id` in your trigger (case sensitive). Listen to `discord_plus_klik` in Developer tools → Events to see what comes in. |
-| "⚠️ Mislukt: …" ("failed") after a control action | HA could not run the action, for example because the device is unreachable. The rest of the message says why. |
-| The control panel is out of date | Click 🔄 Vernieuw ("refresh"). The panel only updates after a click. |
+| "⚠️ Failed: …" after a control action | HA could not run the action, for example because the device is unreachable. The rest of the message says why. |
+| The control panel is out of date | Click 🔄 Refresh. The panel only updates after a click. |
 | A role does not see an entity in `/ha` | Check that role on the Entities tab. Locks and covers only count through domain, area or label with "Also sensitive domains". |
 
 ## `/ha`
 
 | Problem | Solution |
 |---|---|
-| `/ha` does not show up | 1. Is it enabled (panel → Settings)? 2. Refresh Discord (Ctrl+R). 3. Log: "Kan /ha niet instellen op server …" ("cannot set up /ha on server …") means the bot must be re-invited with the `applications.commands` scope ([how](01-installation.md#step-2-add-the-bot-to-your-server)); reload Discord Plus afterwards. |
+| `/ha` does not show up | 1. Is it enabled (panel → Settings)? 2. Refresh Discord (Ctrl+R). 3. Log: "Cannot set up /ha on server …" means the bot must be re-invited with the `applications.commands` scope ([how](01-installation.md#step-2-add-the-bot-to-your-server)); reload Discord Plus afterwards. |
 | `/ha` is missing on a new server | Reload Discord Plus. |
-| "⛔ /ha staat uit in Home Assistant." ("/ha is disabled in Home Assistant") | Enable it in the panel, or remove the command by enabling and disabling it once more. |
+| "⛔ /ha is disabled in Home Assistant." | Enable it in the panel, or remove the command by enabling and disabling it once more. |
 | `/ha` is still there after removing Discord Plus | See [Removing Discord Plus](#removing-discord-plus). |
 
 ## The sidebar panel

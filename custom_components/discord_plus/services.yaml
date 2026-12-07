@@ -7,20 +7,20 @@ send_message:
         text:
     message:
       required: true
-      example: "Print loopt goed"
+      example: "Print is running fine"
       selector:
         text:
           multiline: true
     buttons:
-      example: '[{"label": "Pauzeer", "custom_id": "pb_pauzeer", "style": "danger"}]'
+      example: '[{"label": "Pause", "custom_id": "pb_pause", "style": "danger"}]'
       selector:
         object:
     images:
-      example: '["/config/www/foto.jpg"]'
+      example: '["/config/www/photo.jpg"]'
       selector:
         object:
     urls:
-      example: '["https://example.com/foto.jpg"]'
+      example: '["https://example.com/photo.jpg"]'
       selector:
         object:
     verify_ssl:
@@ -28,7 +28,7 @@ send_message:
       selector:
         boolean:
     embed:
-      example: '{"title": "Titel", "description": "Tekst", "color": 16711680}'
+      example: '{"title": "Title", "description": "Text", "color": 16711680}'
       selector:
         object:
 send_control_panel:
@@ -57,6 +57,6 @@ send_control_panel:
             - cover
             - lock
     title:
-      default: Bediening
+      example: Living room
       selector:
         text:

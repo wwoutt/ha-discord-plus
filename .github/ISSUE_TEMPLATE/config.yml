@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: How to translate Discord Plus
+    url: https://github.com/wwoutt/ha-discord-plus/blob/main/CONTRIBUTING.md#translating-discord-plus
+    about: Step-by-step guide, also for sending a translation without git.
