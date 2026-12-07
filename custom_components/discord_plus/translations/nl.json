@@ -7,7 +7,7 @@
         "data": {
           "allowed_user_ids": "Toegestane Discord-gebruikers-ID's (komma-gescheiden)",
           "api_token": "Bot-token (optioneel)",
-          "notify_name": "Naam notify-service (notify.<naam>)"
+          "notify_name": "Naam notify-service (wordt notify.naam)"
         }
       },
       "reauth_confirm": {
@@ -57,7 +57,7 @@
         },
         "buttons": {
           "name": "Knoppen",
-          "description": "Lijst met {label, custom_id, style (primary/secondary/success/danger), emoji}."
+          "description": "Lijst met knoppen: label, custom_id, style (primary/secondary/success/danger) en emoji."
         },
         "images": {
           "name": "Afbeeldingen",

@@ -7,7 +7,7 @@
         "data": {
           "allowed_user_ids": "Allowed Discord user IDs (comma separated)",
           "api_token": "Bot token (optional)",
-          "notify_name": "Notify service name (notify.<name>)"
+          "notify_name": "Notify service name (becomes notify.name)"
         }
       },
       "reauth_confirm": {
@@ -57,7 +57,7 @@
         },
         "buttons": {
           "name": "Buttons",
-          "description": "List of {label, custom_id, style, emoji}."
+          "description": "List of buttons with label, custom_id, style and emoji."
         },
         "images": {
           "name": "Images",
