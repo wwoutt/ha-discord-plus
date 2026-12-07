@@ -49,7 +49,8 @@ Persoonlijke setup (HA-adres, notify-naam, kanalen, automatiseringen) staat in
   starten? Dan eerst die listener laten herladen bij tokenwijziging.
 
 ## Status
-- Unit-tests groen (`pytest`, zie onder). **Nog niet live getest in HA** (geen echte Discord-verbinding gemaakt).
+- Unit-tests groen (`pytest`, zie onder). Live getest 2026-12-07 op HA 2026.11.2 (v1.3.0): setup met
+  token overgenomen uit core, `send_message` met knop, klik → ephemeral "✅ Ontvangen" + event. Reauth nog niet live getest.
 - Migratieplan:
   1. Uitpakken + herstart, Discord Plus toevoegen (token leeg → overgenomen).
   2. Core Discord-integratie verwijderen, Discord Plus herladen → `notify.<naam>` komt van Discord Plus.
