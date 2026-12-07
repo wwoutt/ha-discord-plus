@@ -1,67 +1,69 @@
-# Discord Plus: documentatie
+# Discord Plus: documentation
 
-Discord Plus is een custom integratie voor Home Assistant (HA). Ze vervangt de officiële
-Discord-integratie en voegt daar drie dingen aan toe:
+Discord Plus is a custom integration for Home Assistant (HA). It replaces the official Discord
+integration and adds three things:
 
-1. **Echte Discord-knoppen** onder je berichten. Een klik wordt een event in HA, waar je
-   automatiseringen op laat reageren.
-2. **Rechten**: jij bepaalt wie op welke knop mag drukken, per Discord-gebruiker of per Discord-rol.
-3. **Home Assistant bedienen vanuit Discord**: lampen, scènes, sloten en meer, met knoppen, een
-   zelf-bijwerkend bedieningspaneel en het slash-commando `/ha`. Ook hier bepaal je per rol wat mag.
+1. **Real Discord buttons** under your messages. A click becomes an event in HA that your
+   automations can react to.
+2. **Permissions**: you decide who may press which button, per Discord user or per Discord role.
+3. **Control Home Assistant from Discord**: lights, scenes, locks and more, with buttons, a
+   self-updating control panel and the slash command `/ha`. Here too you decide per role what is allowed.
 
-> Onofficieel project, niet verbonden aan Discord of Home Assistant.
+> Unofficial project, not affiliated with Discord or Home Assistant.
 
-## Inhoud
+> **Language note:** the messages the bot shows in Discord (and some log messages) are currently
+> in Dutch. This documentation quotes them as they are and gives the English meaning.
 
-| Hoofdstuk | Voor wie |
+## Contents
+
+| Chapter | For whom |
 |---|---|
-| [1. Installeren vanaf nul](01-installatie.md) | Je hebt nog geen Discord-integratie in HA |
-| [2. Overstappen van de officiële integratie](02-overstappen.md) | Je gebruikt nu de standaard Discord-integratie |
-| [3. Berichten, knoppen en events](03-berichten-en-knoppen.md) | Berichten sturen en reageren op klikken |
-| [4. Rechten: beheerders en rollen](04-rechten.md) | Bepalen wie wat mag |
-| [5. Home Assistant bedienen vanuit Discord](05-bedienen.md) | Bedieningsknoppen, bedieningspaneel en `/ha` |
-| [6. Naslag](06-naslag.md) | Alle velden, limieten, event-gegevens en opties |
-| [7. Problemen oplossen, token vervangen, verwijderen](07-problemen.md) | Als iets niet werkt |
+| [1. Install from scratch](01-installation.md) | You do not have a Discord integration in HA yet |
+| [2. Migrate from the official integration](02-migration.md) | You use the standard Discord integration now |
+| [3. Messages, buttons and events](03-messages-and-buttons.md) | Sending messages and reacting to clicks |
+| [4. Permissions: admins and roles](04-permissions.md) | Deciding who may do what |
+| [5. Control Home Assistant from Discord](05-control.md) | Control buttons, control panel and `/ha` |
+| [6. Reference](06-reference.md) | All fields, limits, event data and options |
+| [7. Troubleshooting, replacing the token, removing](07-troubleshooting.md) | When something does not work |
 
-## Hoe het werkt
+## How it works
 
 ```mermaid
 flowchart LR
     HA[Home Assistant] -- "notify / send_message<br/>send_control_panel" --> DP[Discord Plus]
-    DP -- "bericht met knoppen" --> D[Discord]
-    D -- "klik of /ha" --> DP
-    DP -- "rechten-check" --> R{mag dit?}
-    R -- ja --> E["event discord_plus_klik<br/>of service-call"]
-    R -- nee --> X["⛔ alleen zichtbaar<br/>voor de klikker"]
+    DP -- "message with buttons" --> D[Discord]
+    D -- "click or /ha" --> DP
+    DP -- "permission check" --> R{allowed?}
+    R -- yes --> E["event discord_plus_klik<br/>or service call"]
+    R -- no --> X["⛔ only visible<br/>to the person who clicked"]
     E --> HA
 ```
 
-- Discord Plus houdt **één blijvende verbinding** met Discord open, met de bot die jij in de
-  Discord Developer Portal maakt. Daarover gaan berichten naar Discord en komen klikken en `/ha`
-  binnen. Je hoeft geen poort open te zetten of webhook in te stellen: de verbinding gaat van HA
-  naar Discord.
-- De bot vraagt **geen** speciale rechten (privileged intents) en leest geen berichten mee. Hij
-  ziet alleen klikken op zijn eigen knoppen en zijn eigen `/ha`-commando.
-- **Versturen** gaat via `notify.<naam>` (werkt zoals bij de officiële integratie) of via de actie
-  `discord_plus.send_message`. Die tweede geeft het ID van het bericht terug.
-- **Klikken**: elke klik wordt eerst gecontroleerd. Mag de persoon het niet, dan krijgt alleen die
-  persoon een melding "⛔ Geen toegang" en gebeurt er in HA niets. Mag het wel, dan vuurt HA het
-  event `discord_plus_klik` af en krijgt de klikker een bevestiging die alleen hij of zij ziet.
-- **Bedienen**: bij een bedieningsknop, een klik op het bedieningspaneel of `/ha` voert Discord
-  Plus zelf een vaste actie uit (bijvoorbeeld een lamp schakelen), als de rol van de persoon die
-  entiteit mag bedienen. Elke actie komt in het HA-logboek met de Discord-naam erbij.
-- **Instellen** doe je op twee plekken:
-  - bij de integratie (Instellingen → Apparaten & diensten): bot-token, notify-naam en beheerders;
-  - in het zijbalkpaneel **Discord Plus** (alleen voor HA-beheerders): rechten per rol, entiteiten
-    en `/ha`. Wijzigingen werken meteen, zonder herstart.
+- Discord Plus keeps **one persistent connection** to Discord, using the bot you create in the
+  Discord Developer Portal. Messages go to Discord over it, and clicks and `/ha` come in over it.
+  You do not need to open a port or set up a webhook: the connection goes from HA to Discord.
+- The bot asks for **no** special permissions (privileged intents) and does not read messages. It
+  only sees clicks on its own buttons and its own `/ha` command.
+- **Sending** works through `notify.<name>` (works like the official integration) or through the
+  action `discord_plus.send_message`. The second one returns the ID of the message.
+- **Clicks**: every click is checked first. If the person is not allowed, only that person sees
+  "⛔ Geen toegang" ("no access") and nothing happens in HA. If allowed, HA fires the event
+  `discord_plus_klik` and the person who clicked gets a confirmation only they can see.
+- **Control**: on a control button, a click on the control panel or `/ha`, Discord Plus itself
+  runs a fixed action (for example toggling a light), if the person's role may control that
+  entity. Every action is written to the HA logbook with the Discord name.
+- **Configuration** happens in two places:
+  - on the integration (Settings → Devices & services): bot token, notify name and admins;
+  - in the sidebar panel **Discord Plus** (HA admins only): permissions per role, entities and
+    `/ha`. Changes apply right away, without a restart.
 
-## Begrippen
+## Terms
 
-| Begrip | Betekenis |
+| Term | Meaning |
 |---|---|
-| **Bot** | Het Discord-account van je HA. Je maakt het in de Discord Developer Portal. |
-| **Bot-token** | Het wachtwoord van de bot. Geheim houden; wie het heeft, kan je bot besturen. |
-| **Beheerder** | Een Discord-gebruiker (op ID) die alle knoppen mag gebruiken en alles mag bedienen. Ingesteld bij de integratie. Heeft niets te maken met HA-beheerders. |
-| **Rol** | Een Discord-rol op je server (bijvoorbeeld "Huisgenoten"). Rollen krijgen rechten in het zijbalkpaneel. |
-| **custom_id** | De interne naam van een knop, die je zelf kiest (bijvoorbeeld `wasmachine_herinner`). Zit in het event, zodat je automatisering weet welke knop het was. |
-| **Discord-ID** | Een lang getal (bijvoorbeeld `123456789012345678`) dat een gebruiker, kanaal, rol of server aanduidt. Zie [ID's kopiëren](01-installatie.md#discord-ids-kopiëren). |
+| **Bot** | The Discord account of your HA. You create it in the Discord Developer Portal. |
+| **Bot token** | The bot's password. Keep it secret; whoever has it can control your bot. |
+| **Admin** | A Discord user (by ID) who may use every button and control everything. Set on the integration. Not related to HA administrators. |
+| **Role** | A Discord role on your server (for example "Housemates"). Roles get permissions in the sidebar panel. |
+| **custom_id** | The internal name of a button that you choose yourself (for example `laundry_remind`). It is in the event, so your automation knows which button it was. |
+| **Discord ID** | A long number (for example `123456789012345678`) that identifies a user, channel, role or server. See [Copying Discord IDs](01-installation.md#copying-discord-ids). |

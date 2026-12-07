@@ -1,0 +1,98 @@
+# 7. Troubleshooting, replacing the token, removing
+
+## First: check the log
+
+Settings → System → **Logs**, search for `discord_plus`. For more detail:
+
+```yaml
+# configuration.yaml
+logger:
+  logs:
+    custom_components.discord_plus: debug
+```
+
+Restart HA afterwards. Turn it back off later: debug logging is noisy.
+
+Log messages of Discord Plus are currently in Dutch; the tables below give the English meaning.
+
+## When adding the integration
+
+| Message | Solution |
+|---|---|
+| **Invalid bot token** | Token copied wrongly or reset in the meantime. Create a new token (Developer Portal → Bot → Reset Token). |
+| **Cannot reach Discord** | HA has no internet, or Discord has an outage. Try again later. |
+| **No token found** | You left the token empty, but there is no official Discord integration to take it from. Enter the token. |
+| **Enter at least one numeric Discord user ID** | Admins needs an ID (digits only), not a name. See [Copying Discord IDs](01-installation.md#copying-discord-ids). |
+| **Already configured** | There can only be one Discord Plus. |
+
+## Messages
+
+| Problem | Cause and solution |
+|---|---|
+| Notification **"Discord Plus: oude Discord-integratie nog actief"** ("old Discord integration still active") | The official Discord integration still exists. Remove it and reload Discord Plus ([Migrate, step 4](02-migration.md#step-4-remove-the-old-integration)). |
+| `notify.<name>` does not exist | Same cause as above, or Discord Plus is not loaded. Check Devices & services. |
+| "Versturen naar Discord mislukt: 403 … Missing Access / Missing Permissions" ("sending to Discord failed") | The bot may not post in that channel (or no attachments/embeds). Give the bot the [needed permissions](06-reference.md#what-the-bot-needs-from-discord) in that channel. |
+| Log: "Kanaal/gebruiker niet gevonden" ("channel/user not found") | Wrong ID, or the bot is not in that server. Copy the ID again. |
+| Image missing, log: "Pad niet toegestaan" ("path not allowed") | Add the folder to `allowlist_external_dirs` ([explanation](03-messages-and-buttons.md#images-and-attachments)). |
+| Attachment missing, log: "URL niet toegestaan" ("URL not allowed") or "Bijlage te groot" ("attachment too large") | Add the URL to `allowlist_external_urls`; max. 8 MB. |
+| DM does not arrive | The recipient must share a server with the bot and allow DMs from server members. |
+| "Ongeldige knoppen" ("invalid buttons") | See the button fields in the [reference](06-reference.md#button). Often: `custom_id` and `entity_id` together, or an action that does not fit the domain. |
+
+## Clicks and control
+
+| Problem | Cause and solution |
+|---|---|
+| "⛔ Geen toegang …" ("no access") | That person is not an admin and has no role with permission for that button or entity. Set it up in the [panel](04-permissions.md). The ID is in the message. |
+| Discord says **"This interaction failed"** | Discord Plus is not running (HA restarting, integration disabled or removed) or did not answer within 3 seconds. Check that Discord Plus is loaded. |
+| The click works, but my automation does not start | Check the `custom_id` in your trigger (case sensitive). Listen to `discord_plus_klik` in Developer tools → Events to see what comes in. |
+| "⚠️ Mislukt: …" ("failed") after a control action | HA could not run the action, for example because the device is unreachable. The rest of the message says why. |
+| The control panel is out of date | Click 🔄 Vernieuw ("refresh"). The panel only updates after a click. |
+| A role does not see an entity in `/ha` | Check that role on the Entities tab. Locks and covers only count through domain, area or label with "Also sensitive domains". |
+
+## `/ha`
+
+| Problem | Solution |
+|---|---|
+| `/ha` does not show up | 1. Is it enabled (panel → Settings)? 2. Refresh Discord (Ctrl+R). 3. Log: "Kan /ha niet instellen op server …" ("cannot set up /ha on server …") means the bot must be re-invited with the `applications.commands` scope ([how](01-installation.md#step-2-add-the-bot-to-your-server)); reload Discord Plus afterwards. |
+| `/ha` is missing on a new server | Reload Discord Plus. |
+| "⛔ /ha staat uit in Home Assistant." ("/ha is disabled in Home Assistant") | Enable it in the panel, or remove the command by enabling and disabling it once more. |
+| `/ha` is still there after removing Discord Plus | See [Removing Discord Plus](#removing-discord-plus). |
+
+## The sidebar panel
+
+| Problem | Solution |
+|---|---|
+| I do not see **Discord Plus** in the sidebar | Only HA administrators see it. Refresh the page after installing. Hidden? Profile → Change sidebar. |
+| "Could not load the roles from Discord" | Discord temporarily unreachable. Refresh after a minute. Existing rules keep working. |
+| "not found in Discord (anymore)" next to a role | The role was deleted in Discord. Remove the rule. |
+| My button is not in the table | Buttons only show up after Discord Plus has sent them once. Use a pattern until then. |
+
+## Replacing the bot token
+
+After **Reset Token** in the Developer Portal (for example because it leaked) the old token stops
+working.
+
+1. Devices & services → **Discord Plus** → ⋮ → **Reload**.
+2. HA sees that the token no longer works and shows **Reauthenticate** (under Devices & services
+   or as a notification). Click it.
+3. Paste the new token and confirm.
+
+Admins, permissions, `/ha` and the notify action stay as they were.
+
+## Updating
+
+With HACS: a new version shows up as an update (Settings → Updates, or in HACS). Install it and
+restart HA. Manually: replace the folder `custom_components/discord_plus` and restart.
+
+## Removing Discord Plus
+
+1. **Using `/ha`?** Turn it off first: panel → Settings → untick → Save. Otherwise `/ha` stays
+   in Discord without anything answering it.
+2. Devices & services → **Discord Plus** → ⋮ → **Delete**.
+3. HACS → Discord Plus → ⋮ → **Remove**, and restart HA. (Manually: delete the folder
+   `custom_components/discord_plus` and restart.)
+4. Optionally in Discord: remove the bot from your server, and in the Developer Portal reset the
+   token or delete the application.
+
+Forgot to turn off `/ha`? Temporarily install Discord Plus again (with the same bot token) and
+turn `/ha` on and off.
