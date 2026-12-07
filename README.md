@@ -9,8 +9,15 @@ beveiligde Discord-knoppen toe.
 - `discord_plus.send_message`: idem, geeft `message_id` terug
 - Event `discord_plus_klik` bij een klik — alleen voor toegestane Discord-gebruikers
 - Zijbalkpaneel **Discord Plus** (alleen HA-admins): beheerders en per Discord-rol welke knoppen mogen
+- Entiteiten bedienen vanuit Discord per rol: bedieningsknoppen, bedieningspaneel en `/ha`
 
 > Onofficieel project; niet verbonden aan Discord of Home Assistant. Nog niet uitgebreid live getest.
+
+📖 **Volledige handleiding: [docs/](docs/README.md)**: [installeren vanaf nul](docs/01-installatie.md),
+[overstappen van de officiële integratie](docs/02-overstappen.md),
+[berichten en knoppen](docs/03-berichten-en-knoppen.md), [rechten](docs/04-rechten.md),
+[bedienen vanuit Discord](docs/05-bedienen.md), [naslag](docs/06-naslag.md) en
+[problemen oplossen](docs/07-problemen.md).
 
 ## Installatie
 1. Via HACS: ⋮ → Custom repositories → `https://github.com/wwoutt/ha-discord-plus` (type Integration),
