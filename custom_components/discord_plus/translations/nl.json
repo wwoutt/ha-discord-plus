@@ -57,7 +57,7 @@
         },
         "buttons": {
           "name": "Knoppen",
-          "description": "Lijst met knoppen: label, custom_id, style (primary/secondary/success/danger) en emoji."
+          "description": "Lijst met knoppen: label, custom_id, style (primary/secondary/success/danger) en emoji. Een bedieningsknop krijgt entity_id en action in plaats van custom_id."
         },
         "images": {
           "name": "Afbeeldingen",
@@ -74,6 +74,24 @@
         "embed": {
           "name": "Embed",
           "description": "Embed zoals bij de Discord-integratie (title, description, color, url, fields, footer, author, thumbnail, image)."
+        }
+      }
+    },
+    "send_control_panel": {
+      "name": "Bedieningspaneel versturen",
+      "description": "Stuurt een bericht met de toestand van entiteiten en per entiteit een knop. Na elke klik werkt het bericht zichzelf bij. Wie mag bedienen stel je in op het tabblad Entiteiten van het Discord Plus-paneel.",
+      "fields": {
+        "channel_id": {
+          "name": "Kanaal-ID",
+          "description": "ID van het Discord-kanaal."
+        },
+        "entities": {
+          "name": "Entiteiten",
+          "description": "Maximaal 24 bedienbare entiteiten (lamp, schakelaar, scène, script, knop, mediaspeler, gordijn, slot, automatisering)."
+        },
+        "title": {
+          "name": "Titel",
+          "description": "Kop van het paneel."
         }
       }
     }

@@ -31,3 +31,32 @@ send_message:
       example: '{"title": "Titel", "description": "Tekst", "color": 16711680}'
       selector:
         object:
+send_control_panel:
+  fields:
+    channel_id:
+      required: true
+      example: "123456789012345678"
+      selector:
+        text:
+    entities:
+      required: true
+      selector:
+        entity:
+          multiple: true
+          domain:
+            - light
+            - switch
+            - input_boolean
+            - fan
+            - automation
+            - scene
+            - script
+            - button
+            - input_button
+            - media_player
+            - cover
+            - lock
+    title:
+      default: Bediening
+      selector:
+        text:

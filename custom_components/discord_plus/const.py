@@ -7,6 +7,8 @@ CONF_ALLOWED_USERS = "allowed_user_ids"
 CONF_NOTIFY_NAME = "notify_name"
 CONF_ENTRY = "entry"
 CONF_ROLE_RULES = "role_rules"
+CONF_ENTITY_RULES = "entity_rules"
+CONF_SLASH = "slash_command"
 
 PANEL_URL = "discord-plus"
 PANEL_COMPONENT = "discord-plus-panel"
@@ -18,6 +20,7 @@ DATA_HASS_CONFIG = "discord_plus_hass_config"
 EVENT_BUTTON = "discord_plus_klik"
 
 SERVICE_SEND = "send_message"
+SERVICE_PANEL = "send_control_panel"
 
 ATTR_CHANNEL_ID = "channel_id"
 ATTR_MESSAGE = "message"
@@ -26,6 +29,8 @@ ATTR_IMAGES = "images"
 ATTR_URLS = "urls"
 ATTR_VERIFY_SSL = "verify_ssl"
 ATTR_EMBED = "embed"
+ATTR_ENTITIES = "entities"
+ATTR_TITLE = "title"
 
 MAX_MESSAGE = 2000
 MAX_DOWNLOAD_BYTES = 8_000_000

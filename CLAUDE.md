@@ -28,8 +28,10 @@ Persoonlijke setup (HA-adres, notify-naam, kanalen, automatiseringen) staat in
 - `__init__.py` — `DiscordPlusClient(nextcord.Client)`: één blijvende gateway-verbinding
   (`entry.async_create_background_task(client.connect(reconnect=True))`).
   - `Intents.none()` (knop-interacties komen toch binnen) en alle `rollout_*`/`lazy_load_commands` **uit**,
-    zodat er nooit application commands van de bot gewist/geregistreerd worden.
-  - `on_interaction`: allowlist-check → `hass.bus.async_fire` → ephemeral bevestiging (binnen 3 s).
+    zodat nextcord zelf nooit application commands wist/registreert (alleen `slash.py` doet dat, en alleen `/ha`).
+  - `on_interaction` verdeelt: application_command → `slash.handle_command`, autocomplete →
+    `slash.handle_autocomplete`, component → `_on_click` (`dp:`-knoppen → `control.handle_control_click`,
+    anders allowlist/rolregels → `hass.bus.async_fire` → ephemeral bevestiging, binnen 3 s).
   - Notify-platform wordt via `discovery.async_load_platform` geladen, **maar alleen als er geen
     core `discord` config entry meer is** (anders botsen beide `notify.<naam>`). Zolang die
     bestaat: persistent notification `discord_plus_migratie`.
@@ -53,9 +55,27 @@ Persoonlijke setup (HA-adres, notify-naam, kanalen, automatiseringen) staat in
   Event `discord_plus_klik` heeft nu ook `roles`. Options flow voegt samen met bestaande opties
   (anders wist hij `role_rules`).
 - `brand/` (in `custom_components/discord_plus/`) — icon/logo-PNG's die HA 2026.x zelf serveert voor custom integraties; bron `brand/logo.svg` in de repo-root (eigen ontwerp, geen Discord- of HA-logo). Opnieuw renderen: `magick -background none -density 384 brand/logo.svg -resize 256x256 icon.png` (en 768/512 voor @2x).
-- `known.py` — `Store` `discord_plus.known_buttons`: elke verstuurde knop (custom_id → label), voor het paneel.
+- Entiteiten bedienen (v1.5):
+  - `entity_rights.py` — vaste acties per domein (`ACTIONS`; klimaat/alarm bewust niet), gevoelig = cover/lock.
+    `options["entity_rules"] = {rol_id: {"name", "entities", "areas", "domains", "labels", "sensitive"}}`.
+    `may_control`: beheerder → alles bedienbaars; expliciete entiteit → altijd; gevoelig via
+    ruimte/domein/label alleen met `sensitive`. Ruimte = entiteit of anders apparaat. custom_id
+    `dp:<actie>:<entity_id>` (≤ 100 tekens; `dp:` is gereserveerd, `send_message` weigert het als eigen custom_id).
+  - `control.py` — `async_control` (service-call `blocking=True`, 15 s timeout, eigen `Context`,
+    `logbook_entry`-event met wie). Bedieningspaneel: `build_panel` (kop + toestandsregels, knop per
+    entiteit met stijl naar toestand, `dp:refresh`); na een klik wordt het bericht stateless opnieuw
+    opgebouwd uit zijn eigen knoppen (`panel_entities`) + eerste regel van de content, via `message.edit`.
+    Klik: ephemeral defer → actie → followup; geslaagde actie geeft ook `discord_plus_klik` (met `entity_id`, `action`).
+  - `slash.py` — `/ha` (opties `entiteit` autocomplete, `actie` choices, standaard status). Per server
+    `http.upsert_guild_command` van alleen dit commando (nooit bulk-overwrite); uit = alleen `/ha`
+    verwijderen. Aan bij `on_ready`, aan/uit bij wijziging in de opties (`options["slash_command"]`).
+    Bij unload blijft `/ha` op Discord staan (antwoordt dan niet). Nieuwe server: integratie herladen
+    (zonder guilds-intent geen join-event).
+  - Service `discord_plus.send_control_panel` (channel_id, entities ≤ 24, title).
+- `known.py` — (slaat `dp:`-knoppen over) `Store` `discord_plus.known_buttons`: elke verstuurde knop (custom_id → label), voor het paneel.
 - `panel.py` + `frontend/discord-plus-panel.js` — zijbalkpaneel `/discord-plus` (alleen admins):
-  tabel rollen × bekende knoppen + patronen; websocket `discord_plus/get_permissions` (haalt rollen via
+  tabbladen Knoppen (rollen × bekende knoppen + patronen), Entiteiten (per rol domeinen/ruimtes/labels/
+  losse entiteiten, telling client-side gelijk aan `may_control`) en Instellingen (beheerders, `/ha`); websocket `discord_plus/get_permissions` (haalt rollen via
   REST `fetch_guilds`/`fetch_roles`, 60 s cache, `managed` rollen weggelaten) en
   `discord_plus/save_permissions` (schrijft opties → update-listener past live toe). Statisch pad en
   ws-commando's één keer per HA-run (kunnen niet afgemeld worden); paneel weg bij unload.
@@ -63,6 +83,8 @@ Persoonlijke setup (HA-adres, notify-naam, kanalen, automatiseringen) staat in
   Teksten paneel: NL/EN in `TEXT` in de JS zelf (houd ze gelijk, net als de translations).
 
 ## Status
+- v1.5.0 (branch `feature/entity-control`): entiteiten bedienen (knoppen, bedieningspaneel, `/ha`);
+  unit-tests + paneel met nepdata getest, nog niet live.
 - Unit-tests groen (`pytest`, zie onder). Live getest 2026-12-07 op HA 2026.11.2 (v1.3.0): setup met
   token overgenomen uit core, `send_message` met knop, klik → ephemeral "✅ Ontvangen" + event. Reauth nog niet live getest.
 - Migratieplan:

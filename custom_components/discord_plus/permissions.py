@@ -10,7 +10,8 @@ from collections.abc import Iterable, Mapping
 from fnmatch import fnmatchcase
 from typing import Any
 
-from .const import CONF_ALLOWED_USERS, CONF_ROLE_RULES
+from .const import CONF_ALLOWED_USERS, CONF_ENTITY_RULES, CONF_ROLE_RULES, CONF_SLASH
+from .entity_rights import normalize_entity_rules
 
 Rules = dict[str, dict[str, Any]]
 
@@ -51,14 +52,23 @@ def normalize_rules(raw: Any) -> Rules:
 
 
 def build_options(
-    options: Mapping[str, Any], admins: Iterable[str], rules: Any
+    options: Mapping[str, Any],
+    admins: Iterable[str],
+    rules: Any,
+    entity_rules: Any = None,
+    slash: bool | None = None,
 ) -> dict[str, Any]:
-    """Nieuwe entry-opties met beheerders en rolregels; andere opties blijven staan."""
+    """Nieuwe entry-opties; wat niet meegegeven is (None) en andere opties blijven staan."""
     ids = [a.strip() for a in admins if str(a).strip().isdigit()]
     if not ids:
         raise ValueError("Minstens één beheerder (numeriek Discord-gebruikers-ID) is verplicht")
-    return {
+    out = {
         **options,
         CONF_ALLOWED_USERS: ", ".join(ids),
         CONF_ROLE_RULES: normalize_rules(rules),
     }
+    if entity_rules is not None:
+        out[CONF_ENTITY_RULES] = normalize_entity_rules(entity_rules)
+    if slash is not None:
+        out[CONF_SLASH] = bool(slash)
+    return out

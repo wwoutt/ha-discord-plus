@@ -141,3 +141,23 @@ async def test_options_flow_keeps_role_rules():
     with patch.object(type(flow), "config_entry", entry):
         result = await flow.async_step_init({CONF_ALLOWED_USERS: "111, 222"})
     assert result["data"] == {CONF_ROLE_RULES: RULES, CONF_ALLOWED_USERS: "111, 222"}
+
+
+def test_ws_save_entity_rules_and_slash():
+    from custom_components.discord_plus.const import CONF_ENTITY_RULES, CONF_SLASH
+    from custom_components.discord_plus.panel import ws_save_permissions
+
+    hass, conn, _ = _ws({CONF_ENTITY_RULES: {"1": "oud"}})
+    ent = {"555": {"name": "W", "areas": ["woonkamer"], "sensitive": False}}
+    ws_save_permissions(hass, conn, {"id": 5, "type": "discord_plus/save_permissions", "admins": ["111"],
+                                     "rules": {}, "entity_rules": ent, "slash_command": True})
+    options = hass.config_entries.async_update_entry.call_args.kwargs["options"]
+    assert options[CONF_ENTITY_RULES]["555"]["areas"] == ["woonkamer"]
+    assert options[CONF_SLASH] is True
+
+
+def test_build_options_keeps_entity_rules_when_not_given():
+    from custom_components.discord_plus.const import CONF_ENTITY_RULES, CONF_SLASH
+
+    out = build_options({CONF_ENTITY_RULES: {"x": 1}, CONF_SLASH: True}, ["111"], {})
+    assert out[CONF_ENTITY_RULES] == {"x": 1} and out[CONF_SLASH] is True

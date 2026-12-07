@@ -1,0 +1,184 @@
+"""Rechten per Discord-rol op Home Assistant-entiteiten.
+
+- Alleen vaste acties per domein (geen vrije service-calls vanuit Discord).
+- Een rol krijgt entiteiten via gekozen entiteiten, ruimtes, domeinen of labels.
+- Gevoelige domeinen (cover, lock) via ruimte/domein/label alleen met ``sensitive``;
+  een expliciet gekozen entiteit mag altijd.
+- Beheerders mogen alle bedienbare entiteiten.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterable, Mapping
+from dataclasses import dataclass
+from typing import Any
+
+from homeassistant.core import HomeAssistant, split_entity_id, valid_entity_id
+from homeassistant.helpers import device_registry as dr, entity_registry as er
+
+TOGGLE = ["toggle", "turn_on", "turn_off"]
+ACTIONS: dict[str, list[str]] = {
+    "light": TOGGLE,
+    "switch": TOGGLE,
+    "input_boolean": TOGGLE,
+    "fan": TOGGLE,
+    "automation": TOGGLE,
+    "scene": ["turn_on"],
+    "script": ["turn_on"],
+    "button": ["press"],
+    "input_button": ["press"],
+    "media_player": ["media_play_pause", "turn_on", "turn_off"],
+    "cover": ["open_cover", "close_cover", "stop_cover", "toggle"],
+    "lock": ["lock", "unlock"],
+}
+SENSITIVE_DOMAINS = frozenset({"cover", "lock"})
+STATUS = "status"
+PREFIX = "dp:"
+REFRESH = "refresh"
+RULE_LISTS = ("entities", "areas", "domains", "labels")
+
+EntityRules = dict[str, dict[str, Any]]
+
+
+@dataclass(frozen=True)
+class EntityFacts:
+    entity_id: str
+    domain: str
+    area_id: str | None
+    labels: frozenset[str]
+
+
+def action_allowed(domain: str, action: str) -> bool:
+    return domain in ACTIONS and (action == STATUS or action in ACTIONS[domain])
+
+
+def may_control(
+    user_id: int,
+    role_ids: Iterable[int],
+    facts: EntityFacts,
+    admins: set[int],
+    rules: Mapping[str, Mapping[str, Any]],
+) -> bool:
+    """True als deze gebruiker deze entiteit mag bedienen (en zien)."""
+    if facts.domain not in ACTIONS:
+        return False
+    if user_id in admins:
+        return True
+    for role_id in role_ids:
+        rule = rules.get(str(role_id))
+        if not rule:
+            continue
+        if facts.entity_id in rule.get("entities", []):
+            return True
+        if facts.domain in SENSITIVE_DOMAINS and not rule.get("sensitive"):
+            continue
+        if (
+            (facts.area_id and facts.area_id in rule.get("areas", []))
+            or facts.domain in rule.get("domains", [])
+            or facts.labels.intersection(rule.get("labels", []))
+        ):
+            return True
+    return False
+
+
+def _unique_strings(values: Any, check=lambda v: True) -> list[str]:
+    out: list[str] = []
+    for value in values if isinstance(values, list) else []:
+        if isinstance(value, str) and (v := value.strip()) and check(v) and v not in out:
+            out.append(v)
+    return out
+
+
+def _supported_entity(entity_id: str) -> bool:
+    return valid_entity_id(entity_id) and split_entity_id(entity_id)[0] in ACTIONS
+
+
+def normalize_entity_rules(raw: Any) -> EntityRules:
+    """Maak regels uit opties/websocket veilig; rollen zonder rechten vallen weg."""
+    out: EntityRules = {}
+    if not isinstance(raw, Mapping):
+        return out
+    for role_id, rule in raw.items():
+        role_id = str(role_id).strip()
+        if not role_id.isdigit() or not isinstance(rule, Mapping):
+            continue
+        clean = {
+            "name": str(rule.get("name") or role_id).strip(),
+            "entities": _unique_strings(rule.get("entities"), _supported_entity),
+            "areas": _unique_strings(rule.get("areas")),
+            "domains": _unique_strings(rule.get("domains"), lambda d: d in ACTIONS),
+            "labels": _unique_strings(rule.get("labels")),
+            "sensitive": bool(rule.get("sensitive")),
+        }
+        if any(clean[key] for key in RULE_LISTS):
+            out[role_id] = clean
+    return out
+
+
+def control_id(action: str, entity_id: str) -> str:
+    """custom_id voor een bedieningsknop: ``dp:<actie>:<entity_id>``."""
+    if not valid_entity_id(entity_id):
+        raise ValueError(f"Ongeldige entity_id: {entity_id}")
+    if not action_allowed(split_entity_id(entity_id)[0], action):
+        raise ValueError(f"Actie {action} niet toegestaan voor {entity_id}")
+    cid = f"{PREFIX}{action}:{entity_id}"
+    if len(cid) > 100:
+        raise ValueError(f"entity_id te lang voor een Discord-knop: {entity_id}")
+    return cid
+
+
+def parse_control_id(custom_id: str) -> tuple[str, str | None] | None:
+    """``dp:toggle:light.x`` -> (toggle, light.x); ``dp:refresh`` -> (refresh, None)."""
+    if not custom_id.startswith(PREFIX):
+        return None
+    rest = custom_id[len(PREFIX):]
+    if rest == REFRESH:
+        return REFRESH, None
+    action, _, entity_id = rest.partition(":")
+    if not valid_entity_id(entity_id):
+        return None
+    return action, entity_id
+
+
+def panel_action(entity_id: str, state: str | None) -> str:
+    """Hoofdactie van een entiteit op het bedieningspaneel (hangt af van de toestand)."""
+    domain = split_entity_id(entity_id)[0]
+    if domain == "lock":
+        return "unlock" if state == "locked" else "lock"
+    if domain == "media_player":
+        return "media_play_pause"
+    if "toggle" in ACTIONS[domain]:
+        return "toggle"
+    return ACTIONS[domain][0]
+
+
+# --- met Home Assistant ---------------------------------------------------------
+
+
+def entity_facts(hass: HomeAssistant, entity_id: str) -> EntityFacts:
+    """Domein, ruimte (van entiteit of apparaat) en labels uit de registers."""
+    domain = split_entity_id(entity_id)[0]
+    entry = er.async_get(hass).async_get(entity_id)
+    if entry is None:
+        return EntityFacts(entity_id, domain, None, frozenset())
+    area = entry.area_id
+    if area is None and entry.device_id:
+        device = dr.async_get(hass).async_get(entry.device_id)
+        area = device.area_id if device else None
+    return EntityFacts(entity_id, domain, area, frozenset(entry.labels))
+
+
+def controllable_entities(
+    hass: HomeAssistant,
+    user_id: int,
+    role_ids: Iterable[int],
+    admins: set[int],
+    rules: Mapping[str, Mapping[str, Any]],
+) -> list[str]:
+    """Alle bestaande entiteiten die deze gebruiker mag bedienen (gesorteerd)."""
+    role_ids = list(role_ids)
+    return sorted(
+        state.entity_id
+        for state in hass.states.async_all(list(ACTIONS))
+        if may_control(user_id, role_ids, entity_facts(hass, state.entity_id), admins, rules)
+    )

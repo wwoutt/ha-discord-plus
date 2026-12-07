@@ -8,6 +8,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.storage import Store
 
 from .const import STORE_KNOWN_BUTTONS
+from .entity_rights import PREFIX
 
 SAVE_DELAY = 10
 
@@ -24,6 +25,8 @@ class KnownButtons:
     def add(self, buttons: list[dict[str, Any]]) -> None:
         changed = False
         for btn in buttons:
+            if btn["custom_id"].startswith(PREFIX):
+                continue  # bedieningsknoppen: rechten via entiteiten, niet per knop
             entry = {"label": str(btn.get("label", ""))}
             if self.data.get(btn["custom_id"]) != entry:
                 self.data[btn["custom_id"]] = entry

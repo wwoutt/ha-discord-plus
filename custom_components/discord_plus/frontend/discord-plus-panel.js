@@ -1,4 +1,5 @@
-// Discord Plus: zijbalkpaneel voor beheerders en rechten per Discord-rol.
+// Discord Plus: zijbalkpaneel voor beheerders en rechten per Discord-rol
+// (tabbladen Knoppen, Entiteiten en Instellingen).
 // Geen build-stap en geen externe libraries. Data van Discord (rolnamen) komt
 // alleen via textContent in de pagina, nooit via innerHTML.
 
@@ -7,7 +8,7 @@ const TEXT = {
     title: "Discord Plus",
     intro: "Bepaal wie op Discord-knoppen mag drukken. Beheerders mogen alles; per Discord-rol vink je aan welke knoppen die rol mag gebruiken.",
     admins: "Beheerders",
-    adminsHelp: "Discord-gebruikers-ID's, komma-gescheiden. Mogen alle knoppen gebruiken. Minstens één verplicht.",
+    adminsHelp: "Discord-gebruikers-ID's, komma-gescheiden. Mogen alle knoppen en alle bedienbare entiteiten gebruiken. Minstens één verplicht.",
     roles: "Rollen en knoppen",
     role: "Rol",
     patterns: "Extra patronen",
@@ -25,12 +26,32 @@ const TEXT = {
     unsaved: "Niet-opgeslagen wijzigingen",
     loading: "Laden…",
     error: "Fout",
+    tabButtons: "Knoppen",
+    tabEntities: "Entiteiten",
+    tabSettings: "Instellingen",
+    entitiesIntro: "Bepaal per Discord-rol welke Home Assistant-entiteiten die rol mag bedienen: via bedieningsknoppen (entity_id + action), het bedieningspaneel-bericht (discord_plus.send_control_panel) of /ha. Beheerders mogen alle bedienbare entiteiten.",
+    entityRoles: "Rollen en entiteiten",
+    noEntityRules: "Nog geen rollen toegevoegd: alleen beheerders kunnen entiteiten bedienen.",
+    domains: "Domeinen",
+    areas: "Ruimtes",
+    labels: "Labels",
+    entities: "Losse entiteiten",
+    filter: "Zoeken op naam of entity_id…",
+    sensitive: "Ook gevoelige domeinen (gordijnen/rolluiken, sloten) via domein, ruimte of label",
+    sensitiveHelp: "Los aangevinkte entiteiten mogen altijd, ook als ze gevoelig zijn.",
+    count: (n) => `${n} entiteit${n === 1 ? "" : "en"} bedienbaar`,
+    via: { area: "via ruimte", domain: "via domein", label: "via label" },
+    noArea: "geen ruimte",
+    more: (n) => `…en nog ${n}. Verfijn de zoekopdracht.`,
+    slash: "Slash-commando /ha",
+    slashLabel: "/ha aanzetten op mijn Discord-servers",
+    slashHelp: "Registreert alleen /ha (andere commando's blijven staan). In de keuzelijst ziet iemand alleen wat die mag bedienen. Uitzetten verwijdert /ha weer. Werkt /ha niet, nodig de bot dan opnieuw uit met de scope applications.commands.",
   },
   en: {
     title: "Discord Plus",
     intro: "Choose who may press Discord buttons. Admins may use every button; per Discord role you tick which buttons that role may use.",
     admins: "Admins",
-    adminsHelp: "Discord user IDs, comma separated. May use every button. At least one is required.",
+    adminsHelp: "Discord user IDs, comma separated. May use every button and control every supported entity. At least one is required.",
     roles: "Roles and buttons",
     role: "Role",
     patterns: "Extra patterns",
@@ -48,8 +69,30 @@ const TEXT = {
     unsaved: "Unsaved changes",
     loading: "Loading…",
     error: "Error",
+    tabButtons: "Buttons",
+    tabEntities: "Entities",
+    tabSettings: "Settings",
+    entitiesIntro: "Choose per Discord role which Home Assistant entities that role may control: through control buttons (entity_id + action), the control panel message (discord_plus.send_control_panel) or /ha. Admins may control every supported entity.",
+    entityRoles: "Roles and entities",
+    noEntityRules: "No roles added yet: only admins can control entities.",
+    domains: "Domains",
+    areas: "Areas",
+    labels: "Labels",
+    entities: "Single entities",
+    filter: "Search by name or entity_id…",
+    sensitive: "Also sensitive domains (covers, locks) through domain, area or label",
+    sensitiveHelp: "Entities ticked one by one are always allowed, even sensitive ones.",
+    count: (n) => `${n} entit${n === 1 ? "y" : "ies"} controllable`,
+    via: { area: "via area", domain: "via domain", label: "via label" },
+    noArea: "no area",
+    more: (n) => `…and ${n} more. Refine the search.`,
+    slash: "Slash command /ha",
+    slashLabel: "Enable /ha on my Discord servers",
+    slashHelp: "Registers only /ha (other commands stay). People only see what they may control in the suggestions. Disabling removes /ha again. If /ha does not work, re-invite the bot with the applications.commands scope.",
   },
 };
+
+const MAX_LIST = 200;
 
 const STYLE = `
   :host { display: block; min-height: 100%; background: var(--primary-background-color); color: var(--primary-text-color); font-family: var(--paper-font-body1_-_font-family, Roboto, sans-serif); }
@@ -78,6 +121,24 @@ const STYLE = `
   .status { font-size: 14px; color: var(--secondary-text-color); }
   .status.err { color: var(--error-color, #db4437); }
   input[type=checkbox] { width: 18px; height: 18px; cursor: pointer; }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--divider-color); overflow-x: auto; }
+  .tabs button { background: transparent; color: var(--secondary-text-color); border-radius: 0; border-bottom: 2px solid transparent; padding: 10px 16px; }
+  .tabs button.active { color: var(--primary-color); border-bottom-color: var(--primary-color); }
+  .rolehead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .rolehead .name { font-weight: 500; flex: 1 1 auto; }
+  .badge { font-size: 12px; padding: 2px 8px; border-radius: 10px; background: var(--secondary-background-color); color: var(--secondary-text-color); }
+  h3 { margin: 14px 0 6px; font-size: 14px; font-weight: 500; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 6px; border: 1px solid var(--divider-color); border-radius: 16px; font-size: 14px; cursor: pointer; }
+  .chip.sens { border-color: var(--warning-color, #f57c00); }
+  .check { display: flex; align-items: flex-start; gap: 8px; margin: 10px 0 0; font-size: 14px; cursor: pointer; }
+  .list { max-height: 300px; overflow-y: auto; border: 1px solid var(--divider-color); border-radius: 6px; margin-top: 6px; }
+  .item { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-bottom: 1px solid var(--divider-color); font-size: 14px; }
+  .item:last-child { border-bottom: none; }
+  .item .main { flex: 1 1 auto; min-width: 0; }
+  .item .eid { display: block; font-family: monospace; font-size: 11px; color: var(--secondary-text-color); overflow-wrap: anywhere; }
+  .check .help { display: block; margin: 2px 0 0; }
+  .item .why { font-size: 12px; color: var(--secondary-text-color); white-space: nowrap; }
 `;
 
 function el(tag, props = {}, ...children) {
@@ -103,6 +164,16 @@ function patternMatches(pattern, value) {
 
 const splitList = (text) => text.split(/[,;\n]/).map((s) => s.trim()).filter(Boolean);
 
+function entityReason(rule, entity, sensitive) {
+  // Zelfde als may_control in de backend, zonder de beheerder-regel.
+  if (rule.entities.includes(entity.entity_id)) return "explicit";
+  if (sensitive.has(entity.domain) && !rule.sensitive) return null;
+  if (entity.area && rule.areas.includes(entity.area)) return "area";
+  if (rule.domains.includes(entity.domain)) return "domain";
+  if (entity.labels.some((l) => rule.labels.includes(l))) return "label";
+  return null;
+}
+
 class DiscordPlusPanel extends HTMLElement {
   constructor() {
     super();
@@ -110,6 +181,8 @@ class DiscordPlusPanel extends HTMLElement {
     this._loaded = false;
     this._data = null;
     this._dirty = false;
+    this._tab = "buttons";
+    this._filters = {};
   }
 
   set hass(hass) {
@@ -137,6 +210,13 @@ class DiscordPlusPanel extends HTMLElement {
         buttons: data.buttons || [],
         roles: data.roles || [],
         rolesError: data.roles_error,
+        entityRules: JSON.parse(JSON.stringify(data.entity_rules || {})),
+        slash: Boolean(data.slash_command),
+        entities: data.entities || [],
+        areas: data.areas || [],
+        labels: data.labels || [],
+        domains: data.domains || [],
+        sensitive: new Set(data.sensitive_domains || []),
       };
       this._status = "";
     } catch (err) {
@@ -160,8 +240,12 @@ class DiscordPlusPanel extends HTMLElement {
         type: "discord_plus/save_permissions",
         admins: splitList(this._data.admins),
         rules: this._data.rules,
+        entity_rules: this._data.entityRules,
+        slash_command: this._data.slash,
       });
       this._data.rules = result.rules;
+      this._data.entityRules = result.entity_rules;
+      this._data.slash = result.slash_command;
       this._dirty = false;
       this._status = this._t.saved;
       this._statusErr = false;
@@ -207,19 +291,25 @@ class DiscordPlusPanel extends HTMLElement {
     }
     const d = this._data;
 
-    content.append(el("p", { text: t.intro }));
+    const tabs = [["buttons", t.tabButtons], ["entities", t.tabEntities], ["settings", t.tabSettings]];
+    content.append(el("div", { class: "tabs" }, tabs.map(([key, label]) => el("button", {
+      text: label, class: this._tab === key ? "active" : "",
+      onclick: () => { this._tab = key; this._render(); },
+    }))));
+    if (this._tab === "buttons") this._renderButtons(content);
+    else if (this._tab === "entities") this._renderEntities(content);
+    else this._renderSettings(content);
 
-    // Beheerders
-    content.append(
-      el("div", { class: "card" },
-        el("h2", { text: t.admins }),
-        el("div", { class: "help", text: t.adminsHelp }),
-        el("input", {
-          type: "text", value: d.admins, inputMode: "numeric",
-          oninput: (e) => { d.admins = e.target.value; this._markDirty(); },
-        }),
-      ),
-    );
+    // Opslaan
+    this._saveBtn = el("button", { text: t.save, onclick: () => this._save() });
+    content.append(el("div", { class: "savebar" }, this._saveBtn, this._statusEl));
+    this._renderStatus();
+  }
+
+  _renderButtons(content) {
+    const t = this._t;
+    const d = this._data;
+    content.append(el("p", { text: t.intro }));
 
     // Rollen en knoppen
     const card = el("div", { class: "card" }, el("h2", { text: t.roles }));
@@ -241,7 +331,45 @@ class DiscordPlusPanel extends HTMLElement {
     }
 
     // Rol toevoegen
-    const available = d.roles.filter((r) => !(r.id in d.rules));
+    card.append(this._addRole(d.rules, (role) => ({ name: role.name, allow: [] })));
+    content.append(card);
+
+  }
+
+  _renderSettings(content) {
+    const t = this._t;
+    const d = this._data;
+    // Beheerders
+    content.append(
+      el("div", { class: "card" },
+        el("h2", { text: t.admins }),
+        el("div", { class: "help", text: t.adminsHelp }),
+        el("input", {
+          type: "text", value: d.admins, inputMode: "numeric",
+          oninput: (e) => { d.admins = e.target.value; this._markDirty(); },
+        }),
+      ),
+    );
+
+    content.append(
+      el("div", { class: "card" },
+        el("h2", { text: t.slash }),
+        el("label", { class: "check" },
+          el("input", {
+            type: "checkbox", checked: d.slash,
+            onchange: (e) => { d.slash = e.target.checked; this._markDirty(); },
+          }),
+          el("span", { text: t.slashLabel }),
+        ),
+        el("div", { class: "help", text: t.slashHelp }),
+      ),
+    );
+  }
+
+  _addRole(rules, makeRule) {
+    const t = this._t;
+    const d = this._data;
+    const available = d.roles.filter((r) => !(r.id in rules));
     const multiGuild = new Set(d.roles.map((r) => r.guild)).size > 1;
     const select = el("select", {},
       el("option", { value: "", text: t.chooseRole }),
@@ -252,19 +380,132 @@ class DiscordPlusPanel extends HTMLElement {
       onclick: () => {
         const role = this._roleInfo(select.value);
         if (!role) return;
-        d.rules[role.id] = { name: role.name, allow: [] };
+        rules[role.id] = makeRule(role);
         this._markDirty();
         this._render();
       },
     });
     select.addEventListener("change", () => { addBtn.disabled = !select.value; });
-    card.append(el("div", { class: "row" }, select, addBtn));
-    content.append(card);
+    return el("div", { class: "row" }, select, addBtn);
+  }
 
-    // Opslaan
-    this._saveBtn = el("button", { text: t.save, onclick: () => this._save() });
-    content.append(el("div", { class: "savebar" }, this._saveBtn, this._statusEl));
-    this._renderStatus();
+  _roleLabel(roleId, rule) {
+    const t = this._t;
+    const d = this._data;
+    const info = this._roleInfo(roleId);
+    const color = info && info.color ? `#${info.color.toString(16).padStart(6, "0")}` : "var(--secondary-text-color)";
+    if (info) rule.name = info.name; // naam bijwerken als de rol in Discord hernoemd is
+    return [
+      el("span", { class: "dot", style: `background:${color}` }),
+      info ? info.name : rule.name,
+      info && new Set(d.roles.map((r) => r.guild)).size > 1 ? el("span", { class: "guild", text: info.guild }) : null,
+      !info && d.roles.length ? el("span", { class: "warn", text: t.notFound }) : null,
+    ];
+  }
+
+  _renderEntities(content) {
+    const t = this._t;
+    const d = this._data;
+    content.append(el("p", { text: t.entitiesIntro }));
+    const ids = Object.keys(d.entityRules);
+    if (d.rolesError || !ids.length) {
+      content.append(el("div", { class: "card" },
+        el("h2", { text: t.entityRoles }),
+        d.rolesError ? el("div", { class: "warn", text: `${t.rolesError}: ${d.rolesError}` }) : null,
+        ids.length ? null : el("p", { text: t.noEntityRules }),
+      ));
+    }
+    for (const roleId of ids) content.append(this._entityRoleCard(roleId));
+    content.append(el("div", { class: "card" }, this._addRole(d.entityRules, (role) => ({
+      name: role.name, entities: [], areas: [], domains: [], labels: [], sensitive: false,
+    }))));
+  }
+
+  _entityRoleCard(roleId) {
+    const t = this._t;
+    const d = this._data;
+    const rule = d.entityRules[roleId];
+    for (const key of ["entities", "areas", "domains", "labels"]) rule[key] = rule[key] || [];
+    const badge = el("span", { class: "badge" });
+    const list = el("div", { class: "list" });
+    const update = () => {
+      const n = d.entities.filter((e) => entityReason(rule, e, d.sensitive)).length;
+      badge.textContent = t.count(n);
+      this._renderEntityList(list, roleId);
+    };
+    const toggle = (key, value) => (e) => {
+      rule[key] = rule[key].filter((v) => v !== value);
+      if (e.target.checked) rule[key].push(value);
+      this._markDirty();
+      update();
+    };
+    const chips = (key, items) => el("div", { class: "chips" }, items.map(([value, label, sens]) =>
+      el("label", { class: sens ? "chip sens" : "chip", title: value },
+        el("input", { type: "checkbox", checked: rule[key].includes(value), onchange: toggle(key, value) }),
+        label,
+      )));
+
+    const card = el("div", { class: "card" },
+      el("div", { class: "rolehead" },
+        el("span", { class: "name" }, this._roleLabel(roleId, rule)),
+        badge,
+        el("button", {
+          class: "secondary", text: t.remove,
+          onclick: () => { delete d.entityRules[roleId]; this._markDirty(); this._render(); },
+        }),
+      ),
+      el("h3", { text: t.domains }),
+      chips("domains", d.domains.map((dom) => [dom, d.sensitive.has(dom) ? `${dom} ⚠` : dom, d.sensitive.has(dom)])),
+      d.areas.length ? el("h3", { text: t.areas }) : null,
+      d.areas.length ? chips("areas", d.areas.map((a) => [a.id, a.name])) : null,
+      d.labels.length ? el("h3", { text: t.labels }) : null,
+      d.labels.length ? chips("labels", d.labels.map((l) => [l.id, l.name])) : null,
+      el("label", { class: "check" },
+        el("input", {
+          type: "checkbox", checked: rule.sensitive,
+          onchange: (e) => { rule.sensitive = e.target.checked; this._markDirty(); update(); },
+        }),
+        el("span", {}, t.sensitive, el("span", { class: "help", text: t.sensitiveHelp })),
+      ),
+      el("h3", { text: t.entities }),
+      el("input", {
+        type: "text", placeholder: t.filter, value: this._filters[roleId] || "",
+        oninput: (e) => { this._filters[roleId] = e.target.value; this._renderEntityList(list, roleId); },
+      }),
+      list,
+    );
+    update();
+    return card;
+  }
+
+  _renderEntityList(list, roleId) {
+    const t = this._t;
+    const d = this._data;
+    const rule = d.entityRules[roleId];
+    const query = (this._filters[roleId] || "").toLowerCase();
+    const areaName = new Map(d.areas.map((a) => [a.id, a.name]));
+    const matches = d.entities.filter((e) => !query
+      || e.entity_id.toLowerCase().includes(query) || (e.name || "").toLowerCase().includes(query));
+    list.replaceChildren(...matches.slice(0, MAX_LIST).map((e) => {
+      const reason = entityReason(rule, e, d.sensitive);
+      const viaOther = reason && reason !== "explicit";
+      return el("label", { class: "item" },
+        el("input", {
+          type: "checkbox", checked: Boolean(reason), disabled: viaOther && !rule.entities.includes(e.entity_id),
+          onchange: (ev) => {
+            rule.entities = rule.entities.filter((x) => x !== e.entity_id);
+            if (ev.target.checked) rule.entities.push(e.entity_id);
+            this._markDirty();
+            this._renderEntityList(list, roleId);
+            list.closest(".card").querySelector(".badge").textContent =
+              t.count(d.entities.filter((x) => entityReason(rule, x, d.sensitive)).length);
+          },
+        }),
+        el("span", { class: "main" }, e.name || e.entity_id, el("span", { class: "eid", text: e.entity_id })),
+        el("span", { class: "why", text: viaOther ? t.via[reason] : (e.area ? areaName.get(e.area) || e.area : t.noArea) }),
+      );
+    }));
+    if (matches.length > MAX_LIST) list.append(el("div", { class: "item help", text: t.more(matches.length - MAX_LIST) }));
   }
 
   _ruleRow(roleId) {

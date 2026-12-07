@@ -57,7 +57,7 @@
         },
         "buttons": {
           "name": "Buttons",
-          "description": "List of buttons with label, custom_id, style and emoji."
+          "description": "List of buttons: label, custom_id, style (primary/secondary/success/danger) and emoji. A control button gets entity_id and action instead of custom_id."
         },
         "images": {
           "name": "Images",
@@ -74,6 +74,24 @@
         "embed": {
           "name": "Embed",
           "description": "Embed like the Discord integration."
+        }
+      }
+    },
+    "send_control_panel": {
+      "name": "Send control panel",
+      "description": "Sends a message with the state of entities and a button per entity. The message updates itself after every click. Who may control what is set on the Entities tab of the Discord Plus panel.",
+      "fields": {
+        "channel_id": {
+          "name": "Channel ID",
+          "description": "ID of the Discord channel."
+        },
+        "entities": {
+          "name": "Entities",
+          "description": "Up to 24 supported entities (light, switch, scene, script, button, media player, cover, lock, automation)."
+        },
+        "title": {
+          "name": "Title",
+          "description": "Heading of the panel."
         }
       }
     }

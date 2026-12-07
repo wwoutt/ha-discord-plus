@@ -18,6 +18,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 import homeassistant.helpers.config_validation as cv
 
 from .const import MAX_DOWNLOAD_BYTES, MAX_MESSAGE
+from .entity_rights import PREFIX, control_id
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -28,13 +29,37 @@ STYLES = {
     "danger": nextcord.ButtonStyle.danger,
 }
 
-BUTTON_SCHEMA = vol.Schema(
-    {
-        vol.Required("label"): vol.All(cv.string, vol.Length(min=1, max=80)),
-        vol.Required("custom_id"): vol.All(cv.string, vol.Length(min=1, max=100)),
-        vol.Optional("style", default="secondary"): vol.In(list(STYLES)),
-        vol.Optional("emoji"): cv.string,
-    }
+def _entity_button(button: dict[str, Any]) -> dict[str, Any]:
+    """Bedieningsknop: ``entity_id`` + ``action`` wordt custom_id ``dp:<actie>:<entity_id>``."""
+    has_entity = "entity_id" in button or "action" in button
+    if has_entity == ("custom_id" in button):
+        raise vol.Invalid("Geef óf custom_id, óf entity_id met action")
+    if not has_entity:
+        if str(button["custom_id"]).startswith(PREFIX):
+            raise vol.Invalid(f"custom_id mag niet met '{PREFIX}' beginnen (gereserveerd)")
+        return button
+    if "entity_id" not in button or "action" not in button:
+        raise vol.Invalid("Een bedieningsknop heeft entity_id én action nodig")
+    try:
+        custom_id = control_id(button["action"], button["entity_id"])
+    except ValueError as err:
+        raise vol.Invalid(str(err)) from err
+    out = {k: v for k, v in button.items() if k not in ("entity_id", "action")}
+    return {**out, "custom_id": custom_id}
+
+
+BUTTON_SCHEMA = vol.All(
+    vol.Schema(
+        {
+            vol.Required("label"): vol.All(cv.string, vol.Length(min=1, max=80)),
+            vol.Optional("custom_id"): vol.All(cv.string, vol.Length(min=1, max=100)),
+            vol.Optional("entity_id"): cv.entity_id,
+            vol.Optional("action"): cv.string,
+            vol.Optional("style", default="secondary"): vol.In(list(STYLES)),
+            vol.Optional("emoji"): cv.string,
+        }
+    ),
+    _entity_button,
 )
 BUTTONS_SCHEMA = vol.All(cv.ensure_list, [BUTTON_SCHEMA], vol.Length(max=25))
 

@@ -4,6 +4,8 @@
   embed, verify_ssl) + data.buttons.
 - discord_plus.send_message (met message_id als antwoord).
 - Klik op een knop -> event discord_plus_klik, alleen voor toegestane gebruikers.
+- Entiteiten bedienen met rechten per rol: knoppen (``dp:``), bedieningspaneel-
+  bericht (discord_plus.send_control_panel) en slash-commando /ha.
 """
 
 from __future__ import annotations
@@ -38,24 +40,37 @@ from .const import (
     ATTR_BUTTONS,
     ATTR_CHANNEL_ID,
     ATTR_EMBED,
+    ATTR_ENTITIES,
     ATTR_IMAGES,
     ATTR_MESSAGE,
+    ATTR_TITLE,
     ATTR_URLS,
     ATTR_VERIFY_SSL,
     CONF_ALLOWED_USERS,
     CONF_API_TOKEN,
+    CONF_ENTITY_RULES,
     CONF_ENTRY,
     CONF_NOTIFY_NAME,
     CONF_ROLE_RULES,
+    CONF_SLASH,
     DATA_HASS_CONFIG,
     DOMAIN,
     EVENT_BUTTON,
+    SERVICE_PANEL,
     SERVICE_SEND,
+)
+from .control import MAX_PANEL_ENTITIES, PANEL_MARK, build_panel, handle_control_click
+from .entity_rights import (
+    ACTIONS,
+    EntityRules,
+    normalize_entity_rules,
+    parse_control_id,
 )
 from .known import KnownButtons
 from .panel import async_register_panel, async_remove_panel
 from .permissions import Rules, is_allowed, normalize_rules
 from .sender import BUTTONS_SCHEMA, async_send
+from .slash import async_sync_command, handle_autocomplete, handle_command
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -70,6 +85,19 @@ SEND_SCHEMA = vol.Schema(
         vol.Optional(ATTR_URLS, default=[]): vol.All(cv.ensure_list, [cv.string]),
         vol.Optional(ATTR_VERIFY_SSL, default=True): cv.boolean,
         vol.Optional(ATTR_EMBED): dict,
+    }
+)
+
+PANEL_SCHEMA = vol.Schema(
+    {
+        vol.Required(ATTR_CHANNEL_ID): vol.Any(cv.string, [cv.string]),
+        vol.Required(ATTR_ENTITIES): vol.All(
+            cv.entities_domain(list(ACTIONS)),
+            vol.Length(min=1, max=MAX_PANEL_ENTITIES),
+        ),
+        vol.Optional(ATTR_TITLE, default="Bediening"): vol.All(
+            cv.string, vol.Length(max=200)
+        ),
     }
 )
 
@@ -91,6 +119,8 @@ class DiscordPlusClient(nextcord.Client):
 
     rules: Rules = {}  # rol-ID -> {"name", "allow": [custom_id of patroon]}
     known: KnownButtons | None = None
+    entity_rules: EntityRules = {}  # rol-ID -> entiteiten/ruimtes/domeinen/labels
+    slash_enabled: bool = False
     _roles_cache: tuple[float, list[dict[str, Any]]] | None = None
 
     def __init__(self, hass: HomeAssistant, allowed: set[int]) -> None:
@@ -108,16 +138,38 @@ class DiscordPlusClient(nextcord.Client):
 
     async def on_ready(self) -> None:
         _LOGGER.info("Discord Plus verbonden als %s", self.user)
+        # Alleen aanzetten: uit gebeurt in _options_updated (dan bestaat het nog).
+        if self.slash_enabled:
+            await self.async_sync_slash()
+
+    async def async_sync_slash(self) -> None:
+        try:
+            await async_sync_command(self, self.slash_enabled)
+        except (nextcord.HTTPException, OSError) as err:
+            _LOGGER.warning("/ha bijwerken mislukt: %s", err)
 
     async def on_interaction(self, interaction: nextcord.Interaction) -> None:
-        if interaction.type != nextcord.InteractionType.component:
-            return
+        try:
+            if interaction.type == nextcord.InteractionType.application_command:
+                await handle_command(self, interaction)
+            elif interaction.type == nextcord.InteractionType.application_command_autocomplete:
+                await handle_autocomplete(self, interaction)
+            elif interaction.type == nextcord.InteractionType.component:
+                await self._on_click(interaction)
+        except nextcord.HTTPException as err:
+            _LOGGER.debug("Discord-interactie niet beantwoord: %s", err)
+
+    async def _on_click(self, interaction: nextcord.Interaction) -> None:
         data = interaction.data or {}
         custom_id = str(data.get("custom_id", ""))
         user = interaction.user
         user_id = user.id if user else 0
         # Member._roles: rol-ID's uit de interactie zelf (geen guild-cache/intent nodig).
         role_ids = [int(r) for r in getattr(user, "_roles", None) or []]
+
+        if parse_control_id(custom_id) is not None:
+            await handle_control_click(self, interaction, user_id, role_ids, custom_id)
+            return
 
         if not is_allowed(user_id, role_ids, custom_id, self.allowed, self.rules):
             _LOGGER.warning(
@@ -199,7 +251,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     )
 
     client = DiscordPlusClient(hass, allowed)
-    client.rules = normalize_rules(entry.options.get(CONF_ROLE_RULES))
+    _apply_options(client, entry)
     client.known = KnownButtons(hass)
     await client.known.async_load()
     try:
@@ -254,12 +306,23 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     return True
 
 
-async def _options_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    client: DiscordPlusClient = entry.runtime_data
+def _apply_options(client: DiscordPlusClient, entry: ConfigEntry) -> None:
     client.allowed = parse_user_ids(
         entry.options.get(CONF_ALLOWED_USERS, entry.data.get(CONF_ALLOWED_USERS))
     )
     client.rules = normalize_rules(entry.options.get(CONF_ROLE_RULES))
+    client.entity_rules = normalize_entity_rules(entry.options.get(CONF_ENTITY_RULES))
+    client.slash_enabled = bool(entry.options.get(CONF_SLASH, False))
+
+
+async def _options_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    client: DiscordPlusClient = entry.runtime_data
+    was_enabled = client.slash_enabled
+    _apply_options(client, entry)
+    if client.slash_enabled != was_enabled and client.is_ready():
+        entry.async_create_background_task(
+            hass, client.async_sync_slash(), "discord_plus_slash_sync"
+        )
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -270,15 +333,20 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         if e.entry_id != entry.entry_id
     ]:
         hass.services.async_remove(DOMAIN, SERVICE_SEND)
+        hass.services.async_remove(DOMAIN, SERVICE_PANEL)
     return True
+
+
+def _client(hass: HomeAssistant) -> DiscordPlusClient:
+    entries = hass.config_entries.async_loaded_entries(DOMAIN)
+    if not entries:
+        raise HomeAssistantError("Discord Plus is niet geladen")
+    return entries[0].runtime_data
 
 
 def _register_services(hass: HomeAssistant) -> None:
     async def _send(call: ServiceCall) -> ServiceResponse:
-        entries = hass.config_entries.async_loaded_entries(DOMAIN)
-        if not entries:
-            raise HomeAssistantError("Discord Plus is niet geladen")
-        client: DiscordPlusClient = entries[0].runtime_data
+        client = _client(hass)
         targets = call.data[ATTR_CHANNEL_ID]
         ids = await async_send(
             hass,
@@ -298,5 +366,28 @@ def _register_services(hass: HomeAssistant) -> None:
         SERVICE_SEND,
         _send,
         schema=SEND_SCHEMA,
+        supports_response=SupportsResponse.OPTIONAL,
+    )
+
+    async def _send_panel(call: ServiceCall) -> ServiceResponse:
+        client = _client(hass)
+        targets = call.data[ATTR_CHANNEL_ID]
+        content, buttons = build_panel(
+            hass, f"{PANEL_MARK} **{call.data[ATTR_TITLE]}**", call.data[ATTR_ENTITIES]
+        )
+        ids = await async_send(
+            hass,
+            client,
+            targets if isinstance(targets, list) else [targets],
+            content,
+            buttons=buttons,
+        )
+        return {"message_ids": ids, "message_id": ids[0] if ids else None}
+
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_PANEL,
+        _send_panel,
+        schema=PANEL_SCHEMA,
         supports_response=SupportsResponse.OPTIONAL,
     )

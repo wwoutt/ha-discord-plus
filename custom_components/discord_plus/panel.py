@@ -1,4 +1,5 @@
-"""Zijbalkpaneel "Discord Plus" (alleen admins): beheerders en rechten per Discord-rol.
+"""Zijbalkpaneel "Discord Plus" (alleen admins): beheerders, rechten per Discord-rol
+op knoppen en op entiteiten, en het slash-commando /ha.
 
 - Statische map ``frontend/`` op ``/discord_plus_static`` (één keer per HA-run).
 - Websocket-commando's ``discord_plus/get_permissions`` en ``discord_plus/save_permissions``.
@@ -17,9 +18,11 @@ from homeassistant.components import frontend, panel_custom, websocket_api
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import area_registry as ar, label_registry as lr
 from homeassistant.loader import async_get_integration
 
-from .const import CONF_ROLE_RULES, DOMAIN, PANEL_COMPONENT, PANEL_URL, STATIC_URL
+from .const import CONF_ENTITY_RULES, CONF_ROLE_RULES, CONF_SLASH, DOMAIN, PANEL_COMPONENT, PANEL_URL, STATIC_URL
+from .entity_rights import ACTIONS, SENSITIVE_DOMAINS, entity_facts
 from .permissions import build_options
 
 DATA_REGISTERED = f"{DOMAIN}_panel_static"
@@ -59,10 +62,42 @@ def _loaded_entry(hass: HomeAssistant) -> ConfigEntry | None:
     return entries[0] if entries else None
 
 
+def entities_payload(hass: HomeAssistant) -> dict[str, Any]:
+    """Bedienbare entiteiten met ruimte en labels, plus de lijsten ruimtes/labels."""
+    entities = []
+    for state in hass.states.async_all(list(ACTIONS)):
+        facts = entity_facts(hass, state.entity_id)
+        entities.append(
+            {
+                "entity_id": state.entity_id,
+                "name": state.name,
+                "domain": facts.domain,
+                "area": facts.area_id,
+                "labels": sorted(facts.labels),
+            }
+        )
+    entities.sort(key=lambda e: e["entity_id"])
+    return {
+        "entities": entities,
+        "areas": sorted(
+            ({"id": a.id, "name": a.name} for a in ar.async_get(hass).async_list_areas()),
+            key=lambda a: a["name"].lower(),
+        ),
+        "labels": sorted(
+            ({"id": l.label_id, "name": l.name} for l in lr.async_get(hass).async_list_labels()),
+            key=lambda l: l["name"].lower(),
+        ),
+        "domains": list(ACTIONS),
+        "sensitive_domains": sorted(SENSITIVE_DOMAINS),
+    }
+
+
 def permissions_payload(client: Any, roles: list, roles_error: str | None) -> dict[str, Any]:
     return {
         "admins": sorted(str(i) for i in client.allowed),
         "rules": client.rules,
+        "entity_rules": client.entity_rules,
+        "slash_command": client.slash_enabled,
         "buttons": client.known.as_list() if client.known else [],
         "roles": roles,
         "roles_error": roles_error,
@@ -85,7 +120,10 @@ async def ws_get_permissions(
         roles = await client.async_guild_roles()
     except (nextcord.HTTPException, OSError) as err:
         roles_error = str(err)
-    connection.send_result(msg["id"], permissions_payload(client, roles, roles_error))
+    connection.send_result(
+        msg["id"],
+        {**permissions_payload(client, roles, roles_error), **entities_payload(hass)},
+    )
 
 
 @websocket_api.websocket_command(
@@ -93,6 +131,8 @@ async def ws_get_permissions(
         vol.Required("type"): "discord_plus/save_permissions",
         vol.Required("admins"): [str],
         vol.Required("rules"): dict,
+        vol.Optional("entity_rules"): dict,
+        vol.Optional("slash_command"): bool,
     }
 )
 @websocket_api.require_admin
@@ -104,9 +144,22 @@ def ws_save_permissions(
         connection.send_error(msg["id"], "not_loaded", "Discord Plus is niet geladen")
         return
     try:
-        options = build_options(entry.options, msg["admins"], msg["rules"])
+        options = build_options(
+            entry.options,
+            msg["admins"],
+            msg["rules"],
+            msg.get("entity_rules"),
+            msg.get("slash_command"),
+        )
     except ValueError as err:
         connection.send_error(msg["id"], "invalid", str(err))
         return
     hass.config_entries.async_update_entry(entry, options=options)
-    connection.send_result(msg["id"], {"rules": options[CONF_ROLE_RULES]})
+    connection.send_result(
+        msg["id"],
+        {
+            "rules": options[CONF_ROLE_RULES],
+            "entity_rules": options.get(CONF_ENTITY_RULES, {}),
+            "slash_command": options.get(CONF_SLASH, False),
+        },
+    )
