@@ -41,6 +41,12 @@ Persoonlijke setup (HA-adres, notify-naam, kanalen, automatiseringen) staat in
 - `config_flow.py` — velden: allowlist-ID's, notify-naam (default = naam/titel core entry),
   token (optioneel: leeg = **overnemen uit core `discord` entry**, wordt dan in eigen entry opgeslagen).
   Options flow: allowlist wijzigen (live toegepast via update-listener).
+  Reauth (`async_step_reauth` → `reauth_confirm`): bij `ConfigEntryAuthFailed` vraagt HA een nieuw
+  token, test het met `_check_token` en zet alleen `api_token` bij via
+  `async_update_reload_and_abort` (allowlist/notify-naam blijven). Reauth komt alleen uit een
+  mislukte setup, dus er hangt dan geen update-listener aan de entry (anders logt HA
+  "should use it for scheduling a reload", breekt in 2026.12). Reauth ook bij runtime-intrekking
+  starten? Dan eerst die listener laten herladen bij tokenwijziging.
 
 ## Status
 - Unit-tests groen (`pytest`, zie onder). **Nog niet live getest in HA** (geen echte Discord-verbinding gemaakt).
@@ -52,13 +58,13 @@ Persoonlijke setup (HA-adres, notify-naam, kanalen, automatiseringen) staat in
      `discord_plus_klik` (details in `CLAUDE.local.md`).
 
 ## TODO / ideeën
-- **Reauth-flow** ontbreekt: `async_setup_entry` gooit `ConfigEntryAuthFailed` bij ongeldig token,
-  maar er is nog geen `async_step_reauth`/`reauth_confirm`.
 - Notify-**entities** per doel (core heeft subentry-type `target`); nu alleen legacy notify.
 - Optioneel: na een klik de knoppen van dat bericht uitschakelen of het bericht bewerken
   (service `discord_plus.edit_message`).
 - Diagnostics (`diagnostics.py`) met token geredigeerd.
 - Integratietests met `pytest-homeassistant-custom-component` (config flow, setup/unload, notify).
+  Let op: begin december 2026 bestaat er geen versie voor HA 2026.11 (resolver valt terug op 0.2.1);
+  config-flow-tests zijn daarom unit-tests met gemockte `hass` (`tests/test_reauth.py`).
 - HACS-klaar maken (`hacs.json` staat er al) + GitHub-repo.
 
 ## Ontwikkelen
@@ -67,6 +73,10 @@ pip install -r requirements_test.txt
 pytest
 python -m py_compile custom_components/discord_plus/*.py
 ```
+Zonder pip (bijv. Ubuntu-container): `uv` in `~/.local/bin`, venv `.venv` met Python 3.14:
+`~/.local/bin/uv venv --python 3.14 .venv && ~/.local/bin/uv pip install --python .venv/bin/python -r requirements_test.txt "homeassistant==2026.11.2"`,
+daarna `.venv/bin/python -m pytest`. `tests/conftest.py` importeert `homeassistant` eerst
+(HA vervangt `voluptuous` door `probatio`; anders kloppen de `vol.Invalid`-klassen niet).
 Release: `cd custom_components && zip -r ../discord_plus.zip discord_plus -x '*__pycache__*'`
 en `version` in `manifest.json` ophogen.
 

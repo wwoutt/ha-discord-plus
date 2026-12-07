@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from typing import Any
 
 import nextcord
@@ -80,6 +81,41 @@ class DiscordPlusConfigFlow(ConfigFlow, domain=DOMAIN):
             }
         )
         return self.async_show_form(step_id="user", data_schema=schema, errors=errors)
+
+    async def async_step_reauth(
+        self, entry_data: Mapping[str, Any]
+    ) -> ConfigFlowResult:
+        """Gestart door ConfigEntryAuthFailed in async_setup_entry."""
+        return await self.async_step_reauth_confirm()
+
+    async def async_step_reauth_confirm(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Nieuw bot-token vragen; allowlist en notify-naam blijven ongewijzigd."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            token = (user_input.get(CONF_API_TOKEN) or "").strip()
+            if not token:
+                errors["base"] = "invalid_auth"
+            elif err := await _check_token(token):
+                errors["base"] = err
+            else:
+                # Reauth komt alleen uit een mislukte setup, dus er hangt nog geen
+                # update-listener aan de entry: herladen via deze helper is juist.
+                return self.async_update_reload_and_abort(
+                    self._get_reauth_entry(), data_updates={CONF_API_TOKEN: token}
+                )
+        return self.async_show_form(
+            step_id="reauth_confirm",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_API_TOKEN): TextSelector(
+                        TextSelectorConfig(type=TextSelectorType.PASSWORD)
+                    )
+                }
+            ),
+            errors=errors,
+        )
 
     @staticmethod
     @callback

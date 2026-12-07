@@ -9,6 +9,13 @@
           "api_token": "Bot token (optional)",
           "notify_name": "Notify service name (notify.<name>)"
         }
+      },
+      "reauth_confirm": {
+        "title": "New bot token for {name}",
+        "description": "The stored Discord bot token no longer works (for example after \"Reset Token\" in the Discord Developer Portal). Enter the new token. Allowed users and the notify service stay the same.",
+        "data": {
+          "api_token": "Bot token"
+        }
       }
     },
     "error": {

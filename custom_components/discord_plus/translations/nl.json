@@ -9,6 +9,13 @@
           "api_token": "Bot-token (optioneel)",
           "notify_name": "Naam notify-service (notify.<naam>)"
         }
+      },
+      "reauth_confirm": {
+        "title": "Nieuw bot-token voor {name}",
+        "description": "Het opgeslagen Discord-bot-token werkt niet meer (bijvoorbeeld na \"Reset Token\" in de Discord Developer Portal). Vul het nieuwe token in. Toegestane gebruikers en de notify-service blijven hetzelfde.",
+        "data": {
+          "api_token": "Bot-token"
+        }
       }
     },
     "error": {
