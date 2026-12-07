@@ -1,3 +1,5 @@
+<img src="custom_components/discord_plus/brand/icon.png" width="96" alt="Discord Plus logo" align="right">
+
 # Discord Plus
 
 Home Assistant custom integration: vervangt de officiële Discord-integratie en voegt echte,

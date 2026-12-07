@@ -52,6 +52,7 @@ Persoonlijke setup (HA-adres, notify-naam, kanalen, automatiseringen) staat in
   Rol-ID's van de klikker uit `Member._roles` (zit in de interactie zelf, geen intent/guild-cache nodig).
   Event `discord_plus_klik` heeft nu ook `roles`. Options flow voegt samen met bestaande opties
   (anders wist hij `role_rules`).
+- `brand/` (in `custom_components/discord_plus/`) — icon/logo-PNG's die HA 2026.x zelf serveert voor custom integraties; bron `brand/logo.svg` in de repo-root (eigen ontwerp, geen Discord- of HA-logo). Opnieuw renderen: `magick -background none -density 384 brand/logo.svg -resize 256x256 icon.png` (en 768/512 voor @2x).
 - `known.py` — `Store` `discord_plus.known_buttons`: elke verstuurde knop (custom_id → label), voor het paneel.
 - `panel.py` + `frontend/discord-plus-panel.js` — zijbalkpaneel `/discord-plus` (alleen admins):
   tabel rollen × bekende knoppen + patronen; websocket `discord_plus/get_permissions` (haalt rollen via
