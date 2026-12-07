@@ -51,7 +51,7 @@ Restart HA afterwards. Turn it back off later: debug logging is noisy.
 
 | Problem | Solution |
 |---|---|
-| `/ha` does not show up | 1. Is it enabled (panel → Settings)? 2. Refresh Discord (Ctrl+R). 3. Log: "Cannot set up /ha on server …" means the bot must be re-invited with the `applications.commands` scope ([how](01-installation.md#step-2-add-the-bot-to-your-server)); reload Discord Plus afterwards. |
+| `/ha` does not show up | 1. Is it enabled (panel → Slash command /ha)? 2. Refresh Discord (Ctrl+R). 3. Log: "Cannot set up /ha on server …" means the bot must be re-invited with the `applications.commands` scope ([how](01-installation.md#step-2-add-the-bot-to-your-server)); reload Discord Plus afterwards. |
 | `/ha` is missing on a new server | Reload Discord Plus. |
 | "⛔ /ha is disabled in Home Assistant." | Enable it in the panel, or remove the command by enabling and disabling it once more. |
 | `/ha` is still there after removing Discord Plus | See [Removing Discord Plus](#removing-discord-plus). |
@@ -61,6 +61,7 @@ Restart HA afterwards. Turn it back off later: debug logging is noisy.
 | Problem | Solution |
 |---|---|
 | I do not see **Discord Plus** in the sidebar | Only HA administrators see it. Refresh the page after installing. Hidden? Profile → Change sidebar. |
+| The panel still looks like the old version after an update | Your browser still has the old panel in memory. Press **Ctrl+Shift+R** (Mac: Cmd+Shift+R) on the panel. In the Home Assistant app: Settings → Companion app → Debugging → **Reset frontend cache**, then reopen the app. |
 | "Could not load the roles from Discord" | Discord temporarily unreachable. Refresh after a minute. Existing rules keep working. |
 | "not found in Discord (anymore)" next to a role | The role was deleted in Discord. Remove the rule. |
 | My button is not in the list | Buttons only show up after Discord Plus has sent them once. Use **All buttons** or a pattern until then. |
@@ -81,10 +82,11 @@ Admins, permissions, `/ha` and the notify action stay as they were.
 
 With HACS: a new version shows up as an update (Settings → Updates, or in HACS). Install it and
 restart HA. Manually: replace the folder `custom_components/discord_plus` and restart.
+Then press **Ctrl+Shift+R** on the Discord Plus panel, so your browser loads the new panel.
 
 ## Removing Discord Plus
 
-1. **Using `/ha`?** Turn it off first: panel → Settings → untick → Save. Otherwise `/ha` stays
+1. **Using `/ha`?** Turn it off first: panel → Slash command /ha → untick → Save. Otherwise `/ha` stays
    in Discord without anything answering it.
 2. Devices & services → **Discord Plus** → ⋮ → **Delete**.
 3. HACS → Discord Plus → ⋮ → **Remove**, and restart HA. (Manually: delete the folder

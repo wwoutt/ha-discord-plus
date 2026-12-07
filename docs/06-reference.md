@@ -92,8 +92,9 @@ in time". The action may still complete.
 | Add integration | Bot token | Empty = take over from the official Discord integration |
 | Integration → Configure | Admins | Same list as in the panel |
 | Panel → Roles → Buttons in messages | Permissions per role | Allowed `custom_id`s and patterns (`*`, `?`) |
-| Panel → Entities | Permissions per role | Domains, areas, labels, single entities, sensitive yes/no |
-| Panel → Settings | Admins, `/ha` | `/ha` on/off |
+| Panel → Roles → Control entities | Permissions per role | Areas, types, labels, single entities, sensitive yes/no |
+| Panel → Admins | Admins | Discord user IDs, shown with their Discord name |
+| Panel → Slash command /ha | `/ha` | On/off |
 
 Only one Discord Plus (one bot) can be set up at a time.
 
