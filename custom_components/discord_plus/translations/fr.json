@@ -1,0 +1,216 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Discord Plus",
+        "description": "Intégration Discord complète : remplace l'intégration Discord officielle (notify avec images, URL et embeds) et ajoute de vrais boutons. Laissez le jeton vide pour reprendre le jeton de votre intégration Discord existante. Seuls les utilisateurs Discord indiqués (administrateurs) peuvent appuyer sur les boutons ; les droits par rôle Discord se règlent dans le panneau latéral Discord Plus.",
+        "data": {
+          "allowed_user_ids": "Administrateurs : ID d'utilisateurs Discord pouvant utiliser tous les boutons (séparés par des virgules)",
+          "api_token": "Jeton du bot (facultatif)",
+          "notify_name": "Nom du service notify (devient notify.nom)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Nouveau jeton du bot pour {name}",
+        "description": "Le jeton du bot Discord enregistré ne fonctionne plus (par exemple après \"Reset Token\" dans le Discord Developer Portal). Saisissez le nouveau jeton. Les administrateurs, les droits par rôle et le service notify restent inchangés.",
+        "data": {
+          "api_token": "Jeton du bot"
+        }
+      }
+    },
+    "error": {
+      "no_users": "Saisissez au moins un ID numérique d'utilisateur Discord",
+      "no_token": "Aucun jeton trouvé : saisissez-en un ou configurez d'abord l'intégration Discord",
+      "invalid_auth": "Jeton du bot invalide",
+      "cannot_connect": "Impossible de joindre Discord"
+    },
+    "abort": {
+      "already_configured": "Déjà configuré",
+      "reauth_successful": "OK"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Administrateurs",
+        "data": {
+          "allowed_user_ids": "Administrateurs : ID d'utilisateurs Discord pouvant utiliser tous les boutons (séparés par des virgules)"
+        }
+      }
+    },
+    "error": {
+      "no_users": "Saisissez au moins un ID numérique d'utilisateur Discord"
+    }
+  },
+  "services": {
+    "send_message": {
+      "name": "Envoyer un message avec boutons",
+      "description": "Envoie un message Discord avec des boutons et des images facultatifs. Un clic déclenche l'événement discord_plus_klik.",
+      "fields": {
+        "channel_id": {
+          "name": "ID du salon",
+          "description": "ID du salon Discord."
+        },
+        "message": {
+          "name": "Message",
+          "description": "Texte (2000 caractères max.)."
+        },
+        "buttons": {
+          "name": "Boutons",
+          "description": "Liste de boutons : label, custom_id, style (primary/secondary/success/danger) et emoji. Un bouton de commande reçoit entity_id et action au lieu de custom_id."
+        },
+        "images": {
+          "name": "Images",
+          "description": "Liste de chemins de fichiers (doivent être autorisés)."
+        },
+        "urls": {
+          "name": "URL",
+          "description": "Télécharger des pièces jointes depuis des URL (8 Mo max.)."
+        },
+        "verify_ssl": {
+          "name": "Vérifier SSL",
+          "description": "Vérifier SSL lors du téléchargement."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Embed comme dans l'intégration Discord."
+        }
+      }
+    },
+    "send_control_panel": {
+      "name": "Envoyer un panneau de commande",
+      "description": "Envoie un message avec l'état d'entités et un bouton par entité. Le message se met à jour tout seul après chaque clic. Qui peut commander quoi se règle dans l'onglet Entités du panneau Discord Plus.",
+      "fields": {
+        "channel_id": {
+          "name": "ID du salon",
+          "description": "ID du salon Discord."
+        },
+        "entities": {
+          "name": "Entités",
+          "description": "Jusqu'à 24 entités prises en charge (lumière, interrupteur, scène, script, bouton, lecteur multimédia, volet, serrure, automatisation)."
+        },
+        "title": {
+          "name": "Titre",
+          "description": "En-tête du panneau."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Discord Plus n'est pas chargé"
+    },
+    "not_connected": {
+      "message": "Discord Plus n'est pas connecté à Discord"
+    },
+    "send_failed": {
+      "message": "Échec de l'envoi vers Discord : {error}"
+    },
+    "invalid_buttons": {
+      "message": "Boutons invalides : {error}"
+    }
+  },
+  "bot_messages": {
+    "received": "✅ Reçu : **{label}**",
+    "no_access_button": "⛔ Pas d'accès à ce bouton. Votre ID Discord est `{user_id}`.",
+    "no_access_control": "⛔ Pas d'accès à cette commande. Votre ID Discord est `{user_id}`.",
+    "no_access_entity": "⛔ Pas d'accès à `{entity_id}` (ou il n'existe pas).",
+    "failed": "⚠️ Échec : {error}",
+    "slash_disabled": "⛔ /ha est désactivé dans Home Assistant.",
+    "action_not_possible": "⚠️ '{action}' n'est pas possible sur `{entity_id}`.",
+    "timeout": "Home Assistant n'a pas répondu à temps",
+    "does_not_exist": "n'existe pas",
+    "refresh": "Actualiser",
+    "panel_title": "Commandes",
+    "logbook_name": "{user} (Discord)",
+    "logbook_message": "a choisi '{action}'",
+    "core_active_title": "Discord Plus : l'ancienne intégration Discord est encore active",
+    "core_active_message": "Discord Plus fonctionne, mais le service notify **notify.{service}** ne sera repris qu'une fois l'intégration Discord officielle supprimée. Supprimez-la puis rechargez Discord Plus.",
+    "actions": {
+      "status": "État",
+      "toggle": "Basculer",
+      "turn_on": "Allumer",
+      "turn_off": "Éteindre",
+      "press": "Appuyer",
+      "media_play_pause": "Lecture/pause",
+      "open_cover": "Ouvrir",
+      "close_cover": "Fermer",
+      "stop_cover": "Arrêter",
+      "lock": "Verrouiller",
+      "unlock": "Déverrouiller"
+    },
+    "states": {
+      "on": "allumé",
+      "off": "éteint",
+      "open": "ouvert",
+      "closed": "fermé",
+      "opening": "ouverture",
+      "closing": "fermeture",
+      "locked": "verrouillé",
+      "unlocked": "déverrouillé",
+      "locking": "verrouillage",
+      "unlocking": "déverrouillage",
+      "jammed": "bloqué",
+      "playing": "en lecture",
+      "paused": "en pause",
+      "idle": "inactif",
+      "standby": "en veille",
+      "unavailable": "indisponible",
+      "unknown": "inconnu"
+    },
+    "slash": {
+      "description": "Commander Home Assistant",
+      "option_entity": "entité",
+      "option_entity_description": "Quelle entité",
+      "option_action": "action",
+      "option_action_description": "Que faire (par défaut : état)"
+    }
+  },
+  "sidebar_panel": {
+    "title": "Discord Plus",
+    "intro": "Choisissez qui peut appuyer sur les boutons Discord. Les administrateurs peuvent utiliser tous les boutons ; pour chaque rôle Discord, cochez les boutons que ce rôle peut utiliser.",
+    "admins": "Administrateurs",
+    "adminsHelp": "ID d'utilisateurs Discord, séparés par des virgules. Peuvent utiliser tous les boutons et commander toutes les entités prises en charge. Au moins un est requis.",
+    "roles": "Rôles et boutons",
+    "role": "Rôle",
+    "patterns": "Motifs supplémentaires",
+    "patternsHelp": "p. ex. pb_* ou lumiere_on, séparés par des virgules",
+    "noButtons": "Aucun bouton connu pour l'instant. Les boutons apparaissent ici dès que Discord Plus envoie un message avec des boutons ; d'ici là, vous pouvez utiliser des motifs.",
+    "noRules": "Aucun rôle ajouté : seuls les administrateurs peuvent utiliser les boutons.",
+    "addRole": "Ajouter un rôle",
+    "chooseRole": "Choisir un rôle…",
+    "remove": "Supprimer",
+    "viaPattern": "Autorisé par motif",
+    "notFound": "introuvable dans Discord (désormais)",
+    "rolesError": "Impossible de charger les rôles depuis Discord",
+    "save": "Enregistrer",
+    "saved": "Enregistré. Les modifications s'appliquent immédiatement.",
+    "unsaved": "Modifications non enregistrées",
+    "loading": "Chargement…",
+    "error": "Erreur",
+    "tabButtons": "Boutons",
+    "tabEntities": "Entités",
+    "tabSettings": "Paramètres",
+    "entitiesIntro": "Choisissez pour chaque rôle Discord les entités Home Assistant que ce rôle peut commander : via des boutons de commande (entity_id + action), le message de panneau de commande (discord_plus.send_control_panel) ou /ha. Les administrateurs peuvent commander toutes les entités prises en charge.",
+    "entityRoles": "Rôles et entités",
+    "noEntityRules": "Aucun rôle ajouté : seuls les administrateurs peuvent commander des entités.",
+    "domains": "Domaines",
+    "areas": "Pièces",
+    "labels": "Étiquettes",
+    "entities": "Entités individuelles",
+    "filter": "Rechercher par nom ou entity_id…",
+    "sensitive": "Aussi les domaines sensibles (volets, serrures) via domaine, pièce ou étiquette",
+    "sensitiveHelp": "Les entités cochées une par une sont toujours autorisées, même sensibles.",
+    "countOne": "{n} entité commandable",
+    "countOther": "{n} entités commandables",
+    "viaArea": "via pièce",
+    "viaDomain": "via domaine",
+    "viaLabel": "via étiquette",
+    "noArea": "aucune pièce",
+    "more": "…et {n} de plus. Affinez la recherche.",
+    "slash": "Commande slash /ha",
+    "slashLabel": "Activer /ha sur mes serveurs Discord",
+    "slashHelp": "Enregistre uniquement /ha (les autres commandes restent). Chacun ne voit dans les suggestions que ce qu'il peut commander. La désactivation supprime /ha. Si /ha ne fonctionne pas, invitez à nouveau le bot avec le scope applications.commands.",
+    "needAdmin": "Au moins un administrateur (un ID numérique d'utilisateur Discord) est requis."
+  }
+}

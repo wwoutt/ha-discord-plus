@@ -1,0 +1,216 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Discord Plus",
+        "description": "完全な Discord 連携: 公式の Discord 統合（画像・URL・embed 付きの notify）を置き換え、本物のボタンを追加します。トークンを空欄にすると、既存の Discord 統合のトークンを引き継ぎます。ボタンを押せるのは指定した Discord ユーザー（管理者）だけです。Discord ロールごとの権限はサイドバーパネル Discord Plus で設定します。",
+        "data": {
+          "allowed_user_ids": "管理者: すべてのボタンを使える Discord ユーザー ID（カンマ区切り）",
+          "api_token": "ボットトークン（任意）",
+          "notify_name": "notify サービス名（notify.名前 になります）"
+        }
+      },
+      "reauth_confirm": {
+        "title": "{name} の新しいボットトークン",
+        "description": "保存されている Discord ボットトークンが使えなくなりました（例: Discord Developer Portal で \"Reset Token\" を押した後）。新しいトークンを入力してください。管理者、ロール権限、notify サービスはそのままです。",
+        "data": {
+          "api_token": "ボットトークン"
+        }
+      }
+    },
+    "error": {
+      "no_users": "数値の Discord ユーザー ID を少なくとも 1 つ入力してください",
+      "no_token": "トークンが見つかりません: 入力するか、先に Discord 統合を設定してください",
+      "invalid_auth": "ボットトークンが無効です",
+      "cannot_connect": "Discord に接続できません"
+    },
+    "abort": {
+      "already_configured": "すでに設定されています",
+      "reauth_successful": "OK"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "管理者",
+        "data": {
+          "allowed_user_ids": "管理者: すべてのボタンを使える Discord ユーザー ID（カンマ区切り）"
+        }
+      }
+    },
+    "error": {
+      "no_users": "数値の Discord ユーザー ID を少なくとも 1 つ入力してください"
+    }
+  },
+  "services": {
+    "send_message": {
+      "name": "ボタン付きメッセージを送信",
+      "description": "ボタンや画像（任意）付きの Discord メッセージを送信します。クリックすると discord_plus_klik イベントが発生します。",
+      "fields": {
+        "channel_id": {
+          "name": "チャンネル ID",
+          "description": "Discord チャンネルの ID。"
+        },
+        "message": {
+          "name": "メッセージ",
+          "description": "テキスト（最大 2000 文字）。"
+        },
+        "buttons": {
+          "name": "ボタン",
+          "description": "ボタンのリスト: label、custom_id、style（primary/secondary/success/danger）、emoji。操作ボタンは custom_id の代わりに entity_id と action を使います。"
+        },
+        "images": {
+          "name": "画像",
+          "description": "ファイルパスのリスト（許可されている必要があります）。"
+        },
+        "urls": {
+          "name": "URL",
+          "description": "URL から添付ファイルをダウンロード（最大 8 MB）。"
+        },
+        "verify_ssl": {
+          "name": "SSL を検証",
+          "description": "ダウンロード時に SSL を検証します。"
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Discord 統合と同じ embed。"
+        }
+      }
+    },
+    "send_control_panel": {
+      "name": "コントロールパネルを送信",
+      "description": "エンティティの状態と、エンティティごとのボタンを含むメッセージを送信します。クリックのたびにメッセージは自動で更新されます。誰が何を操作できるかは、Discord Plus パネルの「エンティティ」タブで設定します。",
+      "fields": {
+        "channel_id": {
+          "name": "チャンネル ID",
+          "description": "Discord チャンネルの ID。"
+        },
+        "entities": {
+          "name": "エンティティ",
+          "description": "対応エンティティ最大 24 個（照明、スイッチ、シーン、スクリプト、ボタン、メディアプレーヤー、カバー、ロック、オートメーション）。"
+        },
+        "title": {
+          "name": "タイトル",
+          "description": "パネルの見出し。"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Discord Plus が読み込まれていません"
+    },
+    "not_connected": {
+      "message": "Discord Plus が Discord に接続されていません"
+    },
+    "send_failed": {
+      "message": "Discord への送信に失敗しました: {error}"
+    },
+    "invalid_buttons": {
+      "message": "ボタンが無効です: {error}"
+    }
+  },
+  "bot_messages": {
+    "received": "✅ 受け付けました: **{label}**",
+    "no_access_button": "⛔ このボタンを使う権限がありません。あなたの Discord ID は `{user_id}` です。",
+    "no_access_control": "⛔ この操作を行う権限がありません。あなたの Discord ID は `{user_id}` です。",
+    "no_access_entity": "⛔ `{entity_id}` にアクセスできません（または存在しません）。",
+    "failed": "⚠️ 失敗しました: {error}",
+    "slash_disabled": "⛔ /ha は Home Assistant で無効になっています。",
+    "action_not_possible": "⚠️ `{entity_id}` では「{action}」を実行できません。",
+    "timeout": "Home Assistant が時間内に応答しませんでした",
+    "does_not_exist": "存在しません",
+    "refresh": "更新",
+    "panel_title": "コントロール",
+    "logbook_name": "{user}（Discord）",
+    "logbook_message": "「{action}」を選択",
+    "core_active_title": "Discord Plus: 古い Discord 統合がまだ有効です",
+    "core_active_message": "Discord Plus は動作していますが、notify サービス **notify.{service}** は公式の Discord 統合を削除するまで引き継がれません。削除してから Discord Plus を再読み込みしてください。",
+    "actions": {
+      "status": "状態",
+      "toggle": "切り替え",
+      "turn_on": "オン",
+      "turn_off": "オフ",
+      "press": "押す",
+      "media_play_pause": "再生/一時停止",
+      "open_cover": "開く",
+      "close_cover": "閉じる",
+      "stop_cover": "停止",
+      "lock": "施錠",
+      "unlock": "解錠"
+    },
+    "states": {
+      "on": "オン",
+      "off": "オフ",
+      "open": "開",
+      "closed": "閉",
+      "opening": "開いています",
+      "closing": "閉じています",
+      "locked": "施錠",
+      "unlocked": "解錠",
+      "locking": "施錠中",
+      "unlocking": "解錠中",
+      "jammed": "詰まり",
+      "playing": "再生中",
+      "paused": "一時停止",
+      "idle": "アイドル",
+      "standby": "スタンバイ",
+      "unavailable": "利用不可",
+      "unknown": "不明"
+    },
+    "slash": {
+      "description": "Home Assistant を操作",
+      "option_entity": "エンティティ",
+      "option_entity_description": "どのエンティティ",
+      "option_action": "アクション",
+      "option_action_description": "何をするか（既定: 状態）"
+    }
+  },
+  "sidebar_panel": {
+    "title": "Discord Plus",
+    "intro": "Discord のボタンを押せる人を選びます。管理者はすべてのボタンを使えます。Discord ロールごとに、そのロールが使えるボタンにチェックを入れます。",
+    "admins": "管理者",
+    "adminsHelp": "Discord ユーザー ID（カンマ区切り）。すべてのボタンを使い、対応するすべてのエンティティを操作できます。少なくとも 1 人必要です。",
+    "roles": "ロールとボタン",
+    "role": "ロール",
+    "patterns": "追加パターン",
+    "patternsHelp": "例: pb_* や light_on（カンマ区切り）",
+    "noButtons": "まだ既知のボタンはありません。Discord Plus がボタン付きメッセージを送信すると、ここに表示されます。それまではパターンを使えます。",
+    "noRules": "ロールはまだ追加されていません: ボタンを使えるのは管理者だけです。",
+    "addRole": "ロールを追加",
+    "chooseRole": "ロールを選択…",
+    "remove": "削除",
+    "viaPattern": "パターンで許可",
+    "notFound": "Discord に見つかりません（もう存在しません）",
+    "rolesError": "Discord からロールを読み込めませんでした",
+    "save": "保存",
+    "saved": "保存しました。変更はすぐに反映されます。",
+    "unsaved": "未保存の変更があります",
+    "loading": "読み込み中…",
+    "error": "エラー",
+    "tabButtons": "ボタン",
+    "tabEntities": "エンティティ",
+    "tabSettings": "設定",
+    "entitiesIntro": "Discord ロールごとに、そのロールが操作できる Home Assistant エンティティを選びます: 操作ボタン（entity_id + action）、コントロールパネルのメッセージ（discord_plus.send_control_panel）、または /ha。管理者は対応するすべてのエンティティを操作できます。",
+    "entityRoles": "ロールとエンティティ",
+    "noEntityRules": "ロールはまだ追加されていません: エンティティを操作できるのは管理者だけです。",
+    "domains": "ドメイン",
+    "areas": "エリア",
+    "labels": "ラベル",
+    "entities": "個別のエンティティ",
+    "filter": "名前または entity_id で検索…",
+    "sensitive": "ドメイン・エリア・ラベル経由で重要なドメイン（カバー、ロック）も含める",
+    "sensitiveHelp": "個別にチェックしたエンティティは、重要なものでも常に許可されます。",
+    "countOne": "操作可能なエンティティ {n} 個",
+    "countOther": "操作可能なエンティティ {n} 個",
+    "viaArea": "エリア経由",
+    "viaDomain": "ドメイン経由",
+    "viaLabel": "ラベル経由",
+    "noArea": "エリアなし",
+    "more": "…ほか {n} 個。検索を絞り込んでください。",
+    "slash": "スラッシュコマンド /ha",
+    "slashLabel": "自分の Discord サーバーで /ha を有効にする",
+    "slashHelp": "/ha だけを登録します（ほかのコマンドはそのまま）。候補には各自が操作できるものだけが表示されます。無効にすると /ha は削除されます。/ha が動かない場合は、applications.commands スコープ付きでボットを招待し直してください。",
+    "needAdmin": "管理者（数値の Discord ユーザー ID）が少なくとも 1 人必要です。"
+  }
+}

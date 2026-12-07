@@ -1,0 +1,216 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Discord Plus",
+        "description": "Vollständige Discord-Integration: ersetzt die offizielle Discord-Integration (notify mit Bildern, URLs und Embeds) und fügt echte Buttons hinzu. Lass das Token leer, um das Token deiner bestehenden Discord-Integration zu übernehmen. Nur die angegebenen Discord-Benutzer (Admins) dürfen Buttons drücken; Rechte pro Discord-Rolle legst du im Seitenleisten-Panel Discord Plus fest.",
+        "data": {
+          "allowed_user_ids": "Admins: Discord-Benutzer-IDs, die jeden Button verwenden dürfen (durch Kommas getrennt)",
+          "api_token": "Bot-Token (optional)",
+          "notify_name": "Name des Notify-Dienstes (wird zu notify.name)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Neues Bot-Token für {name}",
+        "description": "Das gespeicherte Discord-Bot-Token funktioniert nicht mehr (zum Beispiel nach \"Reset Token\" im Discord Developer Portal). Gib das neue Token ein. Admins, Rollenrechte und der Notify-Dienst bleiben gleich.",
+        "data": {
+          "api_token": "Bot-Token"
+        }
+      }
+    },
+    "error": {
+      "no_users": "Gib mindestens eine numerische Discord-Benutzer-ID ein",
+      "no_token": "Kein Token gefunden: gib eines ein oder richte zuerst die Discord-Integration ein",
+      "invalid_auth": "Ungültiges Bot-Token",
+      "cannot_connect": "Discord ist nicht erreichbar"
+    },
+    "abort": {
+      "already_configured": "Bereits eingerichtet",
+      "reauth_successful": "OK"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Admins",
+        "data": {
+          "allowed_user_ids": "Admins: Discord-Benutzer-IDs, die jeden Button verwenden dürfen (durch Kommas getrennt)"
+        }
+      }
+    },
+    "error": {
+      "no_users": "Gib mindestens eine numerische Discord-Benutzer-ID ein"
+    }
+  },
+  "services": {
+    "send_message": {
+      "name": "Nachricht mit Buttons senden",
+      "description": "Sendet eine Discord-Nachricht mit optionalen Buttons und Bildern. Ein Klick löst das Ereignis discord_plus_klik aus.",
+      "fields": {
+        "channel_id": {
+          "name": "Kanal-ID",
+          "description": "ID des Discord-Kanals."
+        },
+        "message": {
+          "name": "Nachricht",
+          "description": "Text (max. 2000 Zeichen)."
+        },
+        "buttons": {
+          "name": "Buttons",
+          "description": "Liste von Buttons: label, custom_id, style (primary/secondary/success/danger) und emoji. Ein Steuer-Button bekommt entity_id und action statt custom_id."
+        },
+        "images": {
+          "name": "Bilder",
+          "description": "Liste von Dateipfaden (müssen erlaubt sein)."
+        },
+        "urls": {
+          "name": "URLs",
+          "description": "Anhänge von URLs herunterladen (max. 8 MB)."
+        },
+        "verify_ssl": {
+          "name": "SSL prüfen",
+          "description": "SSL beim Herunterladen prüfen."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Embed wie bei der Discord-Integration."
+        }
+      }
+    },
+    "send_control_panel": {
+      "name": "Bedienfeld senden",
+      "description": "Sendet eine Nachricht mit dem Zustand von Entitäten und einem Button pro Entität. Die Nachricht aktualisiert sich nach jedem Klick selbst. Wer was steuern darf, legst du im Tab Entitäten des Discord-Plus-Panels fest.",
+      "fields": {
+        "channel_id": {
+          "name": "Kanal-ID",
+          "description": "ID des Discord-Kanals."
+        },
+        "entities": {
+          "name": "Entitäten",
+          "description": "Bis zu 24 unterstützte Entitäten (Licht, Schalter, Szene, Skript, Taste, Mediaplayer, Abdeckung, Schloss, Automatisierung)."
+        },
+        "title": {
+          "name": "Titel",
+          "description": "Überschrift des Bedienfelds."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Discord Plus ist nicht geladen"
+    },
+    "not_connected": {
+      "message": "Discord Plus ist nicht mit Discord verbunden"
+    },
+    "send_failed": {
+      "message": "Senden an Discord fehlgeschlagen: {error}"
+    },
+    "invalid_buttons": {
+      "message": "Ungültige Buttons: {error}"
+    }
+  },
+  "bot_messages": {
+    "received": "✅ Empfangen: **{label}**",
+    "no_access_button": "⛔ Kein Zugriff auf diesen Button. Deine Discord-ID ist `{user_id}`.",
+    "no_access_control": "⛔ Kein Zugriff auf diese Steuerung. Deine Discord-ID ist `{user_id}`.",
+    "no_access_entity": "⛔ Kein Zugriff auf `{entity_id}` (oder es existiert nicht).",
+    "failed": "⚠️ Fehlgeschlagen: {error}",
+    "slash_disabled": "⛔ /ha ist in Home Assistant deaktiviert.",
+    "action_not_possible": "⚠️ '{action}' ist bei `{entity_id}` nicht möglich.",
+    "timeout": "Home Assistant hat nicht rechtzeitig geantwortet",
+    "does_not_exist": "existiert nicht",
+    "refresh": "Aktualisieren",
+    "panel_title": "Steuerung",
+    "logbook_name": "{user} (Discord)",
+    "logbook_message": "wählte '{action}'",
+    "core_active_title": "Discord Plus: alte Discord-Integration noch aktiv",
+    "core_active_message": "Discord Plus läuft, aber der Notify-Dienst **notify.{service}** wird erst übernommen, wenn die offizielle Discord-Integration entfernt ist. Entferne sie und lade danach Discord Plus neu.",
+    "actions": {
+      "status": "Status",
+      "toggle": "Umschalten",
+      "turn_on": "Ein",
+      "turn_off": "Aus",
+      "press": "Drücken",
+      "media_play_pause": "Wiedergabe/Pause",
+      "open_cover": "Öffnen",
+      "close_cover": "Schließen",
+      "stop_cover": "Stopp",
+      "lock": "Verriegeln",
+      "unlock": "Entriegeln"
+    },
+    "states": {
+      "on": "an",
+      "off": "aus",
+      "open": "offen",
+      "closed": "geschlossen",
+      "opening": "öffnet",
+      "closing": "schließt",
+      "locked": "verriegelt",
+      "unlocked": "entriegelt",
+      "locking": "verriegelt gerade",
+      "unlocking": "entriegelt gerade",
+      "jammed": "blockiert",
+      "playing": "spielt",
+      "paused": "pausiert",
+      "idle": "untätig",
+      "standby": "Standby",
+      "unavailable": "nicht verfügbar",
+      "unknown": "unbekannt"
+    },
+    "slash": {
+      "description": "Home Assistant steuern",
+      "option_entity": "entität",
+      "option_entity_description": "Welche Entität",
+      "option_action": "aktion",
+      "option_action_description": "Was tun (Standard: Status)"
+    }
+  },
+  "sidebar_panel": {
+    "title": "Discord Plus",
+    "intro": "Lege fest, wer Discord-Buttons drücken darf. Admins dürfen jeden Button verwenden; pro Discord-Rolle hakst du an, welche Buttons diese Rolle verwenden darf.",
+    "admins": "Admins",
+    "adminsHelp": "Discord-Benutzer-IDs, durch Kommas getrennt. Dürfen jeden Button verwenden und jede unterstützte Entität steuern. Mindestens einer ist erforderlich.",
+    "roles": "Rollen und Buttons",
+    "role": "Rolle",
+    "patterns": "Zusätzliche Muster",
+    "patternsHelp": "z. B. pb_* oder licht_an, durch Kommas getrennt",
+    "noButtons": "Noch keine Buttons bekannt. Buttons erscheinen hier, sobald Discord Plus eine Nachricht mit Buttons sendet; bis dahin kannst du Muster verwenden.",
+    "noRules": "Noch keine Rollen hinzugefügt: nur Admins können Buttons verwenden.",
+    "addRole": "Rolle hinzufügen",
+    "chooseRole": "Rolle wählen…",
+    "remove": "Entfernen",
+    "viaPattern": "Erlaubt durch Muster",
+    "notFound": "(nicht mehr) in Discord gefunden",
+    "rolesError": "Die Rollen konnten nicht von Discord geladen werden",
+    "save": "Speichern",
+    "saved": "Gespeichert. Änderungen gelten sofort.",
+    "unsaved": "Ungespeicherte Änderungen",
+    "loading": "Laden…",
+    "error": "Fehler",
+    "tabButtons": "Buttons",
+    "tabEntities": "Entitäten",
+    "tabSettings": "Einstellungen",
+    "entitiesIntro": "Lege pro Discord-Rolle fest, welche Home-Assistant-Entitäten diese Rolle steuern darf: über Steuer-Buttons (entity_id + action), die Bedienfeld-Nachricht (discord_plus.send_control_panel) oder /ha. Admins dürfen jede unterstützte Entität steuern.",
+    "entityRoles": "Rollen und Entitäten",
+    "noEntityRules": "Noch keine Rollen hinzugefügt: nur Admins können Entitäten steuern.",
+    "domains": "Domänen",
+    "areas": "Bereiche",
+    "labels": "Labels",
+    "entities": "Einzelne Entitäten",
+    "filter": "Nach Name oder entity_id suchen…",
+    "sensitive": "Auch sensible Domänen (Abdeckungen, Schlösser) über Domäne, Bereich oder Label",
+    "sensitiveHelp": "Einzeln angehakte Entitäten sind immer erlaubt, auch sensible.",
+    "countOne": "{n} Entität steuerbar",
+    "countOther": "{n} Entitäten steuerbar",
+    "viaArea": "über Bereich",
+    "viaDomain": "über Domäne",
+    "viaLabel": "über Label",
+    "noArea": "kein Bereich",
+    "more": "…und {n} weitere. Verfeinere die Suche.",
+    "slash": "Slash-Befehl /ha",
+    "slashLabel": "/ha auf meinen Discord-Servern aktivieren",
+    "slashHelp": "Registriert nur /ha (andere Befehle bleiben). In den Vorschlägen sieht jeder nur, was er steuern darf. Deaktivieren entfernt /ha wieder. Funktioniert /ha nicht, lade den Bot erneut mit dem Scope applications.commands ein.",
+    "needAdmin": "Mindestens ein Admin (eine numerische Discord-Benutzer-ID) ist erforderlich."
+  }
+}

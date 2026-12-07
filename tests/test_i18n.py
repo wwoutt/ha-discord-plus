@@ -18,12 +18,20 @@ def test_english_and_dutch_are_available():
     assert {"en", "nl"} <= set(_i18n().languages)
 
 
+def test_bundled_languages():
+    expected = {"en", "nl", "de", "es", "fr", "it", "pt-BR", "pl", "ru", "zh-Hans", "ja", "ko"}
+    assert expected <= set(_i18n().languages)
+
+
 def test_language_choice():
     i18n = _i18n()
     assert i18n.lang("nl") == "nl"
     assert i18n.lang("en-US") == "en"
     assert i18n.lang("en-GB") == "en"
-    assert i18n.lang("de", "nl") == "nl"  # geen Duits: volgende kandidaat
+    assert i18n.lang("uk", "nl") == "nl"  # geen Oekraïens: volgende kandidaat
+    assert i18n.lang("es-419") == "es"  # zelfde basistaal
+    assert i18n.lang("pt") == "pt-BR"
+    assert i18n.lang("zh-CN") == "zh-Hans"  # Discord-code naar bestandsnaam
     assert i18n.lang(None, "") == "en"  # standaard Engels
     assert i18n.lang("xx-YY") == "en"
 
@@ -59,6 +67,9 @@ def test_slash_localizations():
     i18n = _i18n()
     names = i18n.localizations("slash.option_entity")
     assert names.get("nl") == "entiteit"
+    assert names.get("de") == "entität"
+    assert names.get("zh-CN") == names.get("zh-TW") == "实体"  # beide uit zh-Hans
+    assert names.get("es-ES") == names.get("es-419") == "entidad"
     assert "en-US" not in names  # Engels is de standaard, geen lokalisatie nodig
     assert i18n.text("en", "slash.option_entity") == "entity"
 

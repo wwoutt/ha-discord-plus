@@ -12,7 +12,7 @@ access-controlled Discord buttons.
 - Control entities from Discord per role: control buttons, a control panel message and `/ha`
 
 > Unofficial project; not affiliated with Discord or Home Assistant. Not yet extensively tested in real use.
-> Available in English and Dutch; [translations are welcome](CONTRIBUTING.md#translating-discord-plus).
+> Available in 12 languages; [translations and corrections are welcome](CONTRIBUTING.md#translating-discord-plus).
 
 📖 **Full documentation: [docs/](docs/README.md)**: [install from scratch](docs/01-installation.md),
 [migrate from the official integration](docs/02-migration.md),
@@ -92,10 +92,12 @@ triggers:
 ```
 
 ## Languages
-English is the default, Dutch is included. Home Assistant screens and the sidebar panel follow your
+Included: English (default), Dutch, German, Spanish, French, Italian, Portuguese (Brazil), Polish, Russian, Chinese (Simplified), Japanese and Korean.
+Home Assistant screens and the sidebar panel follow your
 Home Assistant language; private replies in Discord and `/ha` follow each person's Discord
 language; public texts (control panel message, logbook) follow the Home Assistant language.
-Want Discord Plus in your language? One file per language, no programming needed: see
+The languages other than English and Dutch were machine translated (AI); corrections from
+native speakers are very welcome. Missing your language? One file per language, no programming needed: see
 [CONTRIBUTING.md](CONTRIBUTING.md#translating-discord-plus).
 
 ## License

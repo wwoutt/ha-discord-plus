@@ -1,0 +1,216 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Discord Plus",
+        "description": "완전한 Discord 통합: 공식 Discord 통합(이미지, URL, embed를 지원하는 notify)을 대체하고 실제 버튼을 추가합니다. 토큰을 비워 두면 기존 Discord 통합의 토큰을 가져옵니다. 지정된 Discord 사용자(관리자)만 버튼을 누를 수 있으며, Discord 역할별 권한은 사이드바 패널 Discord Plus에서 설정합니다.",
+        "data": {
+          "allowed_user_ids": "관리자: 모든 버튼을 사용할 수 있는 Discord 사용자 ID (쉼표로 구분)",
+          "api_token": "봇 토큰 (선택 사항)",
+          "notify_name": "notify 서비스 이름 (notify.이름이 됩니다)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "{name}의 새 봇 토큰",
+        "description": "저장된 Discord 봇 토큰이 더 이상 작동하지 않습니다(예: Discord Developer Portal에서 \"Reset Token\"을 누른 후). 새 토큰을 입력하세요. 관리자, 역할 권한, notify 서비스는 그대로 유지됩니다.",
+        "data": {
+          "api_token": "봇 토큰"
+        }
+      }
+    },
+    "error": {
+      "no_users": "숫자로 된 Discord 사용자 ID를 하나 이상 입력하세요",
+      "no_token": "토큰을 찾을 수 없습니다: 토큰을 입력하거나 먼저 Discord 통합을 설정하세요",
+      "invalid_auth": "봇 토큰이 올바르지 않습니다",
+      "cannot_connect": "Discord에 연결할 수 없습니다"
+    },
+    "abort": {
+      "already_configured": "이미 구성되었습니다",
+      "reauth_successful": "OK"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "관리자",
+        "data": {
+          "allowed_user_ids": "관리자: 모든 버튼을 사용할 수 있는 Discord 사용자 ID (쉼표로 구분)"
+        }
+      }
+    },
+    "error": {
+      "no_users": "숫자로 된 Discord 사용자 ID를 하나 이상 입력하세요"
+    }
+  },
+  "services": {
+    "send_message": {
+      "name": "버튼이 있는 메시지 보내기",
+      "description": "버튼과 이미지(선택 사항)가 포함된 Discord 메시지를 보냅니다. 클릭하면 discord_plus_klik 이벤트가 발생합니다.",
+      "fields": {
+        "channel_id": {
+          "name": "채널 ID",
+          "description": "Discord 채널 ID."
+        },
+        "message": {
+          "name": "메시지",
+          "description": "텍스트 (최대 2000자)."
+        },
+        "buttons": {
+          "name": "버튼",
+          "description": "버튼 목록: label, custom_id, style (primary/secondary/success/danger), emoji. 제어 버튼은 custom_id 대신 entity_id와 action을 사용합니다."
+        },
+        "images": {
+          "name": "이미지",
+          "description": "파일 경로 목록 (허용된 경로여야 합니다)."
+        },
+        "urls": {
+          "name": "URL",
+          "description": "URL에서 첨부 파일 다운로드 (최대 8 MB)."
+        },
+        "verify_ssl": {
+          "name": "SSL 확인",
+          "description": "다운로드할 때 SSL을 확인합니다."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Discord 통합과 같은 embed."
+        }
+      }
+    },
+    "send_control_panel": {
+      "name": "제어판 보내기",
+      "description": "구성요소의 상태와 구성요소마다 버튼이 있는 메시지를 보냅니다. 메시지는 클릭할 때마다 스스로 갱신됩니다. 누가 무엇을 제어할 수 있는지는 Discord Plus 패널의 구성요소 탭에서 설정합니다.",
+      "fields": {
+        "channel_id": {
+          "name": "채널 ID",
+          "description": "Discord 채널 ID."
+        },
+        "entities": {
+          "name": "구성요소",
+          "description": "지원되는 구성요소 최대 24개 (조명, 스위치, 장면, 스크립트, 버튼, 미디어 플레이어, 커버, 잠금장치, 자동화)."
+        },
+        "title": {
+          "name": "제목",
+          "description": "패널의 제목."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Discord Plus가 로드되지 않았습니다"
+    },
+    "not_connected": {
+      "message": "Discord Plus가 Discord에 연결되어 있지 않습니다"
+    },
+    "send_failed": {
+      "message": "Discord로 보내지 못했습니다: {error}"
+    },
+    "invalid_buttons": {
+      "message": "잘못된 버튼: {error}"
+    }
+  },
+  "bot_messages": {
+    "received": "✅ 받았습니다: **{label}**",
+    "no_access_button": "⛔ 이 버튼에 대한 권한이 없습니다. 내 Discord ID는 `{user_id}`입니다.",
+    "no_access_control": "⛔ 이 제어에 대한 권한이 없습니다. 내 Discord ID는 `{user_id}`입니다.",
+    "no_access_entity": "⛔ `{entity_id}`에 대한 권한이 없습니다(또는 존재하지 않습니다).",
+    "failed": "⚠️ 실패: {error}",
+    "slash_disabled": "⛔ /ha가 Home Assistant에서 꺼져 있습니다.",
+    "action_not_possible": "⚠️ `{entity_id}`에서는 '{action}'을(를) 할 수 없습니다.",
+    "timeout": "Home Assistant가 제시간에 응답하지 않았습니다",
+    "does_not_exist": "존재하지 않음",
+    "refresh": "새로고침",
+    "panel_title": "제어",
+    "logbook_name": "{user} (Discord)",
+    "logbook_message": "'{action}' 선택",
+    "core_active_title": "Discord Plus: 기존 Discord 통합이 아직 활성 상태입니다",
+    "core_active_message": "Discord Plus가 실행 중이지만, notify 서비스 **notify.{service}**는 공식 Discord 통합을 제거해야 넘겨받습니다. 공식 통합을 제거한 다음 Discord Plus를 다시 로드하세요.",
+    "actions": {
+      "status": "상태",
+      "toggle": "전환",
+      "turn_on": "켜기",
+      "turn_off": "끄기",
+      "press": "누르기",
+      "media_play_pause": "재생/일시정지",
+      "open_cover": "열기",
+      "close_cover": "닫기",
+      "stop_cover": "정지",
+      "lock": "잠금",
+      "unlock": "잠금 해제"
+    },
+    "states": {
+      "on": "켜짐",
+      "off": "꺼짐",
+      "open": "열림",
+      "closed": "닫힘",
+      "opening": "여는 중",
+      "closing": "닫는 중",
+      "locked": "잠김",
+      "unlocked": "잠금 해제됨",
+      "locking": "잠그는 중",
+      "unlocking": "잠금 해제 중",
+      "jammed": "걸림",
+      "playing": "재생 중",
+      "paused": "일시정지됨",
+      "idle": "대기",
+      "standby": "절전",
+      "unavailable": "사용 불가",
+      "unknown": "알 수 없음"
+    },
+    "slash": {
+      "description": "Home Assistant 제어",
+      "option_entity": "구성요소",
+      "option_entity_description": "어떤 구성요소",
+      "option_action": "동작",
+      "option_action_description": "무엇을 할지 (기본값: 상태)"
+    }
+  },
+  "sidebar_panel": {
+    "title": "Discord Plus",
+    "intro": "Discord 버튼을 누를 수 있는 사람을 정합니다. 관리자는 모든 버튼을 사용할 수 있고, Discord 역할마다 그 역할이 사용할 수 있는 버튼을 체크합니다.",
+    "admins": "관리자",
+    "adminsHelp": "Discord 사용자 ID, 쉼표로 구분. 모든 버튼을 사용하고 지원되는 모든 구성요소를 제어할 수 있습니다. 최소 한 명이 필요합니다.",
+    "roles": "역할과 버튼",
+    "role": "역할",
+    "patterns": "추가 패턴",
+    "patternsHelp": "예: pb_* 또는 light_on, 쉼표로 구분",
+    "noButtons": "아직 알려진 버튼이 없습니다. Discord Plus가 버튼이 있는 메시지를 보내면 여기에 표시됩니다. 그전까지는 패턴을 사용할 수 있습니다.",
+    "noRules": "아직 추가된 역할이 없습니다: 관리자만 버튼을 사용할 수 있습니다.",
+    "addRole": "역할 추가",
+    "chooseRole": "역할 선택…",
+    "remove": "제거",
+    "viaPattern": "패턴으로 허용됨",
+    "notFound": "Discord에서 (더 이상) 찾을 수 없음",
+    "rolesError": "Discord에서 역할을 불러오지 못했습니다",
+    "save": "저장",
+    "saved": "저장했습니다. 변경 사항이 바로 적용됩니다.",
+    "unsaved": "저장하지 않은 변경 사항",
+    "loading": "불러오는 중…",
+    "error": "오류",
+    "tabButtons": "버튼",
+    "tabEntities": "구성요소",
+    "tabSettings": "설정",
+    "entitiesIntro": "Discord 역할마다 그 역할이 제어할 수 있는 Home Assistant 구성요소를 정합니다: 제어 버튼(entity_id + action), 제어판 메시지(discord_plus.send_control_panel) 또는 /ha. 관리자는 지원되는 모든 구성요소를 제어할 수 있습니다.",
+    "entityRoles": "역할과 구성요소",
+    "noEntityRules": "아직 추가된 역할이 없습니다: 관리자만 구성요소를 제어할 수 있습니다.",
+    "domains": "도메인",
+    "areas": "영역",
+    "labels": "라벨",
+    "entities": "개별 구성요소",
+    "filter": "이름 또는 entity_id로 검색…",
+    "sensitive": "도메인, 영역, 라벨을 통해 민감한 도메인(커버, 잠금장치)도 포함",
+    "sensitiveHelp": "하나씩 체크한 구성요소는 민감하더라도 항상 허용됩니다.",
+    "countOne": "제어 가능한 구성요소 {n}개",
+    "countOther": "제어 가능한 구성요소 {n}개",
+    "viaArea": "영역으로",
+    "viaDomain": "도메인으로",
+    "viaLabel": "라벨로",
+    "noArea": "영역 없음",
+    "more": "…외 {n}개. 검색 범위를 좁히세요.",
+    "slash": "슬래시 명령어 /ha",
+    "slashLabel": "내 Discord 서버에서 /ha 사용",
+    "slashHelp": "/ha만 등록합니다(다른 명령어는 그대로 유지). 추천 목록에는 각자 제어할 수 있는 것만 표시됩니다. 끄면 /ha가 다시 제거됩니다. /ha가 작동하지 않으면 applications.commands 범위로 봇을 다시 초대하세요.",
+    "needAdmin": "관리자(숫자로 된 Discord 사용자 ID)가 최소 한 명 필요합니다."
+  }
+}

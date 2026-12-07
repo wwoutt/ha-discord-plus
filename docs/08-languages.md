@@ -1,7 +1,27 @@
 # 8. Languages and translating
 
-Discord Plus ships in **English** (default) and **Dutch**. Every language is one file:
+Discord Plus ships in these languages. Every language is one file:
 `custom_components/discord_plus/translations/<language>.json`.
+
+| Language | File | Translated by |
+|---|---|---|
+| English (default) | `en.json` | original |
+| Dutch | `nl.json` | native speaker |
+| German | `de.json` | AI, review welcome |
+| Spanish | `es.json` | AI, review welcome |
+| French | `fr.json` | AI, review welcome |
+| Italian | `it.json` | AI, review welcome |
+| Portuguese (Brazil) | `pt-BR.json` | AI, review welcome |
+| Polish | `pl.json` | AI, review welcome |
+| Russian | `ru.json` | AI, review welcome |
+| Chinese (Simplified) | `zh-Hans.json` | AI, review welcome |
+| Japanese | `ja.json` | AI, review welcome |
+| Korean | `ko.json` | AI, review welcome |
+
+Spanish covers both Discord's Spain and Latin America settings, Portuguese (Brazil) also serves
+`pt`, and Chinese (Simplified) is also used for Discord's Traditional Chinese setting until a
+`zh-Hant.json` exists. Found a clumsy or wrong text in your language? Fix it the same way as
+adding a language (below) and send it in.
 
 ## Which language is shown where?
 

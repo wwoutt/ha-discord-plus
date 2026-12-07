@@ -22,6 +22,11 @@ That file contains:
 English (`en.json`) is the source and the fallback: a text that is missing in your language is
 shown in English.
 
+**Improving an existing language** is just as welcome. Most bundled languages (all except
+English and Dutch) were machine translated by AI and have not been checked by a native speaker
+yet; see the list in [docs/08-languages.md](docs/08-languages.md). Edit the file the same way
+as below and send it in.
+
 **Which language is used where?**
 - Home Assistant screens and the sidebar panel: the language of the Home Assistant user.
 - Private replies in Discord (button confirmations, `/ha` answers): the Discord language of the

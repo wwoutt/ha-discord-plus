@@ -1,0 +1,216 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Discord Plus",
+        "description": "Полная интеграция с Discord: заменяет официальную интеграцию Discord (notify с изображениями, URL и embed) и добавляет настоящие кнопки. Оставьте токен пустым, чтобы взять токен из существующей интеграции Discord. Нажимать кнопки могут только указанные пользователи Discord (администраторы); права для ролей Discord задаются на боковой панели Discord Plus.",
+        "data": {
+          "allowed_user_ids": "Администраторы: ID пользователей Discord, которым доступны все кнопки (через запятую)",
+          "api_token": "Токен бота (необязательно)",
+          "notify_name": "Имя службы notify (станет notify.имя)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Новый токен бота для {name}",
+        "description": "Сохранённый токен бота Discord больше не работает (например, после \"Reset Token\" в Discord Developer Portal). Введите новый токен. Администраторы, права ролей и служба notify останутся прежними.",
+        "data": {
+          "api_token": "Токен бота"
+        }
+      }
+    },
+    "error": {
+      "no_users": "Введите хотя бы один числовой ID пользователя Discord",
+      "no_token": "Токен не найден: введите его или сначала настройте интеграцию Discord",
+      "invalid_auth": "Неверный токен бота",
+      "cannot_connect": "Не удаётся подключиться к Discord"
+    },
+    "abort": {
+      "already_configured": "Уже настроено",
+      "reauth_successful": "OK"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Администраторы",
+        "data": {
+          "allowed_user_ids": "Администраторы: ID пользователей Discord, которым доступны все кнопки (через запятую)"
+        }
+      }
+    },
+    "error": {
+      "no_users": "Введите хотя бы один числовой ID пользователя Discord"
+    }
+  },
+  "services": {
+    "send_message": {
+      "name": "Отправить сообщение с кнопками",
+      "description": "Отправляет сообщение в Discord с необязательными кнопками и изображениями. Нажатие вызывает событие discord_plus_klik.",
+      "fields": {
+        "channel_id": {
+          "name": "ID канала",
+          "description": "ID канала Discord."
+        },
+        "message": {
+          "name": "Сообщение",
+          "description": "Текст (не более 2000 символов)."
+        },
+        "buttons": {
+          "name": "Кнопки",
+          "description": "Список кнопок: label, custom_id, style (primary/secondary/success/danger) и emoji. Кнопка управления получает entity_id и action вместо custom_id."
+        },
+        "images": {
+          "name": "Изображения",
+          "description": "Список путей к файлам (должны быть разрешены)."
+        },
+        "urls": {
+          "name": "URL",
+          "description": "Скачать вложения по URL (не более 8 МБ)."
+        },
+        "verify_ssl": {
+          "name": "Проверять SSL",
+          "description": "Проверять SSL при загрузке."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Embed как в интеграции Discord."
+        }
+      }
+    },
+    "send_control_panel": {
+      "name": "Отправить панель управления",
+      "description": "Отправляет сообщение с состоянием объектов и кнопкой для каждого объекта. Сообщение само обновляется после каждого нажатия. Кто чем может управлять, задаётся на вкладке «Объекты» панели Discord Plus.",
+      "fields": {
+        "channel_id": {
+          "name": "ID канала",
+          "description": "ID канала Discord."
+        },
+        "entities": {
+          "name": "Объекты",
+          "description": "До 24 поддерживаемых объектов (свет, выключатель, сцена, скрипт, кнопка, медиаплеер, шторы, замок, автоматизация)."
+        },
+        "title": {
+          "name": "Заголовок",
+          "description": "Заголовок панели."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Discord Plus не загружен"
+    },
+    "not_connected": {
+      "message": "Discord Plus не подключён к Discord"
+    },
+    "send_failed": {
+      "message": "Не удалось отправить в Discord: {error}"
+    },
+    "invalid_buttons": {
+      "message": "Неверные кнопки: {error}"
+    }
+  },
+  "bot_messages": {
+    "received": "✅ Получено: **{label}**",
+    "no_access_button": "⛔ Нет доступа к этой кнопке. Ваш ID в Discord: `{user_id}`.",
+    "no_access_control": "⛔ Нет доступа к этому управлению. Ваш ID в Discord: `{user_id}`.",
+    "no_access_entity": "⛔ Нет доступа к `{entity_id}` (или он не существует).",
+    "failed": "⚠️ Ошибка: {error}",
+    "slash_disabled": "⛔ /ha отключена в Home Assistant.",
+    "action_not_possible": "⚠️ '{action}' невозможно для `{entity_id}`.",
+    "timeout": "Home Assistant не ответил вовремя",
+    "does_not_exist": "не существует",
+    "refresh": "Обновить",
+    "panel_title": "Управление",
+    "logbook_name": "{user} (Discord)",
+    "logbook_message": "выбрал(а) '{action}'",
+    "core_active_title": "Discord Plus: старая интеграция Discord всё ещё активна",
+    "core_active_message": "Discord Plus работает, но служба notify **notify.{service}** будет перехвачена только после удаления официальной интеграции Discord. Удалите её, а затем перезагрузите Discord Plus.",
+    "actions": {
+      "status": "Состояние",
+      "toggle": "Переключить",
+      "turn_on": "Включить",
+      "turn_off": "Выключить",
+      "press": "Нажать",
+      "media_play_pause": "Пуск/пауза",
+      "open_cover": "Открыть",
+      "close_cover": "Закрыть",
+      "stop_cover": "Стоп",
+      "lock": "Запереть",
+      "unlock": "Отпереть"
+    },
+    "states": {
+      "on": "вкл",
+      "off": "выкл",
+      "open": "открыто",
+      "closed": "закрыто",
+      "opening": "открывается",
+      "closing": "закрывается",
+      "locked": "заперто",
+      "unlocked": "не заперто",
+      "locking": "запирается",
+      "unlocking": "отпирается",
+      "jammed": "заклинило",
+      "playing": "воспроизведение",
+      "paused": "пауза",
+      "idle": "бездействует",
+      "standby": "ожидание",
+      "unavailable": "недоступно",
+      "unknown": "неизвестно"
+    },
+    "slash": {
+      "description": "Управление Home Assistant",
+      "option_entity": "объект",
+      "option_entity_description": "Какой объект",
+      "option_action": "действие",
+      "option_action_description": "Что сделать (по умолчанию: состояние)"
+    }
+  },
+  "sidebar_panel": {
+    "title": "Discord Plus",
+    "intro": "Выберите, кто может нажимать кнопки в Discord. Администраторам доступны все кнопки; для каждой роли Discord отметьте, какие кнопки ей разрешены.",
+    "admins": "Администраторы",
+    "adminsHelp": "ID пользователей Discord через запятую. Могут использовать все кнопки и управлять всеми поддерживаемыми объектами. Нужен хотя бы один.",
+    "roles": "Роли и кнопки",
+    "role": "Роль",
+    "patterns": "Дополнительные шаблоны",
+    "patternsHelp": "например pb_* или svet_on, через запятую",
+    "noButtons": "Кнопки пока неизвестны. Они появятся здесь, как только Discord Plus отправит сообщение с кнопками; до тех пор можно использовать шаблоны.",
+    "noRules": "Роли ещё не добавлены: кнопками могут пользоваться только администраторы.",
+    "addRole": "Добавить роль",
+    "chooseRole": "Выберите роль…",
+    "remove": "Удалить",
+    "viaPattern": "Разрешено шаблоном",
+    "notFound": "не найдена в Discord (больше)",
+    "rolesError": "Не удалось загрузить роли из Discord",
+    "save": "Сохранить",
+    "saved": "Сохранено. Изменения применяются сразу.",
+    "unsaved": "Несохранённые изменения",
+    "loading": "Загрузка…",
+    "error": "Ошибка",
+    "tabButtons": "Кнопки",
+    "tabEntities": "Объекты",
+    "tabSettings": "Настройки",
+    "entitiesIntro": "Выберите для каждой роли Discord, какими объектами Home Assistant она может управлять: через кнопки управления (entity_id + action), сообщение панели управления (discord_plus.send_control_panel) или /ha. Администраторы могут управлять всеми поддерживаемыми объектами.",
+    "entityRoles": "Роли и объекты",
+    "noEntityRules": "Роли ещё не добавлены: управлять объектами могут только администраторы.",
+    "domains": "Домены",
+    "areas": "Пространства",
+    "labels": "Метки",
+    "entities": "Отдельные объекты",
+    "filter": "Поиск по имени или entity_id…",
+    "sensitive": "Также чувствительные домены (шторы, замки) через домен, пространство или метку",
+    "sensitiveHelp": "Объекты, отмеченные по одному, разрешены всегда, даже чувствительные.",
+    "countOne": "Доступно для управления: {n}",
+    "countOther": "Доступно для управления: {n}",
+    "viaArea": "через пространство",
+    "viaDomain": "через домен",
+    "viaLabel": "через метку",
+    "noArea": "без пространства",
+    "more": "…и ещё {n}. Уточните поиск.",
+    "slash": "Команда /ha",
+    "slashLabel": "Включить /ha на моих серверах Discord",
+    "slashHelp": "Регистрирует только /ha (другие команды остаются). В подсказках каждый видит только то, чем может управлять. Отключение удаляет /ha. Если /ha не работает, пригласите бота заново с областью applications.commands.",
+    "needAdmin": "Нужен хотя бы один администратор (числовой ID пользователя Discord)."
+  }
+}
