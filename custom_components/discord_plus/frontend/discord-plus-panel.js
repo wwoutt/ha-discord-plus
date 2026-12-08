@@ -1,5 +1,5 @@
-// Discord Plus: sidebar panel. One page: admins, one card per Discord role (buttons it may
-// press and entities it may control), and the /ha switch.
+// Discord Plus: sidebar panel. One page: status bar with counters, admins, one card per
+// Discord role (buttons it may press and entities it may control), "Test as" and the /ha switch.
 // No build step and no external libraries. Data from Discord (role and user names) only
 // enters the page through textContent, never through innerHTML.
 
@@ -74,6 +74,24 @@ const STYLE = `
   .savebar > div { pointer-events: auto; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; max-width: 868px; width: 100%; padding: 10px 16px; border-radius: 12px; background: var(--card-background-color); border: 1px solid var(--divider-color); box-shadow: 0 4px 16px rgba(0,0,0,.3); }
   .savebar .status { flex: 1 1 auto; font-size: 14px; }
   .hidden { display: none; }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 4px 10px; border-radius: 14px; background: var(--secondary-background-color); color: var(--secondary-text-color); }
+  .pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .pill.ok { color: var(--success-color, #43a047); background: color-mix(in srgb, var(--success-color, #43a047) 14%, transparent); }
+  .pill.warn { color: var(--warning-color, #f57c00); background: color-mix(in srgb, var(--warning-color, #f57c00) 14%, transparent); }
+  .pill.bad { color: var(--error-color, #db4437); background: color-mix(in srgb, var(--error-color, #db4437) 14%, transparent); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+  .tile { background: var(--card-background-color); border: 1px solid var(--divider-color); border-radius: var(--ha-card-border-radius, 12px); padding: 12px 16px; }
+  .tile .label { font-size: 13px; color: var(--secondary-text-color); }
+  .tile .num { font-size: 26px; font-weight: 500; line-height: 1.3; }
+  .badge.sens { background: color-mix(in srgb, var(--warning-color, #f57c00) 16%, transparent); color: var(--warning-color, #f57c00); }
+  .quick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 14px; }
+  .quick .label { font-size: 13px; color: var(--secondary-text-color); margin-right: 4px; }
+  .quick button { background: var(--secondary-background-color); color: var(--primary-text-color); border-radius: 16px; padding: 5px 12px; font-size: 14px; }
+  .quick button:hover { background: color-mix(in srgb, var(--primary-color) 16%, transparent); }
+  .result { margin-top: 12px; border-top: 1px solid var(--divider-color); padding-top: 8px; }
+  .result ul { margin: 4px 0 8px; padding-left: 20px; font-size: 14px; }
+  .result li { margin: 2px 0; }
 `;
 
 function el(tag, props = {}, ...children) {
@@ -109,6 +127,14 @@ function entityReason(rule, entity, sensitive) {
   if (entity.labels.some((l) => rule.labels.includes(l))) return "label";
   return null;
 }
+
+// Quick-start templates for a role: domains to add (only those Discord Plus supports) or all buttons.
+const TEMPLATES = [
+  { key: "tplLights", domains: ["light", "scene"] },
+  { key: "tplMedia", domains: ["media_player"] },
+  { key: "tplSafe", safe: true },
+  { key: "tplButtons", buttons: true },
+];
 
 class DiscordPlusPanel extends HTMLElement {
   constructor() {
@@ -155,7 +181,9 @@ class DiscordPlusPanel extends HTMLElement {
         labels: data.labels || [],
         domains: data.domains || [],
         sensitive: new Set(data.sensitive_domains || []),
+        status: data.status || {},
       };
+      this._test = null;
       this._dirty = false;
       this._status = "";
       this._statusErr = false;
@@ -167,6 +195,11 @@ class DiscordPlusPanel extends HTMLElement {
   }
 
   _markDirty() {
+    this._renderStatus();
+    if (this._test && this._rerunTest) {
+      clearTimeout(this._testTimer);
+      this._testTimer = setTimeout(() => this._rerunTest(), 400);
+    }
     this._dirty = true;
     this._status = this._t.unsaved;
     this._statusErr = false;
@@ -237,9 +270,13 @@ class DiscordPlusPanel extends HTMLElement {
       return;
     }
 
+    this._statusEl0 = el("div", { style: "display:grid;gap:12px" });
+    content.append(this._statusEl0);
+    this._renderStatus();
     content.append(el("p", { class: "intro", text: t.intro }));
     content.append(this._adminsCard());
     content.append(this._rolesSection());
+    content.append(this._testCard());
     content.append(this._slashCard());
 
     this._saveBtn = el("button", { text: t.save, onclick: () => this._save() });
@@ -258,6 +295,45 @@ class DiscordPlusPanel extends HTMLElement {
     this._statusEl.className = this._statusErr ? "status err" : "status";
     this._saveBtn.classList.toggle("hidden", !this._dirty);
     this._discardBtn.classList.toggle("hidden", !this._dirty);
+  }
+
+  // ---------- status bar ----------
+
+  _sensitiveCount(erule) {
+    const d = this._data;
+    return d.entities.filter((e) => d.sensitive.has(e.domain) && entityReason(erule, e, d.sensitive)).length;
+  }
+
+  _renderStatus() {
+    if (!this._statusEl0 || !this._data) return;
+    const t = this._t;
+    const d = this._data;
+    const st = d.status;
+    const ids = this._roleIds();
+    const reach = new Set();
+    let sensitiveRoles = 0;
+    for (const id of ids) {
+      const erule = d.entityRules[id];
+      if (!erule) continue;
+      for (const e of d.entities) if (entityReason(erule, e, d.sensitive)) reach.add(e.entity_id);
+      if (this._sensitiveCount(erule)) sensitiveRoles += 1;
+    }
+    const pill = (kind, text) => el("span", { class: `pill ${kind}`, text });
+    const pills = [
+      st.connected ? pill("ok", fmt(t.statusConnected, { bot: st.bot_name || "?" })) : pill("bad", t.statusOffline),
+      st.bot_public === true ? pill("warn", t.statusPublic) : st.bot_public === false ? pill("ok", t.statusPrivate) : null,
+      pill(d.slash ? "ok" : "", d.slash ? t.statusSlashOn : t.statusSlashOff),
+      sensitiveRoles ? pill("warn", fmt(t.statusSensitive, { n: sensitiveRoles })) : null,
+    ];
+    const tile = (label, n) => el("div", { class: "tile" }, el("div", { class: "label", text: label }), el("div", { class: "num", text: String(n) }));
+    this._statusEl0.replaceChildren(
+      el("div", { class: "pills" }, pills),
+      el("div", { class: "tiles" },
+        tile(t.admins, d.admins.length),
+        tile(t.roles, ids.length),
+        tile(t.tileButtons, d.buttons.length),
+        tile(t.tileEntities, reach.size)),
+    );
   }
 
   // ---------- admins ----------
@@ -378,7 +454,8 @@ class DiscordPlusPanel extends HTMLElement {
         : [
           el("span", { class: nButtons ? "badge on" : "badge", text: fmt(t.countButtons, { n: nButtons }) }),
           el("span", { class: nEntities ? "badge on" : "badge", text: fmt(t.countEntities, { n: nEntities }) }),
-        ]));
+          this._sensitiveCount(erule) ? el("span", { class: "badge sens", text: t.badgeSensitive }) : null,
+        ].filter(Boolean)));
     };
     updateBadges();
 
@@ -400,7 +477,23 @@ class DiscordPlusPanel extends HTMLElement {
     if (!open) return card;
 
     const changed = () => { this._markDirty(); updateBadges(); };
+    const quick = el("div", { class: "quick" },
+      el("span", { class: "label", text: t.quickStart }),
+      TEMPLATES.map((tpl) => el("button", {
+        text: `+ ${t[tpl.key]}`,
+        onclick: () => {
+          if (tpl.buttons) {
+            if (!rule.allow.includes(ALL)) rule.allow.push(ALL);
+          } else {
+            const add = tpl.safe ? d.domains.filter((dom) => !d.sensitive.has(dom)) : tpl.domains.filter((dom) => d.domains.includes(dom));
+            for (const dom of add) if (!erule.domains.includes(dom)) erule.domains.push(dom);
+          }
+          this._markDirty();
+          this._render();
+        },
+      })));
     card.append(el("div", { class: "rolebody" },
+      quick,
       this._buttonsPart(rule, changed),
       this._entitiesPart(roleId, erule, changed),
       el("div", { class: "row", style: "justify-content:flex-end;margin-top:12px" },
@@ -552,6 +645,93 @@ class DiscordPlusPanel extends HTMLElement {
       );
     }));
     if (matches.length > MAX_LIST) list.append(el("div", { class: "item help", text: fmt(t.more, { n: matches.length - MAX_LIST }) }));
+  }
+
+  // ---------- test as ----------
+
+  _testCard() {
+    const t = this._t;
+    const d = this._data;
+    const result = el("div", {});
+    const error = el("div", { class: "warn hidden" });
+    const input = el("input", { type: "text", inputMode: "numeric", placeholder: t.adminPlaceholder, value: (this._test && this._test.id) || "" });
+    const button = el("button", { text: t.testButton });
+    const run = async () => {
+      const id = input.value.trim();
+      if (!USER_ID.test(id)) {
+        error.textContent = t.adminInvalid;
+        error.classList.remove("hidden");
+        return;
+      }
+      error.classList.add("hidden");
+      button.disabled = true;
+      result.replaceChildren(el("p", { text: t.loading }));
+      try {
+        const res = await this._hass.callWS({
+          type: "discord_plus/test_user", user_id: id,
+          admins: d.admins, rules: d.rules, entity_rules: d.entityRules,
+        });
+        this._test = { id, res, sig: this._rulesSig() };
+        this._drawTest(result, res);
+      } catch (err) {
+        result.replaceChildren(el("p", { class: "err", text: `${t.error}: ${err.message || err.code || err}` }));
+      } finally {
+        button.disabled = false;
+      }
+    };
+    this._rerunTest = run;
+    button.addEventListener("click", run);
+    input.addEventListener("keydown", (e) => { if (e.key === "Enter") run(); });
+    // After a redraw: show the last answer, or test again if the rules changed since.
+    if (this._test) {
+      if (this._test.sig === this._rulesSig()) this._drawTest(result, this._test.res);
+      else { clearTimeout(this._testTimer); this._testTimer = setTimeout(run, 0); }
+    }
+    return el("div", { class: "card" },
+      el("h2", { text: t.testTitle }),
+      el("div", { class: "help", text: t.testHelp }),
+      el("div", { class: "row" }, input, button),
+      error,
+      result,
+    );
+  }
+
+  _rulesSig() {
+    const d = this._data;
+    return JSON.stringify([d.admins, d.rules, d.entityRules]);
+  }
+
+  _drawTest(box, res) {
+    const t = this._t;
+    const d = this._data;
+    const parts = [];
+    parts.push(el("p", {}, el("strong", { text: res.name || "?" }),
+      res.guilds.length ? ` · ${res.guilds.join(", ")}` : ""));
+    if (!res.guilds.length) parts.push(el("div", { class: "warn", text: t.testNotMember }));
+    if (res.admin) parts.push(el("div", { class: "hint", text: t.testAdmin }));
+    const ruled = new Set(this._roleIds());
+    if (res.roles.length) {
+      parts.push(el("h4", { text: t.testRoles }), el("div", { class: "chips" }, res.roles.map((rid) => {
+        const info = this._roleInfo(rid);
+        return el("span", { class: ruled.has(rid) ? "chip checked" : "chip" },
+          el("span", { class: "dot", style: `background:${roleColor(info)}` }), info ? info.name : rid);
+      })));
+    }
+    if (!res.admin && !res.buttons.length && !res.entities.length) {
+      parts.push(el("p", { text: t.testNothing }));
+    } else if (!res.admin) {
+      const label = new Map(d.buttons.map((b) => [b.custom_id, b.label || b.custom_id]));
+      const name = new Map(d.entities.map((e) => [e.entity_id, e.name || e.entity_id]));
+      const list = (items, show) => {
+        const ul = el("ul", {}, items.slice(0, 50).map((x) => el("li", { text: show(x) })));
+        if (items.length > 50) ul.append(el("li", { class: "help", text: fmt(t.more, { n: items.length - 50 }) }));
+        return ul;
+      };
+      parts.push(el("h4", { text: fmt(t.countButtons, { n: res.buttons.length }) }), list(res.buttons, (b) => label.get(b) || b));
+      parts.push(el("h4", { text: fmt(t.countEntities, { n: res.entities.length }) }), list(res.entities, (e) => name.get(e) || e));
+    }
+    parts.push(el("div", { class: "help", text: d.slash ? t.testSlashOn : t.testSlashOff }));
+    box.replaceChildren(el("div", { class: "result" }, parts));
   }
 
   // ---------- /ha ----------

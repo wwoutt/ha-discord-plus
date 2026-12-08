@@ -3,6 +3,8 @@ op knoppen en op entiteiten, en het slash-commando /ha.
 
 - Statische map ``frontend/`` op ``/discord_plus_static`` (één keer per HA-run).
 - Websocket-commando's ``discord_plus/get_permissions`` en ``discord_plus/save_permissions``.
+- ``discord_plus/test_user``: wat een Discord-gebruiker mag ("Test als"), met dezelfde
+  controles als bij een klik (``is_allowed``/``may_control``), ook met niet-opgeslagen regels.
 - Opslaan schrijft de entry-opties; de update-listener past ze meteen toe.
 """
 
@@ -22,8 +24,8 @@ from homeassistant.helpers import area_registry as ar, label_registry as lr
 from homeassistant.loader import async_get_integration
 
 from .const import CONF_ENTITY_RULES, CONF_ROLE_RULES, CONF_SLASH, DOMAIN, PANEL_COMPONENT, PANEL_URL, STATIC_URL
-from .entity_rights import ACTIONS, SENSITIVE_DOMAINS, entity_facts
-from .permissions import build_options
+from .entity_rights import ACTIONS, SENSITIVE_DOMAINS, controllable_entities, entity_facts, normalize_entity_rules
+from .permissions import build_options, is_allowed, normalize_rules
 
 DATA_REGISTERED = f"{DOMAIN}_panel_static"
 FRONTEND_DIR = Path(__file__).parent / "frontend"
@@ -38,6 +40,7 @@ async def async_register_panel(hass: HomeAssistant) -> None:
         websocket_api.async_register_command(hass, ws_get_permissions)
         websocket_api.async_register_command(hass, ws_save_permissions)
         websocket_api.async_register_command(hass, ws_user_names)
+        websocket_api.async_register_command(hass, ws_test_user)
         hass.data[DATA_REGISTERED] = True
     if PANEL_URL in hass.data.get(frontend.DATA_PANELS, {}):
         return
@@ -93,8 +96,20 @@ def entities_payload(hass: HomeAssistant) -> dict[str, Any]:
     }
 
 
+def status_payload(client: Any) -> dict[str, Any]:
+    """Statusbalk bovenaan het paneel: verbonden, botnaam, Public Bot."""
+    connected = bool(client.is_ready() and not client.is_closed())
+    user = client.user if connected else None
+    return {
+        "connected": connected,
+        "bot_name": (user.global_name or user.name) if user else None,
+        "bot_public": client.bot_public,
+    }
+
+
 def permissions_payload(client: Any, roles: list, roles_error: str | None) -> dict[str, Any]:
     return {
+        "status": status_payload(client),
         "admins": sorted(str(i) for i in client.allowed),
         "rules": client.rules,
         "entity_rules": client.entity_rules,
@@ -189,3 +204,62 @@ async def ws_user_names(
         connection.send_error(msg["id"], "not_loaded", "Discord Plus is not loaded")
         return
     connection.send_result(msg["id"], await entry.runtime_data.async_user_names(msg["ids"][:25]))
+
+
+def rights_preview(
+    hass: HomeAssistant,
+    user_id: int,
+    role_ids: list[int],
+    admins: set[int],
+    rules: Any,
+    entity_rules: Any,
+    buttons: list[str],
+) -> dict[str, Any]:
+    """Welke bekende knoppen en welke entiteiten deze gebruiker met deze rollen mag."""
+    rules = normalize_rules(rules)
+    entity_rules = normalize_entity_rules(entity_rules)
+    return {
+        "admin": user_id in admins,
+        "buttons": [b for b in buttons if is_allowed(user_id, role_ids, b, admins, rules)],
+        "entities": controllable_entities(hass, user_id, role_ids, admins, entity_rules),
+    }
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "discord_plus/test_user",
+        vol.Required("user_id"): vol.Match(r"^\d{17,20}$"),
+        vol.Required("admins"): [str],
+        vol.Required("rules"): dict,
+        vol.Required("entity_rules"): dict,
+    }
+)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_test_user(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict
+) -> None:
+    """Test als: rollen van de gebruiker uit Discord, rechten met de regels uit het paneel."""
+    if (entry := _loaded_entry(hass)) is None:
+        connection.send_error(msg["id"], "not_loaded", "Discord Plus is not loaded")
+        return
+    client = entry.runtime_data
+    user_id = int(msg["user_id"])
+    try:
+        guilds = await client.async_member_roles(user_id)
+    except (nextcord.HTTPException, OSError) as err:
+        connection.send_error(msg["id"], "discord", str(err))
+        return
+    role_ids = sorted({r for ids in guilds.values() for r in ids})
+    admins = {int(a) for a in msg["admins"] if a.isdigit()}
+    buttons = [b["custom_id"] for b in client.known.as_list()] if client.known else []
+    names = await client.async_user_names([msg["user_id"]])
+    connection.send_result(
+        msg["id"],
+        {
+            "name": names.get(msg["user_id"]),
+            "guilds": sorted(guilds),
+            "roles": [str(r) for r in role_ids],
+            **rights_preview(hass, user_id, role_ids, admins, msg["rules"], msg["entity_rules"], buttons),
+        },
+    )

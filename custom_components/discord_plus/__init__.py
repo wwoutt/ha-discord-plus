@@ -182,6 +182,8 @@ class DiscordPlusClient(nextcord.Client):
     slash_enabled: bool = False
     _roles_cache: tuple[float, list[dict[str, Any]]] | None = None
     _user_names: dict[str, str | None] | None = None  # gebruikers-ID -> naam (None: bestaat niet)
+    bot_public: bool | None = None  # laatste uitkomst van async_check_public (None: onbekend)
+    _member_cache: dict[int, tuple[float, dict[str, list[int]]]] | None = None
 
     def __init__(self, hass: HomeAssistant, allowed: set[int]) -> None:
         nextcord.VoiceClient.warn_nacl = False
@@ -220,6 +222,7 @@ class DiscordPlusClient(nextcord.Client):
         except (nextcord.HTTPException, OSError) as err:
             _LOGGER.debug("Cannot read the bot settings: %s", err)
             return
+        self.bot_public = bool(info.bot_public)
         if not info.bot_public:
             ir.async_delete_issue(self.hass, DOMAIN, ISSUE_PUBLIC_BOT)
             return
@@ -364,6 +367,27 @@ class DiscordPlusClient(nextcord.Client):
                     out[user_id] = None  # tijdelijk probleem: niet onthouden
                     continue
             out[user_id] = self._user_names[user_id]
+        return out
+
+    async def async_member_roles(self, user_id: int) -> dict[str, list[int]]:
+        """Per server waar deze gebruiker lid is: zijn rol-ID's (REST), voor "Test als".
+
+        Zelfde rollen als bij een klik (``Member._roles``, zonder @everyone). 60 s gecachet,
+        zodat opnieuw testen na elke wijziging in het paneel Discord niet belast.
+        """
+        now = time.monotonic()
+        if self._member_cache is None or len(self._member_cache) > 50:
+            self._member_cache = {}
+        if (hit := self._member_cache.get(user_id)) and now - hit[0] < 60:
+            return hit[1]
+        out: dict[str, list[int]] = {}
+        async for guild in self.fetch_guilds(limit=None):
+            try:
+                member = await guild.fetch_member(user_id)
+            except nextcord.NotFound:
+                continue
+            out[guild.name] = [int(r) for r in getattr(member, "_roles", None) or []]
+        self._member_cache[user_id] = (now, out)
         return out
 
     async def async_guild_roles(self) -> list[dict[str, Any]]:

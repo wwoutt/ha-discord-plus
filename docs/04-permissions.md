@@ -10,13 +10,18 @@ Everything except the admins is configured in the sidebar panel **Discord Plus**
 ## The sidebar panel
 
 In HA, click **Discord Plus** (shield icon) on the left. Only HA administrators see this panel.
-It is one page with three parts:
+It is one page with these parts:
 
 | Part | What |
 |---|---|
+| **Status bar** (top) | Whether the bot is connected and under which name, whether **Public Bot** is off, whether `/ha` is on, and how many roles may control locks or covers |
+| **Counters** | Admins, roles, known buttons, and how many entities your roles may control together |
 | **Admins** | Discord users who may do everything |
-| **Roles** | One card per Discord role: which buttons its members may press and which HA entities they may control (see [5. Control](05-control.md)) |
+| **Roles** | One card per Discord role: which buttons its members may press and which HA entities they may control (see [5. Control](05-control.md)). A role that reaches locks or covers gets an orange **Locks/covers** label |
+| **Test as** | What one Discord user may do, with the settings on the page |
 | **Slash command /ha** | Turn `/ha` on or off |
+
+The status bar and counters follow your changes right away, also before you save.
 
 As soon as you change something, a bar appears at the bottom with **Save** and **Undo**. Saving
 applies right away, without a restart.
@@ -45,6 +50,10 @@ are HA administrators. Only the IDs in this list count.
    servers the bot is in; roles of bots and integrations are not listed. The role opens as a card.
    Click the name of a role to open or close its card. The card header shows what the role may
    do, for example "Buttons: 2" and "Entities: 5".
+
+   **Quick start** at the top of an open card adds a common set in one click: **Lights and
+   scenes**, **Media players**, **Everything except locks and covers** (all supported types
+   except the sensitive ones) or **All buttons**. It only adds; untick what you don't want.
 2. Under **Buttons in messages**, tick the buttons that role may press. These are all buttons
    Discord Plus has ever sent; a new button only shows up after it has been sent once.
 3. Or tick **All buttons, including future ones**.
@@ -70,6 +79,19 @@ You create and hand out **roles** in Discord itself: Server Settings → Roles. 
 ## Role permissions for entities
 
 See [5. Control, Setting permissions](05-control.md#setting-permissions).
+
+## Test as: check what someone may do
+
+Not sure what a person may do? Under **Test as**, type their Discord user ID and click **Test**.
+Discord Plus looks up their roles on the servers the bot is in and shows:
+
+- their roles (the ones with rights are highlighted);
+- the buttons they may press and the entities they may control;
+- "Admin: may press every button…" for an admin, or "This person may do nothing.".
+
+It uses the same check as a real click or `/ha`, with the settings on the page, **including
+changes you have not saved yet**. Change a role and the answer updates by itself, so you can try a
+setting before you save it. Role changes in Discord show up within a minute.
 
 ## What happens when someone is not allowed?
 
