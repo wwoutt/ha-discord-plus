@@ -12,6 +12,11 @@ is published as a GitHub release, which is what HACS shows as the version number
   version with the installed one and reloads the page once when they differ. If it is still old
   after that (browser cache), the status bar says "New version installed: press Ctrl+Shift+R".
   Coming from an older version, press Ctrl+Shift+R once yourself after this update.
+- **Rights for single Discord users.** Next to roles you can now add one Discord user (**Add
+  user**, by user ID) and give them buttons and entities, just like a role. Rights of a user and
+  their roles add up. A user's rights only work for that account and cannot be handed out like a
+  role, so they are the safer way to give someone a lock or cover. Users show up in the list, the
+  table, the counters and **Test as**.
 
 ## 1.11.0 - 2026-12-08
 

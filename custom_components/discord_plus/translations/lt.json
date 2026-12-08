@@ -303,9 +303,9 @@
     "statusPublic": "Public Bot įjungtas",
     "statusSlashOn": "/ha įjungta",
     "statusSlashOff": "/ha išjungta",
-    "statusSensitive": "Rolės su spynomis ar užuolaidomis: {n}",
+    "statusSensitive": "Leidžiamos spynos ar užuolaidos: {n}",
     "tileButtons": "Žinomi mygtukai",
-    "tileEntities": "Objektai, kuriuos rolės gali valdyti",
+    "tileEntities": "Objektai, kuriuos gali valdyti rolės ir naudotojai",
     "badgeSensitive": "Spynos/užuolaidos",
     "quickStart": "Greita pradžia:",
     "tplLights": "Šviesos ir scenos",
@@ -325,6 +325,11 @@
     "viewMatrix": "Lentelė",
     "matrixHelp": "Pažymėkite, kad rolei leistumėte vieną objektą ar mygtuką. Pilka varnelė ateina iš srities, tipo, žymos ar šablono: pakeiskite tai pačioje rolėje. Spustelėkite rolės pavadinimą, kad ją atidarytumėte.",
     "allAreas": "Visos sritys",
-    "newVersion": "Įdiegta nauja versija: paspauskite Ctrl+Shift+R"
+    "newVersion": "Įdiegta nauja versija: paspauskite Ctrl+Shift+R",
+    "rolesAndUsers": "Rolės ir naudotojai",
+    "addUser": "Pridėti naudotoją",
+    "discordUser": "Discord naudotojas",
+    "tileUsers": "Naudotojai",
+    "removeUser": "Pašalinti šį naudotoją"
   }
 }

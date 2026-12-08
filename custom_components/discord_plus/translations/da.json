@@ -303,9 +303,9 @@
     "statusPublic": "Public Bot er slået til",
     "statusSlashOn": "/ha til",
     "statusSlashOff": "/ha fra",
-    "statusSensitive": "Roller med låse eller gardiner: {n}",
+    "statusSensitive": "Låse eller gardiner tilladt: {n}",
     "tileButtons": "Kendte knapper",
-    "tileEntities": "Entiteter som roller må styre",
+    "tileEntities": "Entiteter som roller og brugere må styre",
     "badgeSensitive": "Låse/gardiner",
     "quickStart": "Hurtig start:",
     "tplLights": "Lys og scener",
@@ -325,6 +325,11 @@
     "viewMatrix": "Tabel",
     "matrixHelp": "Sæt flueben for at tillade én entitet eller knap for en rolle. Et gråt flueben kommer fra et område, en type, en etiket eller et mønster: ret det i selve rollen. Klik på et rollenavn for at åbne den.",
     "allAreas": "Alle områder",
-    "newVersion": "Ny version installeret: tryk Ctrl+Skift+R"
+    "newVersion": "Ny version installeret: tryk Ctrl+Skift+R",
+    "rolesAndUsers": "Roller og brugere",
+    "addUser": "Tilføj bruger",
+    "discordUser": "Discord-bruger",
+    "tileUsers": "Brugere",
+    "removeUser": "Fjern denne bruger"
   }
 }

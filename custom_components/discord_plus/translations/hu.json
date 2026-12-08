@@ -303,9 +303,9 @@
     "statusPublic": "A Public Bot be van kapcsolva",
     "statusSlashOn": "/ha be",
     "statusSlashOff": "/ha ki",
-    "statusSensitive": "Zárakat vagy redőnyöket kezelő szerepkörök: {n}",
+    "statusSensitive": "Engedélyezett zárak vagy redőnyök: {n}",
     "tileButtons": "Ismert gombok",
-    "tileEntities": "Szerepkörök által vezérelhető entitások",
+    "tileEntities": "Szerepkörök és felhasználók által vezérelhető entitások",
     "badgeSensitive": "Zárak/redőnyök",
     "quickStart": "Gyors kezdés:",
     "tplLights": "Lámpák és jelenetek",
@@ -325,6 +325,11 @@
     "viewMatrix": "Táblázat",
     "matrixHelp": "Pipáld be, hogy egy szerepkör használhasson egy entitást vagy gombot. A szürke pipa egy területből, típusból, címkéből vagy mintából jön: azt magában a szerepkörben módosítsd. Kattints egy szerepkör nevére a megnyitásához.",
     "allAreas": "Minden terület",
-    "newVersion": "Új verzió telepítve: nyomd meg a Ctrl+Shift+R billentyűket"
+    "newVersion": "Új verzió telepítve: nyomd meg a Ctrl+Shift+R billentyűket",
+    "rolesAndUsers": "Szerepkörök és felhasználók",
+    "addUser": "Felhasználó hozzáadása",
+    "discordUser": "Discord-felhasználó",
+    "tileUsers": "Felhasználók",
+    "removeUser": "Felhasználó eltávolítása"
   }
 }

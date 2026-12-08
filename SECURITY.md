@@ -50,8 +50,9 @@ themselves a role with rights, and so control what that role may control.
 
 - Use a Discord server of your own, where nobody else has **Manage Roles** or **Administrator**.
 - Be careful with other bots on that server that have **Manage Roles**.
-- Give locks and covers to admins (by Discord user ID), not to a role, unless you trust everyone who
-  can hand out that role.
+- Give locks and covers to single users (**Add user** in the panel) or to admins, not to a role,
+  unless you trust everyone who can hand out that role. Rights of a user only work for that one
+  Discord account.
 
 ### A hijacked Discord account can open your door
 

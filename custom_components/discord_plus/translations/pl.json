@@ -303,9 +303,9 @@
     "statusPublic": "Public Bot jest włączony",
     "statusSlashOn": "/ha włączone",
     "statusSlashOff": "/ha wyłączone",
-    "statusSensitive": "Role z zamkami lub roletami: {n}",
+    "statusSensitive": "Dozwolone zamki lub rolety: {n}",
     "tileButtons": "Znane przyciski",
-    "tileEntities": "Encje, którymi role mogą sterować",
+    "tileEntities": "Encje, którymi role i użytkownicy mogą sterować",
     "badgeSensitive": "Zamki/rolety",
     "quickStart": "Szybki start:",
     "tplLights": "Światła i sceny",
@@ -325,6 +325,11 @@
     "viewMatrix": "Tabela",
     "matrixHelp": "Zaznacz, aby zezwolić roli na jedną encję lub przycisk. Szare zaznaczenie pochodzi z obszaru, typu, etykiety lub wzorca: zmień to w samej roli. Kliknij nazwę roli, aby ją otworzyć.",
     "allAreas": "Wszystkie obszary",
-    "newVersion": "Zainstalowano nową wersję: naciśnij Ctrl+Shift+R"
+    "newVersion": "Zainstalowano nową wersję: naciśnij Ctrl+Shift+R",
+    "rolesAndUsers": "Role i użytkownicy",
+    "addUser": "Dodaj użytkownika",
+    "discordUser": "Użytkownik Discorda",
+    "tileUsers": "Użytkownicy",
+    "removeUser": "Usuń tego użytkownika"
   }
 }

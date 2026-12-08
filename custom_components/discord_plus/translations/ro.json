@@ -303,9 +303,9 @@
     "statusPublic": "Public Bot este activat",
     "statusSlashOn": "/ha activat",
     "statusSlashOff": "/ha dezactivat",
-    "statusSensitive": "Roluri cu încuietori sau jaluzele: {n}",
+    "statusSensitive": "Încuietori sau jaluzele permise: {n}",
     "tileButtons": "Butoane cunoscute",
-    "tileEntities": "Entități pe care rolurile le pot controla",
+    "tileEntities": "Entități pe care rolurile și utilizatorii le pot controla",
     "badgeSensitive": "Încuietori/jaluzele",
     "quickStart": "Pornire rapidă:",
     "tplLights": "Lumini și scene",
@@ -325,6 +325,11 @@
     "viewMatrix": "Tabel",
     "matrixHelp": "Bifează pentru a permite unui rol o entitate sau un buton. O bifă gri vine dintr-o zonă, un tip, o etichetă sau un model: schimb-o în rolul însuși. Dă clic pe numele unui rol pentru a-l deschide.",
     "allAreas": "Toate zonele",
-    "newVersion": "Versiune nouă instalată: apasă Ctrl+Shift+R"
+    "newVersion": "Versiune nouă instalată: apasă Ctrl+Shift+R",
+    "rolesAndUsers": "Roluri și utilizatori",
+    "addUser": "Adaugă utilizator",
+    "discordUser": "Utilizator Discord",
+    "tileUsers": "Utilizatori",
+    "removeUser": "Elimină acest utilizator"
   }
 }

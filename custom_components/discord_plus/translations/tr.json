@@ -303,9 +303,9 @@
     "statusPublic": "Public Bot açık",
     "statusSlashOn": "/ha açık",
     "statusSlashOff": "/ha kapalı",
-    "statusSensitive": "Kilit veya perde içeren roller: {n}",
+    "statusSensitive": "Kilit veya perdeye izin var: {n}",
     "tileButtons": "Bilinen düğmeler",
-    "tileEntities": "Rollerin kontrol edebileceği varlıklar",
+    "tileEntities": "Rollerin ve kullanıcıların kontrol edebileceği varlıklar",
     "badgeSensitive": "Kilitler/perdeler",
     "quickStart": "Hızlı başlangıç:",
     "tplLights": "Işıklar ve sahneler",
@@ -325,6 +325,11 @@
     "viewMatrix": "Tablo",
     "matrixHelp": "Bir role tek bir varlık veya düğmeye izin vermek için işaretleyin. Gri işaret bir alan, tür, etiket veya desenden gelir: bunu rolün kendisinde değiştirin. Açmak için bir rol adına tıklayın.",
     "allAreas": "Tüm alanlar",
-    "newVersion": "Yeni sürüm yüklendi: Ctrl+Shift+R tuşlarına basın"
+    "newVersion": "Yeni sürüm yüklendi: Ctrl+Shift+R tuşlarına basın",
+    "rolesAndUsers": "Roller ve kullanıcılar",
+    "addUser": "Kullanıcı ekle",
+    "discordUser": "Discord kullanıcısı",
+    "tileUsers": "Kullanıcılar",
+    "removeUser": "Bu kullanıcıyı kaldır"
   }
 }

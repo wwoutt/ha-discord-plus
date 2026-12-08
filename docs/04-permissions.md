@@ -1,6 +1,7 @@
 # 4. Permissions: admins and roles
 
-By default only **admins** can do anything. Others get permissions through their **Discord role**.
+By default only **admins** can do anything. Others get permissions through their **Discord role**,
+or as a single **Discord user** with rights of their own.
 Everything except the admins is configured in the sidebar panel **Discord Plus**.
 
 > 🔒 Rights follow the **role**: anyone who can hand out roles on your Discord server can give
@@ -17,7 +18,7 @@ It is one page with these parts:
 | **Status bar** (top) | Whether the bot is connected and under which name, whether **Public Bot** is off, whether `/ha` is on, and how many roles may control locks or covers |
 | **Counters** | Admins, roles, known buttons, and how many entities your roles may control together |
 | **Admins** | Discord users who may do everything |
-| **Roles** | Which buttons each Discord role may press and which HA entities it may control (see [5. Control](05-control.md)), in two views: **Per role** and **Table**. A role that reaches locks or covers gets an orange **Locks/covers** label |
+| **Roles and users** | Which buttons each Discord role or single user may press and which HA entities they may control (see [5. Control](05-control.md)), in two views: **Per role** and **Table**. One that reaches locks or covers gets an orange **Locks/covers** label |
 | **Test as** | What one Discord user may do, with the settings on the page |
 | **Slash command /ha** | Turn `/ha` on or off |
 
@@ -76,6 +77,18 @@ with **Remove this role** at the bottom of the card.
 
 You create and hand out **roles** in Discord itself: Server Settings → Roles. For example a role
 "Housemates" that you give to your housemates.
+
+## Rights for one Discord user
+
+Want to give one person something, without a role? Under **Roles and users**, type their Discord
+user ID next to **Add user** and click it. They appear in the list below the roles, with their
+first letter instead of a colour and "Discord user" under their name. Give them buttons and
+entities exactly like a role; the **Table** view shows them as a column too.
+
+- Rights of a user and of their roles add up: they may do what any of them allows.
+- A user's rights work only for that one Discord account. Nobody can hand them out to someone
+  else, unlike a role. That makes them the safer choice for locks and covers.
+- An admin may already do everything; adding an admin here changes nothing.
 
 ## Role permissions for entities
 

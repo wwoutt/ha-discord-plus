@@ -147,3 +147,21 @@ async def test_get_permissions_sends_version_for_reload_check():
         await hass.async_create_background_task.call_args.args[0]
     conn.send_error.assert_not_called()
     assert conn.send_result.call_args.args[1]["version"] == "9.9.9"
+
+
+def test_preview_includes_the_users_own_rule():
+    rules = {"5": {"name": "Sam", "allow": ["pb_*"], "user": True}}
+    entity_rules = {"5": {"name": "Sam", "entities": ["lock.front"], "user": True}}
+    with PATCH_FACTS:
+        out = rights_preview(_hass(), 5, [], set(), rules, entity_rules, ["pb_pause"])
+    assert out == {"admin": False, "buttons": ["pb_pause"], "entities": ["lock.front"]}
+
+
+def test_user_rule_ids_for_names():
+    from custom_components.discord_plus.panel import _user_rule_ids
+
+    client = SimpleNamespace(
+        rules={"7": {"allow": ["x"], "user": True}, "8": {"allow": ["x"]}},
+        entity_rules={"9": {"domains": ["light"], "user": True}},
+    )
+    assert _user_rule_ids(client) == ["7", "9"]

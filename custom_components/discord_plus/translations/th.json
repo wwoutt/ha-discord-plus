@@ -303,9 +303,9 @@
     "statusPublic": "Public Bot เปิดอยู่",
     "statusSlashOn": "/ha เปิด",
     "statusSlashOff": "/ha ปิด",
-    "statusSensitive": "บทบาทที่มีกุญแจหรือม่าน: {n}",
+    "statusSensitive": "อนุญาตกุญแจหรือม่าน: {n}",
     "tileButtons": "ปุ่มที่รู้จัก",
-    "tileEntities": "เอนทิตีที่บทบาทควบคุมได้",
+    "tileEntities": "เอนทิตีที่บทบาทและผู้ใช้ควบคุมได้",
     "badgeSensitive": "กุญแจ/ม่าน",
     "quickStart": "เริ่มต้นด่วน:",
     "tplLights": "ไฟและฉาก",
@@ -325,6 +325,11 @@
     "viewMatrix": "ตาราง",
     "matrixHelp": "ติ๊กเพื่ออนุญาตเอนทิตีหรือปุ่มหนึ่งรายการให้บทบาท เครื่องหมายสีเทามาจากพื้นที่ ประเภท ป้ายกำกับ หรือรูปแบบ ให้แก้ไขในบทบาทนั้นเอง คลิกชื่อบทบาทเพื่อเปิด",
     "allAreas": "ทุกพื้นที่",
-    "newVersion": "ติดตั้งเวอร์ชันใหม่แล้ว: กด Ctrl+Shift+R"
+    "newVersion": "ติดตั้งเวอร์ชันใหม่แล้ว: กด Ctrl+Shift+R",
+    "rolesAndUsers": "บทบาทและผู้ใช้",
+    "addUser": "เพิ่มผู้ใช้",
+    "discordUser": "ผู้ใช้ Discord",
+    "tileUsers": "ผู้ใช้",
+    "removeUser": "ลบผู้ใช้นี้"
   }
 }

@@ -303,9 +303,9 @@
     "statusPublic": "Public Bot がオン",
     "statusSlashOn": "/ha オン",
     "statusSlashOff": "/ha オフ",
-    "statusSensitive": "ロックやカバーを操作できるロール: {n}",
+    "statusSensitive": "ロックやカバーを許可: {n}",
     "tileButtons": "既知のボタン",
-    "tileEntities": "ロールが操作できるエンティティ",
+    "tileEntities": "ロールとユーザーが操作できるエンティティ",
     "badgeSensitive": "ロック/カバー",
     "quickStart": "クイックスタート:",
     "tplLights": "照明とシーン",
@@ -325,6 +325,11 @@
     "viewMatrix": "表",
     "matrixHelp": "チェックすると、ロールに 1 つのエンティティまたはボタンを許可します。灰色のチェックはエリア、種類、ラベル、パターンによるものです。ロール側で変更してください。ロール名をクリックすると開きます。",
     "allAreas": "すべてのエリア",
-    "newVersion": "新しいバージョンがインストールされました: Ctrl+Shift+R を押してください"
+    "newVersion": "新しいバージョンがインストールされました: Ctrl+Shift+R を押してください",
+    "rolesAndUsers": "ロールとユーザー",
+    "addUser": "ユーザーを追加",
+    "discordUser": "Discord ユーザー",
+    "tileUsers": "ユーザー",
+    "removeUser": "このユーザーを削除"
   }
 }

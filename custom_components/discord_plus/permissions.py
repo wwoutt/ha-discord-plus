@@ -11,7 +11,7 @@ from fnmatch import fnmatchcase
 from typing import Any
 
 from .const import CONF_ALLOWED_USERS, CONF_ENTITY_RULES, CONF_ROLE_RULES, CONF_SLASH
-from .entity_rights import normalize_entity_rules
+from .entity_rights import applicable_rules, normalize_entity_rules
 
 Rules = dict[str, dict[str, Any]]
 
@@ -23,12 +23,11 @@ def is_allowed(
     admins: set[int],
     rules: Mapping[str, Mapping[str, Any]],
 ) -> bool:
-    """True als de gebruiker beheerder is of een rol heeft die deze knop mag."""
+    """True als de gebruiker beheerder is, of een rol of eigen regel heeft die deze knop mag."""
     if user_id in admins:
         return True
-    for role_id in role_ids:
-        rule = rules.get(str(role_id))
-        if rule and any(fnmatchcase(custom_id, p) for p in rule.get("allow", [])):
+    for rule in applicable_rules(rules, user_id, role_ids):
+        if any(fnmatchcase(custom_id, p) for p in rule.get("allow", [])):
             return True
     return False
 
@@ -48,6 +47,8 @@ def normalize_rules(raw: Any) -> Rules:
                 allow.append(p)
         if allow:
             out[role_id] = {"name": str(rule.get("name") or role_id).strip(), "allow": allow}
+            if rule.get("user"):
+                out[role_id]["user"] = True
     return out
 
 

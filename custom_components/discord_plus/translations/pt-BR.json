@@ -303,9 +303,9 @@
     "statusPublic": "Public Bot está ativado",
     "statusSlashOn": "/ha ativado",
     "statusSlashOff": "/ha desativado",
-    "statusSensitive": "Cargos com fechaduras ou cortinas: {n}",
+    "statusSensitive": "Fechaduras ou cortinas permitidas: {n}",
     "tileButtons": "Botões conhecidos",
-    "tileEntities": "Entidades que os cargos podem controlar",
+    "tileEntities": "Entidades que cargos e usuários podem controlar",
     "badgeSensitive": "Fechaduras/cortinas",
     "quickStart": "Início rápido:",
     "tplLights": "Luzes e cenas",
@@ -325,6 +325,11 @@
     "viewMatrix": "Tabela",
     "matrixHelp": "Marque para permitir uma entidade ou um botão para um cargo. Uma marca cinza vem de uma área, tipo, etiqueta ou padrão: altere isso no próprio cargo. Clique no nome de um cargo para abri-lo.",
     "allAreas": "Todas as áreas",
-    "newVersion": "Nova versão instalada: pressione Ctrl+Shift+R"
+    "newVersion": "Nova versão instalada: pressione Ctrl+Shift+R",
+    "rolesAndUsers": "Cargos e usuários",
+    "addUser": "Adicionar usuário",
+    "discordUser": "Usuário do Discord",
+    "tileUsers": "Usuários",
+    "removeUser": "Remover este usuário"
   }
 }

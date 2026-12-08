@@ -303,9 +303,9 @@
     "statusPublic": "Public Bot er på",
     "statusSlashOn": "/ha på",
     "statusSlashOff": "/ha av",
-    "statusSensitive": "Roller med låser eller gardiner: {n}",
+    "statusSensitive": "Låser eller gardiner tillatt: {n}",
     "tileButtons": "Kjente knapper",
-    "tileEntities": "Enheter roller kan styre",
+    "tileEntities": "Enheter roller og brukere kan styre",
     "badgeSensitive": "Låser/gardiner",
     "quickStart": "Hurtigstart:",
     "tplLights": "Lys og scener",
@@ -325,6 +325,11 @@
     "viewMatrix": "Tabell",
     "matrixHelp": "Huk av for å tillate én enhet eller knapp for en rolle. En grå hake kommer fra et område, en type, en etikett eller et mønster: endre det i selve rollen. Klikk på et rollenavn for å åpne den.",
     "allAreas": "Alle områder",
-    "newVersion": "Ny versjon installert: trykk Ctrl+Shift+R"
+    "newVersion": "Ny versjon installert: trykk Ctrl+Shift+R",
+    "rolesAndUsers": "Roller og brukere",
+    "addUser": "Legg til bruker",
+    "discordUser": "Discord-bruker",
+    "tileUsers": "Brukere",
+    "removeUser": "Fjern denne brukeren"
   }
 }

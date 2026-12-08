@@ -303,9 +303,9 @@
     "statusPublic": "Public Bot이 켜져 있음",
     "statusSlashOn": "/ha 켜짐",
     "statusSlashOff": "/ha 꺼짐",
-    "statusSensitive": "잠금장치나 커버가 있는 역할: {n}",
+    "statusSensitive": "잠금장치나 커버 허용: {n}",
     "tileButtons": "알려진 버튼",
-    "tileEntities": "역할이 제어할 수 있는 엔터티",
+    "tileEntities": "역할과 사용자가 제어할 수 있는 엔터티",
     "badgeSensitive": "잠금장치/커버",
     "quickStart": "빠른 시작:",
     "tplLights": "조명과 장면",
@@ -325,6 +325,11 @@
     "viewMatrix": "표",
     "matrixHelp": "체크하면 역할에 엔터티나 버튼 하나를 허용합니다. 회색 체크는 영역, 유형, 라벨 또는 패턴에서 온 것이므로 역할 자체에서 바꾸세요. 역할 이름을 클릭하면 열립니다.",
     "allAreas": "모든 영역",
-    "newVersion": "새 버전이 설치됨: Ctrl+Shift+R을 누르세요"
+    "newVersion": "새 버전이 설치됨: Ctrl+Shift+R을 누르세요",
+    "rolesAndUsers": "역할 및 사용자",
+    "addUser": "사용자 추가",
+    "discordUser": "Discord 사용자",
+    "tileUsers": "사용자",
+    "removeUser": "이 사용자 제거"
   }
 }

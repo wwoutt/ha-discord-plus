@@ -303,9 +303,9 @@
     "statusPublic": "Public Bot är på",
     "statusSlashOn": "/ha på",
     "statusSlashOff": "/ha av",
-    "statusSensitive": "Roller med lås eller rullgardiner: {n}",
+    "statusSensitive": "Lås eller rullgardiner tillåtna: {n}",
     "tileButtons": "Kända knappar",
-    "tileEntities": "Entiteter som roller får styra",
+    "tileEntities": "Entiteter som roller och användare får styra",
     "badgeSensitive": "Lås/rullgardiner",
     "quickStart": "Snabbstart:",
     "tplLights": "Lampor och scener",
@@ -325,6 +325,11 @@
     "viewMatrix": "Tabell",
     "matrixHelp": "Bocka för att tillåta en entitet eller knapp för en roll. En grå bock kommer från ett område, en typ, en etikett eller ett mönster: ändra det i själva rollen. Klicka på ett rollnamn för att öppna rollen.",
     "allAreas": "Alla områden",
-    "newVersion": "Ny version installerad: tryck Ctrl+Skift+R"
+    "newVersion": "Ny version installerad: tryck Ctrl+Skift+R",
+    "rolesAndUsers": "Roller och användare",
+    "addUser": "Lägg till användare",
+    "discordUser": "Discord-användare",
+    "tileUsers": "Användare",
+    "removeUser": "Ta bort den här användaren"
   }
 }

@@ -303,9 +303,9 @@
     "statusPublic": "Public Bot est activé",
     "statusSlashOn": "/ha activé",
     "statusSlashOff": "/ha désactivé",
-    "statusSensitive": "Rôles avec serrures ou volets : {n}",
+    "statusSensitive": "Serrures ou volets autorisés : {n}",
     "tileButtons": "Boutons connus",
-    "tileEntities": "Entités que les rôles peuvent contrôler",
+    "tileEntities": "Entités que rôles et utilisateurs peuvent contrôler",
     "badgeSensitive": "Serrures/volets",
     "quickStart": "Démarrage rapide :",
     "tplLights": "Lumières et scènes",
@@ -325,6 +325,11 @@
     "viewMatrix": "Tableau",
     "matrixHelp": "Cochez pour autoriser une entité ou un bouton pour un rôle. Une coche grisée vient d'une pièce, d'un type, d'une étiquette ou d'un motif : modifiez-la dans le rôle lui-même. Cliquez sur le nom d'un rôle pour l'ouvrir.",
     "allAreas": "Toutes les pièces",
-    "newVersion": "Nouvelle version installée : appuyez sur Ctrl+Maj+R"
+    "newVersion": "Nouvelle version installée : appuyez sur Ctrl+Maj+R",
+    "rolesAndUsers": "Rôles et utilisateurs",
+    "addUser": "Ajouter un utilisateur",
+    "discordUser": "Utilisateur Discord",
+    "tileUsers": "Utilisateurs",
+    "removeUser": "Retirer cet utilisateur"
   }
 }

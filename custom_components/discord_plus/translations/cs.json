@@ -303,9 +303,9 @@
     "statusPublic": "Public Bot je zapnutý",
     "statusSlashOn": "/ha zapnuto",
     "statusSlashOff": "/ha vypnuto",
-    "statusSensitive": "Role se zámky nebo roletami: {n}",
+    "statusSensitive": "Povolené zámky nebo rolety: {n}",
     "tileButtons": "Známá tlačítka",
-    "tileEntities": "Entity, které role smějí ovládat",
+    "tileEntities": "Entity, které smějí ovládat role a uživatelé",
     "badgeSensitive": "Zámky/rolety",
     "quickStart": "Rychlý start:",
     "tplLights": "Světla a scény",
@@ -325,6 +325,11 @@
     "viewMatrix": "Tabulka",
     "matrixHelp": "Zaškrtnutím povolíte roli jednu entitu nebo tlačítko. Šedé zaškrtnutí pochází z oblasti, typu, štítku nebo vzoru: změňte to přímo v roli. Kliknutím na název role ji otevřete.",
     "allAreas": "Všechny oblasti",
-    "newVersion": "Nainstalována nová verze: stiskněte Ctrl+Shift+R"
+    "newVersion": "Nainstalována nová verze: stiskněte Ctrl+Shift+R",
+    "rolesAndUsers": "Role a uživatelé",
+    "addUser": "Přidat uživatele",
+    "discordUser": "Uživatel Discordu",
+    "tileUsers": "Uživatelé",
+    "removeUser": "Odebrat tohoto uživatele"
   }
 }

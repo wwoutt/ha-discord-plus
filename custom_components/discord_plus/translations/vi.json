@@ -303,9 +303,9 @@
     "statusPublic": "Public Bot đang bật",
     "statusSlashOn": "/ha bật",
     "statusSlashOff": "/ha tắt",
-    "statusSensitive": "Vai trò có khóa hoặc rèm: {n}",
+    "statusSensitive": "Được dùng khóa hoặc rèm: {n}",
     "tileButtons": "Nút đã biết",
-    "tileEntities": "Thực thể mà vai trò được điều khiển",
+    "tileEntities": "Thực thể mà vai trò và người dùng được điều khiển",
     "badgeSensitive": "Khóa/rèm",
     "quickStart": "Bắt đầu nhanh:",
     "tplLights": "Đèn và cảnh",
@@ -325,6 +325,11 @@
     "viewMatrix": "Bảng",
     "matrixHelp": "Đánh dấu để cho phép một thực thể hoặc nút cho một vai trò. Dấu xám đến từ khu vực, loại, nhãn hoặc mẫu: hãy đổi ở chính vai trò đó. Nhấp vào tên vai trò để mở.",
     "allAreas": "Tất cả khu vực",
-    "newVersion": "Đã cài phiên bản mới: nhấn Ctrl+Shift+R"
+    "newVersion": "Đã cài phiên bản mới: nhấn Ctrl+Shift+R",
+    "rolesAndUsers": "Vai trò và người dùng",
+    "addUser": "Thêm người dùng",
+    "discordUser": "Người dùng Discord",
+    "tileUsers": "Người dùng",
+    "removeUser": "Xóa người dùng này"
   }
 }

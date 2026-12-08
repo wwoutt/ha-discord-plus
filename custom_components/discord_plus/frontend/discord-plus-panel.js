@@ -70,6 +70,7 @@ const STYLE = `
   .matrix td.ent, .matrix th:first-child { position: sticky; left: 0; z-index: 1; background: var(--card-background-color); min-width: 140px; max-width: 220px; overflow-wrap: anywhere; }
   .matrix tr.group td { background: var(--secondary-background-color); font-size: 13px; font-weight: 500; color: var(--secondary-text-color); }
   .sensname { color: var(--warning-color, #f57c00); }
+  .avatar { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; margin: 0 -4px; border-radius: 50%; flex: none; font-size: 11px; font-weight: 500; background: color-mix(in srgb, var(--primary-color) 24%, transparent); color: var(--primary-text-color); }
   .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; flex: none; }
   .badges { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
   .badge { font-size: 12px; padding: 2px 8px; border-radius: 10px; background: var(--secondary-background-color); color: var(--secondary-text-color); white-space: nowrap; }
@@ -255,12 +256,12 @@ class DiscordPlusPanel extends HTMLElement {
         entity_rules: this._data.entityRules,
         slash_command: this._data.slash,
       });
-      const before = this._roleIds().map((id) => [id, (this._data.rules[id] || this._data.entityRules[id]).name]);
+      const before = this._roleIds().map((id) => [id, (this._data.rules[id] || this._data.entityRules[id]).name, this._isUser(id)]);
       this._data.rules = result.rules;
       this._data.entityRules = result.entity_rules;
       this._data.slash = result.slash_command;
       // The backend drops roles that may do nothing; keep showing them until the page reloads.
-      for (const [id, name] of before) this._ensureRule(id, name);
+      for (const [id, name, user] of before) this._ensureRule(id, name, user);
       this._dirty = false;
       this._status = this._t.saved;
       this._statusErr = false;
@@ -370,7 +371,8 @@ class DiscordPlusPanel extends HTMLElement {
       el("div", { class: "pills" }, pills),
       el("div", { class: "tiles" },
         tile(t.admins, d.admins.length),
-        tile(t.roles, ids.length),
+        tile(t.roles, ids.filter((id) => !this._isUser(id)).length),
+        tile(t.tileUsers, ids.filter((id) => this._isUser(id)).length),
         tile(t.tileButtons, d.buttons.length),
         tile(t.tileEntities, reach.size)),
     );
@@ -430,15 +432,30 @@ class DiscordPlusPanel extends HTMLElement {
 
   // ---------- roles ----------
 
+  // Roles first, then Discord users with their own rules.
   _roleIds() {
     const d = this._data;
-    return [...new Set([...Object.keys(d.rules), ...Object.keys(d.entityRules)])];
+    const ids = [...new Set([...Object.keys(d.rules), ...Object.keys(d.entityRules)])];
+    return [...ids.filter((id) => !this._isUser(id)), ...ids.filter((id) => this._isUser(id))];
   }
 
-  _ensureRule(roleId, name) {
+  _isUser(id) {
     const d = this._data;
+    return Boolean((d.rules[id] && d.rules[id].user) || (d.entityRules[id] && d.entityRules[id].user));
+  }
+
+  // Colour dot for a role, initial for a user.
+  _marker(id) {
+    if (!this._isUser(id)) return el("span", { class: "dot", style: `background:${roleColor(this._roleInfo(id))}` });
+    return el("span", { class: "avatar", text: (this._roleName(id) || "?").trim().charAt(0).toUpperCase() });
+  }
+
+  _ensureRule(roleId, name, user = false) {
+    const d = this._data;
+    user = user || this._isUser(roleId);
     d.rules[roleId] = d.rules[roleId] || { name, allow: [] };
     const e = d.entityRules[roleId] = d.entityRules[roleId] || { name, sensitive: false };
+    if (user) { d.rules[roleId].user = true; e.user = true; }
     for (const key of ["entities", "areas", "domains", "labels"]) e[key] = e[key] || [];
     return [d.rules[roleId], e];
   }
@@ -449,8 +466,13 @@ class DiscordPlusPanel extends HTMLElement {
   }
 
   _roleName(roleId) {
-    const info = this._roleInfo(roleId);
     const [rule, erule] = this._rule(roleId);
+    if (this._isUser(roleId)) {
+      const name = this._data.names[roleId];
+      if (name) { rule.name = name; erule.name = name; } // follow name changes in Discord
+      return rule.name;
+    }
+    const info = this._roleInfo(roleId);
     if (info) { rule.name = info.name; erule.name = info.name; } // follow renames in Discord
     return info ? info.name : rule.name;
   }
@@ -466,7 +488,7 @@ class DiscordPlusPanel extends HTMLElement {
     };
     const section = el("div", { class: "card" },
       el("div", { class: "row", style: "justify-content:space-between" },
-        el("h2", { text: t.roles }),
+        el("h2", { text: t.rolesAndUsers }),
         el("div", { class: "seg" },
           el("button", { class: view === "roles" ? "on" : "", text: t.viewRoles, onclick: () => setView("roles") }),
           el("button", { class: view === "matrix" ? "on" : "", text: t.viewMatrix, onclick: () => setView("matrix") }))),
@@ -502,7 +524,41 @@ class DiscordPlusPanel extends HTMLElement {
       available.map((r) => el("option", { value: r.id, text: multiGuild ? `${r.name} (${r.guild})` : r.name })));
       section.append(select);
     }
+    section.append(this._addUserRow());
     return section;
+  }
+
+  // A single Discord user with their own rights, next to the roles.
+  _addUserRow() {
+    const t = this._t;
+    const d = this._data;
+    const error = el("div", { class: "warn hidden" });
+    const input = el("input", { type: "text", inputMode: "numeric", placeholder: t.adminPlaceholder });
+    const add = async () => {
+      const id = input.value.trim();
+      if (!USER_ID.test(id)) {
+        error.textContent = t.adminInvalid;
+        error.classList.remove("hidden");
+        return;
+      }
+      if (!d.rules[id] && !d.entityRules[id]) {
+        this._ensureRule(id, id, true);
+        this._markDirty();
+      }
+      this._selected = id;
+      this._view = "roles";
+      this._render();
+      try {
+        Object.assign(d.names, await this._hass.callWS({ type: "discord_plus/user_names", ids: [id] }));
+      } catch (err) {
+        d.names[id] = null;
+      }
+      this._render();
+    };
+    input.addEventListener("keydown", (e) => { if (e.key === "Enter") add(); });
+    return el("div", { style: "margin-top:8px" },
+      el("div", { class: "row" }, input, el("button", { text: t.addUser, onclick: add })),
+      error);
   }
 
   // Badges with what a role may do; every copy on the page is refreshed by _fillBadges.
@@ -535,6 +591,10 @@ class DiscordPlusPanel extends HTMLElement {
   _guildLine(roleId) {
     const t = this._t;
     const d = this._data;
+    if (this._isUser(roleId)) {
+      const unknown = d.names[roleId] === null;
+      return el("span", { class: unknown ? "guild warn" : "guild", text: `${unknown ? t.adminUnknown : t.discordUser} · ${roleId}` });
+    }
     const info = this._roleInfo(roleId);
     if (!info) return d.roles.length ? el("span", { class: "warn", text: t.notFound }) : null;
     return new Set(d.roles.map((r) => r.guild)).size > 1 ? el("span", { class: "guild", text: info.guild }) : null;
@@ -545,7 +605,7 @@ class DiscordPlusPanel extends HTMLElement {
       class: roleId === this._selected ? "roleitem sel" : "roleitem",
       onclick: () => { this._selected = roleId; this._render(); },
     },
-    el("span", { class: "dot", style: `background:${roleColor(this._roleInfo(roleId))}` }),
+    this._marker(roleId),
     el("span", { class: "name" }, this._roleName(roleId), this._guildLine(roleId)),
     this._badges(roleId));
   }
@@ -572,7 +632,7 @@ class DiscordPlusPanel extends HTMLElement {
       })));
     return el("div", { class: "detail" },
       el("div", { class: "detailhead" },
-        el("span", { class: "dot", style: `background:${roleColor(this._roleInfo(roleId))}` }),
+        this._marker(roleId),
         el("span", { class: "name" }, this._roleName(roleId), this._guildLine(roleId)),
         this._badges(roleId)),
       quick,
@@ -580,7 +640,7 @@ class DiscordPlusPanel extends HTMLElement {
       this._entitiesPart(roleId, erule, changed),
       el("div", { class: "row", style: "justify-content:flex-end;margin-top:12px" },
         el("button", {
-          class: "danger", text: t.remove,
+          class: "danger", text: this._isUser(roleId) ? t.removeUser : t.remove,
           onclick: () => {
             delete d.rules[roleId];
             delete d.entityRules[roleId];
@@ -670,7 +730,7 @@ class DiscordPlusPanel extends HTMLElement {
       const head = el("tr", {}, el("th", {}), ids.map((id) => el("th", {
         class: "rcol", title: this._roleName(id),
         onclick: () => { this._selected = id; this._view = "roles"; this._render(); },
-      }, el("span", { class: "dot", style: `background:${roleColor(this._roleInfo(id))}` }), " ", this._roleName(id))));
+      }, this._marker(id), " ", this._roleName(id))));
       box.replaceChildren(el("table", { class: "matrix" }, head, rows));
     };
     draw();

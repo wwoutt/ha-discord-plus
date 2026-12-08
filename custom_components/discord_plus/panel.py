@@ -107,6 +107,11 @@ def status_payload(client: Any) -> dict[str, Any]:
     }
 
 
+def _user_rule_ids(client: Any) -> list[str]:
+    rules = {**client.rules, **client.entity_rules}
+    return sorted(i for i, rule in rules.items() if rule.get("user"))
+
+
 def permissions_payload(client: Any, roles: list, roles_error: str | None) -> dict[str, Any]:
     return {
         "status": status_payload(client),
@@ -146,7 +151,8 @@ async def ws_get_permissions(
             # The panel compares this with the version it was loaded as and reloads once if they
             # differ (an open tab keeps the old panel code after an update).
             "version": (await async_get_integration(hass, DOMAIN)).version,
-            "admin_names": await client.async_user_names(payload["admins"]),
+            # Names of admins and of users with their own rules, so the panel shows who they are.
+            "admin_names": await client.async_user_names(payload["admins"] + _user_rule_ids(client)),
             **entities_payload(hass),
             "texts": client.i18n.panel(
                 client.i18n.lang(msg.get("language"), hass.config.language)

@@ -303,9 +303,9 @@
     "statusPublic": "Public Bot on päällä",
     "statusSlashOn": "/ha päällä",
     "statusSlashOff": "/ha pois",
-    "statusSensitive": "Roolit, joilla on lukkoja tai verhoja: {n}",
+    "statusSensitive": "Lukot tai verhot sallittu: {n}",
     "tileButtons": "Tunnetut painikkeet",
-    "tileEntities": "Kohteet, joita roolit saavat ohjata",
+    "tileEntities": "Kohteet, joita roolit ja käyttäjät saavat ohjata",
     "badgeSensitive": "Lukot/verhot",
     "quickStart": "Pika-aloitus:",
     "tplLights": "Valot ja tilanteet",
@@ -325,6 +325,11 @@
     "viewMatrix": "Taulukko",
     "matrixHelp": "Rastita salliaksesi roolille yhden kohteen tai painikkeen. Harmaa rasti tulee alueesta, tyypistä, tunnisteesta tai mallista: muuta sitä itse roolissa. Avaa rooli napsauttamalla sen nimeä.",
     "allAreas": "Kaikki alueet",
-    "newVersion": "Uusi versio asennettu: paina Ctrl+Vaihto+R"
+    "newVersion": "Uusi versio asennettu: paina Ctrl+Vaihto+R",
+    "rolesAndUsers": "Roolit ja käyttäjät",
+    "addUser": "Lisää käyttäjä",
+    "discordUser": "Discord-käyttäjä",
+    "tileUsers": "Käyttäjät",
+    "removeUser": "Poista tämä käyttäjä"
   }
 }

@@ -303,9 +303,9 @@
     "statusPublic": "Public Bot je uključen",
     "statusSlashOn": "/ha uključen",
     "statusSlashOff": "/ha isključen",
-    "statusSensitive": "Uloge s bravama ili roletama: {n}",
+    "statusSensitive": "Dopuštene brave ili rolete: {n}",
     "tileButtons": "Poznati gumbi",
-    "tileEntities": "Entiteti kojima uloge smiju upravljati",
+    "tileEntities": "Entiteti kojima uloge i korisnici smiju upravljati",
     "badgeSensitive": "Brave/rolete",
     "quickStart": "Brzi početak:",
     "tplLights": "Svjetla i scene",
@@ -325,6 +325,11 @@
     "viewMatrix": "Tablica",
     "matrixHelp": "Označite da biste ulozi dopustili jedan entitet ili gumb. Siva kvačica dolazi od područja, vrste, oznake ili uzorka: promijenite to u samoj ulozi. Kliknite naziv uloge da biste je otvorili.",
     "allAreas": "Sva područja",
-    "newVersion": "Instalirana je nova verzija: pritisnite Ctrl+Shift+R"
+    "newVersion": "Instalirana je nova verzija: pritisnite Ctrl+Shift+R",
+    "rolesAndUsers": "Uloge i korisnici",
+    "addUser": "Dodaj korisnika",
+    "discordUser": "Korisnik Discorda",
+    "tileUsers": "Korisnici",
+    "removeUser": "Ukloni ovog korisnika"
   }
 }

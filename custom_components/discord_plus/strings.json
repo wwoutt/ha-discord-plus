@@ -303,9 +303,9 @@
     "statusPublic": "Public Bot is on",
     "statusSlashOn": "/ha on",
     "statusSlashOff": "/ha off",
-    "statusSensitive": "Roles with locks or covers: {n}",
+    "statusSensitive": "Locks or covers allowed: {n}",
     "tileButtons": "Known buttons",
-    "tileEntities": "Entities roles can control",
+    "tileEntities": "Entities roles and users may control",
     "badgeSensitive": "Locks/covers",
     "quickStart": "Quick start:",
     "tplLights": "Lights and scenes",
@@ -325,6 +325,11 @@
     "viewMatrix": "Table",
     "matrixHelp": "Tick to allow one entity or button for a role. A greyed-out tick comes from an area, type, label or pattern: change that in the role itself. Click a role name to open it.",
     "allAreas": "All areas",
-    "newVersion": "New version installed: press Ctrl+Shift+R"
+    "newVersion": "New version installed: press Ctrl+Shift+R",
+    "rolesAndUsers": "Roles and users",
+    "addUser": "Add user",
+    "discordUser": "Discord user",
+    "tileUsers": "Users",
+    "removeUser": "Remove this user"
   }
 }

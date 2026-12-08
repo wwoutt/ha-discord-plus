@@ -9,7 +9,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass
 from typing import Any
 
@@ -61,6 +61,23 @@ def needs_confirm(domain: str, action: str) -> bool:
     return domain in SENSITIVE_DOMAINS and action not in NO_CONFIRM
 
 
+def applicable_rules(
+    rules: Mapping[str, Mapping[str, Any]], user_id: int, role_ids: Iterable[int]
+) -> Iterator[Mapping[str, Any]]:
+    """Rules that apply to this person: those of their roles and the one on their own user ID.
+
+    A rule with ``"user": True`` belongs to one Discord user; without it, to a role. Each kind
+    only matches its own kind of ID, so a user rule never works as a role rule or the other way.
+    """
+    for role_id in role_ids:
+        rule = rules.get(str(role_id))
+        if rule and not rule.get("user"):
+            yield rule
+    rule = rules.get(str(user_id))
+    if rule and rule.get("user"):
+        yield rule
+
+
 def may_control(
     user_id: int,
     role_ids: Iterable[int],
@@ -73,10 +90,7 @@ def may_control(
         return False
     if user_id in admins:
         return True
-    for role_id in role_ids:
-        rule = rules.get(str(role_id))
-        if not rule:
-            continue
+    for rule in applicable_rules(rules, user_id, role_ids):
         if facts.entity_id in rule.get("entities", []):
             return True
         if facts.domain in SENSITIVE_DOMAINS and not rule.get("sensitive"):
@@ -119,6 +133,8 @@ def normalize_entity_rules(raw: Any) -> EntityRules:
             "labels": _unique_strings(rule.get("labels")),
             "sensitive": bool(rule.get("sensitive")),
         }
+        if rule.get("user"):
+            clean["user"] = True
         if any(clean[key] for key in RULE_LISTS):
             out[role_id] = clean
     return out

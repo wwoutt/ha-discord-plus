@@ -303,9 +303,9 @@
     "statusPublic": "Public Bot 已开启",
     "statusSlashOn": "/ha 已开启",
     "statusSlashOff": "/ha 已关闭",
-    "statusSensitive": "可控制门锁或窗帘的身份组：{n}",
+    "statusSensitive": "允许门锁或窗帘：{n}",
     "tileButtons": "已知按钮",
-    "tileEntities": "身份组可控制的实体",
+    "tileEntities": "身份组和用户可控制的实体",
     "badgeSensitive": "门锁/窗帘",
     "quickStart": "快速开始：",
     "tplLights": "灯和场景",
@@ -325,6 +325,11 @@
     "viewMatrix": "表格",
     "matrixHelp": "勾选即可为身份组允许单个实体或按钮。灰色勾选来自区域、类型、标签或模式：请在身份组本身中修改。点击身份组名称可打开它。",
     "allAreas": "所有区域",
-    "newVersion": "已安装新版本：请按 Ctrl+Shift+R"
+    "newVersion": "已安装新版本：请按 Ctrl+Shift+R",
+    "rolesAndUsers": "身份组和用户",
+    "addUser": "添加用户",
+    "discordUser": "Discord 用户",
+    "tileUsers": "用户",
+    "removeUser": "移除此用户"
   }
 }

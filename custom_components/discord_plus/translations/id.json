@@ -303,9 +303,9 @@
     "statusPublic": "Public Bot aktif",
     "statusSlashOn": "/ha aktif",
     "statusSlashOff": "/ha nonaktif",
-    "statusSensitive": "Peran dengan kunci atau penutup: {n}",
+    "statusSensitive": "Kunci atau penutup diizinkan: {n}",
     "tileButtons": "Tombol yang dikenal",
-    "tileEntities": "Entitas yang boleh dikontrol peran",
+    "tileEntities": "Entitas yang boleh dikontrol peran dan pengguna",
     "badgeSensitive": "Kunci/penutup",
     "quickStart": "Mulai cepat:",
     "tplLights": "Lampu dan adegan",
@@ -325,6 +325,11 @@
     "viewMatrix": "Tabel",
     "matrixHelp": "Centang untuk mengizinkan satu entitas atau tombol bagi sebuah peran. Centang abu-abu berasal dari area, jenis, label, atau pola: ubah itu di peran itu sendiri. Klik nama peran untuk membukanya.",
     "allAreas": "Semua area",
-    "newVersion": "Versi baru terpasang: tekan Ctrl+Shift+R"
+    "newVersion": "Versi baru terpasang: tekan Ctrl+Shift+R",
+    "rolesAndUsers": "Peran dan pengguna",
+    "addUser": "Tambah pengguna",
+    "discordUser": "Pengguna Discord",
+    "tileUsers": "Pengguna",
+    "removeUser": "Hapus pengguna ini"
   }
 }

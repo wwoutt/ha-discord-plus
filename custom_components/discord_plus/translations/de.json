@@ -303,9 +303,9 @@
     "statusPublic": "Public Bot ist an",
     "statusSlashOn": "/ha an",
     "statusSlashOff": "/ha aus",
-    "statusSensitive": "Rollen mit Schlössern oder Rollläden: {n}",
+    "statusSensitive": "Schlösser oder Rollläden erlaubt: {n}",
     "tileButtons": "Bekannte Schaltflächen",
-    "tileEntities": "Entitäten, die Rollen steuern dürfen",
+    "tileEntities": "Entitäten, die Rollen und Benutzer steuern dürfen",
     "badgeSensitive": "Schlösser/Rollläden",
     "quickStart": "Schnellstart:",
     "tplLights": "Lichter und Szenen",
@@ -325,6 +325,11 @@
     "viewMatrix": "Tabelle",
     "matrixHelp": "Hake an, um einer Rolle eine Entität oder Schaltfläche zu erlauben. Ein grauer Haken kommt von einem Bereich, Typ, Label oder Muster: ändere das in der Rolle selbst. Klicke auf einen Rollennamen, um sie zu öffnen.",
     "allAreas": "Alle Bereiche",
-    "newVersion": "Neue Version installiert: drücke Strg+Umschalt+R"
+    "newVersion": "Neue Version installiert: drücke Strg+Umschalt+R",
+    "rolesAndUsers": "Rollen und Benutzer",
+    "addUser": "Benutzer hinzufügen",
+    "discordUser": "Discord-Benutzer",
+    "tileUsers": "Benutzer",
+    "removeUser": "Diesen Benutzer entfernen"
   }
 }

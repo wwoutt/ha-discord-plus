@@ -303,9 +303,9 @@
     "statusPublic": "Public Bot está activado",
     "statusSlashOn": "/ha activado",
     "statusSlashOff": "/ha desactivado",
-    "statusSensitive": "Roles con cerraduras o cubiertas: {n}",
+    "statusSensitive": "Cerraduras o cubiertas permitidas: {n}",
     "tileButtons": "Botones conocidos",
-    "tileEntities": "Entidades que los roles pueden controlar",
+    "tileEntities": "Entidades que roles y usuarios pueden controlar",
     "badgeSensitive": "Cerraduras/cubiertas",
     "quickStart": "Inicio rápido:",
     "tplLights": "Luces y escenas",
@@ -325,6 +325,11 @@
     "viewMatrix": "Tabla",
     "matrixHelp": "Marca para permitir una entidad o un botón a un rol. Una marca gris viene de un área, tipo, etiqueta o patrón: cámbialo en el propio rol. Haz clic en el nombre de un rol para abrirlo.",
     "allAreas": "Todas las áreas",
-    "newVersion": "Nueva versión instalada: pulsa Ctrl+Mayús+R"
+    "newVersion": "Nueva versión instalada: pulsa Ctrl+Mayús+R",
+    "rolesAndUsers": "Roles y usuarios",
+    "addUser": "Añadir usuario",
+    "discordUser": "Usuario de Discord",
+    "tileUsers": "Usuarios",
+    "removeUser": "Quitar este usuario"
   }
 }
