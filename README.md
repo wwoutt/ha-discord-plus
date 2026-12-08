@@ -15,7 +15,7 @@ access-controlled Discord buttons.
   unlocking and moving covers ask "are you sure?" first
 
 > Unofficial project; not affiliated with Discord or Home Assistant. Not yet extensively tested in real use.
-> Available in 12 languages; [translations and corrections are welcome](CONTRIBUTING.md#translating-discord-plus).
+> Available in 31 languages; [translations and corrections are welcome](CONTRIBUTING.md#translating-discord-plus).
 
 📖 **Full documentation: [docs/](docs/README.md)**: [install from scratch](docs/01-installation.md),
 [migrate from the official integration](docs/02-migration.md),
@@ -101,7 +101,7 @@ triggers:
 ```
 
 ## Languages
-Included: English (default), Dutch, German, Spanish, French, Italian, Portuguese (Brazil), Polish, Russian, Chinese (Simplified), Japanese and Korean.
+Included: English (default), Dutch, German, Spanish (Spain and Latin America), French, Italian, Portuguese (Brazil), Polish, Russian, Ukrainian, Swedish, Danish, Norwegian, Finnish, Czech, Hungarian, Romanian, Bulgarian, Croatian, Lithuanian, Greek, Turkish, Chinese (Simplified and Traditional), Japanese, Korean, Vietnamese, Thai, Hindi and Indonesian.
 Home Assistant screens and the sidebar panel follow your
 Home Assistant language; private replies in Discord and `/ha` follow each person's Discord
 language; public texts (control panel message, logbook) follow the Home Assistant language.

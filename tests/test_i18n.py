@@ -19,7 +19,10 @@ def test_english_and_dutch_are_available():
 
 
 def test_bundled_languages():
-    expected = {"en", "nl", "de", "es", "fr", "it", "pt-BR", "pl", "ru", "zh-Hans", "ja", "ko"}
+    expected = {
+        "en", "nl", "de", "es", "es-419", "fr", "it", "pt-BR", "pl", "ru", "zh-Hans", "zh-Hant", "ja", "ko",
+        "uk", "sv", "da", "nb", "cs", "fi", "tr", "ro", "hu", "el", "bg", "hr", "lt", "vi", "th", "hi", "id",
+    }
     assert expected <= set(_i18n().languages)
 
 
@@ -28,8 +31,12 @@ def test_language_choice():
     assert i18n.lang("nl") == "nl"
     assert i18n.lang("en-US") == "en"
     assert i18n.lang("en-GB") == "en"
-    assert i18n.lang("uk", "nl") == "nl"  # geen Oekraïens: volgende kandidaat
-    assert i18n.lang("es-419") == "es"  # zelfde basistaal
+    assert i18n.lang("xx", "nl") == "nl"  # onbekende taal: volgende kandidaat
+    assert i18n.lang("es-419") == "es-419"
+    assert i18n.lang("es-MX") == "es"  # zelfde basistaal
+    assert i18n.lang("sv-SE") == "sv"
+    assert i18n.lang("no") == "nb"  # Discord-code naar bestandsnaam
+    assert i18n.lang("zh-TW") == "zh-Hant"
     assert i18n.lang("pt") == "pt-BR"
     assert i18n.lang("zh-CN") == "zh-Hans"  # Discord-code naar bestandsnaam
     assert i18n.lang(None, "") == "en"  # standaard Engels
@@ -68,8 +75,11 @@ def test_slash_localizations():
     names = i18n.localizations("slash.option_entity")
     assert names.get("nl") == "entiteit"
     assert names.get("de") == "entität"
-    assert names.get("zh-CN") == names.get("zh-TW") == "实体"  # beide uit zh-Hans
+    assert names.get("zh-CN") == "实体"  # uit zh-Hans
+    assert names.get("zh-TW") == "實體"  # uit zh-Hant
     assert names.get("es-ES") == names.get("es-419") == "entidad"
+    assert names.get("hi") == "एंटिटी"  # Devanagari mag van Discord
+    assert names.get("no") == "enhet"  # uit nb
     assert "en-US" not in names  # Engels is de standaard, geen lokalisatie nodig
     assert i18n.text("en", "slash.option_entity") == "entity"
 

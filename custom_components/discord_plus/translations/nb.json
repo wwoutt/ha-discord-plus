@@ -1,0 +1,301 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Discord Plus",
+        "description": "Full Discord-integrasjon: erstatter den offisielle Discord-integrasjonen (notify med bilder, URL-er og embeds) og legger til ekte knapper. La token stå tomt for å overta tokenet fra den eksisterende Discord-integrasjonen. Bare de oppgitte Discord-brukerne (administratorer) kan trykke på knapper; rettigheter per Discord-rolle stilles inn i sidepanelet Discord Plus.",
+        "data": {
+          "allowed_user_ids": "Administratorer: Discord-bruker-ID-er som kan bruke alle knapper (kommaseparert)",
+          "api_token": "Bot-token (valgfritt)",
+          "notify_name": "Navn på notify-tjenesten (blir notify.navn)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Nytt bot-token for {name}",
+        "description": "Det lagrede Discord-bot-tokenet virker ikke lenger (for eksempel etter \"Reset Token\" i Discord Developer Portal). Skriv inn det nye tokenet. Administratorer, rollerettigheter og notify-tjenesten forblir de samme.",
+        "data": {
+          "api_token": "Bot-token"
+        }
+      }
+    },
+    "error": {
+      "no_users": "Skriv inn minst én numerisk Discord-bruker-ID",
+      "no_token": "Fant ikke noe token: skriv inn et, eller sett opp Discord-integrasjonen først",
+      "invalid_auth": "Ugyldig bot-token",
+      "cannot_connect": "Får ikke kontakt med Discord"
+    },
+    "abort": {
+      "already_configured": "Allerede konfigurert",
+      "reauth_successful": "OK"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Administratorer",
+        "data": {
+          "allowed_user_ids": "Administratorer: Discord-bruker-ID-er som kan bruke alle knapper (kommaseparert)"
+        }
+      }
+    },
+    "error": {
+      "no_users": "Skriv inn minst én numerisk Discord-bruker-ID"
+    }
+  },
+  "services": {
+    "send_message": {
+      "name": "Send melding med knapper",
+      "description": "Sender en Discord-melding med valgfrie knapper og bilder. Et klikk utløser hendelsen discord_plus_klik.",
+      "fields": {
+        "channel_id": {
+          "name": "Kanal-ID",
+          "description": "ID-en til Discord-kanalen."
+        },
+        "message": {
+          "name": "Melding",
+          "description": "Tekst (maks. 2000 tegn)."
+        },
+        "buttons": {
+          "name": "Knapper",
+          "description": "Liste over knapper: label, custom_id, style (primary/secondary/success/danger) og emoji. En styringsknapp får entity_id og action i stedet for custom_id. En knapp med form åpner et popup-skjema; svarene kommer i hendelsen under fields."
+        },
+        "images": {
+          "name": "Bilder",
+          "description": "Liste over filbaner (må være tillatt)."
+        },
+        "urls": {
+          "name": "URL-er",
+          "description": "Last ned vedlegg fra URL-er (maks. 8 MB)."
+        },
+        "verify_ssl": {
+          "name": "Bekreft SSL",
+          "description": "Bekreft SSL ved nedlasting."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Embed som i Discord-integrasjonen."
+        },
+        "select": {
+          "name": "Valgmeny",
+          "description": "Nedtrekksmeny under meldingen: custom_id, placeholder og opptil 25 valg. Et valg utløser discord_plus_klik med value og values."
+        },
+        "delete_after": {
+          "name": "Slett etter",
+          "description": "Slett meldingen etter så mange sekunder (glemmes når Home Assistant starter på nytt)."
+        }
+      }
+    },
+    "send_control_panel": {
+      "name": "Send kontrollpanel",
+      "description": "Sender en melding med tilstanden til enheter og én knapp per enhet. Meldingen oppdaterer seg selv etter hvert klikk. Hvem som kan styre hva, stilles inn per rolle i panelet Discord Plus.",
+      "fields": {
+        "channel_id": {
+          "name": "Kanal-ID",
+          "description": "ID-en til Discord-kanalen."
+        },
+        "entities": {
+          "name": "Enheter",
+          "description": "Opptil 24 støttede enheter (lys, bryter, scene, skript, knapp, mediespiller, gardin, lås, automasjon)."
+        },
+        "title": {
+          "name": "Tittel",
+          "description": "Overskriften til panelet."
+        }
+      }
+    },
+    "edit_message": {
+      "name": "Rediger melding",
+      "description": "Endre en melding sendt av Discord Plus: tekst, embed, knapper eller valgmeny. Det du utelater, forblir som det er; oppgi det tomt for å fjerne det.",
+      "fields": {
+        "channel_id": {
+          "name": "Kanal-ID",
+          "description": "ID-en til Discord-kanalen."
+        },
+        "message_id": {
+          "name": "Meldings-ID",
+          "description": "ID-en til meldingen, for eksempel fra hendelsen discord_plus_klik."
+        },
+        "message": {
+          "name": "Melding",
+          "description": "Ny tekst."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Ny embed; tom fjerner den."
+        },
+        "buttons": {
+          "name": "Knapper",
+          "description": "Nye knapper. En tom liste fjerner alle knapper og valgmenyen."
+        },
+        "select": {
+          "name": "Valgmeny",
+          "description": "Ny valgmeny. Knapper og valgmeny erstattes sammen."
+        },
+        "disable_buttons": {
+          "name": "Deaktiver knapper",
+          "description": "Gjør knappene og menyen grå, så ingen kan klikke på dem igjen."
+        }
+      }
+    },
+    "delete_message": {
+      "name": "Slett melding",
+      "description": "Slett en melding sendt av Discord Plus.",
+      "fields": {
+        "channel_id": {
+          "name": "Kanal-ID",
+          "description": "ID-en til Discord-kanalen."
+        },
+        "message_id": {
+          "name": "Meldings-ID",
+          "description": "ID-en til meldingen, for eksempel fra hendelsen discord_plus_klik."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Discord Plus er ikke lastet inn"
+    },
+    "not_connected": {
+      "message": "Discord Plus er ikke koblet til Discord"
+    },
+    "send_failed": {
+      "message": "Sending til Discord mislyktes: {error}"
+    },
+    "invalid_buttons": {
+      "message": "Ugyldige knapper: {error}"
+    },
+    "invalid_embed": {
+      "message": "Ugyldig embed: {error}"
+    },
+    "invalid_select": {
+      "message": "Ugyldig valgmeny: {error}"
+    },
+    "invalid_delete_after": {
+      "message": "Ugyldig delete_after (sekunder, 1 til 604800): {error}"
+    },
+    "edit_failed": {
+      "message": "Endring av Discord-meldingen mislyktes: {error}"
+    }
+  },
+  "issues": {
+    "public_bot": {
+      "title": "Discord-boten {bot} er offentlig",
+      "description": "Hvem som helst kan nå legge til boten din {bot} på sin egen Discord-server. Uten rettigheter kan de ikke styre noe, men /ha vises på serveren deres, og rollene deres vises i panelet Discord Plus, der du kan komme til å velge feil.\n\nSlå det av i Discord Developer Portal, under applikasjonen din:\n1. **Installation**: sett **Install Link** til **None** og lagre.\n2. **Bot**: slå av **Public Bot** og lagre.\n\nLast deretter inn Discord Plus på nytt; advarselen forsvinner."
+    }
+  },
+  "bot_messages": {
+    "received": "✅ Mottatt: **{label}**",
+    "no_access_button": "⛔ Ingen tilgang til denne knappen. Discord-ID-en din er `{user_id}`.",
+    "no_access_control": "⛔ Ingen tilgang til denne styringen. Discord-ID-en din er `{user_id}`.",
+    "no_access_entity": "⛔ Ingen tilgang til `{entity_id}` (eller den finnes ikke).",
+    "failed": "⚠️ Mislyktes: {error}",
+    "slash_disabled": "⛔ /ha er slått av i Home Assistant.",
+    "action_not_possible": "⚠️ '{action}' er ikke mulig for `{entity_id}`.",
+    "confirm_question": "⚠️ **{action}**: {name}. Er du sikker?",
+    "cancel": "Avbryt",
+    "cancelled": "Avbrutt. Ingenting skjedde.",
+    "expired": "⌛ Spørsmålet har utløpt. Prøv igjen.",
+    "timeout": "Home Assistant svarte ikke i tide",
+    "does_not_exist": "finnes ikke",
+    "refresh": "Oppdater",
+    "panel_title": "Styring",
+    "logbook_name": "{user} (Discord)",
+    "logbook_message": "valgte '{action}'",
+    "core_active_title": "Discord Plus: den gamle Discord-integrasjonen er fortsatt aktiv",
+    "core_active_message": "Discord Plus kjører, men notify-tjenesten **notify.{service}** overtas først når den offisielle Discord-integrasjonen er fjernet. Fjern den, og last deretter inn Discord Plus på nytt.",
+    "actions": {
+      "status": "Status",
+      "toggle": "Veksle",
+      "turn_on": "På",
+      "turn_off": "Av",
+      "press": "Trykk",
+      "media_play_pause": "Spill av/pause",
+      "open_cover": "Åpne",
+      "close_cover": "Lukk",
+      "stop_cover": "Stopp",
+      "lock": "Lås",
+      "unlock": "Lås opp"
+    },
+    "states": {
+      "on": "på",
+      "off": "av",
+      "open": "åpen",
+      "closed": "lukket",
+      "opening": "åpner",
+      "closing": "lukker",
+      "locked": "låst",
+      "unlocked": "ulåst",
+      "locking": "låser",
+      "unlocking": "låser opp",
+      "jammed": "sitter fast",
+      "playing": "spiller",
+      "paused": "pauset",
+      "idle": "inaktiv",
+      "standby": "standby",
+      "unavailable": "utilgjengelig",
+      "unknown": "ukjent"
+    },
+    "slash": {
+      "description": "Styr Home Assistant",
+      "option_entity": "enhet",
+      "option_entity_description": "Hvilken enhet",
+      "option_action": "handling",
+      "option_action_description": "Hva som skal gjøres (standard: status)"
+    }
+  },
+  "sidebar_panel": {
+    "title": "Discord Plus",
+    "intro": "Velg hvem som kan bruke Discord Plus i Discord. Administratorer kan gjøre alt. For hver Discord-rolle velger du hvilke knapper medlemmene kan trykke på og hvilke enheter de kan styre. Alle andre kan ikke gjøre noe.",
+    "admins": "Administratorer",
+    "adminsHelp": "Disse personene kan trykke på alle knapper og styre alle støttede enheter. Minst én er påkrevd.",
+    "adminUnknown": "Ukjent Discord-bruker, sjekk ID-en",
+    "removeAdmin": "Fjern",
+    "adminPlaceholder": "Discord-bruker-ID, f.eks. 123456789012345678",
+    "adminInvalid": "En Discord-bruker-ID er et tall med 17 til 20 sifre.",
+    "adminAdd": "Legg til",
+    "adminIdHelp": "Finne en ID: åpne Innstillinger → Avansert i Discord og slå på Utviklermodus. Høyreklikk deretter på et navn og velg Kopier bruker-ID.",
+    "needAdmin": "Minst én administrator (en numerisk Discord-bruker-ID) er påkrevd.",
+    "roles": "Roller",
+    "rolesHelp": "Åpne en rolle for å velge hva medlemmene kan gjøre. Endringer gjelder så snart du lagrer.",
+    "rolesError": "Kunne ikke laste inn rollene fra Discord",
+    "noRules": "Ingen roller ennå, så bare administratorer kan bruke Discord Plus. Legg til en rolle nedenfor.",
+    "addRole": "+ Legg til en Discord-rolle…",
+    "notFound": "ikke funnet i Discord (lenger)",
+    "all": "alle",
+    "nothingYet": "Ingenting tillatt ennå",
+    "countButtons": "Knapper: {n}",
+    "countEntities": "Enheter: {n}",
+    "remove": "Fjern denne rollen",
+    "sectionButtons": "Knapper i meldinger",
+    "sectionButtonsHelp": "Knapper som Discord Plus setter under meldinger. En knapp vises her når den er sendt én gang.",
+    "allButtons": "Alle knapper, også fremtidige",
+    "noButtons": "Ingen knapper er sendt ennå. De vises her etter den første meldingen med knapper; inntil da kan du velge Alle knapper.",
+    "viaPattern": "Tillatt via mønster",
+    "advanced": "Avansert: tillat via mønster",
+    "patternsHelp": "Tillat knapper etter custom_id; * matcher alt. Eksempel: pb_* tillater alle knapper der custom_id begynner med pb_. Skill med komma.",
+    "sectionEntities": "Styre enheter",
+    "sectionEntitiesHelp": "Med styringsknapper, kontrollpanel-meldingen og /ha. Velg hele områder eller typer, eller enkeltenheter nedenfor.",
+    "areas": "Områder",
+    "domains": "Typer",
+    "labels": "Etiketter",
+    "sensitive": "Også sensitive domener (gardiner, låser) via domene, område eller etikett",
+    "sensitiveHelp": "Enheter som er krysset av enkeltvis, er alltid tillatt, også sensitive.",
+    "entities": "Enkeltenheter",
+    "filter": "Søk etter navn eller entity_id…",
+    "viaArea": "via område",
+    "viaDomain": "via domene",
+    "viaLabel": "via etikett",
+    "noArea": "uten område",
+    "more": "…og {n} til. Avgrens søket.",
+    "slash": "Skråstrekkommando /ha",
+    "slashLabel": "Aktiver /ha på Discord-serverne mine",
+    "slashHelp": "Registrerer bare /ha (andre kommandoer blir værende). Hver person ser bare det de kan styre i forslagene. Deaktivering fjerner /ha igjen. Hvis /ha ikke virker, inviter boten på nytt med omfanget applications.commands.",
+    "save": "Lagre",
+    "discard": "Angre",
+    "saved": "Lagret. Endringene gjelder med en gang.",
+    "unsaved": "Ulagrede endringer",
+    "loading": "Laster inn…",
+    "error": "Feil"
+  }
+}

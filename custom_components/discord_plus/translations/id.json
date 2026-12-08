@@ -1,0 +1,301 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Discord Plus",
+        "description": "Integrasi Discord lengkap: menggantikan integrasi Discord resmi (notify dengan gambar, URL, dan embed) dan menambahkan tombol sungguhan. Biarkan token kosong untuk memakai token dari integrasi Discord yang sudah ada. Hanya pengguna Discord yang terdaftar (admin) yang boleh menekan tombol; hak per peran Discord diatur di panel samping Discord Plus.",
+        "data": {
+          "allowed_user_ids": "Admin: ID pengguna Discord yang boleh memakai semua tombol (pisahkan dengan koma)",
+          "api_token": "Token bot (opsional)",
+          "notify_name": "Nama layanan notify (menjadi notify.nama)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Token bot baru untuk {name}",
+        "description": "Token bot Discord yang tersimpan tidak berfungsi lagi (misalnya setelah \"Reset Token\" di Discord Developer Portal). Masukkan token baru. Admin, hak peran, dan layanan notify tetap sama.",
+        "data": {
+          "api_token": "Token bot"
+        }
+      }
+    },
+    "error": {
+      "no_users": "Masukkan setidaknya satu ID pengguna Discord berupa angka",
+      "no_token": "Token tidak ditemukan: masukkan token atau siapkan integrasi Discord terlebih dahulu",
+      "invalid_auth": "Token bot tidak valid",
+      "cannot_connect": "Tidak dapat terhubung ke Discord"
+    },
+    "abort": {
+      "already_configured": "Sudah dikonfigurasi",
+      "reauth_successful": "OK"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Admin",
+        "data": {
+          "allowed_user_ids": "Admin: ID pengguna Discord yang boleh memakai semua tombol (pisahkan dengan koma)"
+        }
+      }
+    },
+    "error": {
+      "no_users": "Masukkan setidaknya satu ID pengguna Discord berupa angka"
+    }
+  },
+  "services": {
+    "send_message": {
+      "name": "Kirim pesan dengan tombol",
+      "description": "Mengirim pesan Discord dengan tombol dan gambar opsional. Klik memicu peristiwa discord_plus_klik.",
+      "fields": {
+        "channel_id": {
+          "name": "ID kanal",
+          "description": "ID kanal Discord."
+        },
+        "message": {
+          "name": "Pesan",
+          "description": "Teks (maks. 2000 karakter)."
+        },
+        "buttons": {
+          "name": "Tombol",
+          "description": "Daftar tombol: label, custom_id, style (primary/secondary/success/danger) dan emoji. Tombol kontrol memakai entity_id dan action sebagai ganti custom_id. Tombol dengan form membuka formulir pop-up; jawabannya masuk ke peristiwa di fields."
+        },
+        "images": {
+          "name": "Gambar",
+          "description": "Daftar jalur file (harus diizinkan)."
+        },
+        "urls": {
+          "name": "URL",
+          "description": "Unduh lampiran dari URL (maks. 8 MB)."
+        },
+        "verify_ssl": {
+          "name": "Verifikasi SSL",
+          "description": "Verifikasi SSL saat mengunduh."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Embed seperti di integrasi Discord."
+        },
+        "select": {
+          "name": "Menu pilihan",
+          "description": "Menu tarik-turun di bawah pesan: custom_id, placeholder, dan hingga 25 opsi. Pilihan memicu discord_plus_klik dengan value dan values."
+        },
+        "delete_after": {
+          "name": "Hapus setelah",
+          "description": "Hapus pesan setelah sekian detik (terlupakan saat Home Assistant dimulai ulang)."
+        }
+      }
+    },
+    "send_control_panel": {
+      "name": "Kirim panel kontrol",
+      "description": "Mengirim pesan berisi status entitas dan satu tombol per entitas. Pesan memperbarui dirinya setelah setiap klik. Siapa boleh mengontrol apa diatur per peran di panel Discord Plus.",
+      "fields": {
+        "channel_id": {
+          "name": "ID kanal",
+          "description": "ID kanal Discord."
+        },
+        "entities": {
+          "name": "Entitas",
+          "description": "Hingga 24 entitas yang didukung (lampu, sakelar, adegan, skrip, tombol, pemutar media, penutup, kunci, otomasi)."
+        },
+        "title": {
+          "name": "Judul",
+          "description": "Judul panel."
+        }
+      }
+    },
+    "edit_message": {
+      "name": "Edit pesan",
+      "description": "Ubah pesan yang dikirim Discord Plus: teks, embed, tombol, atau menu pilihan. Bagian yang tidak Anda isi tetap sama; isi kosong untuk menghapusnya.",
+      "fields": {
+        "channel_id": {
+          "name": "ID kanal",
+          "description": "ID kanal Discord."
+        },
+        "message_id": {
+          "name": "ID pesan",
+          "description": "ID pesan, misalnya dari peristiwa discord_plus_klik."
+        },
+        "message": {
+          "name": "Pesan",
+          "description": "Teks baru."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Embed baru; kosong menghapusnya."
+        },
+        "buttons": {
+          "name": "Tombol",
+          "description": "Tombol baru. Daftar kosong menghapus semua tombol dan menu pilihan."
+        },
+        "select": {
+          "name": "Menu pilihan",
+          "description": "Menu pilihan baru. Tombol dan menu pilihan diganti bersamaan."
+        },
+        "disable_buttons": {
+          "name": "Nonaktifkan tombol",
+          "description": "Membuat tombol dan menu berwarna abu-abu, sehingga tidak ada yang bisa mengekliknya lagi."
+        }
+      }
+    },
+    "delete_message": {
+      "name": "Hapus pesan",
+      "description": "Menghapus pesan yang dikirim Discord Plus.",
+      "fields": {
+        "channel_id": {
+          "name": "ID kanal",
+          "description": "ID kanal Discord."
+        },
+        "message_id": {
+          "name": "ID pesan",
+          "description": "ID pesan, misalnya dari peristiwa discord_plus_klik."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Discord Plus belum dimuat"
+    },
+    "not_connected": {
+      "message": "Discord Plus tidak terhubung ke Discord"
+    },
+    "send_failed": {
+      "message": "Gagal mengirim ke Discord: {error}"
+    },
+    "invalid_buttons": {
+      "message": "Tombol tidak valid: {error}"
+    },
+    "invalid_embed": {
+      "message": "Embed tidak valid: {error}"
+    },
+    "invalid_select": {
+      "message": "Menu pilihan tidak valid: {error}"
+    },
+    "invalid_delete_after": {
+      "message": "delete_after tidak valid (detik, 1 sampai 604800): {error}"
+    },
+    "edit_failed": {
+      "message": "Gagal mengubah pesan Discord: {error}"
+    }
+  },
+  "issues": {
+    "public_bot": {
+      "title": "Bot Discord {bot} bersifat publik",
+      "description": "Sekarang siapa pun dapat menambahkan bot Anda {bot} ke server Discord mereka sendiri. Tanpa hak mereka tidak dapat mengontrol apa pun, tetapi /ha muncul di server mereka dan peran mereka tampil di panel Discord Plus, tempat Anda bisa salah memilih.\n\nMatikan di Discord Developer Portal, pada aplikasi Anda:\n1. **Installation**: setel **Install Link** ke **None** lalu simpan.\n2. **Bot**: matikan **Public Bot** lalu simpan.\n\nLalu muat ulang Discord Plus; peringatan ini akan hilang."
+    }
+  },
+  "bot_messages": {
+    "received": "✅ Diterima: **{label}**",
+    "no_access_button": "⛔ Tidak ada akses ke tombol ini. ID Discord Anda adalah `{user_id}`.",
+    "no_access_control": "⛔ Tidak ada akses ke kontrol ini. ID Discord Anda adalah `{user_id}`.",
+    "no_access_entity": "⛔ Tidak ada akses ke `{entity_id}` (atau tidak ada).",
+    "failed": "⚠️ Gagal: {error}",
+    "slash_disabled": "⛔ /ha dinonaktifkan di Home Assistant.",
+    "action_not_possible": "⚠️ '{action}' tidak bisa untuk `{entity_id}`.",
+    "confirm_question": "⚠️ **{action}**: {name}. Anda yakin?",
+    "cancel": "Batal",
+    "cancelled": "Dibatalkan. Tidak terjadi apa-apa.",
+    "expired": "⌛ Pertanyaan ini sudah kedaluwarsa. Coba lagi.",
+    "timeout": "Home Assistant tidak merespons tepat waktu",
+    "does_not_exist": "tidak ada",
+    "refresh": "Segarkan",
+    "panel_title": "Kontrol",
+    "logbook_name": "{user} (Discord)",
+    "logbook_message": "memilih '{action}'",
+    "core_active_title": "Discord Plus: integrasi Discord lama masih aktif",
+    "core_active_message": "Discord Plus berjalan, tetapi layanan notify **notify.{service}** baru diambil alih setelah integrasi Discord resmi dihapus. Hapus integrasi itu, lalu muat ulang Discord Plus.",
+    "actions": {
+      "status": "Status",
+      "toggle": "Alihkan",
+      "turn_on": "Nyala",
+      "turn_off": "Mati",
+      "press": "Tekan",
+      "media_play_pause": "Putar/jeda",
+      "open_cover": "Buka",
+      "close_cover": "Tutup",
+      "stop_cover": "Berhenti",
+      "lock": "Kunci",
+      "unlock": "Buka kunci"
+    },
+    "states": {
+      "on": "nyala",
+      "off": "mati",
+      "open": "terbuka",
+      "closed": "tertutup",
+      "opening": "membuka",
+      "closing": "menutup",
+      "locked": "terkunci",
+      "unlocked": "tidak terkunci",
+      "locking": "mengunci",
+      "unlocking": "membuka kunci",
+      "jammed": "macet",
+      "playing": "memutar",
+      "paused": "dijeda",
+      "idle": "diam",
+      "standby": "siaga",
+      "unavailable": "tidak tersedia",
+      "unknown": "tidak diketahui"
+    },
+    "slash": {
+      "description": "Kontrol Home Assistant",
+      "option_entity": "entitas",
+      "option_entity_description": "Entitas mana",
+      "option_action": "aksi",
+      "option_action_description": "Apa yang dilakukan (bawaan: status)"
+    }
+  },
+  "sidebar_panel": {
+    "title": "Discord Plus",
+    "intro": "Pilih siapa yang boleh memakai Discord Plus di Discord. Admin boleh melakukan apa saja. Untuk setiap peran Discord Anda memilih tombol mana yang boleh ditekan anggotanya dan entitas mana yang boleh mereka kontrol. Selain itu, tidak ada yang bisa melakukan apa pun.",
+    "admins": "Admin",
+    "adminsHelp": "Orang-orang ini boleh menekan semua tombol dan mengontrol semua entitas yang didukung. Minimal satu diperlukan.",
+    "adminUnknown": "Pengguna Discord tidak dikenal, periksa ID-nya",
+    "removeAdmin": "Hapus",
+    "adminPlaceholder": "ID pengguna Discord, mis. 123456789012345678",
+    "adminInvalid": "ID pengguna Discord adalah angka 17 sampai 20 digit.",
+    "adminAdd": "Tambah",
+    "adminIdHelp": "Mencari ID: di Discord buka Pengaturan → Lanjutan dan nyalakan Mode Pengembang. Lalu klik kanan sebuah nama dan pilih Salin ID Pengguna.",
+    "needAdmin": "Minimal satu admin (ID pengguna Discord berupa angka) diperlukan.",
+    "roles": "Peran",
+    "rolesHelp": "Buka sebuah peran untuk memilih apa yang boleh dilakukan anggotanya. Perubahan berlaku begitu Anda menyimpan.",
+    "rolesError": "Tidak dapat memuat peran dari Discord",
+    "noRules": "Belum ada peran, jadi hanya admin yang bisa memakai Discord Plus. Tambahkan peran di bawah.",
+    "addRole": "+ Tambah peran Discord…",
+    "notFound": "tidak (lagi) ditemukan di Discord",
+    "all": "semua",
+    "nothingYet": "Belum ada yang diizinkan",
+    "countButtons": "Tombol: {n}",
+    "countEntities": "Entitas: {n}",
+    "remove": "Hapus peran ini",
+    "sectionButtons": "Tombol dalam pesan",
+    "sectionButtonsHelp": "Tombol yang dipasang Discord Plus di bawah pesan. Tombol muncul di sini setelah dikirim sekali.",
+    "allButtons": "Semua tombol, termasuk yang akan datang",
+    "noButtons": "Belum ada tombol yang dikirim. Tombol muncul di sini setelah pesan pertama dengan tombol; sampai saat itu Anda bisa memilih Semua tombol.",
+    "viaPattern": "Diizinkan lewat pola",
+    "advanced": "Lanjutan: izinkan dengan pola",
+    "patternsHelp": "Izinkan tombol berdasarkan custom_id; * cocok dengan apa saja. Contoh: pb_* mengizinkan setiap tombol yang custom_id-nya diawali pb_. Pisahkan dengan koma.",
+    "sectionEntities": "Kontrol entitas",
+    "sectionEntitiesHelp": "Dengan tombol kontrol, pesan panel kontrol, dan /ha. Pilih seluruh area atau jenis, atau entitas satu per satu di bawah.",
+    "areas": "Area",
+    "domains": "Jenis",
+    "labels": "Label",
+    "sensitive": "Juga domain sensitif (penutup, kunci) melalui domain, area, atau label",
+    "sensitiveHelp": "Entitas yang dicentang satu per satu selalu diizinkan, termasuk yang sensitif.",
+    "entities": "Entitas satu per satu",
+    "filter": "Cari berdasarkan nama atau entity_id…",
+    "viaArea": "lewat area",
+    "viaDomain": "lewat domain",
+    "viaLabel": "lewat label",
+    "noArea": "tanpa area",
+    "more": "…dan {n} lagi. Persempit pencarian.",
+    "slash": "Perintah garis miring /ha",
+    "slashLabel": "Aktifkan /ha di server Discord saya",
+    "slashHelp": "Hanya mendaftarkan /ha (perintah lain tetap ada). Setiap orang hanya melihat yang boleh mereka kontrol di saran. Menonaktifkan akan menghapus /ha lagi. Jika /ha tidak berfungsi, undang ulang bot dengan cakupan applications.commands.",
+    "save": "Simpan",
+    "discard": "Urungkan",
+    "saved": "Tersimpan. Perubahan langsung berlaku.",
+    "unsaved": "Perubahan belum disimpan",
+    "loading": "Memuat…",
+    "error": "Kesalahan"
+  }
+}

@@ -1,0 +1,301 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Discord Plus",
+        "description": "Fullständig Discord-integration: ersätter den officiella Discord-integrationen (notify med bilder, URL:er och embeds) och lägger till riktiga knappar. Lämna token tom för att ta över token från din befintliga Discord-integration. Endast de angivna Discord-användarna (administratörer) får trycka på knappar; rättigheter per Discord-roll ställs in i sidopanelen Discord Plus.",
+        "data": {
+          "allowed_user_ids": "Administratörer: Discord-användar-ID:n som får använda alla knappar (kommaseparerade)",
+          "api_token": "Bot-token (valfritt)",
+          "notify_name": "Namn på notify-tjänsten (blir notify.namn)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Ny bot-token för {name}",
+        "description": "Den sparade Discord-bot-token fungerar inte längre (till exempel efter \"Reset Token\" i Discord Developer Portal). Ange den nya token. Administratörer, rollrättigheter och notify-tjänsten förblir desamma.",
+        "data": {
+          "api_token": "Bot-token"
+        }
+      }
+    },
+    "error": {
+      "no_users": "Ange minst ett numeriskt Discord-användar-ID",
+      "no_token": "Ingen token hittades: ange en eller konfigurera Discord-integrationen först",
+      "invalid_auth": "Ogiltig bot-token",
+      "cannot_connect": "Kan inte nå Discord"
+    },
+    "abort": {
+      "already_configured": "Redan konfigurerad",
+      "reauth_successful": "OK"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Administratörer",
+        "data": {
+          "allowed_user_ids": "Administratörer: Discord-användar-ID:n som får använda alla knappar (kommaseparerade)"
+        }
+      }
+    },
+    "error": {
+      "no_users": "Ange minst ett numeriskt Discord-användar-ID"
+    }
+  },
+  "services": {
+    "send_message": {
+      "name": "Skicka meddelande med knappar",
+      "description": "Skickar ett Discord-meddelande med valfria knappar och bilder. Ett klick utlöser händelsen discord_plus_klik.",
+      "fields": {
+        "channel_id": {
+          "name": "Kanal-ID",
+          "description": "Discord-kanalens ID."
+        },
+        "message": {
+          "name": "Meddelande",
+          "description": "Text (högst 2000 tecken)."
+        },
+        "buttons": {
+          "name": "Knappar",
+          "description": "Lista med knappar: label, custom_id, style (primary/secondary/success/danger) och emoji. En styrknapp får entity_id och action i stället för custom_id. En knapp med form öppnar ett popup-formulär; svaren kommer i händelsen under fields."
+        },
+        "images": {
+          "name": "Bilder",
+          "description": "Lista med filsökvägar (måste vara tillåtna)."
+        },
+        "urls": {
+          "name": "URL:er",
+          "description": "Ladda ner bilagor från URL:er (högst 8 MB)."
+        },
+        "verify_ssl": {
+          "name": "Verifiera SSL",
+          "description": "Verifiera SSL vid nedladdning."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Embed som i Discord-integrationen."
+        },
+        "select": {
+          "name": "Valmeny",
+          "description": "Rullgardinsmeny under meddelandet: custom_id, placeholder och upp till 25 alternativ. Ett val utlöser discord_plus_klik med value och values."
+        },
+        "delete_after": {
+          "name": "Radera efter",
+          "description": "Radera meddelandet efter så många sekunder (glöms bort när Home Assistant startar om)."
+        }
+      }
+    },
+    "send_control_panel": {
+      "name": "Skicka kontrollpanel",
+      "description": "Skickar ett meddelande med entiteternas status och en knapp per entitet. Meddelandet uppdateras själv efter varje klick. Vem som får styra vad ställs in per roll i panelen Discord Plus.",
+      "fields": {
+        "channel_id": {
+          "name": "Kanal-ID",
+          "description": "Discord-kanalens ID."
+        },
+        "entities": {
+          "name": "Entiteter",
+          "description": "Upp till 24 entiteter som stöds (lampa, strömbrytare, scen, skript, knapp, mediaspelare, rullgardin, lås, automation)."
+        },
+        "title": {
+          "name": "Rubrik",
+          "description": "Panelens rubrik."
+        }
+      }
+    },
+    "edit_message": {
+      "name": "Redigera meddelande",
+      "description": "Ändra ett meddelande som Discord Plus skickat: text, embed, knappar eller valmeny. Det du utelämnar förblir som det är; ange det tomt för att ta bort det.",
+      "fields": {
+        "channel_id": {
+          "name": "Kanal-ID",
+          "description": "Discord-kanalens ID."
+        },
+        "message_id": {
+          "name": "Meddelande-ID",
+          "description": "Meddelandets ID, till exempel från händelsen discord_plus_klik."
+        },
+        "message": {
+          "name": "Meddelande",
+          "description": "Ny text."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Ny embed; tom tar bort den."
+        },
+        "buttons": {
+          "name": "Knappar",
+          "description": "Nya knappar. En tom lista tar bort alla knappar och valmenyn."
+        },
+        "select": {
+          "name": "Valmeny",
+          "description": "Ny valmeny. Knappar och valmeny ersätts tillsammans."
+        },
+        "disable_buttons": {
+          "name": "Inaktivera knappar",
+          "description": "Gör knapparna och menyn grå, så att ingen kan klicka på dem igen."
+        }
+      }
+    },
+    "delete_message": {
+      "name": "Radera meddelande",
+      "description": "Radera ett meddelande som Discord Plus skickat.",
+      "fields": {
+        "channel_id": {
+          "name": "Kanal-ID",
+          "description": "Discord-kanalens ID."
+        },
+        "message_id": {
+          "name": "Meddelande-ID",
+          "description": "Meddelandets ID, till exempel från händelsen discord_plus_klik."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Discord Plus är inte laddat"
+    },
+    "not_connected": {
+      "message": "Discord Plus är inte anslutet till Discord"
+    },
+    "send_failed": {
+      "message": "Det gick inte att skicka till Discord: {error}"
+    },
+    "invalid_buttons": {
+      "message": "Ogiltiga knappar: {error}"
+    },
+    "invalid_embed": {
+      "message": "Ogiltig embed: {error}"
+    },
+    "invalid_select": {
+      "message": "Ogiltig valmeny: {error}"
+    },
+    "invalid_delete_after": {
+      "message": "Ogiltig delete_after (sekunder, 1 till 604800): {error}"
+    },
+    "edit_failed": {
+      "message": "Det gick inte att ändra Discord-meddelandet: {error}"
+    }
+  },
+  "issues": {
+    "public_bot": {
+      "title": "Discord-boten {bot} är offentlig",
+      "description": "Vem som helst kan nu lägga till din bot {bot} på sin egen Discord-server. Utan rättigheter kan de inte styra något, men /ha visas på deras server och deras roller syns i panelen Discord Plus, där du kan råka välja fel.\n\nStäng av det i Discord Developer Portal, under din applikation:\n1. **Installation**: sätt **Install Link** till **None** och spara.\n2. **Bot**: stäng av **Public Bot** och spara.\n\nLadda sedan om Discord Plus; varningen försvinner."
+    }
+  },
+  "bot_messages": {
+    "received": "✅ Mottaget: **{label}**",
+    "no_access_button": "⛔ Ingen åtkomst till den här knappen. Ditt Discord-ID är `{user_id}`.",
+    "no_access_control": "⛔ Ingen åtkomst till den här styrningen. Ditt Discord-ID är `{user_id}`.",
+    "no_access_entity": "⛔ Ingen åtkomst till `{entity_id}` (eller så finns den inte).",
+    "failed": "⚠️ Misslyckades: {error}",
+    "slash_disabled": "⛔ /ha är avstängt i Home Assistant.",
+    "action_not_possible": "⚠️ '{action}' går inte för `{entity_id}`.",
+    "confirm_question": "⚠️ **{action}**: {name}. Är du säker?",
+    "cancel": "Avbryt",
+    "cancelled": "Avbrutet. Inget hände.",
+    "expired": "⌛ Frågan har gått ut. Försök igen.",
+    "timeout": "Home Assistant svarade inte i tid",
+    "does_not_exist": "finns inte",
+    "refresh": "Uppdatera",
+    "panel_title": "Styrning",
+    "logbook_name": "{user} (Discord)",
+    "logbook_message": "valde '{action}'",
+    "core_active_title": "Discord Plus: den gamla Discord-integrationen är fortfarande aktiv",
+    "core_active_message": "Discord Plus körs, men notify-tjänsten **notify.{service}** tas över först när den officiella Discord-integrationen har tagits bort. Ta bort den och ladda sedan om Discord Plus.",
+    "actions": {
+      "status": "Status",
+      "toggle": "Växla",
+      "turn_on": "På",
+      "turn_off": "Av",
+      "press": "Tryck",
+      "media_play_pause": "Spela/paus",
+      "open_cover": "Öppna",
+      "close_cover": "Stäng",
+      "stop_cover": "Stopp",
+      "lock": "Lås",
+      "unlock": "Lås upp"
+    },
+    "states": {
+      "on": "på",
+      "off": "av",
+      "open": "öppen",
+      "closed": "stängd",
+      "opening": "öppnas",
+      "closing": "stängs",
+      "locked": "låst",
+      "unlocked": "olåst",
+      "locking": "låser",
+      "unlocking": "låser upp",
+      "jammed": "fastnat",
+      "playing": "spelar",
+      "paused": "pausad",
+      "idle": "inaktiv",
+      "standby": "vänteläge",
+      "unavailable": "otillgänglig",
+      "unknown": "okänd"
+    },
+    "slash": {
+      "description": "Styr Home Assistant",
+      "option_entity": "entitet",
+      "option_entity_description": "Vilken entitet",
+      "option_action": "åtgärd",
+      "option_action_description": "Vad som ska göras (standard: status)"
+    }
+  },
+  "sidebar_panel": {
+    "title": "Discord Plus",
+    "intro": "Välj vem som får använda Discord Plus i Discord. Administratörer får göra allt. För varje Discord-roll väljer du vilka knappar dess medlemmar får trycka på och vilka entiteter de får styra. Alla andra kan inte göra något.",
+    "admins": "Administratörer",
+    "adminsHelp": "Dessa personer får trycka på alla knappar och styra alla entiteter som stöds. Minst en krävs.",
+    "adminUnknown": "Okänd Discord-användare, kontrollera ID:t",
+    "removeAdmin": "Ta bort",
+    "adminPlaceholder": "Discord-användar-ID, t.ex. 123456789012345678",
+    "adminInvalid": "Ett Discord-användar-ID är ett tal med 17 till 20 siffror.",
+    "adminAdd": "Lägg till",
+    "adminIdHelp": "Hitta ett ID: öppna Inställningar → Avancerat i Discord och slå på Utvecklarläge. Högerklicka sedan på ett namn och välj Kopiera användar-ID.",
+    "needAdmin": "Minst en administratör (ett numeriskt Discord-användar-ID) krävs.",
+    "roles": "Roller",
+    "rolesHelp": "Öppna en roll för att välja vad dess medlemmar får göra. Ändringar gäller så fort du sparar.",
+    "rolesError": "Kunde inte läsa in rollerna från Discord",
+    "noRules": "Inga roller än, så bara administratörer kan använda Discord Plus. Lägg till en roll nedan.",
+    "addRole": "+ Lägg till en Discord-roll…",
+    "notFound": "hittades inte (längre) i Discord",
+    "all": "alla",
+    "nothingYet": "Inget tillåtet än",
+    "countButtons": "Knappar: {n}",
+    "countEntities": "Entiteter: {n}",
+    "remove": "Ta bort den här rollen",
+    "sectionButtons": "Knappar i meddelanden",
+    "sectionButtonsHelp": "Knappar som Discord Plus sätter under meddelanden. En knapp visas här när den har skickats en gång.",
+    "allButtons": "Alla knappar, även framtida",
+    "noButtons": "Inga knappar har skickats än. De visas här efter det första meddelandet med knappar; tills dess kan du välja Alla knappar.",
+    "viaPattern": "Tillåten via mönster",
+    "advanced": "Avancerat: tillåt via mönster",
+    "patternsHelp": "Tillåt knappar efter deras custom_id; * matchar allt. Exempel: pb_* tillåter alla knappar vars custom_id börjar med pb_. Separera med kommatecken.",
+    "sectionEntities": "Styra entiteter",
+    "sectionEntitiesHelp": "Med styrknappar, kontrollpanelmeddelandet och /ha. Välj hela områden eller typer, eller enskilda entiteter nedan.",
+    "areas": "Områden",
+    "domains": "Typer",
+    "labels": "Etiketter",
+    "sensitive": "Även känsliga domäner (rullgardiner, lås) via domän, område eller etikett",
+    "sensitiveHelp": "Entiteter som bockas i en och en är alltid tillåtna, även känsliga.",
+    "entities": "Enskilda entiteter",
+    "filter": "Sök på namn eller entity_id…",
+    "viaArea": "via område",
+    "viaDomain": "via domän",
+    "viaLabel": "via etikett",
+    "noArea": "inget område",
+    "more": "…och {n} till. Förfina sökningen.",
+    "slash": "Snedstreckskommando /ha",
+    "slashLabel": "Aktivera /ha på mina Discord-servrar",
+    "slashHelp": "Registrerar bara /ha (andra kommandon finns kvar). Var och en ser bara det de får styra i förslagen. Inaktivering tar bort /ha igen. Om /ha inte fungerar, bjud in boten igen med omfånget applications.commands.",
+    "save": "Spara",
+    "discard": "Ångra",
+    "saved": "Sparat. Ändringarna gäller direkt.",
+    "unsaved": "Osparade ändringar",
+    "loading": "Läser in…",
+    "error": "Fel"
+  }
+}

@@ -1,0 +1,301 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Discord Plus",
+        "description": "Tam Discord entegrasyonu: resmi Discord entegrasyonunun yerini alır (resim, URL ve embed destekli notify) ve gerçek düğmeler ekler. Mevcut Discord entegrasyonunun belirtecini almak için belirteci boş bırakın. Düğmelere yalnızca listelenen Discord kullanıcıları (yöneticiler) basabilir; Discord rollerine göre haklar Discord Plus kenar çubuğu panelinde ayarlanır.",
+        "data": {
+          "allowed_user_ids": "Yöneticiler: tüm düğmeleri kullanabilecek Discord kullanıcı kimlikleri (virgülle ayrılmış)",
+          "api_token": "Bot belirteci (isteğe bağlı)",
+          "notify_name": "notify hizmetinin adı (notify.ad olur)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "{name} için yeni bot belirteci",
+        "description": "Kayıtlı Discord bot belirteci artık çalışmıyor (örneğin Discord Developer Portal'da \"Reset Token\" sonrasında). Yeni belirteci girin. Yöneticiler, rol hakları ve notify hizmeti aynı kalır.",
+        "data": {
+          "api_token": "Bot belirteci"
+        }
+      }
+    },
+    "error": {
+      "no_users": "En az bir sayısal Discord kullanıcı kimliği girin",
+      "no_token": "Belirteç bulunamadı: bir belirteç girin veya önce Discord entegrasyonunu kurun",
+      "invalid_auth": "Geçersiz bot belirteci",
+      "cannot_connect": "Discord'a ulaşılamıyor"
+    },
+    "abort": {
+      "already_configured": "Zaten yapılandırılmış",
+      "reauth_successful": "OK"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Yöneticiler",
+        "data": {
+          "allowed_user_ids": "Yöneticiler: tüm düğmeleri kullanabilecek Discord kullanıcı kimlikleri (virgülle ayrılmış)"
+        }
+      }
+    },
+    "error": {
+      "no_users": "En az bir sayısal Discord kullanıcı kimliği girin"
+    }
+  },
+  "services": {
+    "send_message": {
+      "name": "Düğmeli mesaj gönder",
+      "description": "İsteğe bağlı düğmeler ve resimlerle bir Discord mesajı gönderir. Tıklama discord_plus_klik olayını tetikler.",
+      "fields": {
+        "channel_id": {
+          "name": "Kanal kimliği",
+          "description": "Discord kanalının kimliği."
+        },
+        "message": {
+          "name": "Mesaj",
+          "description": "Metin (en fazla 2000 karakter)."
+        },
+        "buttons": {
+          "name": "Düğmeler",
+          "description": "Düğme listesi: label, custom_id, style (primary/secondary/success/danger) ve emoji. Kontrol düğmesi custom_id yerine entity_id ve action alır. form içeren bir düğme açılır bir form açar; yanıtlar olayda fields altında gelir."
+        },
+        "images": {
+          "name": "Resimler",
+          "description": "Dosya yolları listesi (izin verilmiş olmalı)."
+        },
+        "urls": {
+          "name": "URL'ler",
+          "description": "URL'lerden ek indir (en fazla 8 MB)."
+        },
+        "verify_ssl": {
+          "name": "SSL doğrula",
+          "description": "İndirirken SSL'i doğrula."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Discord entegrasyonundaki gibi embed."
+        },
+        "select": {
+          "name": "Seçim menüsü",
+          "description": "Mesajın altında açılır menü: custom_id, placeholder ve en fazla 25 seçenek. Bir seçim, value ve values ile discord_plus_klik olayını tetikler."
+        },
+        "delete_after": {
+          "name": "Şu süre sonra sil",
+          "description": "Mesajı bu kadar saniye sonra sil (Home Assistant yeniden başlarsa unutulur)."
+        }
+      }
+    },
+    "send_control_panel": {
+      "name": "Kontrol paneli gönder",
+      "description": "Varlıkların durumunu ve her varlık için bir düğmeyi içeren bir mesaj gönderir. Mesaj her tıklamadan sonra kendini günceller. Kimin neyi kontrol edebileceği Discord Plus panelinde rol bazında ayarlanır.",
+      "fields": {
+        "channel_id": {
+          "name": "Kanal kimliği",
+          "description": "Discord kanalının kimliği."
+        },
+        "entities": {
+          "name": "Varlıklar",
+          "description": "En fazla 24 desteklenen varlık (ışık, anahtar, sahne, betik, düğme, medya oynatıcı, panjur, kilit, otomasyon)."
+        },
+        "title": {
+          "name": "Başlık",
+          "description": "Panelin başlığı."
+        }
+      }
+    },
+    "edit_message": {
+      "name": "Mesajı düzenle",
+      "description": "Discord Plus'ın gönderdiği bir mesajı değiştirir: metin, embed, düğmeler veya seçim menüsü. Belirtmediğiniz kısım olduğu gibi kalır; boş verirseniz kaldırılır.",
+      "fields": {
+        "channel_id": {
+          "name": "Kanal kimliği",
+          "description": "Discord kanalının kimliği."
+        },
+        "message_id": {
+          "name": "Mesaj kimliği",
+          "description": "Mesajın kimliği, örneğin discord_plus_klik olayından."
+        },
+        "message": {
+          "name": "Mesaj",
+          "description": "Yeni metin."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Yeni embed; boş bırakılırsa kaldırılır."
+        },
+        "buttons": {
+          "name": "Düğmeler",
+          "description": "Yeni düğmeler. Boş liste tüm düğmeleri ve seçim menüsünü kaldırır."
+        },
+        "select": {
+          "name": "Seçim menüsü",
+          "description": "Yeni seçim menüsü. Düğmeler ve seçim menüsü birlikte değiştirilir."
+        },
+        "disable_buttons": {
+          "name": "Düğmeleri devre dışı bırak",
+          "description": "Düğmeleri ve menüyü griye çevirir, böylece kimse yeniden tıklayamaz."
+        }
+      }
+    },
+    "delete_message": {
+      "name": "Mesajı sil",
+      "description": "Discord Plus'ın gönderdiği bir mesajı siler.",
+      "fields": {
+        "channel_id": {
+          "name": "Kanal kimliği",
+          "description": "Discord kanalının kimliği."
+        },
+        "message_id": {
+          "name": "Mesaj kimliği",
+          "description": "Mesajın kimliği, örneğin discord_plus_klik olayından."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Discord Plus yüklenmedi"
+    },
+    "not_connected": {
+      "message": "Discord Plus, Discord'a bağlı değil"
+    },
+    "send_failed": {
+      "message": "Discord'a gönderme başarısız: {error}"
+    },
+    "invalid_buttons": {
+      "message": "Geçersiz düğmeler: {error}"
+    },
+    "invalid_embed": {
+      "message": "Geçersiz embed: {error}"
+    },
+    "invalid_select": {
+      "message": "Geçersiz seçim menüsü: {error}"
+    },
+    "invalid_delete_after": {
+      "message": "Geçersiz delete_after (saniye, 1 ile 604800 arası): {error}"
+    },
+    "edit_failed": {
+      "message": "Discord mesajı değiştirilemedi: {error}"
+    }
+  },
+  "issues": {
+    "public_bot": {
+      "title": "Discord botu {bot} herkese açık",
+      "description": "Artık herkes {bot} botunuzu kendi Discord sunucusuna ekleyebilir. Hakları olmadan hiçbir şeyi kontrol edemezler, ancak /ha onların sunucusunda görünür ve rolleri Discord Plus panelinde listelenir; orada yanlışlıkla yanlış rolü seçebilirsiniz.\n\nDiscord Developer Portal'da uygulamanızın altında kapatın:\n1. **Installation**: **Install Link** değerini **None** yapın ve kaydedin.\n2. **Bot**: **Public Bot** seçeneğini kapatın ve kaydedin.\n\nArdından Discord Plus'ı yeniden yükleyin; bu uyarı kaybolur."
+    }
+  },
+  "bot_messages": {
+    "received": "✅ Alındı: **{label}**",
+    "no_access_button": "⛔ Bu düğmeye erişiminiz yok. Discord kimliğiniz `{user_id}`.",
+    "no_access_control": "⛔ Bu kontrole erişiminiz yok. Discord kimliğiniz `{user_id}`.",
+    "no_access_entity": "⛔ `{entity_id}` erişiminiz yok (veya mevcut değil).",
+    "failed": "⚠️ Başarısız: {error}",
+    "slash_disabled": "⛔ /ha, Home Assistant'ta devre dışı.",
+    "action_not_possible": "⚠️ '{action}', `{entity_id}` için mümkün değil.",
+    "confirm_question": "⚠️ **{action}**: {name}. Emin misiniz?",
+    "cancel": "İptal",
+    "cancelled": "İptal edildi. Hiçbir şey olmadı.",
+    "expired": "⌛ Bu sorunun süresi doldu. Tekrar deneyin.",
+    "timeout": "Home Assistant zamanında yanıt vermedi",
+    "does_not_exist": "mevcut değil",
+    "refresh": "Yenile",
+    "panel_title": "Kontroller",
+    "logbook_name": "{user} (Discord)",
+    "logbook_message": "'{action}' seçti",
+    "core_active_title": "Discord Plus: eski Discord entegrasyonu hâlâ etkin",
+    "core_active_message": "Discord Plus çalışıyor, ancak notify hizmeti **notify.{service}** yalnızca resmi Discord entegrasyonu kaldırıldıktan sonra devralınır. Onu kaldırın ve ardından Discord Plus'ı yeniden yükleyin.",
+    "actions": {
+      "status": "Durum",
+      "toggle": "Değiştir",
+      "turn_on": "Aç",
+      "turn_off": "Kapat",
+      "press": "Bas",
+      "media_play_pause": "Oynat/duraklat",
+      "open_cover": "Aç",
+      "close_cover": "Kapat",
+      "stop_cover": "Durdur",
+      "lock": "Kilitle",
+      "unlock": "Kilidi aç"
+    },
+    "states": {
+      "on": "açık",
+      "off": "kapalı",
+      "open": "açık",
+      "closed": "kapalı",
+      "opening": "açılıyor",
+      "closing": "kapanıyor",
+      "locked": "kilitli",
+      "unlocked": "kilitsiz",
+      "locking": "kilitleniyor",
+      "unlocking": "kilit açılıyor",
+      "jammed": "sıkıştı",
+      "playing": "oynatılıyor",
+      "paused": "duraklatıldı",
+      "idle": "boşta",
+      "standby": "bekleme",
+      "unavailable": "kullanılamıyor",
+      "unknown": "bilinmiyor"
+    },
+    "slash": {
+      "description": "Home Assistant'ı kontrol et",
+      "option_entity": "varlık",
+      "option_entity_description": "Hangi varlık",
+      "option_action": "eylem",
+      "option_action_description": "Ne yapılacak (varsayılan: durum)"
+    }
+  },
+  "sidebar_panel": {
+    "title": "Discord Plus",
+    "intro": "Discord'da Discord Plus'ı kimin kullanabileceğini seçin. Yöneticiler her şeyi yapabilir. Her Discord rolü için üyelerinin hangi düğmelere basabileceğini ve hangi varlıkları kontrol edebileceğini seçersiniz. Diğer herkes hiçbir şey yapamaz.",
+    "admins": "Yöneticiler",
+    "adminsHelp": "Bu kişiler tüm düğmelere basabilir ve desteklenen tüm varlıkları kontrol edebilir. En az bir kişi gerekir.",
+    "adminUnknown": "Bilinmeyen Discord kullanıcısı, kimliği kontrol edin",
+    "removeAdmin": "Kaldır",
+    "adminPlaceholder": "Discord kullanıcı kimliği, ör. 123456789012345678",
+    "adminInvalid": "Discord kullanıcı kimliği 17 ila 20 basamaklı bir sayıdır.",
+    "adminAdd": "Ekle",
+    "adminIdHelp": "Kimlik bulma: Discord'da Ayarlar → Gelişmiş'i açın ve Geliştirici Modu'nu etkinleştirin. Ardından bir ada sağ tıklayıp Kullanıcı Kimliğini Kopyala'yı seçin.",
+    "needAdmin": "En az bir yönetici (sayısal Discord kullanıcı kimliği) gerekir.",
+    "roles": "Roller",
+    "rolesHelp": "Üyelerinin neler yapabileceğini seçmek için bir rol açın. Değişiklikler kaydettiğiniz anda geçerli olur.",
+    "rolesError": "Roller Discord'dan yüklenemedi",
+    "noRules": "Henüz rol yok, bu yüzden Discord Plus'ı yalnızca yöneticiler kullanabilir. Aşağıdan bir rol ekleyin.",
+    "addRole": "+ Discord rolü ekle…",
+    "notFound": "Discord'da (artık) bulunamadı",
+    "all": "tümü",
+    "nothingYet": "Henüz hiçbir şeye izin yok",
+    "countButtons": "Düğmeler: {n}",
+    "countEntities": "Varlıklar: {n}",
+    "remove": "Bu rolü kaldır",
+    "sectionButtons": "Mesajlardaki düğmeler",
+    "sectionButtonsHelp": "Discord Plus'ın mesajların altına koyduğu düğmeler. Bir düğme bir kez gönderildikten sonra burada görünür.",
+    "allButtons": "Tüm düğmeler, gelecektekiler dahil",
+    "noButtons": "Henüz düğme gönderilmedi. Düğmeli ilk mesajdan sonra burada görünürler; o zamana kadar Tüm düğmeler'i seçebilirsiniz.",
+    "viaPattern": "Desenle izin verildi",
+    "advanced": "Gelişmiş: desenle izin ver",
+    "patternsHelp": "Düğmelere custom_id değerlerine göre izin verin; * her şeyle eşleşir. Örnek: pb_*, custom_id değeri pb_ ile başlayan her düğmeye izin verir. Virgülle ayırın.",
+    "sectionEntities": "Varlıkları kontrol et",
+    "sectionEntitiesHelp": "Kontrol düğmeleri, kontrol paneli mesajı ve /ha ile. Tüm alanları veya türleri ya da aşağıdan tek tek varlıkları seçin.",
+    "areas": "Alanlar",
+    "domains": "Türler",
+    "labels": "Etiketler",
+    "sensitive": "Hassas alan adları (panjurlar, kilitler) da alan adı, alan veya etiket üzerinden",
+    "sensitiveHelp": "Tek tek işaretlenen varlıklara, hassas olsalar bile her zaman izin verilir.",
+    "entities": "Tek tek varlıklar",
+    "filter": "Ada veya entity_id değerine göre ara…",
+    "viaArea": "alan üzerinden",
+    "viaDomain": "alan adı üzerinden",
+    "viaLabel": "etiket üzerinden",
+    "noArea": "alan yok",
+    "more": "…ve {n} tane daha. Aramayı daraltın.",
+    "slash": "Eğik çizgi komutu /ha",
+    "slashLabel": "Discord sunucularımda /ha'yı etkinleştir",
+    "slashHelp": "Yalnızca /ha kaydedilir (diğer komutlar kalır). Herkes önerilerde yalnızca kontrol edebildiklerini görür. Devre dışı bırakmak /ha'yı yeniden kaldırır. /ha çalışmazsa botu applications.commands kapsamıyla yeniden davet edin.",
+    "save": "Kaydet",
+    "discard": "Geri al",
+    "saved": "Kaydedildi. Değişiklikler hemen geçerli.",
+    "unsaved": "Kaydedilmemiş değişiklikler",
+    "loading": "Yükleniyor…",
+    "error": "Hata"
+  }
+}

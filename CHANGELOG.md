@@ -21,8 +21,13 @@ is published as a GitHub release, which is what HACS shows as the version number
 - **`discord_plus.delete_message`**, and **`delete_after`** in `send_message` and notify for
   messages that delete themselves.
 - Nine new examples (45 to 53) in the cookbook.
+- **19 more languages** (AI translated, review welcome): Spanish (Latin America), Swedish, Danish,
+  Norwegian, Finnish, Czech, Hungarian, Romanian, Bulgarian, Croatian, Lithuanian, Greek, Turkish,
+  Ukrainian, Chinese (Traditional), Vietnamese, Thai, Hindi and Indonesian. Every language that both
+  Home Assistant and Discord offer is now included (31 in all).
 
 ### Changed
+- The translation check accepts Devanagari and Thai in `/ha` option names, as Discord does.
 - The event `discord_plus_klik` now always has `value`, `values` and `fields` (empty for a normal
   button).
 - Every `custom_id` that starts with `dp:` is handled as a control click; an unknown one gets

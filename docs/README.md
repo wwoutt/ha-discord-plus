@@ -11,7 +11,7 @@ integration and adds three things:
 
 > Unofficial project, not affiliated with Discord or Home Assistant.
 
-> **Languages:** English is the default; 11 more languages are included. Discord replies and `/ha` follow
+> **Languages:** English is the default; 30 more languages are included. Discord replies and `/ha` follow
 > each person's Discord language, public texts follow the Home Assistant language. See
 > [8. Languages and translating](08-languages.md).
 

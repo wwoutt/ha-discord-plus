@@ -1,0 +1,301 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Discord Plus",
+        "description": "Повна інтеграція з Discord: замінює офіційну інтеграцію Discord (notify із зображеннями, URL та embed) і додає справжні кнопки. Залиште токен порожнім, щоб узяти токен наявної інтеграції Discord. Натискати кнопки можуть лише вказані користувачі Discord (адміністратори); права для ролей Discord налаштовуються на бічній панелі Discord Plus.",
+        "data": {
+          "allowed_user_ids": "Адміністратори: ID користувачів Discord, яким доступні всі кнопки (через кому)",
+          "api_token": "Токен бота (необовʼязково)",
+          "notify_name": "Назва служби notify (стане notify.назва)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Новий токен бота для {name}",
+        "description": "Збережений токен бота Discord більше не працює (наприклад, після \"Reset Token\" у Discord Developer Portal). Введіть новий токен. Адміністратори, права ролей і служба notify залишаться без змін.",
+        "data": {
+          "api_token": "Токен бота"
+        }
+      }
+    },
+    "error": {
+      "no_users": "Введіть щонайменше один числовий ID користувача Discord",
+      "no_token": "Токен не знайдено: введіть його або спершу налаштуйте інтеграцію Discord",
+      "invalid_auth": "Неправильний токен бота",
+      "cannot_connect": "Не вдається підключитися до Discord"
+    },
+    "abort": {
+      "already_configured": "Уже налаштовано",
+      "reauth_successful": "OK"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Адміністратори",
+        "data": {
+          "allowed_user_ids": "Адміністратори: ID користувачів Discord, яким доступні всі кнопки (через кому)"
+        }
+      }
+    },
+    "error": {
+      "no_users": "Введіть щонайменше один числовий ID користувача Discord"
+    }
+  },
+  "services": {
+    "send_message": {
+      "name": "Надіслати повідомлення з кнопками",
+      "description": "Надсилає повідомлення в Discord із кнопками та зображеннями (необовʼязково). Натискання викликає подію discord_plus_klik.",
+      "fields": {
+        "channel_id": {
+          "name": "ID каналу",
+          "description": "ID каналу Discord."
+        },
+        "message": {
+          "name": "Повідомлення",
+          "description": "Текст (не більше 2000 символів)."
+        },
+        "buttons": {
+          "name": "Кнопки",
+          "description": "Список кнопок: label, custom_id, style (primary/secondary/success/danger) та emoji. Кнопка керування отримує entity_id і action замість custom_id. Кнопка з form відкриває спливну форму; відповіді приходять у події в fields."
+        },
+        "images": {
+          "name": "Зображення",
+          "description": "Список шляхів до файлів (мають бути дозволені)."
+        },
+        "urls": {
+          "name": "URL",
+          "description": "Завантажити вкладення за URL (не більше 8 МБ)."
+        },
+        "verify_ssl": {
+          "name": "Перевіряти SSL",
+          "description": "Перевіряти SSL під час завантаження."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Embed як в інтеграції Discord."
+        },
+        "select": {
+          "name": "Меню вибору",
+          "description": "Розкривне меню під повідомленням: custom_id, placeholder і до 25 варіантів. Вибір викликає discord_plus_klik з value та values."
+        },
+        "delete_after": {
+          "name": "Видалити через",
+          "description": "Видалити повідомлення через стільки секунд (забувається після перезапуску Home Assistant)."
+        }
+      }
+    },
+    "send_control_panel": {
+      "name": "Надіслати панель керування",
+      "description": "Надсилає повідомлення зі станом сутностей і кнопкою для кожної сутності. Повідомлення оновлюється саме після кожного натискання. Хто чим може керувати, задається для кожної ролі на панелі Discord Plus.",
+      "fields": {
+        "channel_id": {
+          "name": "ID каналу",
+          "description": "ID каналу Discord."
+        },
+        "entities": {
+          "name": "Сутності",
+          "description": "До 24 підтримуваних сутностей (світло, вимикач, сцена, скрипт, кнопка, медіаплеєр, штора, замок, автоматизація)."
+        },
+        "title": {
+          "name": "Заголовок",
+          "description": "Заголовок панелі."
+        }
+      }
+    },
+    "edit_message": {
+      "name": "Змінити повідомлення",
+      "description": "Змінює повідомлення Discord Plus: текст, embed, кнопки або меню вибору. Що ви не вказали, лишається як є; порожнє значення видаляє.",
+      "fields": {
+        "channel_id": {
+          "name": "ID каналу",
+          "description": "ID каналу Discord."
+        },
+        "message_id": {
+          "name": "ID повідомлення",
+          "description": "ID повідомлення, наприклад з події discord_plus_klik."
+        },
+        "message": {
+          "name": "Повідомлення",
+          "description": "Новий текст."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Новий embed; порожній видаляє його."
+        },
+        "buttons": {
+          "name": "Кнопки",
+          "description": "Нові кнопки. Порожній список видаляє всі кнопки й меню вибору."
+        },
+        "select": {
+          "name": "Меню вибору",
+          "description": "Нове меню вибору. Кнопки й меню замінюються разом."
+        },
+        "disable_buttons": {
+          "name": "Вимкнути кнопки",
+          "description": "Робить кнопки й меню сірими, щоб на них більше не можна було натиснути."
+        }
+      }
+    },
+    "delete_message": {
+      "name": "Видалити повідомлення",
+      "description": "Видаляє повідомлення, надіслане Discord Plus.",
+      "fields": {
+        "channel_id": {
+          "name": "ID каналу",
+          "description": "ID каналу Discord."
+        },
+        "message_id": {
+          "name": "ID повідомлення",
+          "description": "ID повідомлення, наприклад з події discord_plus_klik."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Discord Plus не завантажено"
+    },
+    "not_connected": {
+      "message": "Discord Plus не підключено до Discord"
+    },
+    "send_failed": {
+      "message": "Не вдалося надіслати в Discord: {error}"
+    },
+    "invalid_buttons": {
+      "message": "Неправильні кнопки: {error}"
+    },
+    "invalid_embed": {
+      "message": "Неправильний embed: {error}"
+    },
+    "invalid_select": {
+      "message": "Неправильне меню вибору: {error}"
+    },
+    "invalid_delete_after": {
+      "message": "Неправильний delete_after (секунди, від 1 до 604800): {error}"
+    },
+    "edit_failed": {
+      "message": "Не вдалося змінити повідомлення Discord: {error}"
+    }
+  },
+  "issues": {
+    "public_bot": {
+      "title": "Бот Discord {bot} публічний",
+      "description": "Зараз будь-хто може додати вашого бота {bot} на власний сервер Discord. Без прав він нічим не керує, але /ha зʼявляється на тому сервері, а його ролі видно на панелі Discord Plus, де можна помилково вибрати не ту.\n\nВимкніть це в Discord Developer Portal, у своєму застосунку:\n1. **Installation**: встановіть **Install Link** на **None** і збережіть.\n2. **Bot**: вимкніть **Public Bot** і збережіть.\n\nПотім перезавантажте Discord Plus; це попередження зникне."
+    }
+  },
+  "bot_messages": {
+    "received": "✅ Отримано: **{label}**",
+    "no_access_button": "⛔ Немає доступу до цієї кнопки. Ваш ID у Discord: `{user_id}`.",
+    "no_access_control": "⛔ Немає доступу до цього керування. Ваш ID у Discord: `{user_id}`.",
+    "no_access_entity": "⛔ Немає доступу до `{entity_id}` (або він не існує).",
+    "failed": "⚠️ Помилка: {error}",
+    "slash_disabled": "⛔ /ha вимкнено в Home Assistant.",
+    "action_not_possible": "⚠️ '{action}' неможливо для `{entity_id}`.",
+    "confirm_question": "⚠️ **{action}**: {name}. Ви впевнені?",
+    "cancel": "Скасувати",
+    "cancelled": "Скасовано. Нічого не сталося.",
+    "expired": "⌛ Термін дії цього питання минув. Спробуйте ще раз.",
+    "timeout": "Home Assistant не відповів вчасно",
+    "does_not_exist": "не існує",
+    "refresh": "Оновити",
+    "panel_title": "Керування",
+    "logbook_name": "{user} (Discord)",
+    "logbook_message": "вибрав(-ла) '{action}'",
+    "core_active_title": "Discord Plus: стара інтеграція Discord досі активна",
+    "core_active_message": "Discord Plus працює, але службу notify **notify.{service}** буде перехоплено лише після видалення офіційної інтеграції Discord. Видаліть її, а потім перезавантажте Discord Plus.",
+    "actions": {
+      "status": "Стан",
+      "toggle": "Перемкнути",
+      "turn_on": "Увімкнути",
+      "turn_off": "Вимкнути",
+      "press": "Натиснути",
+      "media_play_pause": "Пуск/пауза",
+      "open_cover": "Відкрити",
+      "close_cover": "Закрити",
+      "stop_cover": "Стоп",
+      "lock": "Замкнути",
+      "unlock": "Відімкнути"
+    },
+    "states": {
+      "on": "увімкнено",
+      "off": "вимкнено",
+      "open": "відчинено",
+      "closed": "зачинено",
+      "opening": "відчиняється",
+      "closing": "зачиняється",
+      "locked": "замкнено",
+      "unlocked": "відімкнено",
+      "locking": "замикається",
+      "unlocking": "відмикається",
+      "jammed": "заклинило",
+      "playing": "відтворення",
+      "paused": "пауза",
+      "idle": "бездіяльність",
+      "standby": "очікування",
+      "unavailable": "недоступно",
+      "unknown": "невідомо"
+    },
+    "slash": {
+      "description": "Керування Home Assistant",
+      "option_entity": "сутність",
+      "option_entity_description": "Яка сутність",
+      "option_action": "дія",
+      "option_action_description": "Що зробити (типово: стан)"
+    }
+  },
+  "sidebar_panel": {
+    "title": "Discord Plus",
+    "intro": "Виберіть, хто може користуватися Discord Plus у Discord. Адміністраторам можна все. Для кожної ролі Discord ви вибираєте, які кнопки можуть натискати її учасники і якими сутностями керувати. Решті не можна нічого.",
+    "admins": "Адміністратори",
+    "adminsHelp": "Ці люди можуть натискати всі кнопки й керувати всіма підтримуваними сутностями. Потрібен щонайменше один.",
+    "adminUnknown": "Невідомий користувач Discord, перевірте ID",
+    "removeAdmin": "Видалити",
+    "adminPlaceholder": "ID користувача Discord, напр. 123456789012345678",
+    "adminInvalid": "ID користувача Discord — це число з 17–20 цифр.",
+    "adminAdd": "Додати",
+    "adminIdHelp": "Як знайти ID: у Discord відкрийте Налаштування → Розширені й увімкніть Режим розробника. Потім клацніть правою кнопкою на імені й виберіть Копіювати ID користувача.",
+    "needAdmin": "Потрібен щонайменше один адміністратор (числовий ID користувача Discord).",
+    "roles": "Ролі",
+    "rolesHelp": "Відкрийте роль, щоб вибрати, що можна її учасникам. Зміни діють одразу після збереження.",
+    "rolesError": "Не вдалося завантажити ролі з Discord",
+    "noRules": "Ролей ще немає, тож Discord Plus можуть користуватися лише адміністратори. Додайте роль нижче.",
+    "addRole": "+ Додати роль Discord…",
+    "notFound": "не знайдено в Discord (більше)",
+    "all": "усі",
+    "nothingYet": "Поки нічого не дозволено",
+    "countButtons": "Кнопки: {n}",
+    "countEntities": "Сутності: {n}",
+    "remove": "Видалити цю роль",
+    "sectionButtons": "Кнопки в повідомленнях",
+    "sectionButtonsHelp": "Кнопки, які Discord Plus додає під повідомленнями. Кнопка зʼявиться тут після першого надсилання.",
+    "allButtons": "Усі кнопки, включно з майбутніми",
+    "noButtons": "Кнопки ще не надсилалися. Вони зʼявляться тут після першого повідомлення з кнопками; доти можна вибрати Усі кнопки.",
+    "viaPattern": "Дозволено шаблоном",
+    "advanced": "Додатково: дозволити за шаблоном",
+    "patternsHelp": "Дозволяйте кнопки за їхнім custom_id; * відповідає будь-чому. Приклад: pb_* дозволяє кожну кнопку, custom_id якої починається з pb_. Розділяйте комами.",
+    "sectionEntities": "Керування сутностями",
+    "sectionEntitiesHelp": "Через кнопки керування, повідомлення панелі керування та /ha. Виберіть цілі простори чи типи або окремі сутності нижче.",
+    "areas": "Простори",
+    "domains": "Типи",
+    "labels": "Мітки",
+    "sensitive": "Також чутливі домени (штори, замки) через домен, простір або мітку",
+    "sensitiveHelp": "Сутності, позначені окремо, дозволені завжди, навіть чутливі.",
+    "entities": "Окремі сутності",
+    "filter": "Пошук за назвою або entity_id…",
+    "viaArea": "через простір",
+    "viaDomain": "через домен",
+    "viaLabel": "через мітку",
+    "noArea": "без простору",
+    "more": "…і ще {n}. Уточніть пошук.",
+    "slash": "Команда /ha",
+    "slashLabel": "Увімкнути /ha на моїх серверах Discord",
+    "slashHelp": "Реєструє лише /ha (інші команди лишаються). У підказках кожен бачить лише те, чим може керувати. Вимкнення знову видаляє /ha. Якщо /ha не працює, запросіть бота знову з областю applications.commands.",
+    "save": "Зберегти",
+    "discard": "Скасувати",
+    "saved": "Збережено. Зміни діють одразу.",
+    "unsaved": "Незбережені зміни",
+    "loading": "Завантаження…",
+    "error": "Помилка"
+  }
+}

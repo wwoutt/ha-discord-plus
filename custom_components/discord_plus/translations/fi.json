@@ -1,0 +1,301 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Discord Plus",
+        "description": "Täysi Discord-integraatio: korvaa virallisen Discord-integraation (notify kuvilla, URL-osoitteilla ja embedeillä) ja lisää oikeat painikkeet. Jätä tunnus tyhjäksi, niin olemassa olevan Discord-integraation tunnus otetaan käyttöön. Vain luetellut Discord-käyttäjät (ylläpitäjät) voivat painaa painikkeita; Discord-roolien oikeudet asetetaan sivupaneelissa Discord Plus.",
+        "data": {
+          "allowed_user_ids": "Ylläpitäjät: Discord-käyttäjätunnukset, jotka saavat käyttää kaikkia painikkeita (pilkulla erotettuina)",
+          "api_token": "Botin tunnus (valinnainen)",
+          "notify_name": "notify-palvelun nimi (tulee muotoon notify.nimi)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Uusi botin tunnus kohteelle {name}",
+        "description": "Tallennettu Discord-botin tunnus ei enää toimi (esimerkiksi kun Discord Developer Portalissa on painettu \"Reset Token\"). Anna uusi tunnus. Ylläpitäjät, roolien oikeudet ja notify-palvelu pysyvät ennallaan.",
+        "data": {
+          "api_token": "Botin tunnus"
+        }
+      }
+    },
+    "error": {
+      "no_users": "Anna vähintään yksi numeerinen Discord-käyttäjätunnus",
+      "no_token": "Tunnusta ei löytynyt: anna se tai määritä ensin Discord-integraatio",
+      "invalid_auth": "Virheellinen botin tunnus",
+      "cannot_connect": "Discordiin ei saada yhteyttä"
+    },
+    "abort": {
+      "already_configured": "Jo määritetty",
+      "reauth_successful": "OK"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ylläpitäjät",
+        "data": {
+          "allowed_user_ids": "Ylläpitäjät: Discord-käyttäjätunnukset, jotka saavat käyttää kaikkia painikkeita (pilkulla erotettuina)"
+        }
+      }
+    },
+    "error": {
+      "no_users": "Anna vähintään yksi numeerinen Discord-käyttäjätunnus"
+    }
+  },
+  "services": {
+    "send_message": {
+      "name": "Lähetä viesti painikkeilla",
+      "description": "Lähettää Discord-viestin, jossa voi olla painikkeita ja kuvia. Napsautus laukaisee tapahtuman discord_plus_klik.",
+      "fields": {
+        "channel_id": {
+          "name": "Kanavan tunnus",
+          "description": "Discord-kanavan tunnus."
+        },
+        "message": {
+          "name": "Viesti",
+          "description": "Teksti (enintään 2000 merkkiä)."
+        },
+        "buttons": {
+          "name": "Painikkeet",
+          "description": "Painikeluettelo: label, custom_id, style (primary/secondary/success/danger) ja emoji. Ohjauspainike saa entity_id:n ja actionin custom_id:n sijaan. Painike, jossa on form, avaa ponnahduslomakkeen; vastaukset tulevat tapahtumaan kohtaan fields."
+        },
+        "images": {
+          "name": "Kuvat",
+          "description": "Luettelo tiedostopoluista (oltava sallittuja)."
+        },
+        "urls": {
+          "name": "URL-osoitteet",
+          "description": "Lataa liitteet URL-osoitteista (enintään 8 Mt)."
+        },
+        "verify_ssl": {
+          "name": "Tarkista SSL",
+          "description": "Tarkista SSL ladattaessa."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Embed kuten Discord-integraatiossa."
+        },
+        "select": {
+          "name": "Valintavalikko",
+          "description": "Pudotusvalikko viestin alla: custom_id, placeholder ja enintään 25 vaihtoehtoa. Valinta laukaisee discord_plus_klik-tapahtuman, jossa on value ja values."
+        },
+        "delete_after": {
+          "name": "Poista kuluttua",
+          "description": "Poista viesti näin monen sekunnin kuluttua (unohtuu, kun Home Assistant käynnistyy uudelleen)."
+        }
+      }
+    },
+    "send_control_panel": {
+      "name": "Lähetä ohjauspaneeli",
+      "description": "Lähettää viestin, jossa on entiteettien tila ja painike jokaiselle entiteetille. Viesti päivittyy itsestään jokaisen napsautuksen jälkeen. Kuka saa ohjata mitä, asetetaan rooleittain paneelissa Discord Plus.",
+      "fields": {
+        "channel_id": {
+          "name": "Kanavan tunnus",
+          "description": "Discord-kanavan tunnus."
+        },
+        "entities": {
+          "name": "Entiteetit",
+          "description": "Enintään 24 tuettua entiteettiä (valo, kytkin, tilanne, skripti, painike, mediasoitin, kaihdin, lukko, automaatio)."
+        },
+        "title": {
+          "name": "Otsikko",
+          "description": "Paneelin otsikko."
+        }
+      }
+    },
+    "edit_message": {
+      "name": "Muokkaa viestiä",
+      "description": "Muuta Discord Plusin lähettämää viestiä: teksti, embed, painikkeet tai valintavalikko. Mitä jätät pois, pysyy ennallaan; tyhjä arvo poistaa sen.",
+      "fields": {
+        "channel_id": {
+          "name": "Kanavan tunnus",
+          "description": "Discord-kanavan tunnus."
+        },
+        "message_id": {
+          "name": "Viestin tunnus",
+          "description": "Viestin tunnus, esimerkiksi tapahtumasta discord_plus_klik."
+        },
+        "message": {
+          "name": "Viesti",
+          "description": "Uusi teksti."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Uusi embed; tyhjä poistaa sen."
+        },
+        "buttons": {
+          "name": "Painikkeet",
+          "description": "Uudet painikkeet. Tyhjä luettelo poistaa kaikki painikkeet ja valintavalikon."
+        },
+        "select": {
+          "name": "Valintavalikko",
+          "description": "Uusi valintavalikko. Painikkeet ja valikko korvataan yhdessä."
+        },
+        "disable_buttons": {
+          "name": "Poista painikkeet käytöstä",
+          "description": "Harmaannuttaa painikkeet ja valikon, jotta kukaan ei voi enää napsauttaa niitä."
+        }
+      }
+    },
+    "delete_message": {
+      "name": "Poista viesti",
+      "description": "Poistaa Discord Plusin lähettämän viestin.",
+      "fields": {
+        "channel_id": {
+          "name": "Kanavan tunnus",
+          "description": "Discord-kanavan tunnus."
+        },
+        "message_id": {
+          "name": "Viestin tunnus",
+          "description": "Viestin tunnus, esimerkiksi tapahtumasta discord_plus_klik."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Discord Plus ei ole ladattu"
+    },
+    "not_connected": {
+      "message": "Discord Plus ei ole yhteydessä Discordiin"
+    },
+    "send_failed": {
+      "message": "Lähetys Discordiin epäonnistui: {error}"
+    },
+    "invalid_buttons": {
+      "message": "Virheelliset painikkeet: {error}"
+    },
+    "invalid_embed": {
+      "message": "Virheellinen embed: {error}"
+    },
+    "invalid_select": {
+      "message": "Virheellinen valintavalikko: {error}"
+    },
+    "invalid_delete_after": {
+      "message": "Virheellinen delete_after (sekunteja, 1–604800): {error}"
+    },
+    "edit_failed": {
+      "message": "Discord-viestin muuttaminen epäonnistui: {error}"
+    }
+  },
+  "issues": {
+    "public_bot": {
+      "title": "Discord-botti {bot} on julkinen",
+      "description": "Kuka tahansa voi nyt lisätä bottisi {bot} omalle Discord-palvelimelleen. Ilman oikeuksia he eivät voi ohjata mitään, mutta /ha näkyy heidän palvelimellaan ja heidän roolinsa näkyvät Discord Plus -paneelissa, jossa voit vahingossa valita väärän.\n\nPoista se käytöstä Discord Developer Portalissa sovelluksesi kohdalla:\n1. **Installation**: aseta **Install Link** arvoon **None** ja tallenna.\n2. **Bot**: poista **Public Bot** käytöstä ja tallenna.\n\nLataa sitten Discord Plus uudelleen; varoitus katoaa."
+    }
+  },
+  "bot_messages": {
+    "received": "✅ Vastaanotettu: **{label}**",
+    "no_access_button": "⛔ Ei pääsyä tähän painikkeeseen. Discord-tunnuksesi on `{user_id}`.",
+    "no_access_control": "⛔ Ei pääsyä tähän ohjaukseen. Discord-tunnuksesi on `{user_id}`.",
+    "no_access_entity": "⛔ Ei pääsyä kohteeseen `{entity_id}` (tai sitä ei ole).",
+    "failed": "⚠️ Epäonnistui: {error}",
+    "slash_disabled": "⛔ /ha on poistettu käytöstä Home Assistantissa.",
+    "action_not_possible": "⚠️ '{action}' ei ole mahdollinen kohteelle `{entity_id}`.",
+    "confirm_question": "⚠️ **{action}**: {name}. Oletko varma?",
+    "cancel": "Peruuta",
+    "cancelled": "Peruttu. Mitään ei tapahtunut.",
+    "expired": "⌛ Tämä kysymys on vanhentunut. Yritä uudelleen.",
+    "timeout": "Home Assistant ei vastannut ajoissa",
+    "does_not_exist": "ei ole olemassa",
+    "refresh": "Päivitä",
+    "panel_title": "Ohjaus",
+    "logbook_name": "{user} (Discord)",
+    "logbook_message": "valitsi '{action}'",
+    "core_active_title": "Discord Plus: vanha Discord-integraatio on yhä käytössä",
+    "core_active_message": "Discord Plus on käynnissä, mutta notify-palvelu **notify.{service}** otetaan haltuun vasta, kun virallinen Discord-integraatio on poistettu. Poista se ja lataa sitten Discord Plus uudelleen.",
+    "actions": {
+      "status": "Tila",
+      "toggle": "Vaihda",
+      "turn_on": "Päälle",
+      "turn_off": "Pois",
+      "press": "Paina",
+      "media_play_pause": "Toista/tauko",
+      "open_cover": "Avaa",
+      "close_cover": "Sulje",
+      "stop_cover": "Pysäytä",
+      "lock": "Lukitse",
+      "unlock": "Avaa lukitus"
+    },
+    "states": {
+      "on": "päällä",
+      "off": "pois",
+      "open": "auki",
+      "closed": "kiinni",
+      "opening": "avautuu",
+      "closing": "sulkeutuu",
+      "locked": "lukittu",
+      "unlocked": "lukitsematon",
+      "locking": "lukitaan",
+      "unlocking": "avataan lukitusta",
+      "jammed": "jumissa",
+      "playing": "toistaa",
+      "paused": "tauolla",
+      "idle": "joutilas",
+      "standby": "valmiustila",
+      "unavailable": "ei käytettävissä",
+      "unknown": "tuntematon"
+    },
+    "slash": {
+      "description": "Ohjaa Home Assistantia",
+      "option_entity": "entiteetti",
+      "option_entity_description": "Mikä entiteetti",
+      "option_action": "toiminto",
+      "option_action_description": "Mitä tehdään (oletus: tila)"
+    }
+  },
+  "sidebar_panel": {
+    "title": "Discord Plus",
+    "intro": "Valitse, kuka saa käyttää Discord Plusia Discordissa. Ylläpitäjät saavat tehdä kaiken. Jokaiselle Discord-roolille valitset, mitä painikkeita sen jäsenet saavat painaa ja mitä entiteettejä ohjata. Muut eivät voi tehdä mitään.",
+    "admins": "Ylläpitäjät",
+    "adminsHelp": "Nämä henkilöt voivat painaa kaikkia painikkeita ja ohjata kaikkia tuettuja entiteettejä. Vähintään yksi tarvitaan.",
+    "adminUnknown": "Tuntematon Discord-käyttäjä, tarkista tunnus",
+    "removeAdmin": "Poista",
+    "adminPlaceholder": "Discord-käyttäjätunnus, esim. 123456789012345678",
+    "adminInvalid": "Discord-käyttäjätunnus on 17–20-numeroinen luku.",
+    "adminAdd": "Lisää",
+    "adminIdHelp": "Tunnuksen löytäminen: avaa Discordissa Asetukset → Lisäasetukset ja ota Kehittäjätila käyttöön. Napsauta sitten nimeä hiiren kakkospainikkeella ja valitse Kopioi käyttäjätunnus.",
+    "needAdmin": "Vähintään yksi ylläpitäjä (numeerinen Discord-käyttäjätunnus) tarvitaan.",
+    "roles": "Roolit",
+    "rolesHelp": "Avaa rooli valitaksesi, mitä sen jäsenet saavat tehdä. Muutokset tulevat voimaan heti tallennettaessa.",
+    "rolesError": "Rooleja ei voitu ladata Discordista",
+    "noRules": "Ei vielä rooleja, joten vain ylläpitäjät voivat käyttää Discord Plusia. Lisää rooli alta.",
+    "addRole": "+ Lisää Discord-rooli…",
+    "notFound": "ei löydy (enää) Discordista",
+    "all": "kaikki",
+    "nothingYet": "Mitään ei vielä sallittu",
+    "countButtons": "Painikkeet: {n}",
+    "countEntities": "Entiteetit: {n}",
+    "remove": "Poista tämä rooli",
+    "sectionButtons": "Painikkeet viesteissä",
+    "sectionButtonsHelp": "Painikkeet, jotka Discord Plus lisää viestien alle. Painike näkyy tässä, kun se on lähetetty kerran.",
+    "allButtons": "Kaikki painikkeet, myös tulevat",
+    "noButtons": "Painikkeita ei ole vielä lähetetty. Ne näkyvät tässä ensimmäisen painikkeellisen viestin jälkeen; sitä ennen voit valita Kaikki painikkeet.",
+    "viaPattern": "Sallittu kuvion kautta",
+    "advanced": "Lisäasetukset: salli kuviolla",
+    "patternsHelp": "Salli painikkeet niiden custom_id:n perusteella; * vastaa mitä tahansa. Esimerkki: pb_* sallii jokaisen painikkeen, jonka custom_id alkaa pb_. Erota pilkuilla.",
+    "sectionEntities": "Entiteettien ohjaus",
+    "sectionEntitiesHelp": "Ohjauspainikkeilla, ohjauspaneeliviestillä ja /ha-komennolla. Valitse kokonaisia alueita tai tyyppejä tai yksittäisiä entiteettejä alta.",
+    "areas": "Alueet",
+    "domains": "Tyypit",
+    "labels": "Tunnisteet",
+    "sensitive": "Myös arkaluonteiset toimialueet (kaihtimet, lukot) toimialueen, alueen tai tunnisteen kautta",
+    "sensitiveHelp": "Yksitellen valitut entiteetit ovat aina sallittuja, myös arkaluonteiset.",
+    "entities": "Yksittäiset entiteetit",
+    "filter": "Hae nimellä tai entity_id:llä…",
+    "viaArea": "alueen kautta",
+    "viaDomain": "toimialueen kautta",
+    "viaLabel": "tunnisteen kautta",
+    "noArea": "ei aluetta",
+    "more": "…ja {n} muuta. Tarkenna hakua.",
+    "slash": "Kauttaviivakomento /ha",
+    "slashLabel": "Ota /ha käyttöön Discord-palvelimillani",
+    "slashHelp": "Rekisteröi vain /ha:n (muut komennot säilyvät). Ehdotuksissa kukin näkee vain sen, mitä saa ohjata. Käytöstä poistaminen poistaa /ha:n taas. Jos /ha ei toimi, kutsu botti uudelleen applications.commands-oikeudella.",
+    "save": "Tallenna",
+    "discard": "Kumoa",
+    "saved": "Tallennettu. Muutokset ovat voimassa heti.",
+    "unsaved": "Tallentamattomia muutoksia",
+    "loading": "Ladataan…",
+    "error": "Virhe"
+  }
+}

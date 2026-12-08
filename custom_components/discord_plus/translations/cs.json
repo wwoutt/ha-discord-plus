@@ -1,0 +1,301 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Discord Plus",
+        "description": "Plná integrace Discordu: nahrazuje oficiální integraci Discord (notify s obrázky, URL a embedy) a přidává skutečná tlačítka. Nechte token prázdný, aby se převzal token ze stávající integrace Discord. Tlačítka mohou mačkat jen uvedení uživatelé Discordu (správci); práva pro role Discordu se nastavují v bočním panelu Discord Plus.",
+        "data": {
+          "allowed_user_ids": "Správci: ID uživatelů Discordu, kteří smí používat všechna tlačítka (oddělená čárkou)",
+          "api_token": "Token bota (volitelné)",
+          "notify_name": "Název služby notify (bude notify.název)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Nový token bota pro {name}",
+        "description": "Uložený token bota Discordu už nefunguje (například po \"Reset Token\" v Discord Developer Portal). Zadejte nový token. Správci, práva rolí a služba notify zůstanou stejné.",
+        "data": {
+          "api_token": "Token bota"
+        }
+      }
+    },
+    "error": {
+      "no_users": "Zadejte alespoň jedno číselné ID uživatele Discordu",
+      "no_token": "Token nenalezen: zadejte ho, nebo nejprve nastavte integraci Discord",
+      "invalid_auth": "Neplatný token bota",
+      "cannot_connect": "Nelze se připojit k Discordu"
+    },
+    "abort": {
+      "already_configured": "Již nastaveno",
+      "reauth_successful": "OK"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Správci",
+        "data": {
+          "allowed_user_ids": "Správci: ID uživatelů Discordu, kteří smí používat všechna tlačítka (oddělená čárkou)"
+        }
+      }
+    },
+    "error": {
+      "no_users": "Zadejte alespoň jedno číselné ID uživatele Discordu"
+    }
+  },
+  "services": {
+    "send_message": {
+      "name": "Odeslat zprávu s tlačítky",
+      "description": "Odešle zprávu na Discord s volitelnými tlačítky a obrázky. Kliknutí vyvolá událost discord_plus_klik.",
+      "fields": {
+        "channel_id": {
+          "name": "ID kanálu",
+          "description": "ID kanálu Discordu."
+        },
+        "message": {
+          "name": "Zpráva",
+          "description": "Text (max. 2000 znaků)."
+        },
+        "buttons": {
+          "name": "Tlačítka",
+          "description": "Seznam tlačítek: label, custom_id, style (primary/secondary/success/danger) a emoji. Ovládací tlačítko dostane entity_id a action místo custom_id. Tlačítko s form otevře vyskakovací formulář; odpovědi přijdou v události ve fields."
+        },
+        "images": {
+          "name": "Obrázky",
+          "description": "Seznam cest k souborům (musí být povolené)."
+        },
+        "urls": {
+          "name": "URL",
+          "description": "Stáhnout přílohy z URL (max. 8 MB)."
+        },
+        "verify_ssl": {
+          "name": "Ověřit SSL",
+          "description": "Ověřit SSL při stahování."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Embed jako v integraci Discord."
+        },
+        "select": {
+          "name": "Výběrová nabídka",
+          "description": "Rozbalovací nabídka pod zprávou: custom_id, placeholder a až 25 možností. Volba vyvolá discord_plus_klik s value a values."
+        },
+        "delete_after": {
+          "name": "Smazat po",
+          "description": "Smazat zprávu po tomto počtu sekund (po restartu Home Assistantu se zapomene)."
+        }
+      }
+    },
+    "send_control_panel": {
+      "name": "Odeslat ovládací panel",
+      "description": "Odešle zprávu se stavem entit a tlačítkem pro každou entitu. Zpráva se po každém kliknutí sama aktualizuje. Kdo smí co ovládat, se nastavuje pro každou roli v panelu Discord Plus.",
+      "fields": {
+        "channel_id": {
+          "name": "ID kanálu",
+          "description": "ID kanálu Discordu."
+        },
+        "entities": {
+          "name": "Entity",
+          "description": "Až 24 podporovaných entit (světlo, spínač, scéna, skript, tlačítko, přehrávač médií, roleta, zámek, automatizace)."
+        },
+        "title": {
+          "name": "Nadpis",
+          "description": "Nadpis panelu."
+        }
+      }
+    },
+    "edit_message": {
+      "name": "Upravit zprávu",
+      "description": "Změní zprávu odeslanou Discord Plus: text, embed, tlačítka nebo výběrovou nabídku. Co vynecháte, zůstane beze změny; prázdná hodnota to odstraní.",
+      "fields": {
+        "channel_id": {
+          "name": "ID kanálu",
+          "description": "ID kanálu Discordu."
+        },
+        "message_id": {
+          "name": "ID zprávy",
+          "description": "ID zprávy, například z události discord_plus_klik."
+        },
+        "message": {
+          "name": "Zpráva",
+          "description": "Nový text."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Nový embed; prázdný ho odstraní."
+        },
+        "buttons": {
+          "name": "Tlačítka",
+          "description": "Nová tlačítka. Prázdný seznam odstraní všechna tlačítka i výběrovou nabídku."
+        },
+        "select": {
+          "name": "Výběrová nabídka",
+          "description": "Nová výběrová nabídka. Tlačítka a nabídka se nahrazují společně."
+        },
+        "disable_buttons": {
+          "name": "Vypnout tlačítka",
+          "description": "Zašedí tlačítka a nabídku, aby na ně už nikdo nemohl kliknout."
+        }
+      }
+    },
+    "delete_message": {
+      "name": "Smazat zprávu",
+      "description": "Smaže zprávu odeslanou Discord Plus.",
+      "fields": {
+        "channel_id": {
+          "name": "ID kanálu",
+          "description": "ID kanálu Discordu."
+        },
+        "message_id": {
+          "name": "ID zprávy",
+          "description": "ID zprávy, například z události discord_plus_klik."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Discord Plus není načten"
+    },
+    "not_connected": {
+      "message": "Discord Plus není připojen k Discordu"
+    },
+    "send_failed": {
+      "message": "Odeslání na Discord selhalo: {error}"
+    },
+    "invalid_buttons": {
+      "message": "Neplatná tlačítka: {error}"
+    },
+    "invalid_embed": {
+      "message": "Neplatný embed: {error}"
+    },
+    "invalid_select": {
+      "message": "Neplatná výběrová nabídka: {error}"
+    },
+    "invalid_delete_after": {
+      "message": "Neplatné delete_after (sekundy, 1 až 604800): {error}"
+    },
+    "edit_failed": {
+      "message": "Změna zprávy na Discordu selhala: {error}"
+    }
+  },
+  "issues": {
+    "public_bot": {
+      "title": "Bot Discordu {bot} je veřejný",
+      "description": "Kdokoli teď může přidat vašeho bota {bot} na svůj vlastní server Discordu. Bez práv nic neovládne, ale /ha se na jeho serveru objeví a jeho role se zobrazí v panelu Discord Plus, kde můžete omylem vybrat špatnou.\n\nVypněte to v Discord Developer Portal u své aplikace:\n1. **Installation**: nastavte **Install Link** na **None** a uložte.\n2. **Bot**: vypněte **Public Bot** a uložte.\n\nPotom znovu načtěte Discord Plus; varování zmizí."
+    }
+  },
+  "bot_messages": {
+    "received": "✅ Přijato: **{label}**",
+    "no_access_button": "⛔ K tomuto tlačítku nemáte přístup. Vaše ID na Discordu je `{user_id}`.",
+    "no_access_control": "⛔ K tomuto ovládání nemáte přístup. Vaše ID na Discordu je `{user_id}`.",
+    "no_access_entity": "⛔ K `{entity_id}` nemáte přístup (nebo neexistuje).",
+    "failed": "⚠️ Selhalo: {error}",
+    "slash_disabled": "⛔ /ha je v Home Assistantu vypnuté.",
+    "action_not_possible": "⚠️ '{action}' není u `{entity_id}` možné.",
+    "confirm_question": "⚠️ **{action}**: {name}. Opravdu?",
+    "cancel": "Zrušit",
+    "cancelled": "Zrušeno. Nic se nestalo.",
+    "expired": "⌛ Platnost této otázky vypršela. Zkuste to znovu.",
+    "timeout": "Home Assistant neodpověděl včas",
+    "does_not_exist": "neexistuje",
+    "refresh": "Obnovit",
+    "panel_title": "Ovládání",
+    "logbook_name": "{user} (Discord)",
+    "logbook_message": "zvolil(a) '{action}'",
+    "core_active_title": "Discord Plus: stará integrace Discord je stále aktivní",
+    "core_active_message": "Discord Plus běží, ale službu notify **notify.{service}** převezme až po odebrání oficiální integrace Discord. Odeberte ji a pak znovu načtěte Discord Plus.",
+    "actions": {
+      "status": "Stav",
+      "toggle": "Přepnout",
+      "turn_on": "Zapnout",
+      "turn_off": "Vypnout",
+      "press": "Stisknout",
+      "media_play_pause": "Přehrát/pauza",
+      "open_cover": "Otevřít",
+      "close_cover": "Zavřít",
+      "stop_cover": "Zastavit",
+      "lock": "Zamknout",
+      "unlock": "Odemknout"
+    },
+    "states": {
+      "on": "zapnuto",
+      "off": "vypnuto",
+      "open": "otevřeno",
+      "closed": "zavřeno",
+      "opening": "otevírá se",
+      "closing": "zavírá se",
+      "locked": "zamčeno",
+      "unlocked": "odemčeno",
+      "locking": "zamyká se",
+      "unlocking": "odemyká se",
+      "jammed": "zaseknuto",
+      "playing": "přehrává",
+      "paused": "pozastaveno",
+      "idle": "nečinné",
+      "standby": "pohotovost",
+      "unavailable": "nedostupné",
+      "unknown": "neznámé"
+    },
+    "slash": {
+      "description": "Ovládat Home Assistant",
+      "option_entity": "entita",
+      "option_entity_description": "Která entita",
+      "option_action": "akce",
+      "option_action_description": "Co udělat (výchozí: stav)"
+    }
+  },
+  "sidebar_panel": {
+    "title": "Discord Plus",
+    "intro": "Zvolte, kdo smí na Discordu používat Discord Plus. Správci smí vše. Pro každou roli Discordu vyberete, která tlačítka smí její členové mačkat a které entity ovládat. Ostatní nesmí nic.",
+    "admins": "Správci",
+    "adminsHelp": "Tito lidé smí mačkat všechna tlačítka a ovládat všechny podporované entity. Je potřeba alespoň jeden.",
+    "adminUnknown": "Neznámý uživatel Discordu, zkontrolujte ID",
+    "removeAdmin": "Odebrat",
+    "adminPlaceholder": "ID uživatele Discordu, např. 123456789012345678",
+    "adminInvalid": "ID uživatele Discordu je číslo o 17 až 20 číslicích.",
+    "adminAdd": "Přidat",
+    "adminIdHelp": "Jak najít ID: na Discordu otevřete Nastavení → Pokročilé a zapněte Vývojářský režim. Pak klikněte pravým tlačítkem na jméno a zvolte Kopírovat ID uživatele.",
+    "needAdmin": "Je potřeba alespoň jeden správce (číselné ID uživatele Discordu).",
+    "roles": "Role",
+    "rolesHelp": "Otevřete roli a vyberte, co smí její členové. Změny platí hned po uložení.",
+    "rolesError": "Role z Discordu se nepodařilo načíst",
+    "noRules": "Zatím žádné role, takže Discord Plus mohou používat jen správci. Přidejte roli níže.",
+    "addRole": "+ Přidat roli Discordu…",
+    "notFound": "na Discordu (už) nenalezeno",
+    "all": "vše",
+    "nothingYet": "Zatím nic povoleno",
+    "countButtons": "Tlačítka: {n}",
+    "countEntities": "Entity: {n}",
+    "remove": "Odebrat tuto roli",
+    "sectionButtons": "Tlačítka ve zprávách",
+    "sectionButtonsHelp": "Tlačítka, která Discord Plus přidává pod zprávy. Tlačítko se tu objeví, jakmile bylo jednou odesláno.",
+    "allButtons": "Všechna tlačítka, i budoucí",
+    "noButtons": "Zatím nebyla odeslána žádná tlačítka. Objeví se tu po první zprávě s tlačítky; do té doby můžete zvolit Všechna tlačítka.",
+    "viaPattern": "Povoleno vzorem",
+    "advanced": "Pokročilé: povolit vzorem",
+    "patternsHelp": "Povolte tlačítka podle jejich custom_id; * odpovídá čemukoli. Příklad: pb_* povolí každé tlačítko, jehož custom_id začíná pb_. Oddělujte čárkami.",
+    "sectionEntities": "Ovládání entit",
+    "sectionEntitiesHelp": "Pomocí ovládacích tlačítek, zprávy s ovládacím panelem a /ha. Vyberte celé oblasti nebo typy, nebo jednotlivé entity níže.",
+    "areas": "Oblasti",
+    "domains": "Typy",
+    "labels": "Štítky",
+    "sensitive": "Také citlivé domény (rolety, zámky) přes doménu, oblast nebo štítek",
+    "sensitiveHelp": "Entity zaškrtnuté jednotlivě jsou povolené vždy, i citlivé.",
+    "entities": "Jednotlivé entity",
+    "filter": "Hledat podle názvu nebo entity_id…",
+    "viaArea": "přes oblast",
+    "viaDomain": "přes doménu",
+    "viaLabel": "přes štítek",
+    "noArea": "bez oblasti",
+    "more": "…a dalších {n}. Upřesněte hledání.",
+    "slash": "Příkaz /ha",
+    "slashLabel": "Zapnout /ha na mých serverech Discordu",
+    "slashHelp": "Registruje jen /ha (ostatní příkazy zůstanou). V návrzích každý vidí jen to, co smí ovládat. Vypnutí /ha zase odstraní. Pokud /ha nefunguje, pozvěte bota znovu s oprávněním applications.commands.",
+    "save": "Uložit",
+    "discard": "Zpět",
+    "saved": "Uloženo. Změny platí okamžitě.",
+    "unsaved": "Neuložené změny",
+    "loading": "Načítání…",
+    "error": "Chyba"
+  }
+}

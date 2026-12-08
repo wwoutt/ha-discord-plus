@@ -1,0 +1,301 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Discord Plus",
+        "description": "Pilna Discord integracija: pakeičia oficialią Discord integraciją (notify su paveikslėliais, URL ir embed) ir prideda tikrus mygtukus. Palikite žetoną tuščią, kad būtų perimtas esamos Discord integracijos žetonas. Mygtukus gali spausti tik nurodyti Discord naudotojai (administratoriai); teisės pagal Discord vaidmenis nustatomos šoniniame skydelyje Discord Plus.",
+        "data": {
+          "allowed_user_ids": "Administratoriai: Discord naudotojų ID, kurie gali naudoti visus mygtukus (atskirti kableliais)",
+          "api_token": "Boto žetonas (neprivaloma)",
+          "notify_name": "notify paslaugos pavadinimas (taps notify.pavadinimas)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Naujas boto žetonas: {name}",
+        "description": "Išsaugotas Discord boto žetonas nebeveikia (pavyzdžiui, po \"Reset Token\" Discord Developer Portal). Įveskite naują žetoną. Administratoriai, vaidmenų teisės ir notify paslauga nesikeičia.",
+        "data": {
+          "api_token": "Boto žetonas"
+        }
+      }
+    },
+    "error": {
+      "no_users": "Įveskite bent vieną skaitinį Discord naudotojo ID",
+      "no_token": "Žetonas nerastas: įveskite jį arba pirmiausia nustatykite Discord integraciją",
+      "invalid_auth": "Netinkamas boto žetonas",
+      "cannot_connect": "Nepavyksta prisijungti prie Discord"
+    },
+    "abort": {
+      "already_configured": "Jau sukonfigūruota",
+      "reauth_successful": "OK"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Administratoriai",
+        "data": {
+          "allowed_user_ids": "Administratoriai: Discord naudotojų ID, kurie gali naudoti visus mygtukus (atskirti kableliais)"
+        }
+      }
+    },
+    "error": {
+      "no_users": "Įveskite bent vieną skaitinį Discord naudotojo ID"
+    }
+  },
+  "services": {
+    "send_message": {
+      "name": "Siųsti žinutę su mygtukais",
+      "description": "Siunčia Discord žinutę su pasirenkamais mygtukais ir paveikslėliais. Paspaudimas sukelia įvykį discord_plus_klik.",
+      "fields": {
+        "channel_id": {
+          "name": "Kanalo ID",
+          "description": "Discord kanalo ID."
+        },
+        "message": {
+          "name": "Žinutė",
+          "description": "Tekstas (iki 2000 simbolių)."
+        },
+        "buttons": {
+          "name": "Mygtukai",
+          "description": "Mygtukų sąrašas: label, custom_id, style (primary/secondary/success/danger) ir emoji. Valdymo mygtukas vietoj custom_id gauna entity_id ir action. Mygtukas su form atveria iššokančią formą; atsakymai ateina įvykyje, laukelyje fields."
+        },
+        "images": {
+          "name": "Paveikslėliai",
+          "description": "Failų kelių sąrašas (turi būti leidžiami)."
+        },
+        "urls": {
+          "name": "URL",
+          "description": "Atsisiųsti priedus iš URL (iki 8 MB)."
+        },
+        "verify_ssl": {
+          "name": "Tikrinti SSL",
+          "description": "Tikrinti SSL atsisiunčiant."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Embed kaip Discord integracijoje."
+        },
+        "select": {
+          "name": "Pasirinkimo meniu",
+          "description": "Išskleidžiamasis meniu po žinute: custom_id, placeholder ir iki 25 parinkčių. Pasirinkimas sukelia discord_plus_klik su value ir values."
+        },
+        "delete_after": {
+          "name": "Ištrinti po",
+          "description": "Ištrinti žinutę po tiek sekundžių (pamirštama, kai Home Assistant paleidžiamas iš naujo)."
+        }
+      }
+    },
+    "send_control_panel": {
+      "name": "Siųsti valdymo skydelį",
+      "description": "Siunčia žinutę su objektų būsena ir po mygtuką kiekvienam objektui. Žinutė pati atsinaujina po kiekvieno paspaudimo. Kas ką gali valdyti, nustatoma kiekvienam vaidmeniui skydelyje Discord Plus.",
+      "fields": {
+        "channel_id": {
+          "name": "Kanalo ID",
+          "description": "Discord kanalo ID."
+        },
+        "entities": {
+          "name": "Objektai",
+          "description": "Iki 24 palaikomų objektų (šviesa, jungiklis, scena, scenarijus, mygtukas, medijos grotuvas, žaliuzė, spyna, automatizacija)."
+        },
+        "title": {
+          "name": "Pavadinimas",
+          "description": "Skydelio antraštė."
+        }
+      }
+    },
+    "edit_message": {
+      "name": "Redaguoti žinutę",
+      "description": "Pakeičia Discord Plus išsiųstą žinutę: tekstą, embed, mygtukus ar pasirinkimo meniu. Ką praleisite, liks kaip yra; tuščia reikšmė tai pašalina.",
+      "fields": {
+        "channel_id": {
+          "name": "Kanalo ID",
+          "description": "Discord kanalo ID."
+        },
+        "message_id": {
+          "name": "Žinutės ID",
+          "description": "Žinutės ID, pavyzdžiui, iš įvykio discord_plus_klik."
+        },
+        "message": {
+          "name": "Žinutė",
+          "description": "Naujas tekstas."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Naujas embed; tuščias jį pašalina."
+        },
+        "buttons": {
+          "name": "Mygtukai",
+          "description": "Nauji mygtukai. Tuščias sąrašas pašalina visus mygtukus ir pasirinkimo meniu."
+        },
+        "select": {
+          "name": "Pasirinkimo meniu",
+          "description": "Naujas pasirinkimo meniu. Mygtukai ir meniu keičiami kartu."
+        },
+        "disable_buttons": {
+          "name": "Išjungti mygtukus",
+          "description": "Padaro mygtukus ir meniu pilkus, kad niekas jų nebegalėtų paspausti."
+        }
+      }
+    },
+    "delete_message": {
+      "name": "Ištrinti žinutę",
+      "description": "Ištrina Discord Plus išsiųstą žinutę.",
+      "fields": {
+        "channel_id": {
+          "name": "Kanalo ID",
+          "description": "Discord kanalo ID."
+        },
+        "message_id": {
+          "name": "Žinutės ID",
+          "description": "Žinutės ID, pavyzdžiui, iš įvykio discord_plus_klik."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Discord Plus neįkeltas"
+    },
+    "not_connected": {
+      "message": "Discord Plus neprisijungęs prie Discord"
+    },
+    "send_failed": {
+      "message": "Nepavyko išsiųsti į Discord: {error}"
+    },
+    "invalid_buttons": {
+      "message": "Netinkami mygtukai: {error}"
+    },
+    "invalid_embed": {
+      "message": "Netinkamas embed: {error}"
+    },
+    "invalid_select": {
+      "message": "Netinkamas pasirinkimo meniu: {error}"
+    },
+    "invalid_delete_after": {
+      "message": "Netinkamas delete_after (sekundės, nuo 1 iki 604800): {error}"
+    },
+    "edit_failed": {
+      "message": "Nepavyko pakeisti Discord žinutės: {error}"
+    }
+  },
+  "issues": {
+    "public_bot": {
+      "title": "Discord botas {bot} yra viešas",
+      "description": "Dabar bet kas gali pridėti jūsų botą {bot} į savo Discord serverį. Be teisių jis nieko negali valdyti, bet /ha atsiranda jo serveryje, o jo vaidmenys rodomi Discord Plus skydelyje, kur galite per klaidą pasirinkti ne tą.\n\nIšjunkite tai Discord Developer Portal, savo programoje:\n1. **Installation**: nustatykite **Install Link** į **None** ir išsaugokite.\n2. **Bot**: išjunkite **Public Bot** ir išsaugokite.\n\nTada iš naujo įkelkite Discord Plus; įspėjimas dings."
+    }
+  },
+  "bot_messages": {
+    "received": "✅ Gauta: **{label}**",
+    "no_access_button": "⛔ Neturite prieigos prie šio mygtuko. Jūsų Discord ID yra `{user_id}`.",
+    "no_access_control": "⛔ Neturite prieigos prie šio valdymo. Jūsų Discord ID yra `{user_id}`.",
+    "no_access_entity": "⛔ Neturite prieigos prie `{entity_id}` (arba jo nėra).",
+    "failed": "⚠️ Nepavyko: {error}",
+    "slash_disabled": "⛔ /ha išjungtas Home Assistant.",
+    "action_not_possible": "⚠️ '{action}' negalima objektui `{entity_id}`.",
+    "confirm_question": "⚠️ **{action}**: {name}. Ar tikrai?",
+    "cancel": "Atšaukti",
+    "cancelled": "Atšaukta. Nieko neįvyko.",
+    "expired": "⌛ Šio klausimo galiojimas baigėsi. Bandykite dar kartą.",
+    "timeout": "Home Assistant laiku neatsakė",
+    "does_not_exist": "neegzistuoja",
+    "refresh": "Atnaujinti",
+    "panel_title": "Valdymas",
+    "logbook_name": "{user} (Discord)",
+    "logbook_message": "pasirinko '{action}'",
+    "core_active_title": "Discord Plus: senoji Discord integracija vis dar aktyvi",
+    "core_active_message": "Discord Plus veikia, bet notify paslauga **notify.{service}** perimama tik pašalinus oficialią Discord integraciją. Pašalinkite ją, tada iš naujo įkelkite Discord Plus.",
+    "actions": {
+      "status": "Būsena",
+      "toggle": "Perjungti",
+      "turn_on": "Įjungti",
+      "turn_off": "Išjungti",
+      "press": "Paspausti",
+      "media_play_pause": "Groti/pauzė",
+      "open_cover": "Atidaryti",
+      "close_cover": "Uždaryti",
+      "stop_cover": "Sustabdyti",
+      "lock": "Užrakinti",
+      "unlock": "Atrakinti"
+    },
+    "states": {
+      "on": "įjungta",
+      "off": "išjungta",
+      "open": "atidaryta",
+      "closed": "uždaryta",
+      "opening": "atsidaro",
+      "closing": "užsidaro",
+      "locked": "užrakinta",
+      "unlocked": "atrakinta",
+      "locking": "rakinama",
+      "unlocking": "atrakinama",
+      "jammed": "užstrigo",
+      "playing": "groja",
+      "paused": "pristabdyta",
+      "idle": "neveikia",
+      "standby": "budėjimo režimas",
+      "unavailable": "nepasiekiama",
+      "unknown": "nežinoma"
+    },
+    "slash": {
+      "description": "Valdyti Home Assistant",
+      "option_entity": "objektas",
+      "option_entity_description": "Kuris objektas",
+      "option_action": "veiksmas",
+      "option_action_description": "Ką daryti (numatytasis: būsena)"
+    }
+  },
+  "sidebar_panel": {
+    "title": "Discord Plus",
+    "intro": "Pasirinkite, kas gali naudoti Discord Plus Discord. Administratoriai gali viską. Kiekvienam Discord vaidmeniui pasirenkate, kuriuos mygtukus jo nariai gali spausti ir kuriuos objektus valdyti. Visi kiti nieko negali.",
+    "admins": "Administratoriai",
+    "adminsHelp": "Šie žmonės gali spausti visus mygtukus ir valdyti visus palaikomus objektus. Reikia bent vieno.",
+    "adminUnknown": "Nežinomas Discord naudotojas, patikrinkite ID",
+    "removeAdmin": "Pašalinti",
+    "adminPlaceholder": "Discord naudotojo ID, pvz. 123456789012345678",
+    "adminInvalid": "Discord naudotojo ID yra 17–20 skaitmenų skaičius.",
+    "adminAdd": "Pridėti",
+    "adminIdHelp": "Kaip rasti ID: Discord atidarykite Nustatymai → Išplėstiniai ir įjunkite Kūrėjo režimą. Tada dešiniuoju pelės mygtuku spustelėkite vardą ir pasirinkite Kopijuoti naudotojo ID.",
+    "needAdmin": "Reikia bent vieno administratoriaus (skaitinio Discord naudotojo ID).",
+    "roles": "Vaidmenys",
+    "rolesHelp": "Atidarykite vaidmenį, kad pasirinktumėte, ką gali jo nariai. Pakeitimai galioja vos išsaugojus.",
+    "rolesError": "Nepavyko įkelti vaidmenų iš Discord",
+    "noRules": "Vaidmenų dar nėra, todėl Discord Plus gali naudoti tik administratoriai. Pridėkite vaidmenį žemiau.",
+    "addRole": "+ Pridėti Discord vaidmenį…",
+    "notFound": "Discord (nebe)rastas",
+    "all": "visi",
+    "nothingYet": "Kol kas nieko neleidžiama",
+    "countButtons": "Mygtukai: {n}",
+    "countEntities": "Objektai: {n}",
+    "remove": "Pašalinti šį vaidmenį",
+    "sectionButtons": "Mygtukai žinutėse",
+    "sectionButtonsHelp": "Mygtukai, kuriuos Discord Plus deda po žinutėmis. Mygtukas čia atsiranda, kai jis išsiunčiamas bent kartą.",
+    "allButtons": "Visi mygtukai, taip pat būsimi",
+    "noButtons": "Mygtukų dar neišsiųsta. Jie atsiras čia po pirmos žinutės su mygtukais; iki tol galite pasirinkti Visi mygtukai.",
+    "viaPattern": "Leidžiama pagal šabloną",
+    "advanced": "Išplėstiniai: leisti pagal šabloną",
+    "patternsHelp": "Leiskite mygtukus pagal jų custom_id; * atitinka bet ką. Pavyzdys: pb_* leidžia kiekvieną mygtuką, kurio custom_id prasideda pb_. Atskirkite kableliais.",
+    "sectionEntities": "Objektų valdymas",
+    "sectionEntitiesHelp": "Valdymo mygtukais, valdymo skydelio žinute ir /ha. Pasirinkite visas sritis ar tipus arba atskirus objektus žemiau.",
+    "areas": "Sritys",
+    "domains": "Tipai",
+    "labels": "Etiketės",
+    "sensitive": "Taip pat jautrūs domenai (žaliuzės, spynos) per domeną, sritį ar etiketę",
+    "sensitiveHelp": "Atskirai pažymėti objektai visada leidžiami, net jautrūs.",
+    "entities": "Atskiri objektai",
+    "filter": "Ieškoti pagal pavadinimą ar entity_id…",
+    "viaArea": "per sritį",
+    "viaDomain": "per domeną",
+    "viaLabel": "per etiketę",
+    "noArea": "be srities",
+    "more": "…ir dar {n}. Patikslinkite paiešką.",
+    "slash": "Komanda /ha",
+    "slashLabel": "Įjungti /ha mano Discord serveriuose",
+    "slashHelp": "Registruoja tik /ha (kitos komandos lieka). Pasiūlymuose kiekvienas mato tik tai, ką gali valdyti. Išjungus /ha vėl pašalinama. Jei /ha neveikia, iš naujo pakvieskite botą su applications.commands sritimi.",
+    "save": "Išsaugoti",
+    "discard": "Atšaukti",
+    "saved": "Išsaugota. Pakeitimai galioja iš karto.",
+    "unsaved": "Neišsaugoti pakeitimai",
+    "loading": "Įkeliama…",
+    "error": "Klaida"
+  }
+}

@@ -1,0 +1,301 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Discord Plus",
+        "description": "Teljes Discord-integráció: leváltja a hivatalos Discord-integrációt (notify képekkel, URL-ekkel és embedekkel), és valódi gombokat ad hozzá. Hagyd üresen a tokent, hogy a meglévő Discord-integráció tokenje legyen átvéve. Gombokat csak a felsorolt Discord-felhasználók (adminok) nyomhatnak; a Discord-szerepkörök jogait a Discord Plus oldalpanelen állíthatod be.",
+        "data": {
+          "allowed_user_ids": "Adminok: Discord-felhasználói azonosítók, akik minden gombot használhatnak (vesszővel elválasztva)",
+          "api_token": "Bot token (nem kötelező)",
+          "notify_name": "A notify szolgáltatás neve (ebből lesz notify.név)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Új bot token ehhez: {name}",
+        "description": "A mentett Discord bot token már nem működik (például a Discord Developer Portal \"Reset Token\" gombja után). Add meg az új tokent. Az adminok, a szerepkörjogok és a notify szolgáltatás változatlanok maradnak.",
+        "data": {
+          "api_token": "Bot token"
+        }
+      }
+    },
+    "error": {
+      "no_users": "Adj meg legalább egy numerikus Discord-felhasználói azonosítót",
+      "no_token": "Nem található token: adj meg egyet, vagy előbb állítsd be a Discord-integrációt",
+      "invalid_auth": "Érvénytelen bot token",
+      "cannot_connect": "A Discord nem érhető el"
+    },
+    "abort": {
+      "already_configured": "Már be van állítva",
+      "reauth_successful": "OK"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Adminok",
+        "data": {
+          "allowed_user_ids": "Adminok: Discord-felhasználói azonosítók, akik minden gombot használhatnak (vesszővel elválasztva)"
+        }
+      }
+    },
+    "error": {
+      "no_users": "Adj meg legalább egy numerikus Discord-felhasználói azonosítót"
+    }
+  },
+  "services": {
+    "send_message": {
+      "name": "Üzenet küldése gombokkal",
+      "description": "Discord-üzenetet küld opcionális gombokkal és képekkel. A kattintás discord_plus_klik eseményt vált ki.",
+      "fields": {
+        "channel_id": {
+          "name": "Csatornaazonosító",
+          "description": "A Discord-csatorna azonosítója."
+        },
+        "message": {
+          "name": "Üzenet",
+          "description": "Szöveg (legfeljebb 2000 karakter)."
+        },
+        "buttons": {
+          "name": "Gombok",
+          "description": "Gombok listája: label, custom_id, style (primary/secondary/success/danger) és emoji. A vezérlőgomb custom_id helyett entity_id-t és action-t kap. A form mezővel rendelkező gomb felugró űrlapot nyit; a válaszok az eseményben, a fields alatt érkeznek."
+        },
+        "images": {
+          "name": "Képek",
+          "description": "Fájlútvonalak listája (engedélyezettnek kell lenniük)."
+        },
+        "urls": {
+          "name": "URL-ek",
+          "description": "Mellékletek letöltése URL-ekről (legfeljebb 8 MB)."
+        },
+        "verify_ssl": {
+          "name": "SSL ellenőrzése",
+          "description": "SSL ellenőrzése letöltéskor."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Embed, mint a Discord-integrációban."
+        },
+        "select": {
+          "name": "Választómenü",
+          "description": "Legördülő menü az üzenet alatt: custom_id, placeholder és legfeljebb 25 lehetőség. A választás discord_plus_klik eseményt vált ki value és values értékkel."
+        },
+        "delete_after": {
+          "name": "Törlés ennyi idő után",
+          "description": "Az üzenet törlése ennyi másodperc után (a Home Assistant újraindításakor elveszik)."
+        }
+      }
+    },
+    "send_control_panel": {
+      "name": "Vezérlőpanel küldése",
+      "description": "Üzenetet küld az entitások állapotával és entitásonként egy gombbal. Az üzenet minden kattintás után magától frissül. Ki mit vezérelhet, azt szerepkörönként a Discord Plus panelen állíthatod be.",
+      "fields": {
+        "channel_id": {
+          "name": "Csatornaazonosító",
+          "description": "A Discord-csatorna azonosítója."
+        },
+        "entities": {
+          "name": "Entitások",
+          "description": "Legfeljebb 24 támogatott entitás (lámpa, kapcsoló, jelenet, szkript, gomb, médialejátszó, redőny, zár, automatizálás)."
+        },
+        "title": {
+          "name": "Cím",
+          "description": "A panel címe."
+        }
+      }
+    },
+    "edit_message": {
+      "name": "Üzenet szerkesztése",
+      "description": "A Discord Plus által küldött üzenet módosítása: szöveg, embed, gombok vagy választómenü. Amit kihagysz, változatlan marad; üresen megadva eltávolítja.",
+      "fields": {
+        "channel_id": {
+          "name": "Csatornaazonosító",
+          "description": "A Discord-csatorna azonosítója."
+        },
+        "message_id": {
+          "name": "Üzenetazonosító",
+          "description": "Az üzenet azonosítója, például a discord_plus_klik eseményből."
+        },
+        "message": {
+          "name": "Üzenet",
+          "description": "Új szöveg."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Új embed; üresen eltávolítja."
+        },
+        "buttons": {
+          "name": "Gombok",
+          "description": "Új gombok. Üres lista eltávolítja az összes gombot és a választómenüt."
+        },
+        "select": {
+          "name": "Választómenü",
+          "description": "Új választómenü. A gombok és a menü együtt cserélődnek."
+        },
+        "disable_buttons": {
+          "name": "Gombok letiltása",
+          "description": "Kiszürkíti a gombokat és a menüt, hogy senki ne kattinthasson rájuk újra."
+        }
+      }
+    },
+    "delete_message": {
+      "name": "Üzenet törlése",
+      "description": "Törli a Discord Plus által küldött üzenetet.",
+      "fields": {
+        "channel_id": {
+          "name": "Csatornaazonosító",
+          "description": "A Discord-csatorna azonosítója."
+        },
+        "message_id": {
+          "name": "Üzenetazonosító",
+          "description": "Az üzenet azonosítója, például a discord_plus_klik eseményből."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "A Discord Plus nincs betöltve"
+    },
+    "not_connected": {
+      "message": "A Discord Plus nem csatlakozik a Discordhoz"
+    },
+    "send_failed": {
+      "message": "A küldés a Discordra sikertelen: {error}"
+    },
+    "invalid_buttons": {
+      "message": "Érvénytelen gombok: {error}"
+    },
+    "invalid_embed": {
+      "message": "Érvénytelen embed: {error}"
+    },
+    "invalid_select": {
+      "message": "Érvénytelen választómenü: {error}"
+    },
+    "invalid_delete_after": {
+      "message": "Érvénytelen delete_after (másodperc, 1 és 604800 között): {error}"
+    },
+    "edit_failed": {
+      "message": "A Discord-üzenet módosítása sikertelen: {error}"
+    }
+  },
+  "issues": {
+    "public_bot": {
+      "title": "A(z) {bot} Discord-bot nyilvános",
+      "description": "Most bárki hozzáadhatja a(z) {bot} botodat a saját Discord-szerveréhez. Jogok nélkül semmit sem vezérelhet, de a /ha megjelenik az ő szerverén, és a szerepkörei megjelennek a Discord Plus panelen, ahol véletlenül rosszat választhatsz.\n\nKapcsold ki a Discord Developer Portalon, az alkalmazásodnál:\n1. **Installation**: állítsd az **Install Link** értékét **None**-ra, és ments.\n2. **Bot**: kapcsold ki a **Public Bot** beállítást, és ments.\n\nEzután töltsd újra a Discord Plust; a figyelmeztetés eltűnik."
+    }
+  },
+  "bot_messages": {
+    "received": "✅ Fogadva: **{label}**",
+    "no_access_button": "⛔ Nincs hozzáférésed ehhez a gombhoz. A Discord-azonosítód: `{user_id}`.",
+    "no_access_control": "⛔ Nincs hozzáférésed ehhez a vezérléshez. A Discord-azonosítód: `{user_id}`.",
+    "no_access_entity": "⛔ Nincs hozzáférésed ehhez: `{entity_id}` (vagy nem létezik).",
+    "failed": "⚠️ Sikertelen: {error}",
+    "slash_disabled": "⛔ A /ha ki van kapcsolva a Home Assistantban.",
+    "action_not_possible": "⚠️ '{action}' nem lehetséges ennél: `{entity_id}`.",
+    "confirm_question": "⚠️ **{action}**: {name}. Biztos vagy benne?",
+    "cancel": "Mégse",
+    "cancelled": "Megszakítva. Nem történt semmi.",
+    "expired": "⌛ Ez a kérdés lejárt. Próbáld újra.",
+    "timeout": "A Home Assistant nem válaszolt időben",
+    "does_not_exist": "nem létezik",
+    "refresh": "Frissítés",
+    "panel_title": "Vezérlés",
+    "logbook_name": "{user} (Discord)",
+    "logbook_message": "ezt választotta: '{action}'",
+    "core_active_title": "Discord Plus: a régi Discord-integráció még aktív",
+    "core_active_message": "A Discord Plus fut, de a **notify.{service}** notify szolgáltatást csak akkor veszi át, ha a hivatalos Discord-integrációt eltávolítottad. Távolítsd el, majd töltsd újra a Discord Plust.",
+    "actions": {
+      "status": "Állapot",
+      "toggle": "Váltás",
+      "turn_on": "Be",
+      "turn_off": "Ki",
+      "press": "Megnyomás",
+      "media_play_pause": "Lejátszás/szünet",
+      "open_cover": "Nyitás",
+      "close_cover": "Zárás",
+      "stop_cover": "Állj",
+      "lock": "Zárás",
+      "unlock": "Nyitás"
+    },
+    "states": {
+      "on": "be",
+      "off": "ki",
+      "open": "nyitva",
+      "closed": "zárva",
+      "opening": "nyílik",
+      "closing": "záródik",
+      "locked": "bezárva",
+      "unlocked": "kinyitva",
+      "locking": "bezárás",
+      "unlocking": "kinyitás",
+      "jammed": "beragadt",
+      "playing": "lejátszás",
+      "paused": "szüneteltetve",
+      "idle": "tétlen",
+      "standby": "készenlét",
+      "unavailable": "nem elérhető",
+      "unknown": "ismeretlen"
+    },
+    "slash": {
+      "description": "Home Assistant vezérlése",
+      "option_entity": "entitás",
+      "option_entity_description": "Melyik entitás",
+      "option_action": "művelet",
+      "option_action_description": "Mit tegyen (alapértelmezés: állapot)"
+    }
+  },
+  "sidebar_panel": {
+    "title": "Discord Plus",
+    "intro": "Válaszd ki, ki használhatja a Discord Plust a Discordon. Az adminok mindent megtehetnek. Minden Discord-szerepkörhöz kiválasztod, mely gombokat nyomhatják meg a tagjai, és mely entitásokat vezérelhetik. Mindenki más semmit sem tehet.",
+    "admins": "Adminok",
+    "adminsHelp": "Ezek a személyek minden gombot megnyomhatnak és minden támogatott entitást vezérelhetnek. Legalább egy szükséges.",
+    "adminUnknown": "Ismeretlen Discord-felhasználó, ellenőrizd az azonosítót",
+    "removeAdmin": "Eltávolítás",
+    "adminPlaceholder": "Discord-felhasználói azonosító, pl. 123456789012345678",
+    "adminInvalid": "A Discord-felhasználói azonosító egy 17–20 jegyű szám.",
+    "adminAdd": "Hozzáadás",
+    "adminIdHelp": "Azonosító keresése: a Discordban nyisd meg a Beállítások → Speciális menüt, és kapcsold be a Fejlesztői módot. Ezután kattints jobb gombbal egy névre, és válaszd a Felhasználói azonosító másolása lehetőséget.",
+    "needAdmin": "Legalább egy admin (numerikus Discord-felhasználói azonosító) szükséges.",
+    "roles": "Szerepkörök",
+    "rolesHelp": "Nyiss meg egy szerepkört, hogy kiválaszd, mit tehetnek a tagjai. A változtatások mentéskor azonnal életbe lépnek.",
+    "rolesError": "Nem sikerült betölteni a szerepköröket a Discordról",
+    "noRules": "Még nincsenek szerepkörök, így csak az adminok használhatják a Discord Plust. Adj hozzá egy szerepkört lent.",
+    "addRole": "+ Discord-szerepkör hozzáadása…",
+    "notFound": "nem található (már) a Discordon",
+    "all": "mind",
+    "nothingYet": "Még semmi sincs engedélyezve",
+    "countButtons": "Gombok: {n}",
+    "countEntities": "Entitások: {n}",
+    "remove": "Szerepkör eltávolítása",
+    "sectionButtons": "Gombok az üzenetekben",
+    "sectionButtonsHelp": "A Discord Plus által az üzenetek alá tett gombok. Egy gomb akkor jelenik meg itt, ha egyszer már elküldték.",
+    "allButtons": "Minden gomb, a jövőbeliek is",
+    "noButtons": "Még nem küldtek gombokat. Az első gombos üzenet után itt jelennek meg; addig választhatod a Minden gomb lehetőséget.",
+    "viaPattern": "Mintával engedélyezve",
+    "advanced": "Speciális: engedélyezés mintával",
+    "patternsHelp": "Gombok engedélyezése a custom_id alapján; a * bármire illeszkedik. Példa: a pb_* minden olyan gombot engedélyez, amelynek custom_id-ja pb_-vel kezdődik. Vesszővel válaszd el.",
+    "sectionEntities": "Entitások vezérlése",
+    "sectionEntitiesHelp": "Vezérlőgombokkal, a vezérlőpanel-üzenettel és a /ha paranccsal. Válassz teljes területeket vagy típusokat, vagy lent egyes entitásokat.",
+    "areas": "Területek",
+    "domains": "Típusok",
+    "labels": "Címkék",
+    "sensitive": "Érzékeny tartományok (redőnyök, zárak) is tartomány, terület vagy címke alapján",
+    "sensitiveHelp": "Az egyenként bejelölt entitások mindig engedélyezettek, még az érzékenyek is.",
+    "entities": "Egyes entitások",
+    "filter": "Keresés név vagy entity_id alapján…",
+    "viaArea": "terület alapján",
+    "viaDomain": "tartomány alapján",
+    "viaLabel": "címke alapján",
+    "noArea": "nincs terület",
+    "more": "…és még {n}. Szűkítsd a keresést.",
+    "slash": "Perjeles parancs: /ha",
+    "slashLabel": "/ha bekapcsolása a Discord-szervereimen",
+    "slashHelp": "Csak a /ha parancsot regisztrálja (a többi parancs marad). A javaslatokban mindenki csak azt látja, amit vezérelhet. Kikapcsoláskor a /ha ismét eltűnik. Ha a /ha nem működik, hívd meg újra a botot az applications.commands hatókörrel.",
+    "save": "Mentés",
+    "discard": "Visszavonás",
+    "saved": "Mentve. A változtatások azonnal érvényesek.",
+    "unsaved": "Nem mentett változtatások",
+    "loading": "Betöltés…",
+    "error": "Hiba"
+  }
+}

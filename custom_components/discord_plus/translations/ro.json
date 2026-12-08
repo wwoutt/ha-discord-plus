@@ -1,0 +1,301 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Discord Plus",
+        "description": "Integrare Discord completă: înlocuiește integrarea oficială Discord (notify cu imagini, URL-uri și embed-uri) și adaugă butoane reale. Lăsați tokenul gol pentru a prelua tokenul integrării Discord existente. Doar utilizatorii Discord enumerați (administratori) pot apăsa butoane; drepturile pe roluri Discord se setează în panoul lateral Discord Plus.",
+        "data": {
+          "allowed_user_ids": "Administratori: ID-urile utilizatorilor Discord care pot folosi orice buton (separate prin virgulă)",
+          "api_token": "Token bot (opțional)",
+          "notify_name": "Numele serviciului notify (devine notify.nume)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Token bot nou pentru {name}",
+        "description": "Tokenul salvat al botului Discord nu mai funcționează (de exemplu după \"Reset Token\" în Discord Developer Portal). Introduceți tokenul nou. Administratorii, drepturile rolurilor și serviciul notify rămân la fel.",
+        "data": {
+          "api_token": "Token bot"
+        }
+      }
+    },
+    "error": {
+      "no_users": "Introduceți cel puțin un ID numeric de utilizator Discord",
+      "no_token": "Nu s-a găsit niciun token: introduceți unul sau configurați mai întâi integrarea Discord",
+      "invalid_auth": "Token bot invalid",
+      "cannot_connect": "Nu se poate contacta Discord"
+    },
+    "abort": {
+      "already_configured": "Deja configurat",
+      "reauth_successful": "OK"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Administratori",
+        "data": {
+          "allowed_user_ids": "Administratori: ID-urile utilizatorilor Discord care pot folosi orice buton (separate prin virgulă)"
+        }
+      }
+    },
+    "error": {
+      "no_users": "Introduceți cel puțin un ID numeric de utilizator Discord"
+    }
+  },
+  "services": {
+    "send_message": {
+      "name": "Trimite mesaj cu butoane",
+      "description": "Trimite un mesaj Discord cu butoane și imagini opționale. Un clic declanșează evenimentul discord_plus_klik.",
+      "fields": {
+        "channel_id": {
+          "name": "ID canal",
+          "description": "ID-ul canalului Discord."
+        },
+        "message": {
+          "name": "Mesaj",
+          "description": "Text (maximum 2000 de caractere)."
+        },
+        "buttons": {
+          "name": "Butoane",
+          "description": "Listă de butoane: label, custom_id, style (primary/secondary/success/danger) și emoji. Un buton de control primește entity_id și action în loc de custom_id. Un buton cu form deschide un formular pop-up; răspunsurile vin în eveniment, în fields."
+        },
+        "images": {
+          "name": "Imagini",
+          "description": "Listă de căi de fișiere (trebuie să fie permise)."
+        },
+        "urls": {
+          "name": "URL-uri",
+          "description": "Descarcă atașamente de la URL-uri (maximum 8 MB)."
+        },
+        "verify_ssl": {
+          "name": "Verifică SSL",
+          "description": "Verifică SSL la descărcare."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Embed ca în integrarea Discord."
+        },
+        "select": {
+          "name": "Meniu de selecție",
+          "description": "Meniu derulant sub mesaj: custom_id, placeholder și până la 25 de opțiuni. O alegere declanșează discord_plus_klik cu value și values."
+        },
+        "delete_after": {
+          "name": "Șterge după",
+          "description": "Șterge mesajul după atâtea secunde (se uită la repornirea Home Assistant)."
+        }
+      }
+    },
+    "send_control_panel": {
+      "name": "Trimite panou de control",
+      "description": "Trimite un mesaj cu starea entităților și câte un buton pentru fiecare entitate. Mesajul se actualizează singur după fiecare clic. Cine ce poate controla se setează pe rol în panoul Discord Plus.",
+      "fields": {
+        "channel_id": {
+          "name": "ID canal",
+          "description": "ID-ul canalului Discord."
+        },
+        "entities": {
+          "name": "Entități",
+          "description": "Până la 24 de entități acceptate (lumină, comutator, scenă, script, buton, player media, jaluzea, încuietoare, automatizare)."
+        },
+        "title": {
+          "name": "Titlu",
+          "description": "Titlul panoului."
+        }
+      }
+    },
+    "edit_message": {
+      "name": "Editează mesajul",
+      "description": "Modifică un mesaj trimis de Discord Plus: text, embed, butoane sau meniu de selecție. Ce omiteți rămâne neschimbat; gol îl elimină.",
+      "fields": {
+        "channel_id": {
+          "name": "ID canal",
+          "description": "ID-ul canalului Discord."
+        },
+        "message_id": {
+          "name": "ID mesaj",
+          "description": "ID-ul mesajului, de exemplu din evenimentul discord_plus_klik."
+        },
+        "message": {
+          "name": "Mesaj",
+          "description": "Text nou."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Embed nou; gol îl elimină."
+        },
+        "buttons": {
+          "name": "Butoane",
+          "description": "Butoane noi. O listă goală elimină toate butoanele și meniul de selecție."
+        },
+        "select": {
+          "name": "Meniu de selecție",
+          "description": "Meniu de selecție nou. Butoanele și meniul sunt înlocuite împreună."
+        },
+        "disable_buttons": {
+          "name": "Dezactivează butoanele",
+          "description": "Face gri butoanele și meniul, ca nimeni să nu mai poată da clic pe ele."
+        }
+      }
+    },
+    "delete_message": {
+      "name": "Șterge mesajul",
+      "description": "Șterge un mesaj trimis de Discord Plus.",
+      "fields": {
+        "channel_id": {
+          "name": "ID canal",
+          "description": "ID-ul canalului Discord."
+        },
+        "message_id": {
+          "name": "ID mesaj",
+          "description": "ID-ul mesajului, de exemplu din evenimentul discord_plus_klik."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Discord Plus nu este încărcat"
+    },
+    "not_connected": {
+      "message": "Discord Plus nu este conectat la Discord"
+    },
+    "send_failed": {
+      "message": "Trimiterea către Discord a eșuat: {error}"
+    },
+    "invalid_buttons": {
+      "message": "Butoane invalide: {error}"
+    },
+    "invalid_embed": {
+      "message": "Embed invalid: {error}"
+    },
+    "invalid_select": {
+      "message": "Meniu de selecție invalid: {error}"
+    },
+    "invalid_delete_after": {
+      "message": "delete_after invalid (secunde, de la 1 la 604800): {error}"
+    },
+    "edit_failed": {
+      "message": "Modificarea mesajului Discord a eșuat: {error}"
+    }
+  },
+  "issues": {
+    "public_bot": {
+      "title": "Botul Discord {bot} este public",
+      "description": "Acum oricine poate adăuga botul tău {bot} pe propriul server Discord. Fără drepturi nu poate controla nimic, dar /ha apare pe serverul lui, iar rolurile lui apar în panoul Discord Plus, unde ai putea alege rolul greșit.\n\nDezactivează asta în Discord Developer Portal, la aplicația ta:\n1. **Installation**: setează **Install Link** la **None** și salvează.\n2. **Bot**: dezactivează **Public Bot** și salvează.\n\nApoi reîncarcă Discord Plus; avertismentul dispare."
+    }
+  },
+  "bot_messages": {
+    "received": "✅ Primit: **{label}**",
+    "no_access_button": "⛔ Nu ai acces la acest buton. ID-ul tău Discord este `{user_id}`.",
+    "no_access_control": "⛔ Nu ai acces la această comandă. ID-ul tău Discord este `{user_id}`.",
+    "no_access_entity": "⛔ Nu ai acces la `{entity_id}` (sau nu există).",
+    "failed": "⚠️ Eșuat: {error}",
+    "slash_disabled": "⛔ /ha este dezactivat în Home Assistant.",
+    "action_not_possible": "⚠️ '{action}' nu este posibil pentru `{entity_id}`.",
+    "confirm_question": "⚠️ **{action}**: {name}. Ești sigur?",
+    "cancel": "Anulează",
+    "cancelled": "Anulat. Nu s-a întâmplat nimic.",
+    "expired": "⌛ Această întrebare a expirat. Încearcă din nou.",
+    "timeout": "Home Assistant nu a răspuns la timp",
+    "does_not_exist": "nu există",
+    "refresh": "Reîmprospătează",
+    "panel_title": "Control",
+    "logbook_name": "{user} (Discord)",
+    "logbook_message": "a ales '{action}'",
+    "core_active_title": "Discord Plus: vechea integrare Discord este încă activă",
+    "core_active_message": "Discord Plus rulează, dar serviciul notify **notify.{service}** este preluat doar după ce integrarea oficială Discord este eliminată. Elimină-o, apoi reîncarcă Discord Plus.",
+    "actions": {
+      "status": "Stare",
+      "toggle": "Comută",
+      "turn_on": "Pornește",
+      "turn_off": "Oprește",
+      "press": "Apasă",
+      "media_play_pause": "Redare/pauză",
+      "open_cover": "Deschide",
+      "close_cover": "Închide",
+      "stop_cover": "Oprește",
+      "lock": "Încuie",
+      "unlock": "Descuie"
+    },
+    "states": {
+      "on": "pornit",
+      "off": "oprit",
+      "open": "deschis",
+      "closed": "închis",
+      "opening": "se deschide",
+      "closing": "se închide",
+      "locked": "încuiat",
+      "unlocked": "descuiat",
+      "locking": "se încuie",
+      "unlocking": "se descuie",
+      "jammed": "blocat",
+      "playing": "redă",
+      "paused": "în pauză",
+      "idle": "inactiv",
+      "standby": "standby",
+      "unavailable": "indisponibil",
+      "unknown": "necunoscut"
+    },
+    "slash": {
+      "description": "Controlează Home Assistant",
+      "option_entity": "entitate",
+      "option_entity_description": "Ce entitate",
+      "option_action": "acțiune",
+      "option_action_description": "Ce să facă (implicit: stare)"
+    }
+  },
+  "sidebar_panel": {
+    "title": "Discord Plus",
+    "intro": "Alege cine poate folosi Discord Plus în Discord. Administratorii pot face orice. Pentru fiecare rol Discord alegi ce butoane pot apăsa membrii lui și ce entități pot controla. Toți ceilalți nu pot face nimic.",
+    "admins": "Administratori",
+    "adminsHelp": "Aceste persoane pot apăsa orice buton și controla orice entitate acceptată. Este necesar cel puțin unul.",
+    "adminUnknown": "Utilizator Discord necunoscut, verifică ID-ul",
+    "removeAdmin": "Elimină",
+    "adminPlaceholder": "ID utilizator Discord, de ex. 123456789012345678",
+    "adminInvalid": "Un ID de utilizator Discord este un număr de 17 până la 20 de cifre.",
+    "adminAdd": "Adaugă",
+    "adminIdHelp": "Găsirea unui ID: în Discord deschide Setări → Avansat și activează Modul dezvoltator. Apoi dă clic dreapta pe un nume și alege Copiază ID-ul utilizatorului.",
+    "needAdmin": "Este necesar cel puțin un administrator (un ID numeric de utilizator Discord).",
+    "roles": "Roluri",
+    "rolesHelp": "Deschide un rol pentru a alege ce pot face membrii lui. Modificările se aplică imediat ce salvezi.",
+    "rolesError": "Nu s-au putut încărca rolurile din Discord",
+    "noRules": "Încă nu există roluri, deci doar administratorii pot folosi Discord Plus. Adaugă un rol mai jos.",
+    "addRole": "+ Adaugă un rol Discord…",
+    "notFound": "negăsit în Discord (nu mai există)",
+    "all": "toate",
+    "nothingYet": "Încă nimic permis",
+    "countButtons": "Butoane: {n}",
+    "countEntities": "Entități: {n}",
+    "remove": "Elimină acest rol",
+    "sectionButtons": "Butoane în mesaje",
+    "sectionButtonsHelp": "Butoanele pe care Discord Plus le pune sub mesaje. Un buton apare aici după ce a fost trimis o dată.",
+    "allButtons": "Toate butoanele, inclusiv cele viitoare",
+    "noButtons": "Încă nu s-au trimis butoane. Apar aici după primul mesaj cu butoane; până atunci poți alege Toate butoanele.",
+    "viaPattern": "Permis printr-un model",
+    "advanced": "Avansat: permite printr-un model",
+    "patternsHelp": "Permite butoane după custom_id; * se potrivește cu orice. Exemplu: pb_* permite orice buton al cărui custom_id începe cu pb_. Separă prin virgule.",
+    "sectionEntities": "Controlul entităților",
+    "sectionEntitiesHelp": "Cu butoane de control, mesajul panoului de control și /ha. Alege zone întregi sau tipuri, ori entități individuale mai jos.",
+    "areas": "Zone",
+    "domains": "Tipuri",
+    "labels": "Etichete",
+    "sensitive": "Și domeniile sensibile (jaluzele, încuietori) prin domeniu, zonă sau etichetă",
+    "sensitiveHelp": "Entitățile bifate individual sunt mereu permise, chiar și cele sensibile.",
+    "entities": "Entități individuale",
+    "filter": "Caută după nume sau entity_id…",
+    "viaArea": "prin zonă",
+    "viaDomain": "prin domeniu",
+    "viaLabel": "prin etichetă",
+    "noArea": "fără zonă",
+    "more": "…și încă {n}. Restrânge căutarea.",
+    "slash": "Comanda slash /ha",
+    "slashLabel": "Activează /ha pe serverele mele Discord",
+    "slashHelp": "Înregistrează doar /ha (celelalte comenzi rămân). Fiecare vede în sugestii doar ce poate controla. Dezactivarea elimină din nou /ha. Dacă /ha nu funcționează, invită din nou botul cu permisiunea applications.commands.",
+    "save": "Salvează",
+    "discard": "Anulează",
+    "saved": "Salvat. Modificările se aplică imediat.",
+    "unsaved": "Modificări nesalvate",
+    "loading": "Se încarcă…",
+    "error": "Eroare"
+  }
+}

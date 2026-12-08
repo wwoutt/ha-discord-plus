@@ -1,0 +1,301 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Discord Plus",
+        "description": "完整的 Discord 整合：取代官方 Discord 整合（支援圖片、URL 和 embed 的 notify），並加入真正的按鈕。權杖留空即可沿用現有 Discord 整合的權杖。只有列出的 Discord 使用者（管理員）可以按按鈕；各 Discord 身分組的權限在側邊欄面板 Discord Plus 中設定。",
+        "data": {
+          "allowed_user_ids": "管理員：可以使用所有按鈕的 Discord 使用者 ID（以逗號分隔）",
+          "api_token": "機器人權杖（選填）",
+          "notify_name": "notify 服務名稱（將成為 notify.名稱）"
+        }
+      },
+      "reauth_confirm": {
+        "title": "{name} 的新機器人權杖",
+        "description": "已儲存的 Discord 機器人權杖已失效（例如在 Discord Developer Portal 中點選 \"Reset Token\" 之後）。請輸入新權杖。管理員、身分組權限和 notify 服務維持不變。",
+        "data": {
+          "api_token": "機器人權杖"
+        }
+      }
+    },
+    "error": {
+      "no_users": "請至少輸入一個數字形式的 Discord 使用者 ID",
+      "no_token": "找不到權杖：請輸入權杖，或先設定 Discord 整合",
+      "invalid_auth": "機器人權杖無效",
+      "cannot_connect": "無法連線到 Discord"
+    },
+    "abort": {
+      "already_configured": "已經設定過了",
+      "reauth_successful": "OK"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "管理員",
+        "data": {
+          "allowed_user_ids": "管理員：可以使用所有按鈕的 Discord 使用者 ID（以逗號分隔）"
+        }
+      }
+    },
+    "error": {
+      "no_users": "請至少輸入一個數字形式的 Discord 使用者 ID"
+    }
+  },
+  "services": {
+    "send_message": {
+      "name": "傳送含按鈕的訊息",
+      "description": "傳送一則 Discord 訊息，可附加按鈕和圖片。點選按鈕會觸發 discord_plus_klik 事件。",
+      "fields": {
+        "channel_id": {
+          "name": "頻道 ID",
+          "description": "Discord 頻道的 ID。"
+        },
+        "message": {
+          "name": "訊息",
+          "description": "文字（最多 2000 個字元）。"
+        },
+        "buttons": {
+          "name": "按鈕",
+          "description": "按鈕清單：label、custom_id、style（primary/secondary/success/danger）和 emoji。控制按鈕使用 entity_id 和 action 取代 custom_id。含 form 的按鈕會開啟彈出式表單；回答會放在事件的 fields 中。"
+        },
+        "images": {
+          "name": "圖片",
+          "description": "檔案路徑清單（必須被允許）。"
+        },
+        "urls": {
+          "name": "URL",
+          "description": "從 URL 下載附件（最大 8 MB）。"
+        },
+        "verify_ssl": {
+          "name": "驗證 SSL",
+          "description": "下載時驗證 SSL。"
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "與 Discord 整合相同的 embed。"
+        },
+        "select": {
+          "name": "選單",
+          "description": "訊息下方的下拉式選單：custom_id、placeholder 和最多 25 個選項。做出選擇會觸發帶有 value 和 values 的 discord_plus_klik 事件。"
+        },
+        "delete_after": {
+          "name": "多久後刪除",
+          "description": "在指定秒數後刪除訊息（Home Assistant 重新啟動後會遺忘）。"
+        }
+      }
+    },
+    "send_control_panel": {
+      "name": "傳送控制面板",
+      "description": "傳送一則顯示實體狀態的訊息，每個實體一個按鈕。每次點選後訊息會自動更新。誰可以控制什麼，請在 Discord Plus 面板中依身分組設定。",
+      "fields": {
+        "channel_id": {
+          "name": "頻道 ID",
+          "description": "Discord 頻道的 ID。"
+        },
+        "entities": {
+          "name": "實體",
+          "description": "最多 24 個支援的實體（燈光、開關、場景、腳本、按鈕、媒體播放器、窗簾、門鎖、自動化）。"
+        },
+        "title": {
+          "name": "標題",
+          "description": "面板的標題。"
+        }
+      }
+    },
+    "edit_message": {
+      "name": "編輯訊息",
+      "description": "修改 Discord Plus 傳送的訊息：文字、embed、按鈕或選單。未提供的部分維持不變；留空則刪除。",
+      "fields": {
+        "channel_id": {
+          "name": "頻道 ID",
+          "description": "Discord 頻道的 ID。"
+        },
+        "message_id": {
+          "name": "訊息 ID",
+          "description": "訊息的 ID，例如來自 discord_plus_klik 事件。"
+        },
+        "message": {
+          "name": "訊息",
+          "description": "新文字。"
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "新的 embed；留空則刪除。"
+        },
+        "buttons": {
+          "name": "按鈕",
+          "description": "新按鈕。空清單會刪除所有按鈕和選單。"
+        },
+        "select": {
+          "name": "選單",
+          "description": "新的選單。按鈕和選單會一起被取代。"
+        },
+        "disable_buttons": {
+          "name": "停用按鈕",
+          "description": "將按鈕和選單變成灰色，任何人都無法再點選。"
+        }
+      }
+    },
+    "delete_message": {
+      "name": "刪除訊息",
+      "description": "刪除 Discord Plus 傳送的訊息。",
+      "fields": {
+        "channel_id": {
+          "name": "頻道 ID",
+          "description": "Discord 頻道的 ID。"
+        },
+        "message_id": {
+          "name": "訊息 ID",
+          "description": "訊息的 ID，例如來自 discord_plus_klik 事件。"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Discord Plus 尚未載入"
+    },
+    "not_connected": {
+      "message": "Discord Plus 未連線到 Discord"
+    },
+    "send_failed": {
+      "message": "傳送到 Discord 失敗：{error}"
+    },
+    "invalid_buttons": {
+      "message": "按鈕無效：{error}"
+    },
+    "invalid_embed": {
+      "message": "Embed 無效：{error}"
+    },
+    "invalid_select": {
+      "message": "選單無效：{error}"
+    },
+    "invalid_delete_after": {
+      "message": "delete_after 無效（秒，1 到 604800）：{error}"
+    },
+    "edit_failed": {
+      "message": "修改 Discord 訊息失敗：{error}"
+    }
+  },
+  "issues": {
+    "public_bot": {
+      "title": "Discord 機器人 {bot} 是公開的",
+      "description": "現在任何人都可以把你的機器人 {bot} 加入他們自己的 Discord 伺服器。沒有權限他們什麼也控制不了，但 /ha 會出現在那個伺服器上，他們的身分組也會出現在 Discord Plus 面板中，你可能會選錯。\n\n請在 Discord Developer Portal 中你的應用程式下關閉：\n1. **Installation**：將 **Install Link** 設為 **None** 並儲存。\n2. **Bot**：關閉 **Public Bot** 並儲存。\n\n然後重新載入 Discord Plus，這則警告就會消失。"
+    }
+  },
+  "bot_messages": {
+    "received": "✅ 已收到：**{label}**",
+    "no_access_button": "⛔ 你沒有使用此按鈕的權限。你的 Discord ID 是 `{user_id}`。",
+    "no_access_control": "⛔ 你沒有使用此控制的權限。你的 Discord ID 是 `{user_id}`。",
+    "no_access_entity": "⛔ 無權存取 `{entity_id}`（或它不存在）。",
+    "failed": "⚠️ 失敗：{error}",
+    "slash_disabled": "⛔ /ha 已在 Home Assistant 中停用。",
+    "action_not_possible": "⚠️ 無法對 `{entity_id}` 執行「{action}」。",
+    "confirm_question": "⚠️ **{action}**：{name}。確定嗎？",
+    "cancel": "取消",
+    "cancelled": "已取消，什麼事也沒發生。",
+    "expired": "⌛ 此問題已逾時，請再試一次。",
+    "timeout": "Home Assistant 未及時回應",
+    "does_not_exist": "不存在",
+    "refresh": "重新整理",
+    "panel_title": "控制",
+    "logbook_name": "{user} (Discord)",
+    "logbook_message": "選擇了「{action}」",
+    "core_active_title": "Discord Plus：舊的 Discord 整合仍在運作",
+    "core_active_message": "Discord Plus 正在運作，但只有在移除官方 Discord 整合後才會接管 notify 服務 **notify.{service}**。請移除它，然後重新載入 Discord Plus。",
+    "actions": {
+      "status": "狀態",
+      "toggle": "切換",
+      "turn_on": "開啟",
+      "turn_off": "關閉",
+      "press": "按下",
+      "media_play_pause": "播放/暫停",
+      "open_cover": "開啟",
+      "close_cover": "關閉",
+      "stop_cover": "停止",
+      "lock": "上鎖",
+      "unlock": "解鎖"
+    },
+    "states": {
+      "on": "開",
+      "off": "關",
+      "open": "已開啟",
+      "closed": "已關閉",
+      "opening": "開啟中",
+      "closing": "關閉中",
+      "locked": "已上鎖",
+      "unlocked": "已解鎖",
+      "locking": "上鎖中",
+      "unlocking": "解鎖中",
+      "jammed": "卡住",
+      "playing": "播放中",
+      "paused": "已暫停",
+      "idle": "閒置",
+      "standby": "待機",
+      "unavailable": "無法使用",
+      "unknown": "未知"
+    },
+    "slash": {
+      "description": "控制 Home Assistant",
+      "option_entity": "實體",
+      "option_entity_description": "哪個實體",
+      "option_action": "動作",
+      "option_action_description": "要做什麼（預設：狀態）"
+    }
+  },
+  "sidebar_panel": {
+    "title": "Discord Plus",
+    "intro": "選擇誰可以在 Discord 中使用 Discord Plus。管理員可以做所有事。為每個 Discord 身分組選擇其成員可以按哪些按鈕、可以控制哪些實體。其他人什麼都不能做。",
+    "admins": "管理員",
+    "adminsHelp": "這些人可以按所有按鈕並控制所有支援的實體。至少需要一位。",
+    "adminUnknown": "未知的 Discord 使用者，請檢查 ID",
+    "removeAdmin": "移除",
+    "adminPlaceholder": "Discord 使用者 ID，例如 123456789012345678",
+    "adminInvalid": "Discord 使用者 ID 是 17 到 20 位數的數字。",
+    "adminAdd": "新增",
+    "adminIdHelp": "尋找 ID：在 Discord 中開啟 設定 → 進階，並開啟開發者模式。接著在名稱上按右鍵，選擇 複製使用者 ID。",
+    "needAdmin": "至少需要一位管理員（數字形式的 Discord 使用者 ID）。",
+    "roles": "身分組",
+    "rolesHelp": "開啟一個身分組，選擇其成員可以做什麼。儲存後立即生效。",
+    "rolesError": "無法從 Discord 載入身分組",
+    "noRules": "還沒有身分組，因此只有管理員可以使用 Discord Plus。請在下方新增身分組。",
+    "addRole": "+ 新增 Discord 身分組…",
+    "notFound": "在 Discord 中（已）找不到",
+    "all": "全部",
+    "nothingYet": "尚未允許任何項目",
+    "countButtons": "按鈕：{n}",
+    "countEntities": "實體：{n}",
+    "remove": "移除此身分組",
+    "sectionButtons": "訊息中的按鈕",
+    "sectionButtonsHelp": "Discord Plus 放在訊息下方的按鈕。按鈕傳送過一次後會出現在這裡。",
+    "allButtons": "所有按鈕，包括日後的按鈕",
+    "noButtons": "尚未傳送過按鈕。第一則含按鈕的訊息傳送後，按鈕會出現在這裡；在此之前可以選擇「所有按鈕」。",
+    "viaPattern": "透過模式允許",
+    "advanced": "進階：依模式允許",
+    "patternsHelp": "依 custom_id 允許按鈕；* 符合任何內容。例如：pb_* 允許所有 custom_id 以 pb_ 開頭的按鈕。以逗號分隔。",
+    "sectionEntities": "控制實體",
+    "sectionEntitiesHelp": "透過控制按鈕、控制面板訊息和 /ha。可選擇整個分區或類型，或在下方選擇個別實體。",
+    "areas": "分區",
+    "domains": "類型",
+    "labels": "標籤",
+    "sensitive": "透過網域、分區或標籤也包含敏感網域（窗簾、門鎖）",
+    "sensitiveHelp": "個別勾選的實體一律允許，即使是敏感實體。",
+    "entities": "個別實體",
+    "filter": "依名稱或 entity_id 搜尋…",
+    "viaArea": "透過分區",
+    "viaDomain": "透過網域",
+    "viaLabel": "透過標籤",
+    "noArea": "無分區",
+    "more": "…還有 {n} 個。請縮小搜尋範圍。",
+    "slash": "斜線指令 /ha",
+    "slashLabel": "在我的 Discord 伺服器上啟用 /ha",
+    "slashHelp": "只註冊 /ha（其他指令維持不變）。每個人在建議中只會看到自己可以控制的內容。停用會再次移除 /ha。如果 /ha 無法運作，請以 applications.commands 範圍重新邀請機器人。",
+    "save": "儲存",
+    "discard": "復原",
+    "saved": "已儲存。變更立即生效。",
+    "unsaved": "有尚未儲存的變更",
+    "loading": "載入中…",
+    "error": "錯誤"
+  }
+}

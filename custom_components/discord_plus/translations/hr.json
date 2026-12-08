@@ -1,0 +1,301 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Discord Plus",
+        "description": "Potpuna Discord integracija: zamjenjuje službenu Discord integraciju (notify sa slikama, URL-ovima i embedovima) i dodaje prave gumbe. Ostavite token prazan da biste preuzeli token postojeće Discord integracije. Gumbe smiju pritiskati samo navedeni Discord korisnici (administratori); prava po Discord ulogama postavljaju se na bočnoj ploči Discord Plus.",
+        "data": {
+          "allowed_user_ids": "Administratori: Discord ID-ovi korisnika koji smiju koristiti sve gumbe (odvojeni zarezom)",
+          "api_token": "Token bota (neobavezno)",
+          "notify_name": "Naziv usluge notify (postaje notify.naziv)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Novi token bota za {name}",
+        "description": "Spremljeni token Discord bota više ne radi (na primjer nakon \"Reset Token\" u Discord Developer Portalu). Unesite novi token. Administratori, prava uloga i usluga notify ostaju isti.",
+        "data": {
+          "api_token": "Token bota"
+        }
+      }
+    },
+    "error": {
+      "no_users": "Unesite barem jedan brojčani Discord ID korisnika",
+      "no_token": "Token nije pronađen: unesite ga ili najprije postavite Discord integraciju",
+      "invalid_auth": "Nevažeći token bota",
+      "cannot_connect": "Nije moguće spojiti se na Discord"
+    },
+    "abort": {
+      "already_configured": "Već konfigurirano",
+      "reauth_successful": "OK"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Administratori",
+        "data": {
+          "allowed_user_ids": "Administratori: Discord ID-ovi korisnika koji smiju koristiti sve gumbe (odvojeni zarezom)"
+        }
+      }
+    },
+    "error": {
+      "no_users": "Unesite barem jedan brojčani Discord ID korisnika"
+    }
+  },
+  "services": {
+    "send_message": {
+      "name": "Pošalji poruku s gumbima",
+      "description": "Šalje Discord poruku s neobaveznim gumbima i slikama. Klik pokreće događaj discord_plus_klik.",
+      "fields": {
+        "channel_id": {
+          "name": "ID kanala",
+          "description": "ID Discord kanala."
+        },
+        "message": {
+          "name": "Poruka",
+          "description": "Tekst (najviše 2000 znakova)."
+        },
+        "buttons": {
+          "name": "Gumbi",
+          "description": "Popis gumba: label, custom_id, style (primary/secondary/success/danger) i emoji. Gumb za upravljanje dobiva entity_id i action umjesto custom_id. Gumb s form otvara skočni obrazac; odgovori stižu u događaju pod fields."
+        },
+        "images": {
+          "name": "Slike",
+          "description": "Popis putanja do datoteka (moraju biti dopuštene)."
+        },
+        "urls": {
+          "name": "URL-ovi",
+          "description": "Preuzmi privitke s URL-ova (najviše 8 MB)."
+        },
+        "verify_ssl": {
+          "name": "Provjeri SSL",
+          "description": "Provjeri SSL pri preuzimanju."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Embed kao u Discord integraciji."
+        },
+        "select": {
+          "name": "Izbornik odabira",
+          "description": "Padajući izbornik ispod poruke: custom_id, placeholder i do 25 opcija. Odabir pokreće discord_plus_klik s value i values."
+        },
+        "delete_after": {
+          "name": "Izbriši nakon",
+          "description": "Izbriši poruku nakon toliko sekundi (zaboravlja se pri ponovnom pokretanju Home Assistanta)."
+        }
+      }
+    },
+    "send_control_panel": {
+      "name": "Pošalji upravljačku ploču",
+      "description": "Šalje poruku sa stanjem entiteta i po jednim gumbom za svaki entitet. Poruka se sama ažurira nakon svakog klika. Tko smije čime upravljati postavlja se po ulozi na ploči Discord Plus.",
+      "fields": {
+        "channel_id": {
+          "name": "ID kanala",
+          "description": "ID Discord kanala."
+        },
+        "entities": {
+          "name": "Entiteti",
+          "description": "Do 24 podržana entiteta (svjetlo, prekidač, scena, skripta, gumb, medijski player, roleta, brava, automatizacija)."
+        },
+        "title": {
+          "name": "Naslov",
+          "description": "Naslov ploče."
+        }
+      }
+    },
+    "edit_message": {
+      "name": "Uredi poruku",
+      "description": "Mijenja poruku koju je poslao Discord Plus: tekst, embed, gumbe ili izbornik odabira. Što izostavite, ostaje isto; prazna vrijednost to uklanja.",
+      "fields": {
+        "channel_id": {
+          "name": "ID kanala",
+          "description": "ID Discord kanala."
+        },
+        "message_id": {
+          "name": "ID poruke",
+          "description": "ID poruke, na primjer iz događaja discord_plus_klik."
+        },
+        "message": {
+          "name": "Poruka",
+          "description": "Novi tekst."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Novi embed; prazan ga uklanja."
+        },
+        "buttons": {
+          "name": "Gumbi",
+          "description": "Novi gumbi. Prazan popis uklanja sve gumbe i izbornik odabira."
+        },
+        "select": {
+          "name": "Izbornik odabira",
+          "description": "Novi izbornik odabira. Gumbi i izbornik zamjenjuju se zajedno."
+        },
+        "disable_buttons": {
+          "name": "Onemogući gumbe",
+          "description": "Zasivljuje gumbe i izbornik kako ih nitko više ne bi mogao kliknuti."
+        }
+      }
+    },
+    "delete_message": {
+      "name": "Izbriši poruku",
+      "description": "Briše poruku koju je poslao Discord Plus.",
+      "fields": {
+        "channel_id": {
+          "name": "ID kanala",
+          "description": "ID Discord kanala."
+        },
+        "message_id": {
+          "name": "ID poruke",
+          "description": "ID poruke, na primjer iz događaja discord_plus_klik."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Discord Plus nije učitan"
+    },
+    "not_connected": {
+      "message": "Discord Plus nije spojen na Discord"
+    },
+    "send_failed": {
+      "message": "Slanje na Discord nije uspjelo: {error}"
+    },
+    "invalid_buttons": {
+      "message": "Nevažeći gumbi: {error}"
+    },
+    "invalid_embed": {
+      "message": "Nevažeći embed: {error}"
+    },
+    "invalid_select": {
+      "message": "Nevažeći izbornik odabira: {error}"
+    },
+    "invalid_delete_after": {
+      "message": "Nevažeći delete_after (sekunde, od 1 do 604800): {error}"
+    },
+    "edit_failed": {
+      "message": "Promjena Discord poruke nije uspjela: {error}"
+    }
+  },
+  "issues": {
+    "public_bot": {
+      "title": "Discord bot {bot} je javan",
+      "description": "Sada svatko može dodati vašeg bota {bot} na svoj Discord poslužitelj. Bez prava ne može ničim upravljati, ali /ha se pojavljuje na njegovom poslužitelju, a njegove uloge vide se na ploči Discord Plus, gdje biste greškom mogli odabrati pogrešnu.\n\nIsključite to u Discord Developer Portalu, kod svoje aplikacije:\n1. **Installation**: postavite **Install Link** na **None** i spremite.\n2. **Bot**: isključite **Public Bot** i spremite.\n\nZatim ponovno učitajte Discord Plus; upozorenje nestaje."
+    }
+  },
+  "bot_messages": {
+    "received": "✅ Primljeno: **{label}**",
+    "no_access_button": "⛔ Nemate pristup ovom gumbu. Vaš Discord ID je `{user_id}`.",
+    "no_access_control": "⛔ Nemate pristup ovom upravljanju. Vaš Discord ID je `{user_id}`.",
+    "no_access_entity": "⛔ Nemate pristup `{entity_id}` (ili ne postoji).",
+    "failed": "⚠️ Nije uspjelo: {error}",
+    "slash_disabled": "⛔ /ha je isključen u Home Assistantu.",
+    "action_not_possible": "⚠️ '{action}' nije moguće za `{entity_id}`.",
+    "confirm_question": "⚠️ **{action}**: {name}. Jeste li sigurni?",
+    "cancel": "Odustani",
+    "cancelled": "Otkazano. Ništa se nije dogodilo.",
+    "expired": "⌛ Ovo pitanje je isteklo. Pokušajte ponovno.",
+    "timeout": "Home Assistant nije odgovorio na vrijeme",
+    "does_not_exist": "ne postoji",
+    "refresh": "Osvježi",
+    "panel_title": "Upravljanje",
+    "logbook_name": "{user} (Discord)",
+    "logbook_message": "odabrao/la '{action}'",
+    "core_active_title": "Discord Plus: stara Discord integracija još je aktivna",
+    "core_active_message": "Discord Plus radi, ali usluga notify **notify.{service}** preuzima se tek nakon uklanjanja službene Discord integracije. Uklonite je, a zatim ponovno učitajte Discord Plus.",
+    "actions": {
+      "status": "Stanje",
+      "toggle": "Prebaci",
+      "turn_on": "Uključi",
+      "turn_off": "Isključi",
+      "press": "Pritisni",
+      "media_play_pause": "Reproduciraj/pauza",
+      "open_cover": "Otvori",
+      "close_cover": "Zatvori",
+      "stop_cover": "Zaustavi",
+      "lock": "Zaključaj",
+      "unlock": "Otključaj"
+    },
+    "states": {
+      "on": "uključeno",
+      "off": "isključeno",
+      "open": "otvoreno",
+      "closed": "zatvoreno",
+      "opening": "otvara se",
+      "closing": "zatvara se",
+      "locked": "zaključano",
+      "unlocked": "otključano",
+      "locking": "zaključava se",
+      "unlocking": "otključava se",
+      "jammed": "zaglavljeno",
+      "playing": "reproducira",
+      "paused": "pauzirano",
+      "idle": "neaktivno",
+      "standby": "pripravnost",
+      "unavailable": "nedostupno",
+      "unknown": "nepoznato"
+    },
+    "slash": {
+      "description": "Upravljaj Home Assistantom",
+      "option_entity": "entitet",
+      "option_entity_description": "Koji entitet",
+      "option_action": "radnja",
+      "option_action_description": "Što učiniti (zadano: stanje)"
+    }
+  },
+  "sidebar_panel": {
+    "title": "Discord Plus",
+    "intro": "Odaberite tko smije koristiti Discord Plus na Discordu. Administratori smiju sve. Za svaku Discord ulogu birate koje gumbe njezini članovi smiju pritiskati i kojim entitetima upravljati. Svi ostali ne smiju ništa.",
+    "admins": "Administratori",
+    "adminsHelp": "Ove osobe smiju pritiskati sve gumbe i upravljati svim podržanim entitetima. Potreban je barem jedan.",
+    "adminUnknown": "Nepoznat Discord korisnik, provjerite ID",
+    "removeAdmin": "Ukloni",
+    "adminPlaceholder": "Discord ID korisnika, npr. 123456789012345678",
+    "adminInvalid": "Discord ID korisnika broj je od 17 do 20 znamenki.",
+    "adminAdd": "Dodaj",
+    "adminIdHelp": "Kako pronaći ID: u Discordu otvorite Postavke → Napredno i uključite Način rada za razvojne programere. Zatim desnom tipkom kliknite ime i odaberite Kopiraj ID korisnika.",
+    "needAdmin": "Potreban je barem jedan administrator (brojčani Discord ID korisnika).",
+    "roles": "Uloge",
+    "rolesHelp": "Otvorite ulogu da biste odabrali što njezini članovi smiju. Promjene vrijede čim spremite.",
+    "rolesError": "Nije moguće učitati uloge s Discorda",
+    "noRules": "Još nema uloga, pa Discord Plus mogu koristiti samo administratori. Dodajte ulogu ispod.",
+    "addRole": "+ Dodaj Discord ulogu…",
+    "notFound": "nije pronađena na Discordu (više)",
+    "all": "sve",
+    "nothingYet": "Još ništa nije dopušteno",
+    "countButtons": "Gumbi: {n}",
+    "countEntities": "Entiteti: {n}",
+    "remove": "Ukloni ovu ulogu",
+    "sectionButtons": "Gumbi u porukama",
+    "sectionButtonsHelp": "Gumbi koje Discord Plus stavlja ispod poruka. Gumb se pojavljuje ovdje nakon što je jednom poslan.",
+    "allButtons": "Svi gumbi, uključujući buduće",
+    "noButtons": "Još nije poslan nijedan gumb. Pojavit će se ovdje nakon prve poruke s gumbima; do tada možete odabrati Svi gumbi.",
+    "viaPattern": "Dopušteno uzorkom",
+    "advanced": "Napredno: dopusti uzorkom",
+    "patternsHelp": "Dopustite gumbe prema njihovom custom_id; * odgovara svemu. Primjer: pb_* dopušta svaki gumb čiji custom_id počinje s pb_. Odvojite zarezima.",
+    "sectionEntities": "Upravljanje entitetima",
+    "sectionEntitiesHelp": "Gumbima za upravljanje, porukom upravljačke ploče i s /ha. Odaberite cijela područja ili vrste, ili pojedinačne entitete ispod.",
+    "areas": "Područja",
+    "domains": "Vrste",
+    "labels": "Oznake",
+    "sensitive": "I osjetljive domene (rolete, brave) putem domene, područja ili oznake",
+    "sensitiveHelp": "Entiteti označeni pojedinačno uvijek su dopušteni, čak i osjetljivi.",
+    "entities": "Pojedinačni entiteti",
+    "filter": "Pretraži po nazivu ili entity_id…",
+    "viaArea": "putem područja",
+    "viaDomain": "putem domene",
+    "viaLabel": "putem oznake",
+    "noArea": "bez područja",
+    "more": "…i još {n}. Suzite pretragu.",
+    "slash": "Naredba /ha",
+    "slashLabel": "Uključi /ha na mojim Discord poslužiteljima",
+    "slashHelp": "Registrira samo /ha (ostale naredbe ostaju). U prijedlozima svatko vidi samo ono čime smije upravljati. Isključivanje ponovno uklanja /ha. Ako /ha ne radi, ponovno pozovite bota s opsegom applications.commands.",
+    "save": "Spremi",
+    "discard": "Poništi",
+    "saved": "Spremljeno. Promjene vrijede odmah.",
+    "unsaved": "Nespremljene promjene",
+    "loading": "Učitavanje…",
+    "error": "Greška"
+  }
+}

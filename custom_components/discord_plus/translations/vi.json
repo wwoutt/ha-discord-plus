@@ -1,0 +1,301 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Discord Plus",
+        "description": "Tích hợp Discord đầy đủ: thay thế tích hợp Discord chính thức (notify với hình ảnh, URL và embed) và thêm nút bấm thật. Để trống token để dùng token của tích hợp Discord hiện có. Chỉ những người dùng Discord được liệt kê (quản trị viên) mới được nhấn nút; quyền theo vai trò Discord được đặt trong bảng điều khiển bên Discord Plus.",
+        "data": {
+          "allowed_user_ids": "Quản trị viên: ID người dùng Discord được dùng mọi nút (phân tách bằng dấu phẩy)",
+          "api_token": "Token bot (tùy chọn)",
+          "notify_name": "Tên dịch vụ notify (thành notify.tên)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Token bot mới cho {name}",
+        "description": "Token bot Discord đã lưu không còn hoạt động (ví dụ sau khi nhấn \"Reset Token\" trong Discord Developer Portal). Hãy nhập token mới. Quản trị viên, quyền vai trò và dịch vụ notify vẫn giữ nguyên.",
+        "data": {
+          "api_token": "Token bot"
+        }
+      }
+    },
+    "error": {
+      "no_users": "Nhập ít nhất một ID người dùng Discord dạng số",
+      "no_token": "Không tìm thấy token: hãy nhập token hoặc thiết lập tích hợp Discord trước",
+      "invalid_auth": "Token bot không hợp lệ",
+      "cannot_connect": "Không thể kết nối Discord"
+    },
+    "abort": {
+      "already_configured": "Đã được cấu hình",
+      "reauth_successful": "OK"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Quản trị viên",
+        "data": {
+          "allowed_user_ids": "Quản trị viên: ID người dùng Discord được dùng mọi nút (phân tách bằng dấu phẩy)"
+        }
+      }
+    },
+    "error": {
+      "no_users": "Nhập ít nhất một ID người dùng Discord dạng số"
+    }
+  },
+  "services": {
+    "send_message": {
+      "name": "Gửi tin nhắn có nút",
+      "description": "Gửi tin nhắn Discord kèm nút và hình ảnh tùy chọn. Một lần nhấn kích hoạt sự kiện discord_plus_klik.",
+      "fields": {
+        "channel_id": {
+          "name": "ID kênh",
+          "description": "ID của kênh Discord."
+        },
+        "message": {
+          "name": "Tin nhắn",
+          "description": "Văn bản (tối đa 2000 ký tự)."
+        },
+        "buttons": {
+          "name": "Nút",
+          "description": "Danh sách nút: label, custom_id, style (primary/secondary/success/danger) và emoji. Nút điều khiển dùng entity_id và action thay cho custom_id. Nút có form sẽ mở một biểu mẫu bật lên; câu trả lời nằm trong sự kiện ở fields."
+        },
+        "images": {
+          "name": "Hình ảnh",
+          "description": "Danh sách đường dẫn tệp (phải được cho phép)."
+        },
+        "urls": {
+          "name": "URL",
+          "description": "Tải tệp đính kèm từ URL (tối đa 8 MB)."
+        },
+        "verify_ssl": {
+          "name": "Xác minh SSL",
+          "description": "Xác minh SSL khi tải xuống."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Embed như trong tích hợp Discord."
+        },
+        "select": {
+          "name": "Menu chọn",
+          "description": "Menu thả xuống dưới tin nhắn: custom_id, placeholder và tối đa 25 lựa chọn. Một lựa chọn kích hoạt discord_plus_klik với value và values."
+        },
+        "delete_after": {
+          "name": "Xóa sau",
+          "description": "Xóa tin nhắn sau số giây này (sẽ bị quên khi Home Assistant khởi động lại)."
+        }
+      }
+    },
+    "send_control_panel": {
+      "name": "Gửi bảng điều khiển",
+      "description": "Gửi tin nhắn có trạng thái các thực thể và một nút cho mỗi thực thể. Tin nhắn tự cập nhật sau mỗi lần nhấn. Ai được điều khiển gì được đặt theo vai trò trong bảng Discord Plus.",
+      "fields": {
+        "channel_id": {
+          "name": "ID kênh",
+          "description": "ID của kênh Discord."
+        },
+        "entities": {
+          "name": "Thực thể",
+          "description": "Tối đa 24 thực thể được hỗ trợ (đèn, công tắc, cảnh, kịch bản, nút, trình phát media, rèm, khóa, tự động hóa)."
+        },
+        "title": {
+          "name": "Tiêu đề",
+          "description": "Tiêu đề của bảng."
+        }
+      }
+    },
+    "edit_message": {
+      "name": "Sửa tin nhắn",
+      "description": "Thay đổi tin nhắn do Discord Plus gửi: văn bản, embed, nút hoặc menu chọn. Phần bạn bỏ qua sẽ giữ nguyên; để trống sẽ xóa phần đó.",
+      "fields": {
+        "channel_id": {
+          "name": "ID kênh",
+          "description": "ID của kênh Discord."
+        },
+        "message_id": {
+          "name": "ID tin nhắn",
+          "description": "ID của tin nhắn, ví dụ từ sự kiện discord_plus_klik."
+        },
+        "message": {
+          "name": "Tin nhắn",
+          "description": "Văn bản mới."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Embed mới; để trống sẽ xóa."
+        },
+        "buttons": {
+          "name": "Nút",
+          "description": "Nút mới. Danh sách trống sẽ xóa mọi nút và menu chọn."
+        },
+        "select": {
+          "name": "Menu chọn",
+          "description": "Menu chọn mới. Nút và menu chọn được thay thế cùng nhau."
+        },
+        "disable_buttons": {
+          "name": "Tắt nút",
+          "description": "Làm xám các nút và menu để không ai có thể nhấn lại."
+        }
+      }
+    },
+    "delete_message": {
+      "name": "Xóa tin nhắn",
+      "description": "Xóa tin nhắn do Discord Plus gửi.",
+      "fields": {
+        "channel_id": {
+          "name": "ID kênh",
+          "description": "ID của kênh Discord."
+        },
+        "message_id": {
+          "name": "ID tin nhắn",
+          "description": "ID của tin nhắn, ví dụ từ sự kiện discord_plus_klik."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Discord Plus chưa được tải"
+    },
+    "not_connected": {
+      "message": "Discord Plus chưa kết nối với Discord"
+    },
+    "send_failed": {
+      "message": "Gửi tới Discord thất bại: {error}"
+    },
+    "invalid_buttons": {
+      "message": "Nút không hợp lệ: {error}"
+    },
+    "invalid_embed": {
+      "message": "Embed không hợp lệ: {error}"
+    },
+    "invalid_select": {
+      "message": "Menu chọn không hợp lệ: {error}"
+    },
+    "invalid_delete_after": {
+      "message": "delete_after không hợp lệ (giây, từ 1 đến 604800): {error}"
+    },
+    "edit_failed": {
+      "message": "Không thể thay đổi tin nhắn Discord: {error}"
+    }
+  },
+  "issues": {
+    "public_bot": {
+      "title": "Bot Discord {bot} đang ở chế độ công khai",
+      "description": "Giờ đây bất kỳ ai cũng có thể thêm bot {bot} của bạn vào máy chủ Discord của họ. Không có quyền thì họ không điều khiển được gì, nhưng /ha sẽ xuất hiện trên máy chủ của họ và các vai trò của họ hiện trong bảng Discord Plus, nơi bạn có thể chọn nhầm.\n\nHãy tắt trong Discord Developer Portal, ở ứng dụng của bạn:\n1. **Installation**: đặt **Install Link** thành **None** rồi lưu.\n2. **Bot**: tắt **Public Bot** rồi lưu.\n\nSau đó tải lại Discord Plus; cảnh báo này sẽ biến mất."
+    }
+  },
+  "bot_messages": {
+    "received": "✅ Đã nhận: **{label}**",
+    "no_access_button": "⛔ Bạn không có quyền dùng nút này. ID Discord của bạn là `{user_id}`.",
+    "no_access_control": "⛔ Bạn không có quyền dùng điều khiển này. ID Discord của bạn là `{user_id}`.",
+    "no_access_entity": "⛔ Không có quyền truy cập `{entity_id}` (hoặc nó không tồn tại).",
+    "failed": "⚠️ Thất bại: {error}",
+    "slash_disabled": "⛔ /ha đã bị tắt trong Home Assistant.",
+    "action_not_possible": "⚠️ Không thể '{action}' với `{entity_id}`.",
+    "confirm_question": "⚠️ **{action}**: {name}. Bạn chắc chứ?",
+    "cancel": "Hủy",
+    "cancelled": "Đã hủy. Không có gì xảy ra.",
+    "expired": "⌛ Câu hỏi này đã hết hạn. Hãy thử lại.",
+    "timeout": "Home Assistant không phản hồi kịp thời",
+    "does_not_exist": "không tồn tại",
+    "refresh": "Làm mới",
+    "panel_title": "Điều khiển",
+    "logbook_name": "{user} (Discord)",
+    "logbook_message": "đã chọn '{action}'",
+    "core_active_title": "Discord Plus: tích hợp Discord cũ vẫn đang hoạt động",
+    "core_active_message": "Discord Plus đang chạy, nhưng dịch vụ notify **notify.{service}** chỉ được tiếp quản khi tích hợp Discord chính thức đã bị gỡ. Hãy gỡ nó rồi tải lại Discord Plus.",
+    "actions": {
+      "status": "Trạng thái",
+      "toggle": "Bật/tắt",
+      "turn_on": "Bật",
+      "turn_off": "Tắt",
+      "press": "Nhấn",
+      "media_play_pause": "Phát/tạm dừng",
+      "open_cover": "Mở",
+      "close_cover": "Đóng",
+      "stop_cover": "Dừng",
+      "lock": "Khóa",
+      "unlock": "Mở khóa"
+    },
+    "states": {
+      "on": "bật",
+      "off": "tắt",
+      "open": "mở",
+      "closed": "đóng",
+      "opening": "đang mở",
+      "closing": "đang đóng",
+      "locked": "đã khóa",
+      "unlocked": "đã mở khóa",
+      "locking": "đang khóa",
+      "unlocking": "đang mở khóa",
+      "jammed": "bị kẹt",
+      "playing": "đang phát",
+      "paused": "tạm dừng",
+      "idle": "rảnh",
+      "standby": "chờ",
+      "unavailable": "không khả dụng",
+      "unknown": "không xác định"
+    },
+    "slash": {
+      "description": "Điều khiển Home Assistant",
+      "option_entity": "thực_thể",
+      "option_entity_description": "Thực thể nào",
+      "option_action": "hành_động",
+      "option_action_description": "Làm gì (mặc định: trạng thái)"
+    }
+  },
+  "sidebar_panel": {
+    "title": "Discord Plus",
+    "intro": "Chọn ai được dùng Discord Plus trong Discord. Quản trị viên được làm mọi thứ. Với mỗi vai trò Discord, bạn chọn thành viên được nhấn những nút nào và điều khiển những thực thể nào. Những người khác không làm được gì.",
+    "admins": "Quản trị viên",
+    "adminsHelp": "Những người này được nhấn mọi nút và điều khiển mọi thực thể được hỗ trợ. Cần ít nhất một người.",
+    "adminUnknown": "Người dùng Discord không xác định, hãy kiểm tra ID",
+    "removeAdmin": "Xóa",
+    "adminPlaceholder": "ID người dùng Discord, ví dụ 123456789012345678",
+    "adminInvalid": "ID người dùng Discord là một số có 17 đến 20 chữ số.",
+    "adminAdd": "Thêm",
+    "adminIdHelp": "Tìm ID: trong Discord mở Cài đặt → Nâng cao và bật Chế độ nhà phát triển. Sau đó nhấp chuột phải vào một tên và chọn Sao chép ID người dùng.",
+    "needAdmin": "Cần ít nhất một quản trị viên (ID người dùng Discord dạng số).",
+    "roles": "Vai trò",
+    "rolesHelp": "Mở một vai trò để chọn thành viên của nó được làm gì. Thay đổi có hiệu lực ngay khi bạn lưu.",
+    "rolesError": "Không thể tải vai trò từ Discord",
+    "noRules": "Chưa có vai trò nào, nên chỉ quản trị viên mới dùng được Discord Plus. Hãy thêm vai trò bên dưới.",
+    "addRole": "+ Thêm vai trò Discord…",
+    "notFound": "không (còn) tìm thấy trong Discord",
+    "all": "tất cả",
+    "nothingYet": "Chưa cho phép gì",
+    "countButtons": "Nút: {n}",
+    "countEntities": "Thực thể: {n}",
+    "remove": "Xóa vai trò này",
+    "sectionButtons": "Nút trong tin nhắn",
+    "sectionButtonsHelp": "Các nút Discord Plus đặt dưới tin nhắn. Một nút xuất hiện ở đây sau khi được gửi một lần.",
+    "allButtons": "Tất cả nút, kể cả nút sau này",
+    "noButtons": "Chưa có nút nào được gửi. Chúng sẽ xuất hiện ở đây sau tin nhắn đầu tiên có nút; trước đó bạn có thể chọn Tất cả nút.",
+    "viaPattern": "Được cho phép qua mẫu",
+    "advanced": "Nâng cao: cho phép theo mẫu",
+    "patternsHelp": "Cho phép nút theo custom_id; * khớp với mọi thứ. Ví dụ: pb_* cho phép mọi nút có custom_id bắt đầu bằng pb_. Phân tách bằng dấu phẩy.",
+    "sectionEntities": "Điều khiển thực thể",
+    "sectionEntitiesHelp": "Bằng nút điều khiển, tin nhắn bảng điều khiển và /ha. Chọn cả khu vực hoặc loại, hoặc từng thực thể bên dưới.",
+    "areas": "Khu vực",
+    "domains": "Loại",
+    "labels": "Nhãn",
+    "sensitive": "Cả các miền nhạy cảm (rèm, khóa) qua miền, khu vực hoặc nhãn",
+    "sensitiveHelp": "Thực thể được đánh dấu riêng lẻ luôn được cho phép, kể cả thực thể nhạy cảm.",
+    "entities": "Từng thực thể",
+    "filter": "Tìm theo tên hoặc entity_id…",
+    "viaArea": "qua khu vực",
+    "viaDomain": "qua miền",
+    "viaLabel": "qua nhãn",
+    "noArea": "không có khu vực",
+    "more": "…và thêm {n}. Hãy thu hẹp tìm kiếm.",
+    "slash": "Lệnh gạch chéo /ha",
+    "slashLabel": "Bật /ha trên các máy chủ Discord của tôi",
+    "slashHelp": "Chỉ đăng ký /ha (các lệnh khác vẫn giữ). Mỗi người chỉ thấy những gì họ được điều khiển trong gợi ý. Tắt sẽ xóa /ha. Nếu /ha không hoạt động, hãy mời lại bot với phạm vi applications.commands.",
+    "save": "Lưu",
+    "discard": "Hoàn tác",
+    "saved": "Đã lưu. Thay đổi có hiệu lực ngay.",
+    "unsaved": "Thay đổi chưa lưu",
+    "loading": "Đang tải…",
+    "error": "Lỗi"
+  }
+}

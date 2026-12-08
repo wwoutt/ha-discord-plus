@@ -20,7 +20,8 @@ from typing import Any
 
 PLACEHOLDER = re.compile(r"\{([^{}]*)\}")
 LANGUAGE_FILE = re.compile(r"^[a-z]{2,3}(-[A-Za-z0-9]{2,4})?$")
-SLASH_NAME = re.compile(r"^[-_\w]{1,32}$")
+# Discord: ^[-_\p{L}\p{N}\p{sc=Deva}\p{sc=Thai}]{1,32}$ (Devanagari and Thai include vowel signs \w misses)
+SLASH_NAME = re.compile(r"^[-_\w\u0900-\u097F\u0E00-\u0E7F]{1,32}$")
 # Sections Home Assistant shows in its own interface (parsed as ICU messages there).
 HA_SECTIONS = ("title", "config", "options", "services", "exceptions", "issues")
 LIMITS = {  # dotted key prefix -> max length (Discord limits)

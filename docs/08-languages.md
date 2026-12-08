@@ -17,10 +17,29 @@ Discord Plus ships in these languages. Every language is one file:
 | Chinese (Simplified) | `zh-Hans.json` | AI, review welcome |
 | Japanese | `ja.json` | AI, review welcome |
 | Korean | `ko.json` | AI, review welcome |
+| Spanish (Latin America) | `es-419.json` | AI, review welcome |
+| Swedish | `sv.json` | AI, review welcome |
+| Danish | `da.json` | AI, review welcome |
+| Norwegian (Bokmål) | `nb.json` | AI, review welcome |
+| Finnish | `fi.json` | AI, review welcome |
+| Czech | `cs.json` | AI, review welcome |
+| Hungarian | `hu.json` | AI, review welcome |
+| Romanian | `ro.json` | AI, review welcome |
+| Bulgarian | `bg.json` | AI, review welcome |
+| Croatian | `hr.json` | AI, review welcome |
+| Lithuanian | `lt.json` | AI, review welcome |
+| Greek | `el.json` | AI, review welcome |
+| Turkish | `tr.json` | AI, review welcome |
+| Ukrainian | `uk.json` | AI, review welcome |
+| Chinese (Traditional) | `zh-Hant.json` | AI, review welcome |
+| Vietnamese | `vi.json` | AI, review welcome |
+| Thai | `th.json` | AI, review welcome |
+| Hindi | `hi.json` | AI, review welcome |
+| Indonesian | `id.json` | AI, review welcome |
 
-Spanish covers both Discord's Spain and Latin America settings, Portuguese (Brazil) also serves
-`pt`, and Chinese (Simplified) is also used for Discord's Traditional Chinese setting until a
-`zh-Hant.json` exists. Found a clumsy or wrong text in your language? Fix it the same way as
+Discord's Latin America setting gets Spanish (Latin America), its Taiwan setting Chinese
+(Traditional) and its Norwegian setting Norwegian (Bokmål). A regional code with no file of its own
+uses the base language: `es-MX` gets Spanish, `pt` gets Portuguese (Brazil). Found a clumsy or wrong text in your language? Fix it the same way as
 adding a language (below) and send it in.
 
 ## Which language is shown where?

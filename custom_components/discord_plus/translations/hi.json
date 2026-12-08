@@ -1,0 +1,301 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Discord Plus",
+        "description": "पूरा Discord इंटीग्रेशन: आधिकारिक Discord इंटीग्रेशन की जगह लेता है (चित्र, URL और embed के साथ notify) और असली बटन जोड़ता है। मौजूदा Discord इंटीग्रेशन का टोकन लेने के लिए टोकन खाली छोड़ें। केवल सूचीबद्ध Discord उपयोगकर्ता (एडमिन) बटन दबा सकते हैं; Discord भूमिकाओं के अधिकार साइडबार पैनल Discord Plus में सेट होते हैं।",
+        "data": {
+          "allowed_user_ids": "एडमिन: Discord उपयोगकर्ता ID जो हर बटन इस्तेमाल कर सकते हैं (अल्पविराम से अलग)",
+          "api_token": "बॉट टोकन (वैकल्पिक)",
+          "notify_name": "notify सेवा का नाम (notify.नाम बनेगा)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "{name} के लिए नया बॉट टोकन",
+        "description": "सहेजा गया Discord बॉट टोकन अब काम नहीं करता (उदाहरण के लिए Discord Developer Portal में \"Reset Token\" के बाद)। नया टोकन डालें। एडमिन, भूमिका अधिकार और notify सेवा वैसे ही रहेंगे।",
+        "data": {
+          "api_token": "बॉट टोकन"
+        }
+      }
+    },
+    "error": {
+      "no_users": "कम से कम एक संख्यात्मक Discord उपयोगकर्ता ID डालें",
+      "no_token": "कोई टोकन नहीं मिला: टोकन डालें या पहले Discord इंटीग्रेशन सेट करें",
+      "invalid_auth": "अमान्य बॉट टोकन",
+      "cannot_connect": "Discord से कनेक्ट नहीं हो सका"
+    },
+    "abort": {
+      "already_configured": "पहले से कॉन्फ़िगर है",
+      "reauth_successful": "OK"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "एडमिन",
+        "data": {
+          "allowed_user_ids": "एडमिन: Discord उपयोगकर्ता ID जो हर बटन इस्तेमाल कर सकते हैं (अल्पविराम से अलग)"
+        }
+      }
+    },
+    "error": {
+      "no_users": "कम से कम एक संख्यात्मक Discord उपयोगकर्ता ID डालें"
+    }
+  },
+  "services": {
+    "send_message": {
+      "name": "बटन के साथ संदेश भेजें",
+      "description": "वैकल्पिक बटन और चित्रों के साथ Discord संदेश भेजता है। क्लिक से discord_plus_klik इवेंट चलता है।",
+      "fields": {
+        "channel_id": {
+          "name": "चैनल ID",
+          "description": "Discord चैनल की ID।"
+        },
+        "message": {
+          "name": "संदेश",
+          "description": "टेक्स्ट (अधिकतम 2000 अक्षर)।"
+        },
+        "buttons": {
+          "name": "बटन",
+          "description": "बटनों की सूची: label, custom_id, style (primary/secondary/success/danger) और emoji। कंट्रोल बटन को custom_id की जगह entity_id और action मिलते हैं। form वाला बटन एक पॉप-अप फ़ॉर्म खोलता है; जवाब इवेंट में fields में आते हैं।"
+        },
+        "images": {
+          "name": "चित्र",
+          "description": "फ़ाइल पाथ की सूची (अनुमत होने चाहिए)।"
+        },
+        "urls": {
+          "name": "URL",
+          "description": "URL से अटैचमेंट डाउनलोड करें (अधिकतम 8 MB)।"
+        },
+        "verify_ssl": {
+          "name": "SSL जाँचें",
+          "description": "डाउनलोड करते समय SSL जाँचें।"
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Discord इंटीग्रेशन जैसा embed।"
+        },
+        "select": {
+          "name": "चयन मेनू",
+          "description": "संदेश के नीचे ड्रॉप-डाउन मेनू: custom_id, placeholder और अधिकतम 25 विकल्प। चुनाव से value और values के साथ discord_plus_klik चलता है।"
+        },
+        "delete_after": {
+          "name": "इतने बाद हटाएँ",
+          "description": "इतने सेकंड बाद संदेश हटाएँ (Home Assistant रीस्टार्ट होने पर भूल जाता है)।"
+        }
+      }
+    },
+    "send_control_panel": {
+      "name": "कंट्रोल पैनल भेजें",
+      "description": "एंटिटी की स्थिति और हर एंटिटी के लिए एक बटन वाला संदेश भेजता है। हर क्लिक के बाद संदेश खुद अपडेट होता है। कौन क्या नियंत्रित कर सकता है, यह Discord Plus पैनल में हर भूमिका के लिए सेट होता है।",
+      "fields": {
+        "channel_id": {
+          "name": "चैनल ID",
+          "description": "Discord चैनल की ID।"
+        },
+        "entities": {
+          "name": "एंटिटी",
+          "description": "अधिकतम 24 समर्थित एंटिटी (लाइट, स्विच, सीन, स्क्रिप्ट, बटन, मीडिया प्लेयर, कवर, लॉक, ऑटोमेशन)।"
+        },
+        "title": {
+          "name": "शीर्षक",
+          "description": "पैनल का शीर्षक।"
+        }
+      }
+    },
+    "edit_message": {
+      "name": "संदेश बदलें",
+      "description": "Discord Plus द्वारा भेजा गया संदेश बदलें: टेक्स्ट, embed, बटन या चयन मेनू। जो हिस्सा आप छोड़ते हैं वह वैसा ही रहता है; खाली देने पर हट जाता है।",
+      "fields": {
+        "channel_id": {
+          "name": "चैनल ID",
+          "description": "Discord चैनल की ID।"
+        },
+        "message_id": {
+          "name": "संदेश ID",
+          "description": "संदेश की ID, उदाहरण के लिए discord_plus_klik इवेंट से।"
+        },
+        "message": {
+          "name": "संदेश",
+          "description": "नया टेक्स्ट।"
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "नया embed; खाली देने पर हट जाता है।"
+        },
+        "buttons": {
+          "name": "बटन",
+          "description": "नए बटन। खाली सूची सभी बटन और चयन मेनू हटा देती है।"
+        },
+        "select": {
+          "name": "चयन मेनू",
+          "description": "नया चयन मेनू। बटन और चयन मेनू एक साथ बदले जाते हैं।"
+        },
+        "disable_buttons": {
+          "name": "बटन बंद करें",
+          "description": "बटन और मेनू को धूसर कर देता है, ताकि कोई उन्हें फिर से न दबा सके।"
+        }
+      }
+    },
+    "delete_message": {
+      "name": "संदेश हटाएँ",
+      "description": "Discord Plus द्वारा भेजा गया संदेश हटाता है।",
+      "fields": {
+        "channel_id": {
+          "name": "चैनल ID",
+          "description": "Discord चैनल की ID।"
+        },
+        "message_id": {
+          "name": "संदेश ID",
+          "description": "संदेश की ID, उदाहरण के लिए discord_plus_klik इवेंट से।"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Discord Plus लोड नहीं हुआ है"
+    },
+    "not_connected": {
+      "message": "Discord Plus, Discord से कनेक्ट नहीं है"
+    },
+    "send_failed": {
+      "message": "Discord पर भेजना विफल: {error}"
+    },
+    "invalid_buttons": {
+      "message": "अमान्य बटन: {error}"
+    },
+    "invalid_embed": {
+      "message": "अमान्य embed: {error}"
+    },
+    "invalid_select": {
+      "message": "अमान्य चयन मेनू: {error}"
+    },
+    "invalid_delete_after": {
+      "message": "अमान्य delete_after (सेकंड, 1 से 604800): {error}"
+    },
+    "edit_failed": {
+      "message": "Discord संदेश बदलना विफल: {error}"
+    }
+  },
+  "issues": {
+    "public_bot": {
+      "title": "Discord बॉट {bot} सार्वजनिक है",
+      "description": "अब कोई भी आपके बॉट {bot} को अपने Discord सर्वर में जोड़ सकता है। अधिकार के बिना वे कुछ नियंत्रित नहीं कर सकते, लेकिन /ha उनके सर्वर पर दिखता है और उनकी भूमिकाएँ Discord Plus पैनल में दिखती हैं, जहाँ आप गलती से गलत भूमिका चुन सकते हैं।\n\nइसे Discord Developer Portal में अपने एप्लिकेशन में बंद करें:\n1. **Installation**: **Install Link** को **None** पर सेट करें और सहेजें।\n2. **Bot**: **Public Bot** बंद करें और सहेजें।\n\nफिर Discord Plus को दोबारा लोड करें; यह चेतावनी गायब हो जाएगी।"
+    }
+  },
+  "bot_messages": {
+    "received": "✅ मिल गया: **{label}**",
+    "no_access_button": "⛔ इस बटन तक पहुँच नहीं है। आपकी Discord ID `{user_id}` है।",
+    "no_access_control": "⛔ इस नियंत्रण तक पहुँच नहीं है। आपकी Discord ID `{user_id}` है।",
+    "no_access_entity": "⛔ `{entity_id}` तक पहुँच नहीं है (या यह मौजूद नहीं है)।",
+    "failed": "⚠️ विफल: {error}",
+    "slash_disabled": "⛔ Home Assistant में /ha बंद है।",
+    "action_not_possible": "⚠️ `{entity_id}` पर '{action}' संभव नहीं है।",
+    "confirm_question": "⚠️ **{action}**: {name}। क्या आप पक्का हैं?",
+    "cancel": "रद्द करें",
+    "cancelled": "रद्द किया गया। कुछ नहीं हुआ।",
+    "expired": "⌛ इस प्रश्न की समय-सीमा खत्म हो गई। फिर से कोशिश करें।",
+    "timeout": "Home Assistant ने समय पर जवाब नहीं दिया",
+    "does_not_exist": "मौजूद नहीं है",
+    "refresh": "रीफ़्रेश",
+    "panel_title": "नियंत्रण",
+    "logbook_name": "{user} (Discord)",
+    "logbook_message": "'{action}' चुना",
+    "core_active_title": "Discord Plus: पुराना Discord इंटीग्रेशन अभी भी सक्रिय है",
+    "core_active_message": "Discord Plus चल रहा है, लेकिन notify सेवा **notify.{service}** तभी ली जाएगी जब आधिकारिक Discord इंटीग्रेशन हटा दिया जाए। उसे हटाएँ और फिर Discord Plus को दोबारा लोड करें।",
+    "actions": {
+      "status": "स्थिति",
+      "toggle": "टॉगल",
+      "turn_on": "चालू",
+      "turn_off": "बंद",
+      "press": "दबाएँ",
+      "media_play_pause": "चलाएँ/रोकें",
+      "open_cover": "खोलें",
+      "close_cover": "बंद करें",
+      "stop_cover": "रोकें",
+      "lock": "लॉक करें",
+      "unlock": "अनलॉक करें"
+    },
+    "states": {
+      "on": "चालू",
+      "off": "बंद",
+      "open": "खुला",
+      "closed": "बंद",
+      "opening": "खुल रहा है",
+      "closing": "बंद हो रहा है",
+      "locked": "लॉक",
+      "unlocked": "अनलॉक",
+      "locking": "लॉक हो रहा है",
+      "unlocking": "अनलॉक हो रहा है",
+      "jammed": "अटका हुआ",
+      "playing": "चल रहा है",
+      "paused": "रुका हुआ",
+      "idle": "निष्क्रिय",
+      "standby": "स्टैंडबाय",
+      "unavailable": "अनुपलब्ध",
+      "unknown": "अज्ञात"
+    },
+    "slash": {
+      "description": "Home Assistant नियंत्रित करें",
+      "option_entity": "एंटिटी",
+      "option_entity_description": "कौन-सी एंटिटी",
+      "option_action": "क्रिया",
+      "option_action_description": "क्या करना है (डिफ़ॉल्ट: स्थिति)"
+    }
+  },
+  "sidebar_panel": {
+    "title": "Discord Plus",
+    "intro": "चुनें कि Discord में Discord Plus कौन इस्तेमाल कर सकता है। एडमिन सब कुछ कर सकते हैं। हर Discord भूमिका के लिए आप चुनते हैं कि उसके सदस्य कौन-से बटन दबा सकते हैं और कौन-सी एंटिटी नियंत्रित कर सकते हैं। बाकी कोई कुछ नहीं कर सकता।",
+    "admins": "एडमिन",
+    "adminsHelp": "ये लोग हर बटन दबा सकते हैं और हर समर्थित एंटिटी नियंत्रित कर सकते हैं। कम से कम एक ज़रूरी है।",
+    "adminUnknown": "अज्ञात Discord उपयोगकर्ता, ID जाँचें",
+    "removeAdmin": "हटाएँ",
+    "adminPlaceholder": "Discord उपयोगकर्ता ID, जैसे 123456789012345678",
+    "adminInvalid": "Discord उपयोगकर्ता ID 17 से 20 अंकों की संख्या होती है।",
+    "adminAdd": "जोड़ें",
+    "adminIdHelp": "ID कैसे खोजें: Discord में सेटिंग्स → उन्नत खोलें और डेवलपर मोड चालू करें। फिर किसी नाम पर राइट-क्लिक करके उपयोगकर्ता ID कॉपी करें चुनें।",
+    "needAdmin": "कम से कम एक एडमिन (संख्यात्मक Discord उपयोगकर्ता ID) ज़रूरी है।",
+    "roles": "भूमिकाएँ",
+    "rolesHelp": "सदस्य क्या कर सकते हैं, यह चुनने के लिए भूमिका खोलें। सहेजते ही बदलाव लागू होते हैं।",
+    "rolesError": "Discord से भूमिकाएँ लोड नहीं हो सकीं",
+    "noRules": "अभी कोई भूमिका नहीं है, इसलिए केवल एडमिन Discord Plus इस्तेमाल कर सकते हैं। नीचे भूमिका जोड़ें।",
+    "addRole": "+ Discord भूमिका जोड़ें…",
+    "notFound": "Discord में (अब) नहीं मिली",
+    "all": "सभी",
+    "nothingYet": "अभी कुछ अनुमत नहीं",
+    "countButtons": "बटन: {n}",
+    "countEntities": "एंटिटी: {n}",
+    "remove": "यह भूमिका हटाएँ",
+    "sectionButtons": "संदेशों में बटन",
+    "sectionButtonsHelp": "बटन जो Discord Plus संदेशों के नीचे लगाता है। एक बार भेजे जाने के बाद बटन यहाँ दिखता है।",
+    "allButtons": "सभी बटन, भविष्य के बटन भी",
+    "noButtons": "अभी तक कोई बटन नहीं भेजा गया। बटन वाले पहले संदेश के बाद वे यहाँ दिखेंगे; तब तक आप सभी बटन चुन सकते हैं।",
+    "viaPattern": "पैटर्न से अनुमत",
+    "advanced": "उन्नत: पैटर्न से अनुमति दें",
+    "patternsHelp": "custom_id के आधार पर बटन की अनुमति दें; * किसी भी चीज़ से मेल खाता है। उदाहरण: pb_* हर उस बटन की अनुमति देता है जिसका custom_id pb_ से शुरू होता है। अल्पविराम से अलग करें।",
+    "sectionEntities": "एंटिटी नियंत्रण",
+    "sectionEntitiesHelp": "कंट्रोल बटन, कंट्रोल पैनल संदेश और /ha से। पूरे क्षेत्र या प्रकार चुनें, या नीचे अलग-अलग एंटिटी।",
+    "areas": "क्षेत्र",
+    "domains": "प्रकार",
+    "labels": "लेबल",
+    "sensitive": "संवेदनशील डोमेन (कवर, लॉक) भी डोमेन, क्षेत्र या लेबल के ज़रिए",
+    "sensitiveHelp": "एक-एक करके चुनी गई एंटिटी हमेशा अनुमत होती हैं, संवेदनशील भी।",
+    "entities": "अलग-अलग एंटिटी",
+    "filter": "नाम या entity_id से खोजें…",
+    "viaArea": "क्षेत्र से",
+    "viaDomain": "डोमेन से",
+    "viaLabel": "लेबल से",
+    "noArea": "कोई क्षेत्र नहीं",
+    "more": "…और {n} और। खोज सीमित करें।",
+    "slash": "स्लैश कमांड /ha",
+    "slashLabel": "मेरे Discord सर्वरों पर /ha चालू करें",
+    "slashHelp": "केवल /ha रजिस्टर करता है (बाकी कमांड बनी रहती हैं)। सुझावों में हर कोई वही देखता है जो वह नियंत्रित कर सकता है। बंद करने पर /ha फिर हट जाता है। अगर /ha काम न करे, तो बॉट को applications.commands स्कोप के साथ फिर से आमंत्रित करें।",
+    "save": "सहेजें",
+    "discard": "पूर्ववत करें",
+    "saved": "सहेजा गया। बदलाव तुरंत लागू हैं।",
+    "unsaved": "बिना सहेजे बदलाव",
+    "loading": "लोड हो रहा है…",
+    "error": "त्रुटि"
+  }
+}
