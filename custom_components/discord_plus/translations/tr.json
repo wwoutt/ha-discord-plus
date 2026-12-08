@@ -324,6 +324,7 @@
     "viewRoles": "Role göre",
     "viewMatrix": "Tablo",
     "matrixHelp": "Bir role tek bir varlık veya düğmeye izin vermek için işaretleyin. Gri işaret bir alan, tür, etiket veya desenden gelir: bunu rolün kendisinde değiştirin. Açmak için bir rol adına tıklayın.",
-    "allAreas": "Tüm alanlar"
+    "allAreas": "Tüm alanlar",
+    "newVersion": "Yeni sürüm yüklendi: Ctrl+Shift+R tuşlarına basın"
   }
 }

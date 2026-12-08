@@ -324,6 +324,7 @@
     "viewRoles": "Per rolle",
     "viewMatrix": "Tabell",
     "matrixHelp": "Huk av for å tillate én enhet eller knapp for en rolle. En grå hake kommer fra et område, en type, en etikett eller et mønster: endre det i selve rollen. Klikk på et rollenavn for å åpne den.",
-    "allAreas": "Alle områder"
+    "allAreas": "Alle områder",
+    "newVersion": "Ny versjon installert: trykk Ctrl+Shift+R"
   }
 }

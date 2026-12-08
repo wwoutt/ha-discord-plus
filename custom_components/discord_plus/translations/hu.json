@@ -324,6 +324,7 @@
     "viewRoles": "Szerepkörönként",
     "viewMatrix": "Táblázat",
     "matrixHelp": "Pipáld be, hogy egy szerepkör használhasson egy entitást vagy gombot. A szürke pipa egy területből, típusból, címkéből vagy mintából jön: azt magában a szerepkörben módosítsd. Kattints egy szerepkör nevére a megnyitásához.",
-    "allAreas": "Minden terület"
+    "allAreas": "Minden terület",
+    "newVersion": "Új verzió telepítve: nyomd meg a Ctrl+Shift+R billentyűket"
   }
 }

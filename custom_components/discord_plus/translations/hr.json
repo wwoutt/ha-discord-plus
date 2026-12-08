@@ -324,6 +324,7 @@
     "viewRoles": "Po ulozi",
     "viewMatrix": "Tablica",
     "matrixHelp": "Označite da biste ulozi dopustili jedan entitet ili gumb. Siva kvačica dolazi od područja, vrste, oznake ili uzorka: promijenite to u samoj ulozi. Kliknite naziv uloge da biste je otvorili.",
-    "allAreas": "Sva područja"
+    "allAreas": "Sva područja",
+    "newVersion": "Instalirana je nova verzija: pritisnite Ctrl+Shift+R"
   }
 }

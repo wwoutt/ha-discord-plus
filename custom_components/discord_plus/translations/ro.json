@@ -324,6 +324,7 @@
     "viewRoles": "Pe rol",
     "viewMatrix": "Tabel",
     "matrixHelp": "Bifează pentru a permite unui rol o entitate sau un buton. O bifă gri vine dintr-o zonă, un tip, o etichetă sau un model: schimb-o în rolul însuși. Dă clic pe numele unui rol pentru a-l deschide.",
-    "allAreas": "Toate zonele"
+    "allAreas": "Toate zonele",
+    "newVersion": "Versiune nouă instalată: apasă Ctrl+Shift+R"
   }
 }

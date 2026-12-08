@@ -143,6 +143,9 @@ async def ws_get_permissions(
         msg["id"],
         {
             **payload,
+            # The panel compares this with the version it was loaded as and reloads once if they
+            # differ (an open tab keeps the old panel code after an update).
+            "version": (await async_get_integration(hass, DOMAIN)).version,
             "admin_names": await client.async_user_names(payload["admins"]),
             **entities_payload(hass),
             "texts": client.i18n.panel(

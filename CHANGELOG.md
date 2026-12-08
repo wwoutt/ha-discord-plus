@@ -4,6 +4,15 @@ All notable changes to Discord Plus. Versions follow [semantic versioning](https
 `MAJOR.MINOR.PATCH`, where a new feature raises MINOR and a fix raises PATCH. Every version here
 is published as a GitHub release, which is what HACS shows as the version number.
 
+## 1.12.0 - 2026-12-08
+
+### Added
+- **The panel reloads itself after an update.** An open browser tab or the Home Assistant app
+  kept running the old panel until you pressed Ctrl+Shift+R. The panel now compares its own
+  version with the installed one and reloads the page once when they differ. If it is still old
+  after that (browser cache), the status bar says "New version installed: press Ctrl+Shift+R".
+  Coming from an older version, press Ctrl+Shift+R once yourself after this update.
+
 ## 1.11.0 - 2026-12-08
 
 ### Added

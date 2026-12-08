@@ -324,6 +324,7 @@
     "viewRoles": "依身分組",
     "viewMatrix": "表格",
     "matrixHelp": "勾選即可為身分組允許單一實體或按鈕。灰色勾選來自分區、類型、標籤或模式：請在身分組本身中修改。點選身分組名稱可開啟它。",
-    "allAreas": "所有分區"
+    "allAreas": "所有分區",
+    "newVersion": "已安裝新版本：請按 Ctrl+Shift+R"
   }
 }

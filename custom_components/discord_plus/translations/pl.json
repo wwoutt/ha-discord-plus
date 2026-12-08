@@ -324,6 +324,7 @@
     "viewRoles": "Według roli",
     "viewMatrix": "Tabela",
     "matrixHelp": "Zaznacz, aby zezwolić roli na jedną encję lub przycisk. Szare zaznaczenie pochodzi z obszaru, typu, etykiety lub wzorca: zmień to w samej roli. Kliknij nazwę roli, aby ją otworzyć.",
-    "allAreas": "Wszystkie obszary"
+    "allAreas": "Wszystkie obszary",
+    "newVersion": "Zainstalowano nową wersję: naciśnij Ctrl+Shift+R"
   }
 }

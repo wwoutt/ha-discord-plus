@@ -10,6 +10,10 @@ const FALLBACK = { title: "Discord Plus", loading: "Loading…", error: "Error" 
 // "Buttons: {n}" + {n: 3} -> "Buttons: 3"
 const fmt = (text, values) => String(text ?? "").replace(/\{(\w+)\}/g, (m, k) => (k in values ? values[k] : m));
 
+// Version this file was loaded as: Home Assistant imports it as discord-plus-panel.js?v=<version>.
+const LOADED_VERSION = new URL(import.meta.url).searchParams.get("v");
+const RELOADED_KEY = "discord_plus_reloaded";
+
 const MAX_LIST = 200;
 const USER_ID = /^\d{17,20}$/;
 const ALL = "*";
@@ -183,6 +187,7 @@ class DiscordPlusPanel extends HTMLElement {
     this._render();
     try {
       const data = await this._hass.callWS({ type: "discord_plus/get_permissions", language: this._hass.language });
+      if (this._reloadForUpdate(data.version)) return;
       this._t = { ...FALLBACK, ...(data.texts || {}) };
       this._data = {
         admins: [...data.admins],
@@ -209,6 +214,23 @@ class DiscordPlusPanel extends HTMLElement {
       this._statusErr = true;
     }
     this._render();
+  }
+
+  // After an update an open tab still runs the old panel code: the new file cannot replace a
+  // custom element that is already defined. Reload the page once so the new version loads.
+  // Still old after that (browser cache)? Then the status bar asks for Ctrl+Shift+R.
+  _reloadForUpdate(version) {
+    this._stale = false;
+    if (!LOADED_VERSION || !version || LOADED_VERSION === version) return false;
+    try {
+      if (sessionStorage.getItem(RELOADED_KEY) !== version) {
+        sessionStorage.setItem(RELOADED_KEY, version);
+        location.reload();
+        return true;
+      }
+    } catch (e) { /* no sessionStorage: do not risk a reload loop */ }
+    this._stale = true;
+    return false;
   }
 
   _markDirty() {
@@ -337,6 +359,7 @@ class DiscordPlusPanel extends HTMLElement {
     }
     const pill = (kind, text) => el("span", { class: `pill ${kind}`, text });
     const pills = [
+      this._stale ? pill("warn", t.newVersion) : null,
       st.connected ? pill("ok", fmt(t.statusConnected, { bot: st.bot_name || "?" })) : pill("bad", t.statusOffline),
       st.bot_public === true ? pill("warn", t.statusPublic) : st.bot_public === false ? pill("ok", t.statusPrivate) : null,
       pill(d.slash ? "ok" : "", d.slash ? t.statusSlashOn : t.statusSlashOff),

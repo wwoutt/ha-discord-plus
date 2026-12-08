@@ -324,6 +324,7 @@
     "viewRoles": "Par rôle",
     "viewMatrix": "Tableau",
     "matrixHelp": "Cochez pour autoriser une entité ou un bouton pour un rôle. Une coche grisée vient d'une pièce, d'un type, d'une étiquette ou d'un motif : modifiez-la dans le rôle lui-même. Cliquez sur le nom d'un rôle pour l'ouvrir.",
-    "allAreas": "Toutes les pièces"
+    "allAreas": "Toutes les pièces",
+    "newVersion": "Nouvelle version installée : appuyez sur Ctrl+Maj+R"
   }
 }

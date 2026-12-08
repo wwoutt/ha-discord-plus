@@ -324,6 +324,7 @@
     "viewRoles": "Per roll",
     "viewMatrix": "Tabell",
     "matrixHelp": "Bocka för att tillåta en entitet eller knapp för en roll. En grå bock kommer från ett område, en typ, en etikett eller ett mönster: ändra det i själva rollen. Klicka på ett rollnamn för att öppna rollen.",
-    "allAreas": "Alla områden"
+    "allAreas": "Alla områden",
+    "newVersion": "Ny version installerad: tryck Ctrl+Skift+R"
   }
 }

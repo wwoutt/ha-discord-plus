@@ -324,6 +324,7 @@
     "viewRoles": "按身份组",
     "viewMatrix": "表格",
     "matrixHelp": "勾选即可为身份组允许单个实体或按钮。灰色勾选来自区域、类型、标签或模式：请在身份组本身中修改。点击身份组名称可打开它。",
-    "allAreas": "所有区域"
+    "allAreas": "所有区域",
+    "newVersion": "已安装新版本：请按 Ctrl+Shift+R"
   }
 }

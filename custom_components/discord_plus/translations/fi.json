@@ -324,6 +324,7 @@
     "viewRoles": "Rooleittain",
     "viewMatrix": "Taulukko",
     "matrixHelp": "Rastita salliaksesi roolille yhden kohteen tai painikkeen. Harmaa rasti tulee alueesta, tyypistä, tunnisteesta tai mallista: muuta sitä itse roolissa. Avaa rooli napsauttamalla sen nimeä.",
-    "allAreas": "Kaikki alueet"
+    "allAreas": "Kaikki alueet",
+    "newVersion": "Uusi versio asennettu: paina Ctrl+Vaihto+R"
   }
 }

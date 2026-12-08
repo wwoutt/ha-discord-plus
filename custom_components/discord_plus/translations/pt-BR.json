@@ -324,6 +324,7 @@
     "viewRoles": "Por cargo",
     "viewMatrix": "Tabela",
     "matrixHelp": "Marque para permitir uma entidade ou um botão para um cargo. Uma marca cinza vem de uma área, tipo, etiqueta ou padrão: altere isso no próprio cargo. Clique no nome de um cargo para abri-lo.",
-    "allAreas": "Todas as áreas"
+    "allAreas": "Todas as áreas",
+    "newVersion": "Nova versão instalada: pressione Ctrl+Shift+R"
   }
 }

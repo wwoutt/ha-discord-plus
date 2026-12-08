@@ -62,7 +62,7 @@ Restart HA afterwards. Turn it back off later: debug logging is noisy.
 | Problem | Solution |
 |---|---|
 | I do not see **Discord Plus** in the sidebar | Only HA administrators see it. Refresh the page after installing. Hidden? Profile → Change sidebar. |
-| The panel still looks like the old version after an update | Your browser still has the old panel in memory. Press **Ctrl+Shift+R** (Mac: Cmd+Shift+R) on the panel. In the Home Assistant app: Settings → Companion app → Debugging → **Reset frontend cache**, then reopen the app. |
+| The panel still looks like the old version after an update | Your browser still has the old panel in memory. The panel normally reloads itself once (from 1.12.0); otherwise press **Ctrl+Shift+R** (Mac: Cmd+Shift+R) on the panel. In the Home Assistant app: Settings → Companion app → Debugging → **Reset frontend cache**, then reopen the app. |
 | "Could not load the roles from Discord" | Discord temporarily unreachable. Refresh after a minute. Existing rules keep working. |
 | "not found in Discord (anymore)" next to a role | The role was deleted in Discord. Remove the rule. |
 | My button is not in the list | Buttons only show up after Discord Plus has sent them once. Use **All buttons** or a pattern until then. |
@@ -83,7 +83,10 @@ Admins, permissions, `/ha` and the notify action stay as they were.
 
 With HACS: a new version shows up as an update (Settings → Updates, or in HACS). Install it and
 restart HA. Manually: replace the folder `custom_components/discord_plus` and restart.
-Then press **Ctrl+Shift+R** on the Discord Plus panel, so your browser loads the new panel.
+From version 1.12.0 on, the Discord Plus panel notices the new version by itself and reloads the
+page once. Only if it still shows **New version installed: press Ctrl+Shift+R** in the status bar,
+press **Ctrl+Shift+R** (Mac: Cmd+Shift+R). Coming from an older version? Then press it once
+yourself after this update.
 
 ## Removing Discord Plus
 

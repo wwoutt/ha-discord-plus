@@ -324,6 +324,7 @@
     "viewRoles": "Pr. rolle",
     "viewMatrix": "Tabel",
     "matrixHelp": "Sæt flueben for at tillade én entitet eller knap for en rolle. Et gråt flueben kommer fra et område, en type, en etiket eller et mønster: ret det i selve rollen. Klik på et rollenavn for at åbne den.",
-    "allAreas": "Alle områder"
+    "allAreas": "Alle områder",
+    "newVersion": "Ny version installeret: tryk Ctrl+Skift+R"
   }
 }

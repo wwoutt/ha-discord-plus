@@ -324,6 +324,7 @@
     "viewRoles": "Por rol",
     "viewMatrix": "Tabla",
     "matrixHelp": "Marca para permitir una entidad o un botón a un rol. Una marca gris viene de un área, tipo, etiqueta o patrón: cámbialo en el propio rol. Haz clic en el nombre de un rol para abrirlo.",
-    "allAreas": "Todas las áreas"
+    "allAreas": "Todas las áreas",
+    "newVersion": "Nueva versión instalada: pulsa Ctrl+Mayús+R"
   }
 }

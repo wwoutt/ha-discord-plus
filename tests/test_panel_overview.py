@@ -123,3 +123,27 @@ async def test_ws_test_user_combines_discord_roles_and_page_rules():
         "admin": False, "buttons": ["pb_pause"], "entities": ["light.hall"],
     }
 
+
+
+async def test_get_permissions_sends_version_for_reload_check():
+    from custom_components.discord_plus.panel import ws_get_permissions
+
+    hass = _hass()
+    hass.config.language = "en"
+    client = _client()
+    client.bot_public = False
+    client.allowed, client.rules, client.entity_rules, client.slash_enabled, client.known = {1}, {}, {}, False, None
+    client.async_guild_roles = AsyncMock(return_value=[])
+    client.async_user_names = AsyncMock(return_value={})
+    client.i18n = MagicMock()
+    client.i18n.panel.return_value = {}
+    hass.config_entries.async_loaded_entries.return_value = [MagicMock(runtime_data=client)]
+    hass.states.async_all.return_value = []
+    conn = MagicMock()
+    conn.user.is_admin = True
+    with patch("custom_components.discord_plus.panel.async_get_integration", AsyncMock(return_value=SimpleNamespace(version="9.9.9"))), \
+         patch("custom_components.discord_plus.panel.ar"), patch("custom_components.discord_plus.panel.lr"):
+        ws_get_permissions(hass, conn, {"id": 1, "type": "discord_plus/get_permissions"})
+        await hass.async_create_background_task.call_args.args[0]
+    conn.send_error.assert_not_called()
+    assert conn.send_result.call_args.args[1]["version"] == "9.9.9"
