@@ -49,7 +49,7 @@
       "fields": {
         "channel_id": {
           "name": "Csatornaazonosító",
-          "description": "A Discord-csatorna azonosítója."
+          "description": "Discord-csatorna azonosítója. Vagy egy személy (person.sam): privát üzenet a hozzá kapcsolt Discord-felhasználóknak."
         },
         "message": {
           "name": "Üzenet",
@@ -91,7 +91,7 @@
       "fields": {
         "channel_id": {
           "name": "Csatornaazonosító",
-          "description": "A Discord-csatorna azonosítója."
+          "description": "Discord-csatorna azonosítója. Vagy egy személy (person.sam): privát üzenet a hozzá kapcsolt Discord-felhasználóknak."
         },
         "entities": {
           "name": "Entitások",
@@ -176,6 +176,9 @@
     },
     "edit_failed": {
       "message": "A Discord-üzenet módosítása sikertelen: {error}"
+    },
+    "no_linked_user": {
+      "message": "Nincs Discord-felhasználó összekapcsolva ezzel: {person}"
     }
   },
   "issues": {
@@ -242,7 +245,8 @@
       "option_entity_description": "Melyik entitás",
       "option_action": "művelet",
       "option_action_description": "Mit tegyen (alapértelmezés: állapot)"
-    }
+    },
+    "not_home": "🏠 Csak akkor lehetséges, ha {person} otthon van."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -330,6 +334,18 @@
     "addUser": "Felhasználó hozzáadása",
     "discordUser": "Discord-felhasználó",
     "tileUsers": "Felhasználók",
-    "removeUser": "Felhasználó eltávolítása"
+    "removeUser": "Felhasználó eltávolítása",
+    "peopleTitle": "Discord-felhasználók és HA-személyek",
+    "peopleHelp": "Kapcsolj össze egy Discord-felhasználót egy Home Assistant-személlyel. A naplóban ekkor a személy látszik, az automatizálások megkapják a személyt az eseményben, és a person.sam privát üzenet céljaként működik. Az összekapcsolás nem ad jogokat.",
+    "choosePerson": "Válassz személyt",
+    "homeOnly": "Csak otthon",
+    "homeOnlyHelp": "A zárnyitás és a redőnymozgatás csak akkor működik, ha ez a személy otthon van.",
+    "unlink": "Leválasztás",
+    "linkAdd": "Összekapcsolás",
+    "noPersons": "Még nincsenek személyek a Home Assistantban (Beállítások → Személyek).",
+    "testPersonHome": "Összekapcsolva: {person} (otthon).",
+    "testPersonAway": "Összekapcsolva: {person} (nincs otthon).",
+    "testHomeOnly": "Zárnyitás és redőnyök: engedélyezve, a személy otthon van.",
+    "testHomeOnlyBlocked": "Zárnyitás és redőnyök: tiltva, amíg a személy nincs otthon."
   }
 }

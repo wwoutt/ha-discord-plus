@@ -49,7 +49,7 @@
       "fields": {
         "channel_id": {
           "name": "Kanal-ID",
-          "description": "ID-en til Discord-kanalen."
+          "description": "Discord-kanalens ID. Eller en person (person.sam): en privat melding til Discord-brukerne som er koblet til personen."
         },
         "message": {
           "name": "Melding",
@@ -91,7 +91,7 @@
       "fields": {
         "channel_id": {
           "name": "Kanal-ID",
-          "description": "ID-en til Discord-kanalen."
+          "description": "Discord-kanalens ID. Eller en person (person.sam): en privat melding til Discord-brukerne som er koblet til personen."
         },
         "entities": {
           "name": "Enheter",
@@ -176,6 +176,9 @@
     },
     "edit_failed": {
       "message": "Endring av Discord-meldingen mislyktes: {error}"
+    },
+    "no_linked_user": {
+      "message": "Ingen Discord-bruker er koblet til {person}"
     }
   },
   "issues": {
@@ -242,7 +245,8 @@
       "option_entity_description": "Hvilken enhet",
       "option_action": "handling",
       "option_action_description": "Hva som skal gjøres (standard: status)"
-    }
+    },
+    "not_home": "🏠 Bare mulig når {person} er hjemme."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -330,6 +334,18 @@
     "addUser": "Legg til bruker",
     "discordUser": "Discord-bruker",
     "tileUsers": "Brukere",
-    "removeUser": "Fjern denne brukeren"
+    "removeUser": "Fjern denne brukeren",
+    "peopleTitle": "Discord-brukere og HA-personer",
+    "peopleHelp": "Koble en Discord-bruker til en person i Home Assistant. Loggboken viser da personen, automasjoner får personen i hendelsen, og person.sam fungerer som mål for en privat melding. En kobling gir ingen rettigheter.",
+    "choosePerson": "Velg en person",
+    "homeOnly": "Bare hjemme",
+    "homeOnlyHelp": "Opplåsing og flytting av gardiner virker bare når personen er hjemme.",
+    "unlink": "Koble fra",
+    "linkAdd": "Koble",
+    "noPersons": "Det finnes ingen personer i Home Assistant ennå (Innstillinger → Personer).",
+    "testPersonHome": "Koblet til {person} (hjemme).",
+    "testPersonAway": "Koblet til {person} (ikke hjemme).",
+    "testHomeOnly": "Opplåsing og gardiner: tillatt, personen er hjemme.",
+    "testHomeOnlyBlocked": "Opplåsing og gardiner: blokkert til personen er hjemme."
   }
 }

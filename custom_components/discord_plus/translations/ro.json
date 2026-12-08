@@ -49,7 +49,7 @@
       "fields": {
         "channel_id": {
           "name": "ID canal",
-          "description": "ID-ul canalului Discord."
+          "description": "ID-ul canalului Discord. Sau o persoană (person.sam): un mesaj privat către utilizatorii Discord legați de acea persoană."
         },
         "message": {
           "name": "Mesaj",
@@ -91,7 +91,7 @@
       "fields": {
         "channel_id": {
           "name": "ID canal",
-          "description": "ID-ul canalului Discord."
+          "description": "ID-ul canalului Discord. Sau o persoană (person.sam): un mesaj privat către utilizatorii Discord legați de acea persoană."
         },
         "entities": {
           "name": "Entități",
@@ -176,6 +176,9 @@
     },
     "edit_failed": {
       "message": "Modificarea mesajului Discord a eșuat: {error}"
+    },
+    "no_linked_user": {
+      "message": "Niciun utilizator Discord nu este legat de {person}"
     }
   },
   "issues": {
@@ -242,7 +245,8 @@
       "option_entity_description": "Ce entitate",
       "option_action": "acțiune",
       "option_action_description": "Ce să facă (implicit: stare)"
-    }
+    },
+    "not_home": "🏠 Posibil doar când {person} este acasă."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -330,6 +334,18 @@
     "addUser": "Adaugă utilizator",
     "discordUser": "Utilizator Discord",
     "tileUsers": "Utilizatori",
-    "removeUser": "Elimină acest utilizator"
+    "removeUser": "Elimină acest utilizator",
+    "peopleTitle": "Utilizatori Discord și persoane HA",
+    "peopleHelp": "Leagă un utilizator Discord de o persoană din Home Assistant. Jurnalul arată atunci persoana, automatizările primesc persoana în eveniment, iar person.sam funcționează ca destinație pentru un mesaj privat. O legătură nu dă drepturi.",
+    "choosePerson": "Alege o persoană",
+    "homeOnly": "Doar acasă",
+    "homeOnlyHelp": "Deblocarea și mișcarea jaluzelelor funcționează doar când persoana este acasă.",
+    "unlink": "Dezleagă",
+    "linkAdd": "Leagă",
+    "noPersons": "Încă nu există persoane în Home Assistant (Setări → Persoane).",
+    "testPersonHome": "Legat de {person} (acasă).",
+    "testPersonAway": "Legat de {person} (plecat).",
+    "testHomeOnly": "Deblocare și jaluzele: permis, persoana este acasă.",
+    "testHomeOnlyBlocked": "Deblocare și jaluzele: blocat până când persoana este acasă."
   }
 }

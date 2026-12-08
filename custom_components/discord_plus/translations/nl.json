@@ -49,7 +49,7 @@
       "fields": {
         "channel_id": {
           "name": "Kanaal-ID",
-          "description": "ID van het Discord-kanaal."
+          "description": "ID van het Discord-kanaal. Of een persoon (person.sam): een privébericht aan de Discord-gebruikers die aan die persoon gekoppeld zijn."
         },
         "message": {
           "name": "Bericht",
@@ -91,7 +91,7 @@
       "fields": {
         "channel_id": {
           "name": "Kanaal-ID",
-          "description": "ID van het Discord-kanaal."
+          "description": "ID van het Discord-kanaal. Of een persoon (person.sam): een privébericht aan de Discord-gebruikers die aan die persoon gekoppeld zijn."
         },
         "entities": {
           "name": "Entiteiten",
@@ -176,6 +176,9 @@
     },
     "edit_failed": {
       "message": "Wijzigen van het Discord-bericht mislukt: {error}"
+    },
+    "no_linked_user": {
+      "message": "Er is geen Discord-gebruiker gekoppeld aan {person}"
     }
   },
   "issues": {
@@ -242,7 +245,8 @@
       "option_entity_description": "Welke entiteit",
       "option_action": "actie",
       "option_action_description": "Wat doen (standaard: status)"
-    }
+    },
+    "not_home": "🏠 Alleen mogelijk als {person} thuis is."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -330,6 +334,18 @@
     "addUser": "Gebruiker toevoegen",
     "discordUser": "Discord-gebruiker",
     "tileUsers": "Gebruikers",
-    "removeUser": "Deze gebruiker verwijderen"
+    "removeUser": "Deze gebruiker verwijderen",
+    "peopleTitle": "Discord-gebruikers en HA-personen",
+    "peopleHelp": "Koppel een Discord-gebruiker aan een persoon in Home Assistant. Het logboek toont dan de persoon, automatiseringen krijgen de persoon in het event, en person.sam werkt als doel voor een privébericht. Een koppeling geeft geen rechten.",
+    "choosePerson": "Kies een persoon",
+    "homeOnly": "Alleen thuis",
+    "homeOnlyHelp": "Ontgrendelen en rolluiken bewegen werkt alleen als deze persoon thuis is.",
+    "unlink": "Ontkoppelen",
+    "linkAdd": "Koppelen",
+    "noPersons": "Er zijn nog geen personen in Home Assistant (Instellingen → Personen).",
+    "testPersonHome": "Gekoppeld aan {person} (thuis).",
+    "testPersonAway": "Gekoppeld aan {person} (niet thuis).",
+    "testHomeOnly": "Ontgrendelen en rolluiken: toegestaan, deze persoon is thuis.",
+    "testHomeOnlyBlocked": "Ontgrendelen en rolluiken: geblokkeerd tot deze persoon thuis is."
   }
 }

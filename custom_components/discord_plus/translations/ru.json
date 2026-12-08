@@ -49,7 +49,7 @@
       "fields": {
         "channel_id": {
           "name": "ID канала",
-          "description": "ID канала Discord."
+          "description": "ID канала Discord. Или человек (person.sam): личное сообщение пользователям Discord, связанным с этим человеком."
         },
         "message": {
           "name": "Сообщение",
@@ -91,7 +91,7 @@
       "fields": {
         "channel_id": {
           "name": "ID канала",
-          "description": "ID канала Discord."
+          "description": "ID канала Discord. Или человек (person.sam): личное сообщение пользователям Discord, связанным с этим человеком."
         },
         "entities": {
           "name": "Объекты",
@@ -176,6 +176,9 @@
     },
     "edit_failed": {
       "message": "Не удалось изменить сообщение Discord: {error}"
+    },
+    "no_linked_user": {
+      "message": "С {person} не связан ни один пользователь Discord"
     }
   },
   "issues": {
@@ -242,7 +245,8 @@
       "option_entity_description": "Какой объект",
       "option_action": "действие",
       "option_action_description": "Что сделать (по умолчанию: состояние)"
-    }
+    },
+    "not_home": "🏠 Возможно, только когда {person} дома."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -330,6 +334,18 @@
     "addUser": "Добавить пользователя",
     "discordUser": "Пользователь Discord",
     "tileUsers": "Пользователи",
-    "removeUser": "Удалить этого пользователя"
+    "removeUser": "Удалить этого пользователя",
+    "peopleTitle": "Пользователи Discord и люди HA",
+    "peopleHelp": "Свяжите пользователя Discord с человеком в Home Assistant. Тогда журнал показывает человека, автоматизации получают человека в событии, а person.sam работает как цель для личного сообщения. Связь не даёт прав.",
+    "choosePerson": "Выберите человека",
+    "homeOnly": "Только дома",
+    "homeOnlyHelp": "Отпирание и движение штор работают, только когда этот человек дома.",
+    "unlink": "Отвязать",
+    "linkAdd": "Связать",
+    "noPersons": "В Home Assistant пока нет людей (Настройки → Люди).",
+    "testPersonHome": "Связан с {person} (дома).",
+    "testPersonAway": "Связан с {person} (не дома).",
+    "testHomeOnly": "Отпирание и шторы: разрешено, этот человек дома.",
+    "testHomeOnlyBlocked": "Отпирание и шторы: заблокировано, пока этот человек не дома."
   }
 }

@@ -49,7 +49,7 @@
       "fields": {
         "channel_id": {
           "name": "ID на канала",
-          "description": "ID на канала в Discord."
+          "description": "ID на канал в Discord. Или човек (person.sam): лично съобщение до потребителите на Discord, свързани с този човек."
         },
         "message": {
           "name": "Съобщение",
@@ -91,7 +91,7 @@
       "fields": {
         "channel_id": {
           "name": "ID на канала",
-          "description": "ID на канала в Discord."
+          "description": "ID на канал в Discord. Или човек (person.sam): лично съобщение до потребителите на Discord, свързани с този човек."
         },
         "entities": {
           "name": "Обекти",
@@ -176,6 +176,9 @@
     },
     "edit_failed": {
       "message": "Промяната на съобщението в Discord не успя: {error}"
+    },
+    "no_linked_user": {
+      "message": "Няма потребител на Discord, свързан с {person}"
     }
   },
   "issues": {
@@ -242,7 +245,8 @@
       "option_entity_description": "Кой обект",
       "option_action": "действие",
       "option_action_description": "Какво да се направи (по подразбиране: състояние)"
-    }
+    },
+    "not_home": "🏠 Възможно само когато {person} е у дома."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -330,6 +334,18 @@
     "addUser": "Добави потребител",
     "discordUser": "Потребител на Discord",
     "tileUsers": "Потребители",
-    "removeUser": "Премахни този потребител"
+    "removeUser": "Премахни този потребител",
+    "peopleTitle": "Потребители на Discord и хора в HA",
+    "peopleHelp": "Свържете потребител на Discord с човек в Home Assistant. Тогава дневникът показва човека, автоматизациите получават човека в събитието, а person.sam работи като цел за лично съобщение. Връзката не дава права.",
+    "choosePerson": "Изберете човек",
+    "homeOnly": "Само у дома",
+    "homeOnlyHelp": "Отключването и движението на щори работят само когато този човек е у дома.",
+    "unlink": "Премахни връзката",
+    "linkAdd": "Свържи",
+    "noPersons": "Все още няма хора в Home Assistant (Настройки → Хора).",
+    "testPersonHome": "Свързан с {person} (у дома).",
+    "testPersonAway": "Свързан с {person} (не е у дома).",
+    "testHomeOnly": "Отключване и щори: разрешено, човекът е у дома.",
+    "testHomeOnlyBlocked": "Отключване и щори: блокирано, докато човекът не е у дома."
   }
 }

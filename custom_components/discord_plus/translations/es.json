@@ -49,7 +49,7 @@
       "fields": {
         "channel_id": {
           "name": "ID del canal",
-          "description": "ID del canal de Discord."
+          "description": "ID del canal de Discord. O una persona (person.sam): un mensaje privado a los usuarios de Discord vinculados a esa persona."
         },
         "message": {
           "name": "Mensaje",
@@ -91,7 +91,7 @@
       "fields": {
         "channel_id": {
           "name": "ID del canal",
-          "description": "ID del canal de Discord."
+          "description": "ID del canal de Discord. O una persona (person.sam): un mensaje privado a los usuarios de Discord vinculados a esa persona."
         },
         "entities": {
           "name": "Entidades",
@@ -176,6 +176,9 @@
     },
     "edit_failed": {
       "message": "No se pudo cambiar el mensaje de Discord: {error}"
+    },
+    "no_linked_user": {
+      "message": "No hay ningún usuario de Discord vinculado a {person}"
     }
   },
   "issues": {
@@ -242,7 +245,8 @@
       "option_entity_description": "Qué entidad",
       "option_action": "acción",
       "option_action_description": "Qué hacer (por defecto: estado)"
-    }
+    },
+    "not_home": "🏠 Solo es posible si {person} está en casa."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -330,6 +334,18 @@
     "addUser": "Añadir usuario",
     "discordUser": "Usuario de Discord",
     "tileUsers": "Usuarios",
-    "removeUser": "Quitar este usuario"
+    "removeUser": "Quitar este usuario",
+    "peopleTitle": "Usuarios de Discord y personas de HA",
+    "peopleHelp": "Vincula un usuario de Discord con una persona de Home Assistant. El registro muestra entonces a la persona, las automatizaciones reciben la persona en el evento y person.sam sirve como destino de un mensaje privado. Un vínculo no da permisos.",
+    "choosePerson": "Elige una persona",
+    "homeOnly": "Solo en casa",
+    "homeOnlyHelp": "Desbloquear y mover persianas solo funciona si esta persona está en casa.",
+    "unlink": "Desvincular",
+    "linkAdd": "Vincular",
+    "noPersons": "Aún no hay personas en Home Assistant (Ajustes → Personas).",
+    "testPersonHome": "Vinculado a {person} (en casa).",
+    "testPersonAway": "Vinculado a {person} (fuera de casa).",
+    "testHomeOnly": "Desbloqueo y persianas: permitido, esta persona está en casa.",
+    "testHomeOnlyBlocked": "Desbloqueo y persianas: bloqueado hasta que esta persona esté en casa."
   }
 }

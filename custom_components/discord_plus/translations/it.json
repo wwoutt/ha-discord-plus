@@ -49,7 +49,7 @@
       "fields": {
         "channel_id": {
           "name": "ID canale",
-          "description": "ID del canale Discord."
+          "description": "ID del canale Discord. Oppure una persona (person.sam): un messaggio privato agli utenti Discord collegati a quella persona."
         },
         "message": {
           "name": "Messaggio",
@@ -91,7 +91,7 @@
       "fields": {
         "channel_id": {
           "name": "ID canale",
-          "description": "ID del canale Discord."
+          "description": "ID del canale Discord. Oppure una persona (person.sam): un messaggio privato agli utenti Discord collegati a quella persona."
         },
         "entities": {
           "name": "Entità",
@@ -176,6 +176,9 @@
     },
     "edit_failed": {
       "message": "Modifica del messaggio Discord non riuscita: {error}"
+    },
+    "no_linked_user": {
+      "message": "Nessun utente Discord è collegato a {person}"
     }
   },
   "issues": {
@@ -242,7 +245,8 @@
       "option_entity_description": "Quale entità",
       "option_action": "azione",
       "option_action_description": "Cosa fare (predefinito: stato)"
-    }
+    },
+    "not_home": "🏠 Possibile solo quando {person} è a casa."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -330,6 +334,18 @@
     "addUser": "Aggiungi utente",
     "discordUser": "Utente Discord",
     "tileUsers": "Utenti",
-    "removeUser": "Rimuovi questo utente"
+    "removeUser": "Rimuovi questo utente",
+    "peopleTitle": "Utenti Discord e persone HA",
+    "peopleHelp": "Collega un utente Discord a una persona in Home Assistant. Il registro mostra allora la persona, le automazioni ricevono la persona nell'evento e person.sam funziona come destinazione per un messaggio privato. Un collegamento non dà permessi.",
+    "choosePerson": "Scegli una persona",
+    "homeOnly": "Solo a casa",
+    "homeOnlyHelp": "Sbloccare e muovere le tapparelle funziona solo quando questa persona è a casa.",
+    "unlink": "Scollega",
+    "linkAdd": "Collega",
+    "noPersons": "Non ci sono ancora persone in Home Assistant (Impostazioni → Persone).",
+    "testPersonHome": "Collegato a {person} (a casa).",
+    "testPersonAway": "Collegato a {person} (fuori casa).",
+    "testHomeOnly": "Sblocco e tapparelle: consentito, questa persona è a casa.",
+    "testHomeOnlyBlocked": "Sblocco e tapparelle: bloccato finché questa persona non è a casa."
   }
 }

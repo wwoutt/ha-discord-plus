@@ -43,6 +43,9 @@ const STYLE = `
   .person { display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 10px; border: 1px solid var(--divider-color); border-radius: 8px; }
   .person .who { flex: 1 1 auto; min-width: 0; }
   .person .name { font-weight: 500; }
+  .person select { width: auto; max-width: 40%; }
+  .person .check { margin: 0; white-space: nowrap; }
+  @media (max-width: 600px) { .person.link { flex-wrap: wrap; } .person.link .who { flex-basis: 100%; } }
   .person .name.unknown { font-weight: normal; color: var(--warning-color, #f57c00); }
   .mono { display: block; font-family: monospace; font-size: 12px; color: var(--secondary-text-color); overflow-wrap: anywhere; }
   .seg { display: inline-flex; border: 1px solid var(--divider-color); border-radius: 8px; overflow: hidden; }
@@ -205,6 +208,8 @@ class DiscordPlusPanel extends HTMLElement {
         domains: data.domains || [],
         sensitive: new Set(data.sensitive_domains || []),
         status: data.status || {},
+        people: JSON.parse(JSON.stringify(data.people || {})),
+        persons: data.persons || [],
       };
       this._test = null;
       this._dirty = false;
@@ -255,11 +260,13 @@ class DiscordPlusPanel extends HTMLElement {
         rules: this._data.rules,
         entity_rules: this._data.entityRules,
         slash_command: this._data.slash,
+        people: this._data.people,
       });
       const before = this._roleIds().map((id) => [id, (this._data.rules[id] || this._data.entityRules[id]).name, this._isUser(id)]);
       this._data.rules = result.rules;
       this._data.entityRules = result.entity_rules;
       this._data.slash = result.slash_command;
+      this._data.people = result.people || {};
       // The backend drops roles that may do nothing; keep showing them until the page reloads.
       for (const [id, name, user] of before) this._ensureRule(id, name, user);
       this._dirty = false;
@@ -316,6 +323,7 @@ class DiscordPlusPanel extends HTMLElement {
     content.append(el("p", { class: "intro", text: t.intro }));
     content.append(this._adminsCard());
     content.append(this._rolesSection());
+    content.append(this._peopleCard());
     content.append(this._testCard());
     content.append(this._slashCard());
 
@@ -895,7 +903,7 @@ class DiscordPlusPanel extends HTMLElement {
       try {
         const res = await this._hass.callWS({
           type: "discord_plus/test_user", user_id: id,
-          admins: d.admins, rules: d.rules, entity_rules: d.entityRules,
+          admins: d.admins, rules: d.rules, entity_rules: d.entityRules, people: d.people,
         });
         this._test = { id, res, sig: this._rulesSig() };
         this._drawTest(result, res);
@@ -924,7 +932,7 @@ class DiscordPlusPanel extends HTMLElement {
 
   _rulesSig() {
     const d = this._data;
-    return JSON.stringify([d.admins, d.rules, d.entityRules]);
+    return JSON.stringify([d.admins, d.rules, d.entityRules, d.people]);
   }
 
   _drawTest(box, res) {
@@ -933,6 +941,12 @@ class DiscordPlusPanel extends HTMLElement {
     const parts = [];
     parts.push(el("p", {}, el("strong", { text: res.name || "?" }),
       res.guilds.length ? ` · ${res.guilds.join(", ")}` : ""));
+    if (res.person) {
+      const p = res.person;
+      parts.push(el("div", { class: p.home_only && !p.home ? "warn" : "hint" },
+        fmt(p.home ? t.testPersonHome : t.testPersonAway, { person: p.name }),
+        p.home_only ? ` ${p.home ? t.testHomeOnly : t.testHomeOnlyBlocked}` : ""));
+    }
     if (!res.guilds.length) parts.push(el("div", { class: "warn", text: t.testNotMember }));
     if (res.admin) parts.push(el("div", { class: "hint", text: t.testAdmin }));
     const ruled = new Set(this._roleIds());
@@ -958,6 +972,68 @@ class DiscordPlusPanel extends HTMLElement {
     }
     parts.push(el("div", { class: "help", text: d.slash ? t.testSlashOn : t.testSlashOff }));
     box.replaceChildren(el("div", { class: "result" }, parts));
+  }
+
+  // ---------- links to HA people ----------
+
+  // A link says who a Discord user is in Home Assistant. It gives no rights.
+  _peopleCard() {
+    const t = this._t;
+    const d = this._data;
+    const personSelect = (value, onchange) => el("select", { onchange },
+      value ? null : el("option", { value: "", text: t.choosePerson }),
+      d.persons.map((p) => el("option", { value: p.entity_id, text: p.name, selected: p.entity_id === value })),
+      value && !d.persons.some((p) => p.entity_id === value) ? el("option", { value, text: value, selected: true }) : null);
+
+    const rows = el("div", { class: "people" }, Object.entries(d.people).map(([id, link]) => {
+      const name = d.names[id];
+      return el("div", { class: "person link" },
+        el("span", { class: "who" },
+          el("span", { class: name ? "name" : "name unknown", text: name || (id in d.names ? t.adminUnknown : "…") }),
+          el("span", { class: "mono", text: id })),
+        personSelect(link.person, (e) => { link.person = e.target.value; this._markDirty(); }),
+        el("label", { class: "check", title: t.homeOnlyHelp },
+          el("input", { type: "checkbox", checked: link.home_only,
+            onchange: (e) => { link.home_only = e.target.checked; this._markDirty(); } }),
+          el("span", { text: t.homeOnly })),
+        el("button", { class: "danger", text: t.unlink,
+          onclick: () => { delete d.people[id]; this._markDirty(); this._render(); } }),
+      );
+    }));
+
+    const error = el("div", { class: "warn hidden" });
+    const input = el("input", { type: "text", inputMode: "numeric", placeholder: t.adminPlaceholder });
+    let chosen = "";
+    const add = async () => {
+      const id = input.value.trim();
+      if (!USER_ID.test(id) || !chosen) {
+        error.textContent = USER_ID.test(id) ? t.choosePerson : t.adminInvalid;
+        error.classList.remove("hidden");
+        return;
+      }
+      d.people[id] = { person: chosen, home_only: false };
+      this._markDirty();
+      this._render();
+      if (id in d.names) return;
+      try {
+        Object.assign(d.names, await this._hass.callWS({ type: "discord_plus/user_names", ids: [id] }));
+      } catch (err) {
+        d.names[id] = null;
+      }
+      this._render();
+    };
+    input.addEventListener("keydown", (e) => { if (e.key === "Enter") add(); });
+
+    return el("div", { class: "card" },
+      el("h2", { text: t.peopleTitle }),
+      el("div", { class: "help", text: t.peopleHelp }),
+      rows,
+      d.persons.length
+        ? el("div", { class: "row" }, input, personSelect("", (e) => { chosen = e.target.value; }),
+          el("button", { text: t.linkAdd, onclick: add }))
+        : el("div", { class: "hint", text: t.noPersons }),
+      error,
+    );
   }
 
   // ---------- /ha ----------

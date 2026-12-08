@@ -49,7 +49,7 @@
       "fields": {
         "channel_id": {
           "name": "Kanalo ID",
-          "description": "Discord kanalo ID."
+          "description": "Discord kanalo ID. Arba asmuo (person.sam): privati žinutė su tuo asmeniu susietiems Discord naudotojams."
         },
         "message": {
           "name": "Žinutė",
@@ -91,7 +91,7 @@
       "fields": {
         "channel_id": {
           "name": "Kanalo ID",
-          "description": "Discord kanalo ID."
+          "description": "Discord kanalo ID. Arba asmuo (person.sam): privati žinutė su tuo asmeniu susietiems Discord naudotojams."
         },
         "entities": {
           "name": "Objektai",
@@ -176,6 +176,9 @@
     },
     "edit_failed": {
       "message": "Nepavyko pakeisti Discord žinutės: {error}"
+    },
+    "no_linked_user": {
+      "message": "Su {person} nesusietas joks Discord naudotojas"
     }
   },
   "issues": {
@@ -242,7 +245,8 @@
       "option_entity_description": "Kuris objektas",
       "option_action": "veiksmas",
       "option_action_description": "Ką daryti (numatytasis: būsena)"
-    }
+    },
+    "not_home": "🏠 Galima tik kai {person} yra namie."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -330,6 +334,18 @@
     "addUser": "Pridėti naudotoją",
     "discordUser": "Discord naudotojas",
     "tileUsers": "Naudotojai",
-    "removeUser": "Pašalinti šį naudotoją"
+    "removeUser": "Pašalinti šį naudotoją",
+    "peopleTitle": "Discord naudotojai ir HA asmenys",
+    "peopleHelp": "Susiekite Discord naudotoją su asmeniu Home Assistant. Tada žurnale rodomas asmuo, automatizacijos gauna asmenį įvykyje, o person.sam veikia kaip privačios žinutės gavėjas. Susiejimas nesuteikia teisių.",
+    "choosePerson": "Pasirinkite asmenį",
+    "homeOnly": "Tik namie",
+    "homeOnlyHelp": "Atrakinimas ir užuolaidų judinimas veikia tik kai šis asmuo namie.",
+    "unlink": "Atsieti",
+    "linkAdd": "Susieti",
+    "noPersons": "Home Assistant dar nėra asmenų (Nustatymai → Asmenys).",
+    "testPersonHome": "Susieta su {person} (namie).",
+    "testPersonAway": "Susieta su {person} (ne namie).",
+    "testHomeOnly": "Atrakinimas ir užuolaidos: leidžiama, asmuo namie.",
+    "testHomeOnlyBlocked": "Atrakinimas ir užuolaidos: užblokuota, kol asmuo ne namie."
   }
 }

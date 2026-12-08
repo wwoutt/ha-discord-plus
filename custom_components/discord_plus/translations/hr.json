@@ -49,7 +49,7 @@
       "fields": {
         "channel_id": {
           "name": "ID kanala",
-          "description": "ID Discord kanala."
+          "description": "ID Discord kanala. Ili osoba (person.sam): privatna poruka Discord korisnicima povezanima s tom osobom."
         },
         "message": {
           "name": "Poruka",
@@ -91,7 +91,7 @@
       "fields": {
         "channel_id": {
           "name": "ID kanala",
-          "description": "ID Discord kanala."
+          "description": "ID Discord kanala. Ili osoba (person.sam): privatna poruka Discord korisnicima povezanima s tom osobom."
         },
         "entities": {
           "name": "Entiteti",
@@ -176,6 +176,9 @@
     },
     "edit_failed": {
       "message": "Promjena Discord poruke nije uspjela: {error}"
+    },
+    "no_linked_user": {
+      "message": "Nijedan Discord korisnik nije povezan s {person}"
     }
   },
   "issues": {
@@ -242,7 +245,8 @@
       "option_entity_description": "Koji entitet",
       "option_action": "radnja",
       "option_action_description": "Što učiniti (zadano: stanje)"
-    }
+    },
+    "not_home": "🏠 Moguće samo kad je {person} kod kuće."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -330,6 +334,18 @@
     "addUser": "Dodaj korisnika",
     "discordUser": "Korisnik Discorda",
     "tileUsers": "Korisnici",
-    "removeUser": "Ukloni ovog korisnika"
+    "removeUser": "Ukloni ovog korisnika",
+    "peopleTitle": "Discord korisnici i HA osobe",
+    "peopleHelp": "Povežite Discord korisnika s osobom u Home Assistantu. Dnevnik tada prikazuje osobu, automatizacije dobivaju osobu u događaju, a person.sam radi kao cilj privatne poruke. Veza ne daje prava.",
+    "choosePerson": "Odaberite osobu",
+    "homeOnly": "Samo kod kuće",
+    "homeOnlyHelp": "Otključavanje i pomicanje roleta radi samo kad je ta osoba kod kuće.",
+    "unlink": "Odspoji",
+    "linkAdd": "Poveži",
+    "noPersons": "U Home Assistantu još nema osoba (Postavke → Osobe).",
+    "testPersonHome": "Povezano s {person} (kod kuće).",
+    "testPersonAway": "Povezano s {person} (nije kod kuće).",
+    "testHomeOnly": "Otključavanje i rolete: dopušteno, osoba je kod kuće.",
+    "testHomeOnlyBlocked": "Otključavanje i rolete: blokirano dok osoba nije kod kuće."
   }
 }

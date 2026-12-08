@@ -49,7 +49,7 @@
       "fields": {
         "channel_id": {
           "name": "頻道 ID",
-          "description": "Discord 頻道的 ID。"
+          "description": "Discord 頻道 ID。或一位人員（person.sam）：私訊給連結到該人員的 Discord 使用者。"
         },
         "message": {
           "name": "訊息",
@@ -91,7 +91,7 @@
       "fields": {
         "channel_id": {
           "name": "頻道 ID",
-          "description": "Discord 頻道的 ID。"
+          "description": "Discord 頻道 ID。或一位人員（person.sam）：私訊給連結到該人員的 Discord 使用者。"
         },
         "entities": {
           "name": "實體",
@@ -176,6 +176,9 @@
     },
     "edit_failed": {
       "message": "修改 Discord 訊息失敗：{error}"
+    },
+    "no_linked_user": {
+      "message": "沒有 Discord 使用者連結到 {person}"
     }
   },
   "issues": {
@@ -242,7 +245,8 @@
       "option_entity_description": "哪個實體",
       "option_action": "動作",
       "option_action_description": "要做什麼（預設：狀態）"
-    }
+    },
+    "not_home": "🏠 僅在 {person} 在家時可用。"
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -330,6 +334,18 @@
     "addUser": "新增使用者",
     "discordUser": "Discord 使用者",
     "tileUsers": "使用者",
-    "removeUser": "移除此使用者"
+    "removeUser": "移除此使用者",
+    "peopleTitle": "Discord 使用者與 HA 人員",
+    "peopleHelp": "將 Discord 使用者連結到 Home Assistant 中的人員。日誌會顯示該人員，自動化會在事件中收到該人員，person.sam 可作為私訊目標。連結不會授予任何權限。",
+    "choosePerson": "選擇人員",
+    "homeOnly": "僅在家時",
+    "homeOnlyHelp": "僅當此人在家時才能解鎖和移動窗簾。",
+    "unlink": "取消連結",
+    "linkAdd": "連結",
+    "noPersons": "Home Assistant 中還沒有人員（設定 → 人員）。",
+    "testPersonHome": "已連結到 {person}（在家）。",
+    "testPersonAway": "已連結到 {person}（不在家）。",
+    "testHomeOnly": "解鎖和窗簾：允許，此人在家。",
+    "testHomeOnlyBlocked": "解鎖和窗簾：已封鎖，直到此人在家。"
   }
 }

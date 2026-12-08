@@ -53,6 +53,9 @@ themselves a role with rights, and so control what that role may control.
 - Give locks and covers to single users (**Add user** in the panel) or to admins, not to a role,
   unless you trust everyone who can hand out that role. Rights of a user only work for that one
   Discord account.
+- [Link](docs/04-permissions.md#link-discord-users-to-ha-people) people who may unlock to their
+  HA person and tick **Only at home**: then a hijacked Discord account cannot open the door while
+  that person is away.
 
 ### A hijacked Discord account can open your door
 

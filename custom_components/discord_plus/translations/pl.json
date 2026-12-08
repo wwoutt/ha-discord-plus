@@ -49,7 +49,7 @@
       "fields": {
         "channel_id": {
           "name": "ID kanału",
-          "description": "ID kanału Discorda."
+          "description": "ID kanału Discord. Albo osoba (person.sam): prywatna wiadomość do użytkowników Discord powiązanych z tą osobą."
         },
         "message": {
           "name": "Wiadomość",
@@ -91,7 +91,7 @@
       "fields": {
         "channel_id": {
           "name": "ID kanału",
-          "description": "ID kanału Discorda."
+          "description": "ID kanału Discord. Albo osoba (person.sam): prywatna wiadomość do użytkowników Discord powiązanych z tą osobą."
         },
         "entities": {
           "name": "Encje",
@@ -176,6 +176,9 @@
     },
     "edit_failed": {
       "message": "Nie udało się zmienić wiadomości na Discordzie: {error}"
+    },
+    "no_linked_user": {
+      "message": "Żaden użytkownik Discord nie jest powiązany z {person}"
     }
   },
   "issues": {
@@ -242,7 +245,8 @@
       "option_entity_description": "Która encja",
       "option_action": "akcja",
       "option_action_description": "Co zrobić (domyślnie: stan)"
-    }
+    },
+    "not_home": "🏠 Możliwe tylko, gdy {person} jest w domu."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -330,6 +334,18 @@
     "addUser": "Dodaj użytkownika",
     "discordUser": "Użytkownik Discorda",
     "tileUsers": "Użytkownicy",
-    "removeUser": "Usuń tego użytkownika"
+    "removeUser": "Usuń tego użytkownika",
+    "peopleTitle": "Użytkownicy Discord i osoby HA",
+    "peopleHelp": "Powiąż użytkownika Discord z osobą w Home Assistant. Dziennik pokazuje wtedy osobę, automatyzacje dostają osobę w zdarzeniu, a person.sam działa jako cel prywatnej wiadomości. Powiązanie nie daje uprawnień.",
+    "choosePerson": "Wybierz osobę",
+    "homeOnly": "Tylko w domu",
+    "homeOnlyHelp": "Odblokowanie i ruch rolet działa tylko, gdy ta osoba jest w domu.",
+    "unlink": "Odłącz",
+    "linkAdd": "Powiąż",
+    "noPersons": "W Home Assistant nie ma jeszcze osób (Ustawienia → Osoby).",
+    "testPersonHome": "Powiązano z {person} (w domu).",
+    "testPersonAway": "Powiązano z {person} (poza domem).",
+    "testHomeOnly": "Odblokowanie i rolety: dozwolone, ta osoba jest w domu.",
+    "testHomeOnlyBlocked": "Odblokowanie i rolety: zablokowane, dopóki ta osoba nie wróci."
   }
 }

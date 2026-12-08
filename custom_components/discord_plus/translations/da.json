@@ -49,7 +49,7 @@
       "fields": {
         "channel_id": {
           "name": "Kanal-id",
-          "description": "Discord-kanalens id."
+          "description": "Discord-kanalens ID. Eller en person (person.sam): en privat besked til de Discord-brugere, der er knyttet til personen."
         },
         "message": {
           "name": "Besked",
@@ -91,7 +91,7 @@
       "fields": {
         "channel_id": {
           "name": "Kanal-id",
-          "description": "Discord-kanalens id."
+          "description": "Discord-kanalens ID. Eller en person (person.sam): en privat besked til de Discord-brugere, der er knyttet til personen."
         },
         "entities": {
           "name": "Enheder",
@@ -176,6 +176,9 @@
     },
     "edit_failed": {
       "message": "Ændring af Discord-beskeden mislykkedes: {error}"
+    },
+    "no_linked_user": {
+      "message": "Ingen Discord-bruger er knyttet til {person}"
     }
   },
   "issues": {
@@ -242,7 +245,8 @@
       "option_entity_description": "Hvilken enhed",
       "option_action": "handling",
       "option_action_description": "Hvad der skal ske (standard: status)"
-    }
+    },
+    "not_home": "🏠 Kun muligt, når {person} er hjemme."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -330,6 +334,18 @@
     "addUser": "Tilføj bruger",
     "discordUser": "Discord-bruger",
     "tileUsers": "Brugere",
-    "removeUser": "Fjern denne bruger"
+    "removeUser": "Fjern denne bruger",
+    "peopleTitle": "Discord-brugere og HA-personer",
+    "peopleHelp": "Knyt en Discord-bruger til en person i Home Assistant. Logbogen viser så personen, automatiseringer får personen i hændelsen, og person.sam virker som mål for en privat besked. En tilknytning giver ingen rettigheder.",
+    "choosePerson": "Vælg en person",
+    "homeOnly": "Kun hjemme",
+    "homeOnlyHelp": "Oplåsning og bevægelse af gardiner virker kun, når personen er hjemme.",
+    "unlink": "Fjern tilknytning",
+    "linkAdd": "Knyt",
+    "noPersons": "Der er endnu ingen personer i Home Assistant (Indstillinger → Personer).",
+    "testPersonHome": "Knyttet til {person} (hjemme).",
+    "testPersonAway": "Knyttet til {person} (ikke hjemme).",
+    "testHomeOnly": "Oplåsning og gardiner: tilladt, personen er hjemme.",
+    "testHomeOnlyBlocked": "Oplåsning og gardiner: blokeret, indtil personen er hjemme."
   }
 }

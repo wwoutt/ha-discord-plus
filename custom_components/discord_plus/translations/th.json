@@ -49,7 +49,7 @@
       "fields": {
         "channel_id": {
           "name": "ID ช่อง",
-          "description": "ID ของช่อง Discord"
+          "description": "ID ช่อง Discord หรือบุคคล (person.sam): ข้อความส่วนตัวถึงผู้ใช้ Discord ที่เชื่อมกับบุคคลนั้น"
         },
         "message": {
           "name": "ข้อความ",
@@ -91,7 +91,7 @@
       "fields": {
         "channel_id": {
           "name": "ID ช่อง",
-          "description": "ID ของช่อง Discord"
+          "description": "ID ช่อง Discord หรือบุคคล (person.sam): ข้อความส่วนตัวถึงผู้ใช้ Discord ที่เชื่อมกับบุคคลนั้น"
         },
         "entities": {
           "name": "เอนทิตี",
@@ -176,6 +176,9 @@
     },
     "edit_failed": {
       "message": "เปลี่ยนข้อความ Discord ไม่สำเร็จ: {error}"
+    },
+    "no_linked_user": {
+      "message": "ไม่มีผู้ใช้ Discord ที่เชื่อมกับ {person}"
     }
   },
   "issues": {
@@ -242,7 +245,8 @@
       "option_entity_description": "เอนทิตีใด",
       "option_action": "การกระทำ",
       "option_action_description": "จะทำอะไร (ค่าเริ่มต้น: สถานะ)"
-    }
+    },
+    "not_home": "🏠 ทำได้เฉพาะเมื่อ {person} อยู่บ้าน"
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -330,6 +334,18 @@
     "addUser": "เพิ่มผู้ใช้",
     "discordUser": "ผู้ใช้ Discord",
     "tileUsers": "ผู้ใช้",
-    "removeUser": "ลบผู้ใช้นี้"
+    "removeUser": "ลบผู้ใช้นี้",
+    "peopleTitle": "ผู้ใช้ Discord และบุคคลใน HA",
+    "peopleHelp": "เชื่อมผู้ใช้ Discord กับบุคคลใน Home Assistant แล้วสมุดบันทึกจะแสดงบุคคลนั้น ระบบอัตโนมัติจะได้บุคคลในอีเวนต์ และ person.sam ใช้เป็นปลายทางของข้อความส่วนตัวได้ การเชื่อมไม่ให้สิทธิ์ใด ๆ",
+    "choosePerson": "เลือกบุคคล",
+    "homeOnly": "เฉพาะเมื่ออยู่บ้าน",
+    "homeOnlyHelp": "การปลดล็อกและการขยับม่านทำได้เฉพาะเมื่อบุคคลนี้อยู่บ้าน",
+    "unlink": "ยกเลิกการเชื่อม",
+    "linkAdd": "เชื่อม",
+    "noPersons": "ยังไม่มีบุคคลใน Home Assistant (การตั้งค่า → บุคคล)",
+    "testPersonHome": "เชื่อมกับ {person} แล้ว (อยู่บ้าน)",
+    "testPersonAway": "เชื่อมกับ {person} แล้ว (ไม่อยู่บ้าน)",
+    "testHomeOnly": "ปลดล็อกและม่าน: อนุญาต บุคคลนี้อยู่บ้าน",
+    "testHomeOnlyBlocked": "ปลดล็อกและม่าน: ถูกบล็อกจนกว่าบุคคลนี้จะอยู่บ้าน"
   }
 }

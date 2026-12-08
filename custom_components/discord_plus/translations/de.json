@@ -49,7 +49,7 @@
       "fields": {
         "channel_id": {
           "name": "Kanal-ID",
-          "description": "ID des Discord-Kanals."
+          "description": "Discord-Kanal-ID. Oder eine Person (person.sam): eine Direktnachricht an die mit dieser Person verknüpften Discord-Benutzer."
         },
         "message": {
           "name": "Nachricht",
@@ -91,7 +91,7 @@
       "fields": {
         "channel_id": {
           "name": "Kanal-ID",
-          "description": "ID des Discord-Kanals."
+          "description": "Discord-Kanal-ID. Oder eine Person (person.sam): eine Direktnachricht an die mit dieser Person verknüpften Discord-Benutzer."
         },
         "entities": {
           "name": "Entitäten",
@@ -176,6 +176,9 @@
     },
     "edit_failed": {
       "message": "Ändern der Discord-Nachricht fehlgeschlagen: {error}"
+    },
+    "no_linked_user": {
+      "message": "Mit {person} ist kein Discord-Benutzer verknüpft"
     }
   },
   "issues": {
@@ -242,7 +245,8 @@
       "option_entity_description": "Welche Entität",
       "option_action": "aktion",
       "option_action_description": "Was tun (Standard: Status)"
-    }
+    },
+    "not_home": "🏠 Nur möglich, wenn {person} zu Hause ist."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -330,6 +334,18 @@
     "addUser": "Benutzer hinzufügen",
     "discordUser": "Discord-Benutzer",
     "tileUsers": "Benutzer",
-    "removeUser": "Diesen Benutzer entfernen"
+    "removeUser": "Diesen Benutzer entfernen",
+    "peopleTitle": "Discord-Benutzer und HA-Personen",
+    "peopleHelp": "Verknüpfe einen Discord-Benutzer mit einer Person in Home Assistant. Das Logbuch zeigt dann die Person, Automationen erhalten die Person im Event, und person.sam funktioniert als Ziel für eine Direktnachricht. Eine Verknüpfung gibt keine Rechte.",
+    "choosePerson": "Person wählen",
+    "homeOnly": "Nur zu Hause",
+    "homeOnlyHelp": "Entriegeln und Rollläden bewegen funktioniert nur, wenn diese Person zu Hause ist.",
+    "unlink": "Trennen",
+    "linkAdd": "Verknüpfen",
+    "noPersons": "Es gibt noch keine Personen in Home Assistant (Einstellungen → Personen).",
+    "testPersonHome": "Verknüpft mit {person} (zu Hause).",
+    "testPersonAway": "Verknüpft mit {person} (nicht zu Hause).",
+    "testHomeOnly": "Entriegeln und Rollläden: erlaubt, diese Person ist zu Hause.",
+    "testHomeOnlyBlocked": "Entriegeln und Rollläden: gesperrt, bis diese Person zu Hause ist."
   }
 }

@@ -39,6 +39,10 @@ response_variable: msg   # msg.message_id
 - **Direct message (DM)**: the user ID. This only works if that person shares a server with the
   bot and allows DMs from server members. Nobody has roles in a DM: there, buttons only work for
   [admins](04-permissions.md).
+- **A person in Home Assistant**: `person.sam`. Discord Plus sends a DM to every Discord user
+  [linked to that person](04-permissions.md#link-discord-users-to-ha-people). Nobody linked? Then
+  the action fails with "No Discord user is linked to person.sam". Works for `notify`,
+  `send_message` and `send_control_panel`.
 
 ### Images and attachments
 - `images`: paths on your HA system, for example `/config/www/photo.jpg`. By default HA only
@@ -196,6 +200,7 @@ data:
   label: "Remind me in 30 min"
   user_id: "111111111111111111"
   user_name: "jan"
+  person: person.jan                  # linked HA person, or null (see 4. Permissions)
   roles: ["222222222222222222"]      # role IDs of the person who clicked (empty in a DM)
   channel_id: "123456789012345678"
   message_id: "333333333333333333"

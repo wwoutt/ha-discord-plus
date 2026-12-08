@@ -9,6 +9,7 @@ CONF_ENTRY = "entry"
 CONF_ROLE_RULES = "role_rules"
 CONF_ENTITY_RULES = "entity_rules"
 CONF_SLASH = "slash_command"
+CONF_PEOPLE = "people"
 
 PANEL_URL = "discord-plus"
 PANEL_COMPONENT = "discord-plus-panel"

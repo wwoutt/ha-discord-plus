@@ -49,7 +49,7 @@
       "fields": {
         "channel_id": {
           "name": "चैनल ID",
-          "description": "Discord चैनल की ID।"
+          "description": "Discord चैनल ID. या कोई व्यक्ति (person.sam): उस व्यक्ति से जुड़े Discord उपयोगकर्ताओं को निजी संदेश।"
         },
         "message": {
           "name": "संदेश",
@@ -91,7 +91,7 @@
       "fields": {
         "channel_id": {
           "name": "चैनल ID",
-          "description": "Discord चैनल की ID।"
+          "description": "Discord चैनल ID. या कोई व्यक्ति (person.sam): उस व्यक्ति से जुड़े Discord उपयोगकर्ताओं को निजी संदेश।"
         },
         "entities": {
           "name": "एंटिटी",
@@ -176,6 +176,9 @@
     },
     "edit_failed": {
       "message": "Discord संदेश बदलना विफल: {error}"
+    },
+    "no_linked_user": {
+      "message": "{person} से कोई Discord उपयोगकर्ता जुड़ा नहीं है"
     }
   },
   "issues": {
@@ -242,7 +245,8 @@
       "option_entity_description": "कौन-सी एंटिटी",
       "option_action": "क्रिया",
       "option_action_description": "क्या करना है (डिफ़ॉल्ट: स्थिति)"
-    }
+    },
+    "not_home": "🏠 केवल तब संभव है जब {person} घर पर हो।"
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -330,6 +334,18 @@
     "addUser": "उपयोगकर्ता जोड़ें",
     "discordUser": "Discord उपयोगकर्ता",
     "tileUsers": "उपयोगकर्ता",
-    "removeUser": "यह उपयोगकर्ता हटाएँ"
+    "removeUser": "यह उपयोगकर्ता हटाएँ",
+    "peopleTitle": "Discord उपयोगकर्ता और HA व्यक्ति",
+    "peopleHelp": "किसी Discord उपयोगकर्ता को Home Assistant के व्यक्ति से जोड़ें। तब लॉगबुक में वह व्यक्ति दिखता है, ऑटोमेशन को इवेंट में व्यक्ति मिलता है, और person.sam निजी संदेश के लक्ष्य के रूप में काम करता है। जोड़ने से कोई अधिकार नहीं मिलता।",
+    "choosePerson": "व्यक्ति चुनें",
+    "homeOnly": "केवल घर पर",
+    "homeOnlyHelp": "अनलॉक करना और पर्दे हिलाना केवल तब काम करता है जब यह व्यक्ति घर पर हो।",
+    "unlink": "अलग करें",
+    "linkAdd": "जोड़ें",
+    "noPersons": "Home Assistant में अभी कोई व्यक्ति नहीं है (सेटिंग्स → लोग)।",
+    "testPersonHome": "{person} से जुड़ा (घर पर)।",
+    "testPersonAway": "{person} से जुड़ा (घर पर नहीं)।",
+    "testHomeOnly": "अनलॉक और पर्दे: अनुमति है, यह व्यक्ति घर पर है।",
+    "testHomeOnlyBlocked": "अनलॉक और पर्दे: इस व्यक्ति के घर आने तक अवरुद्ध।"
   }
 }

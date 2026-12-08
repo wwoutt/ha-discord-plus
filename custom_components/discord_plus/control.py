@@ -37,6 +37,7 @@ from .entity_rights import (
     parse_control_id,
 )
 from .i18n import DEFAULT_LANGUAGE, I18n
+from .people import blocked_away, who
 
 if TYPE_CHECKING:
     from . import DiscordPlusClient
@@ -110,9 +111,13 @@ def state_line(hass: HomeAssistant, entity_id: str, i18n: I18n, lang: str) -> st
 
 
 async def async_control(
-    hass: HomeAssistant, i18n: I18n, entity_id: str, action: str, who: str
+    hass: HomeAssistant, i18n: I18n, entity_id: str, action: str, who: str, ha_user_id: str | None = None
 ) -> None:
-    """Run an allowed action. Raises ``HomeAssistantError`` when it cannot."""
+    """Run an allowed action. Raises ``HomeAssistantError`` when it cannot.
+
+    ``ha_user_id``: HA user of the linked person. The action then runs as that user, so the
+    logbook and history show them, and HA's own permissions for that user apply.
+    """
     domain = split_entity_id(entity_id)[0]
     if hass.states.get(entity_id) is None:
         raise ControlError("no_access_entity", entity_id=entity_id)
@@ -120,7 +125,7 @@ async def async_control(
         raise ControlError("action_not_possible", action=action, entity_id=entity_id)
     if action == STATUS:
         return
-    context = Context()
+    context = Context(user_id=ha_user_id)
     try:
         async with asyncio.timeout(SERVICE_TIMEOUT):
             await hass.services.async_call(
@@ -204,8 +209,12 @@ async def execute_control(client: DiscordPlusClient, pending: Pending, user: Any
     """Run an allowed action, fire the event, update the panel. Returns the reply for the user."""
     hass = client.hass
     i18n = client.i18n
+    # Checked here, where every click, "yes" and /ha ends up, so it cannot be skipped.
+    if away := blocked_away(hass, client.people, pending.user_id, pending.entity_id, pending.action):
+        return i18n.text(lang, "not_home", person=away)
+    actor = who(hass, client.people, pending.user_id, str(user))
     try:
-        await async_control(hass, i18n, pending.entity_id, pending.action, str(user))
+        await async_control(hass, i18n, pending.entity_id, pending.action, actor.name, actor.ha_user_id)
     except HomeAssistantError as err:
         return i18n.text(lang, "failed", error=error_text(i18n, lang, err))
     line = state_line(hass, pending.entity_id, i18n, lang)
@@ -220,6 +229,7 @@ async def execute_control(client: DiscordPlusClient, pending: Pending, user: Any
             "action": pending.action,
             "user_id": str(pending.user_id),
             "user_name": str(user),
+            "person": actor.person,
             "roles": [str(r) for r in roles],
             "channel_id": pending.channel_id,
             "message_id": pending.message_id,
@@ -320,6 +330,9 @@ async def handle_control_click(
         message_id=str(message.id) if message else None,
         panel=message if message and _is_panel(components) else None,
     )
+    if away := blocked_away(hass, client.people, user_id, entity_id, action):
+        await interaction.response.send_message(i18n.text(lang, "not_home", person=away), ephemeral=True)
+        return
     if needs_confirm(split_entity_id(entity_id)[0], action):
         text, view = confirm_question(client, pending, lang)
         await interaction.response.send_message(text, view=view, ephemeral=True)

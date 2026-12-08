@@ -49,7 +49,7 @@
       "fields": {
         "channel_id": {
           "name": "Kanal kimliği",
-          "description": "Discord kanalının kimliği."
+          "description": "Discord kanal kimliği. Ya da bir kişi (person.sam): o kişiye bağlı Discord kullanıcılarına özel mesaj."
         },
         "message": {
           "name": "Mesaj",
@@ -91,7 +91,7 @@
       "fields": {
         "channel_id": {
           "name": "Kanal kimliği",
-          "description": "Discord kanalının kimliği."
+          "description": "Discord kanal kimliği. Ya da bir kişi (person.sam): o kişiye bağlı Discord kullanıcılarına özel mesaj."
         },
         "entities": {
           "name": "Varlıklar",
@@ -176,6 +176,9 @@
     },
     "edit_failed": {
       "message": "Discord mesajı değiştirilemedi: {error}"
+    },
+    "no_linked_user": {
+      "message": "{person} ile bağlantılı Discord kullanıcısı yok"
     }
   },
   "issues": {
@@ -242,7 +245,8 @@
       "option_entity_description": "Hangi varlık",
       "option_action": "eylem",
       "option_action_description": "Ne yapılacak (varsayılan: durum)"
-    }
+    },
+    "not_home": "🏠 Yalnızca {person} evdeyken mümkün."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -330,6 +334,18 @@
     "addUser": "Kullanıcı ekle",
     "discordUser": "Discord kullanıcısı",
     "tileUsers": "Kullanıcılar",
-    "removeUser": "Bu kullanıcıyı kaldır"
+    "removeUser": "Bu kullanıcıyı kaldır",
+    "peopleTitle": "Discord kullanıcıları ve HA kişileri",
+    "peopleHelp": "Bir Discord kullanıcısını Home Assistant'taki bir kişiye bağlayın. Kayıt defteri o zaman kişiyi gösterir, otomasyonlar olayda kişiyi alır ve person.sam özel mesaj hedefi olarak çalışır. Bağlantı yetki vermez.",
+    "choosePerson": "Kişi seçin",
+    "homeOnly": "Yalnızca evde",
+    "homeOnlyHelp": "Kilit açma ve perde hareketi yalnızca bu kişi evdeyken çalışır.",
+    "unlink": "Bağlantıyı kaldır",
+    "linkAdd": "Bağla",
+    "noPersons": "Home Assistant'ta henüz kişi yok (Ayarlar → Kişiler).",
+    "testPersonHome": "{person} ile bağlı (evde).",
+    "testPersonAway": "{person} ile bağlı (evde değil).",
+    "testHomeOnly": "Kilit açma ve perdeler: izinli, bu kişi evde.",
+    "testHomeOnlyBlocked": "Kilit açma ve perdeler: bu kişi evde olana kadar engelli."
   }
 }

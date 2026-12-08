@@ -90,6 +90,28 @@ entities exactly like a role; the **Table** view shows them as a column too.
   else, unlike a role. That makes them the safer choice for locks and covers.
 - An admin may already do everything; adding an admin here changes nothing.
 
+## Link Discord users to HA people
+
+Under **Discord users and HA people**, type a Discord user ID, choose a person from Home Assistant
+(Settings → People) and click **Link**. A link says *who* someone is. It never gives rights: those
+still come from admins, roles and users above.
+
+What a link does:
+
+- **Logbook and history** show the person instead of the Discord name ("Sam (Discord) chose
+  'Unlock'"). If the person has a Home Assistant user, the action runs as that user, so the
+  logbook entry of the entity itself shows them too.
+- The event `discord_plus_klik` gets `person: person.sam`, so automations can react to the person.
+- **Send to a person:** use `person.sam` as `channel_id` or notify target. Discord Plus sends a DM
+  to every Discord user linked to that person (see
+  [3. Messages](03-messages-and-buttons.md#to-a-channel-or-a-person)).
+- **Only at home:** tick it to allow unlocking and moving covers only while that person is
+  home. Locking, stopping a cover and everything else keep working. A person that no longer exists
+  in Home Assistant counts as not home. See [5. Control](05-control.md#only-at-home).
+- **Test as** shows the linked person and whether they are home.
+
+One person can have more than one Discord account linked; a Discord account links to one person.
+
 ## Role permissions for entities
 
 See [5. Control, Setting permissions](05-control.md#setting-permissions).
@@ -110,7 +132,8 @@ Discord Plus looks up their roles on the servers the bot is in and shows:
 
 - their roles (the ones with rights are highlighted);
 - the buttons they may press and the entities they may control;
-- "Admin: may press every button…" for an admin, or "This person may do nothing.".
+- "Admin: may press every button…" for an admin, or "This person may do nothing.";
+- the linked HA person, whether they are home, and whether **Only at home** blocks unlocking now.
 
 It uses the same check as a real click or `/ha`, with the settings on the page, **including
 changes you have not saved yet**. Change a role and the answer updates by itself, so you can try a

@@ -49,7 +49,7 @@
       "fields": {
         "channel_id": {
           "name": "ID kanálu",
-          "description": "ID kanálu Discordu."
+          "description": "ID kanálu Discord. Nebo osoba (person.sam): soukromá zpráva uživatelům Discordu propojeným s touto osobou."
         },
         "message": {
           "name": "Zpráva",
@@ -91,7 +91,7 @@
       "fields": {
         "channel_id": {
           "name": "ID kanálu",
-          "description": "ID kanálu Discordu."
+          "description": "ID kanálu Discord. Nebo osoba (person.sam): soukromá zpráva uživatelům Discordu propojeným s touto osobou."
         },
         "entities": {
           "name": "Entity",
@@ -176,6 +176,9 @@
     },
     "edit_failed": {
       "message": "Změna zprávy na Discordu selhala: {error}"
+    },
+    "no_linked_user": {
+      "message": "S {person} není propojen žádný uživatel Discordu"
     }
   },
   "issues": {
@@ -242,7 +245,8 @@
       "option_entity_description": "Která entita",
       "option_action": "akce",
       "option_action_description": "Co udělat (výchozí: stav)"
-    }
+    },
+    "not_home": "🏠 Možné jen, když je {person} doma."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -330,6 +334,18 @@
     "addUser": "Přidat uživatele",
     "discordUser": "Uživatel Discordu",
     "tileUsers": "Uživatelé",
-    "removeUser": "Odebrat tohoto uživatele"
+    "removeUser": "Odebrat tohoto uživatele",
+    "peopleTitle": "Uživatelé Discordu a osoby HA",
+    "peopleHelp": "Propojte uživatele Discordu s osobou v Home Assistantu. Deník pak ukazuje osobu, automatizace dostanou osobu v události a person.sam funguje jako cíl soukromé zprávy. Propojení nedává žádná práva.",
+    "choosePerson": "Vyberte osobu",
+    "homeOnly": "Jen doma",
+    "homeOnlyHelp": "Odemykání a pohyb rolet funguje jen, když je tato osoba doma.",
+    "unlink": "Odpojit",
+    "linkAdd": "Propojit",
+    "noPersons": "V Home Assistantu zatím nejsou žádné osoby (Nastavení → Osoby).",
+    "testPersonHome": "Propojeno s {person} (doma).",
+    "testPersonAway": "Propojeno s {person} (mimo domov).",
+    "testHomeOnly": "Odemykání a rolety: povoleno, osoba je doma.",
+    "testHomeOnlyBlocked": "Odemykání a rolety: blokováno, dokud osoba není doma."
   }
 }

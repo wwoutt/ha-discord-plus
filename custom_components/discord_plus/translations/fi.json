@@ -49,7 +49,7 @@
       "fields": {
         "channel_id": {
           "name": "Kanavan tunnus",
-          "description": "Discord-kanavan tunnus."
+          "description": "Discord-kanavan ID. Tai henkilö (person.sam): yksityisviesti henkilöön linkitetyille Discord-käyttäjille."
         },
         "message": {
           "name": "Viesti",
@@ -91,7 +91,7 @@
       "fields": {
         "channel_id": {
           "name": "Kanavan tunnus",
-          "description": "Discord-kanavan tunnus."
+          "description": "Discord-kanavan ID. Tai henkilö (person.sam): yksityisviesti henkilöön linkitetyille Discord-käyttäjille."
         },
         "entities": {
           "name": "Entiteetit",
@@ -176,6 +176,9 @@
     },
     "edit_failed": {
       "message": "Discord-viestin muuttaminen epäonnistui: {error}"
+    },
+    "no_linked_user": {
+      "message": "Henkilöön {person} ei ole linkitetty Discord-käyttäjää"
     }
   },
   "issues": {
@@ -242,7 +245,8 @@
       "option_entity_description": "Mikä entiteetti",
       "option_action": "toiminto",
       "option_action_description": "Mitä tehdään (oletus: tila)"
-    }
+    },
+    "not_home": "🏠 Mahdollista vain, kun {person} on kotona."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -330,6 +334,18 @@
     "addUser": "Lisää käyttäjä",
     "discordUser": "Discord-käyttäjä",
     "tileUsers": "Käyttäjät",
-    "removeUser": "Poista tämä käyttäjä"
+    "removeUser": "Poista tämä käyttäjä",
+    "peopleTitle": "Discord-käyttäjät ja HA-henkilöt",
+    "peopleHelp": "Linkitä Discord-käyttäjä Home Assistantin henkilöön. Lokikirja näyttää silloin henkilön, automaatiot saavat henkilön tapahtumassa ja person.sam toimii yksityisviestin kohteena. Linkitys ei anna oikeuksia.",
+    "choosePerson": "Valitse henkilö",
+    "homeOnly": "Vain kotona",
+    "homeOnlyHelp": "Lukituksen avaus ja verhojen liikuttaminen toimii vain, kun henkilö on kotona.",
+    "unlink": "Poista linkitys",
+    "linkAdd": "Linkitä",
+    "noPersons": "Home Assistantissa ei ole vielä henkilöitä (Asetukset → Henkilöt).",
+    "testPersonHome": "Linkitetty: {person} (kotona).",
+    "testPersonAway": "Linkitetty: {person} (poissa).",
+    "testHomeOnly": "Avaus ja verhot: sallittu, henkilö on kotona.",
+    "testHomeOnlyBlocked": "Avaus ja verhot: estetty, kunnes henkilö on kotona."
   }
 }

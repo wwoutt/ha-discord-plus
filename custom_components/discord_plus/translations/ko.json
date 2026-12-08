@@ -49,7 +49,7 @@
       "fields": {
         "channel_id": {
           "name": "채널 ID",
-          "description": "Discord 채널 ID."
+          "description": "Discord 채널 ID. 또는 구성원(person.sam): 해당 구성원에 연결된 Discord 사용자에게 개인 메시지."
         },
         "message": {
           "name": "메시지",
@@ -91,7 +91,7 @@
       "fields": {
         "channel_id": {
           "name": "채널 ID",
-          "description": "Discord 채널 ID."
+          "description": "Discord 채널 ID. 또는 구성원(person.sam): 해당 구성원에 연결된 Discord 사용자에게 개인 메시지."
         },
         "entities": {
           "name": "구성요소",
@@ -176,6 +176,9 @@
     },
     "edit_failed": {
       "message": "Discord 메시지를 변경하지 못했습니다: {error}"
+    },
+    "no_linked_user": {
+      "message": "{person}에 연결된 Discord 사용자가 없습니다"
     }
   },
   "issues": {
@@ -242,7 +245,8 @@
       "option_entity_description": "어떤 구성요소",
       "option_action": "동작",
       "option_action_description": "무엇을 할지 (기본값: 상태)"
-    }
+    },
+    "not_home": "🏠 {person}님이 집에 있을 때만 가능합니다."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -330,6 +334,18 @@
     "addUser": "사용자 추가",
     "discordUser": "Discord 사용자",
     "tileUsers": "사용자",
-    "removeUser": "이 사용자 제거"
+    "removeUser": "이 사용자 제거",
+    "peopleTitle": "Discord 사용자와 HA 구성원",
+    "peopleHelp": "Discord 사용자를 Home Assistant의 구성원에 연결합니다. 그러면 로그북에 구성원이 표시되고, 자동화는 이벤트에서 구성원을 받으며, person.sam을 개인 메시지 대상으로 쓸 수 있습니다. 연결은 권한을 주지 않습니다.",
+    "choosePerson": "구성원 선택",
+    "homeOnly": "집에 있을 때만",
+    "homeOnlyHelp": "잠금 해제와 커버 이동은 이 구성원이 집에 있을 때만 됩니다.",
+    "unlink": "연결 해제",
+    "linkAdd": "연결",
+    "noPersons": "Home Assistant에 아직 구성원이 없습니다(설정 → 구성원).",
+    "testPersonHome": "{person}에 연결됨(집).",
+    "testPersonAway": "{person}에 연결됨(외출).",
+    "testHomeOnly": "잠금 해제와 커버: 허용, 이 구성원은 집에 있습니다.",
+    "testHomeOnlyBlocked": "잠금 해제와 커버: 이 구성원이 집에 올 때까지 차단."
   }
 }

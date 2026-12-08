@@ -49,7 +49,7 @@
       "fields": {
         "channel_id": {
           "name": "ID du salon",
-          "description": "ID du salon Discord."
+          "description": "ID du salon Discord. Ou une personne (person.sam) : un message privé aux utilisateurs Discord liés à cette personne."
         },
         "message": {
           "name": "Message",
@@ -91,7 +91,7 @@
       "fields": {
         "channel_id": {
           "name": "ID du salon",
-          "description": "ID du salon Discord."
+          "description": "ID du salon Discord. Ou une personne (person.sam) : un message privé aux utilisateurs Discord liés à cette personne."
         },
         "entities": {
           "name": "Entités",
@@ -176,6 +176,9 @@
     },
     "edit_failed": {
       "message": "La modification du message Discord a échoué : {error}"
+    },
+    "no_linked_user": {
+      "message": "Aucun utilisateur Discord n'est lié à {person}"
     }
   },
   "issues": {
@@ -242,7 +245,8 @@
       "option_entity_description": "Quelle entité",
       "option_action": "action",
       "option_action_description": "Que faire (par défaut : état)"
-    }
+    },
+    "not_home": "🏠 Possible uniquement quand {person} est à la maison."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -330,6 +334,18 @@
     "addUser": "Ajouter un utilisateur",
     "discordUser": "Utilisateur Discord",
     "tileUsers": "Utilisateurs",
-    "removeUser": "Retirer cet utilisateur"
+    "removeUser": "Retirer cet utilisateur",
+    "peopleTitle": "Utilisateurs Discord et personnes HA",
+    "peopleHelp": "Liez un utilisateur Discord à une personne de Home Assistant. Le journal affiche alors la personne, les automatisations reçoivent la personne dans l'événement et person.sam sert de cible pour un message privé. Un lien ne donne aucun droit.",
+    "choosePerson": "Choisir une personne",
+    "homeOnly": "Seulement à la maison",
+    "homeOnlyHelp": "Déverrouiller et bouger les volets ne fonctionne que si cette personne est à la maison.",
+    "unlink": "Délier",
+    "linkAdd": "Lier",
+    "noPersons": "Il n'y a pas encore de personnes dans Home Assistant (Paramètres → Personnes).",
+    "testPersonHome": "Lié à {person} (à la maison).",
+    "testPersonAway": "Lié à {person} (absent).",
+    "testHomeOnly": "Déverrouillage et volets : autorisé, cette personne est à la maison.",
+    "testHomeOnlyBlocked": "Déverrouillage et volets : bloqué jusqu'au retour de cette personne."
   }
 }

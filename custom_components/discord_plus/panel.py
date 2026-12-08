@@ -19,12 +19,14 @@ import voluptuous as vol
 from homeassistant.components import frontend, panel_custom, websocket_api
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import STATE_HOME
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import area_registry as ar, label_registry as lr
 from homeassistant.loader import async_get_integration
 
-from .const import CONF_ENTITY_RULES, CONF_ROLE_RULES, CONF_SLASH, DOMAIN, PANEL_COMPONENT, PANEL_URL, STATIC_URL
+from .const import CONF_ENTITY_RULES, CONF_PEOPLE, CONF_ROLE_RULES, CONF_SLASH, DOMAIN, PANEL_COMPONENT, PANEL_URL, STATIC_URL
 from .entity_rights import ACTIONS, SENSITIVE_DOMAINS, controllable_entities, entity_facts, normalize_entity_rules
+from .people import PERSON_DOMAIN, People, normalize_people
 from .permissions import build_options, is_allowed, normalize_rules
 
 DATA_REGISTERED = f"{DOMAIN}_panel_static"
@@ -122,7 +124,16 @@ def permissions_payload(client: Any, roles: list, roles_error: str | None) -> di
         "buttons": client.known.as_list() if client.known else [],
         "roles": roles,
         "roles_error": roles_error,
+        "people": client.people,
     }
+
+
+def persons_payload(hass: HomeAssistant) -> list[dict[str, str]]:
+    """HA people (``person.*``) that a Discord user can be linked to."""
+    return sorted(
+        ({"entity_id": s.entity_id, "name": s.name} for s in hass.states.async_all(PERSON_DOMAIN)),
+        key=lambda p: p["name"].casefold(),
+    )
 
 
 @websocket_api.websocket_command(
@@ -152,7 +163,10 @@ async def ws_get_permissions(
             # differ (an open tab keeps the old panel code after an update).
             "version": (await async_get_integration(hass, DOMAIN)).version,
             # Names of admins and of users with their own rules, so the panel shows who they are.
-            "admin_names": await client.async_user_names(payload["admins"] + _user_rule_ids(client)),
+            "admin_names": await client.async_user_names(
+                payload["admins"] + _user_rule_ids(client) + list(client.people)
+            ),
+            "persons": persons_payload(hass),
             **entities_payload(hass),
             "texts": client.i18n.panel(
                 client.i18n.lang(msg.get("language"), hass.config.language)
@@ -168,6 +182,7 @@ async def ws_get_permissions(
         vol.Required("rules"): dict,
         vol.Optional("entity_rules"): dict,
         vol.Optional("slash_command"): bool,
+        vol.Optional("people"): dict,
     }
 )
 @websocket_api.require_admin
@@ -185,6 +200,7 @@ def ws_save_permissions(
             msg["rules"],
             msg.get("entity_rules"),
             msg.get("slash_command"),
+            msg.get("people"),
         )
     except ValueError as err:
         connection.send_error(msg["id"], "invalid", str(err))
@@ -196,6 +212,7 @@ def ws_save_permissions(
             "rules": options[CONF_ROLE_RULES],
             "entity_rules": options.get(CONF_ENTITY_RULES, {}),
             "slash_command": options.get(CONF_SLASH, False),
+            "people": options.get(CONF_PEOPLE, {}),
         },
     )
 
@@ -234,6 +251,20 @@ def rights_preview(
     }
 
 
+def person_preview(hass: HomeAssistant, people: People, user_id: str) -> dict[str, Any] | None:
+    """Linked person for "Test as": name, home or not, and whether home only applies."""
+    link = people.get(user_id)
+    if not link:
+        return None
+    state = hass.states.get(link["person"])
+    return {
+        "entity_id": link["person"],
+        "name": state.name if state else link["person"],
+        "home": state is not None and state.state == STATE_HOME,
+        "home_only": link["home_only"],
+    }
+
+
 @websocket_api.websocket_command(
     {
         vol.Required("type"): "discord_plus/test_user",
@@ -241,6 +272,7 @@ def rights_preview(
         vol.Required("admins"): [str],
         vol.Required("rules"): dict,
         vol.Required("entity_rules"): dict,
+        vol.Optional("people"): dict,
     }
 )
 @websocket_api.require_admin
@@ -267,6 +299,7 @@ async def ws_test_user(
         msg["id"],
         {
             "name": names.get(msg["user_id"]),
+            "person": person_preview(hass, normalize_people(msg.get("people", client.people)), msg["user_id"]),
             "guilds": sorted(guilds),
             "roles": [str(r) for r in role_ids],
             **rights_preview(hass, user_id, role_ids, admins, msg["rules"], msg["entity_rules"], buttons),

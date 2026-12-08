@@ -28,6 +28,7 @@ from .entity_rights import (
     needs_confirm,
 )
 from .i18n import DEFAULT_LANGUAGE, I18n
+from .people import blocked_away
 
 if TYPE_CHECKING:
     from . import DiscordPlusClient
@@ -183,6 +184,9 @@ async def handle_command(client: DiscordPlusClient, interaction: nextcord.Intera
         channel_id=str(interaction.channel_id),
         message_id=None,
     )
+    if away := blocked_away(hass, client.people, user_id, entity_id, action):
+        await reply(i18n.text(lang, "not_home", person=away))
+        return
     if needs_confirm(split_entity_id(entity_id)[0], action):
         text, view = confirm_question(client, pending, lang)
         await interaction.followup.send(text, view=view, ephemeral=True)

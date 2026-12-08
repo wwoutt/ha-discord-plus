@@ -156,10 +156,19 @@ Only you see the answer, for example "✅ 💡 Reading lamp: on".
 - In Discord itself you can limit who sees `/ha`: Server Settings → Integrations → your bot →
   `/ha`. That is separate from the permissions in HA; those always apply.
 
+## Only at home
+
+For a Discord user [linked to an HA person](04-permissions.md#link-discord-users-to-ha-people)
+with **Only at home** ticked, unlocking a lock and opening, closing or toggling a cover only work
+while that person is home. Otherwise they get "🏠 Only possible while Sam is home." and nothing
+happens. This is checked before the "are you sure?" question and again on "yes". Locking and
+stopping a cover always work. Admins are not exempt: tick it for an admin too if you want it.
+
 ## Logbook and automations
 
 - Every action is shown in the HA **logbook** for that entity, for example
-  "jan (Discord) chose 'Toggle'".
+  "jan (Discord) chose 'Toggle'". For a linked user it shows the HA person, and the action runs as
+  that person's HA user.
 - Every successful control action also fires the event `discord_plus_klik`, with extra
   `entity_id` and `action`. So automations can react to it, for example a notification when
   someone opens the front door from Discord:

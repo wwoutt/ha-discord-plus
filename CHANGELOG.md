@@ -17,6 +17,17 @@ is published as a GitHub release, which is what HACS shows as the version number
   their roles add up. A user's rights only work for that account and cannot be handed out like a
   role, so they are the safer way to give someone a lock or cover. Users show up in the list, the
   table, the counters and **Test as**.
+- **Link Discord users to Home Assistant people** (panel: **Discord users and HA people**). A link
+  gives no rights, but:
+  - the logbook shows the person, and actions run as that person's HA user;
+  - the event `discord_plus_klik` gets `person`;
+  - `person.sam` works as a target of `notify`, `send_message` and `send_control_panel`: a DM to
+    the Discord users linked to that person;
+  - **Only at home** per link: unlocking and moving covers only while that person is home;
+  - **Test as** shows the person and whether they are home.
+
+### Changed
+- The same channel or user given twice as a target gets the message once.
 
 ## 1.11.0 - 2026-12-08
 

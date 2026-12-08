@@ -55,6 +55,7 @@ from .const import (
     CONF_ENTITY_RULES,
     CONF_ENTRY,
     CONF_NOTIFY_NAME,
+    CONF_PEOPLE,
     CONF_ROLE_RULES,
     CONF_SLASH,
     DATA_HASS_CONFIG,
@@ -78,6 +79,7 @@ from .entity_rights import (
 )
 from .known import KnownButtons
 from .panel import async_register_panel, async_remove_panel
+from .people import People, normalize_people, resolve_targets, who
 from .permissions import Rules, is_allowed, normalize_rules
 from .sender import (
     BUTTONS_SCHEMA,
@@ -183,6 +185,7 @@ class DiscordPlusClient(nextcord.Client):
     _roles_cache: tuple[float, list[dict[str, Any]]] | None = None
     _user_names: dict[str, str | None] | None = None  # gebruikers-ID -> naam (None: bestaat niet)
     bot_public: bool | None = None  # laatste uitkomst van async_check_public (None: onbekend)
+    people: People = {}  # Discord-gebruikers-ID -> {"person": "person.x", "home_only": bool}
     _member_cache: dict[int, tuple[float, dict[str, list[int]]]] | None = None
 
     def __init__(self, hass: HomeAssistant, allowed: set[int]) -> None:
@@ -336,6 +339,7 @@ class DiscordPlusClient(nextcord.Client):
                 "fields": fields,
                 "user_id": str(user_id),
                 "user_name": str(interaction.user),
+                "person": who(self.hass, self.people, user_id, str(interaction.user)).person,
                 "roles": [str(r) for r in role_ids],
                 "channel_id": str(interaction.channel_id),
                 "message_id": str(interaction.message.id) if interaction.message else None,
@@ -506,6 +510,7 @@ def _apply_options(client: DiscordPlusClient, entry: ConfigEntry) -> None:
     client.rules = normalize_rules(entry.options.get(CONF_ROLE_RULES))
     client.entity_rules = normalize_entity_rules(entry.options.get(CONF_ENTITY_RULES))
     client.slash_enabled = bool(entry.options.get(CONF_SLASH, False))
+    client.people = normalize_people(entry.options.get(CONF_PEOPLE))
 
 
 async def _options_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
@@ -547,7 +552,7 @@ def _register_services(hass: HomeAssistant) -> None:
         ids = await async_send(
             hass,
             client,
-            targets if isinstance(targets, list) else [targets],
+            resolve_targets(client.people, targets if isinstance(targets, list) else [targets]),
             call.data[ATTR_MESSAGE],
             images=call.data[ATTR_IMAGES],
             urls=call.data[ATTR_URLS],
@@ -578,7 +583,7 @@ def _register_services(hass: HomeAssistant) -> None:
         ids = await async_send(
             hass,
             client,
-            targets if isinstance(targets, list) else [targets],
+            resolve_targets(client.people, targets if isinstance(targets, list) else [targets]),
             content,
             buttons=buttons,
         )

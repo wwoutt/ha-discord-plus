@@ -49,7 +49,7 @@
       "fields": {
         "channel_id": {
           "name": "ID kênh",
-          "description": "ID của kênh Discord."
+          "description": "ID kênh Discord. Hoặc một người (person.sam): tin nhắn riêng tới những người dùng Discord liên kết với người đó."
         },
         "message": {
           "name": "Tin nhắn",
@@ -91,7 +91,7 @@
       "fields": {
         "channel_id": {
           "name": "ID kênh",
-          "description": "ID của kênh Discord."
+          "description": "ID kênh Discord. Hoặc một người (person.sam): tin nhắn riêng tới những người dùng Discord liên kết với người đó."
         },
         "entities": {
           "name": "Thực thể",
@@ -176,6 +176,9 @@
     },
     "edit_failed": {
       "message": "Không thể thay đổi tin nhắn Discord: {error}"
+    },
+    "no_linked_user": {
+      "message": "Không có người dùng Discord nào được liên kết với {person}"
     }
   },
   "issues": {
@@ -242,7 +245,8 @@
       "option_entity_description": "Thực thể nào",
       "option_action": "hành_động",
       "option_action_description": "Làm gì (mặc định: trạng thái)"
-    }
+    },
+    "not_home": "🏠 Chỉ có thể khi {person} ở nhà."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -330,6 +334,18 @@
     "addUser": "Thêm người dùng",
     "discordUser": "Người dùng Discord",
     "tileUsers": "Người dùng",
-    "removeUser": "Xóa người dùng này"
+    "removeUser": "Xóa người dùng này",
+    "peopleTitle": "Người dùng Discord và người trong HA",
+    "peopleHelp": "Liên kết người dùng Discord với một người trong Home Assistant. Khi đó sổ ghi hiển thị người đó, tự động hóa nhận người đó trong sự kiện, và person.sam dùng được làm đích của tin nhắn riêng. Liên kết không cấp quyền.",
+    "choosePerson": "Chọn một người",
+    "homeOnly": "Chỉ khi ở nhà",
+    "homeOnlyHelp": "Mở khóa và di chuyển rèm chỉ hoạt động khi người này ở nhà.",
+    "unlink": "Hủy liên kết",
+    "linkAdd": "Liên kết",
+    "noPersons": "Chưa có người nào trong Home Assistant (Cài đặt → Người).",
+    "testPersonHome": "Đã liên kết với {person} (ở nhà).",
+    "testPersonAway": "Đã liên kết với {person} (vắng nhà).",
+    "testHomeOnly": "Mở khóa và rèm: được phép, người này ở nhà.",
+    "testHomeOnlyBlocked": "Mở khóa và rèm: bị chặn cho đến khi người này ở nhà."
   }
 }

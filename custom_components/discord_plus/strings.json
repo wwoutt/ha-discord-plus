@@ -49,7 +49,7 @@
       "fields": {
         "channel_id": {
           "name": "Channel ID",
-          "description": "Discord channel ID."
+          "description": "Discord channel ID. Or a person (person.sam): a private message to the Discord users linked to that person."
         },
         "message": {
           "name": "Message",
@@ -91,7 +91,7 @@
       "fields": {
         "channel_id": {
           "name": "Channel ID",
-          "description": "ID of the Discord channel."
+          "description": "Discord channel ID. Or a person (person.sam): a private message to the Discord users linked to that person."
         },
         "entities": {
           "name": "Entities",
@@ -176,6 +176,9 @@
     },
     "edit_failed": {
       "message": "Changing the Discord message failed: {error}"
+    },
+    "no_linked_user": {
+      "message": "No Discord user is linked to {person}"
     }
   },
   "issues": {
@@ -242,7 +245,8 @@
       "option_entity_description": "Which entity",
       "option_action": "action",
       "option_action_description": "What to do (default: status)"
-    }
+    },
+    "not_home": "🏠 Only possible while {person} is home."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -330,6 +334,18 @@
     "addUser": "Add user",
     "discordUser": "Discord user",
     "tileUsers": "Users",
-    "removeUser": "Remove this user"
+    "removeUser": "Remove this user",
+    "peopleTitle": "Discord users and HA people",
+    "peopleHelp": "Link a Discord user to a person in Home Assistant. The logbook then shows the person, automations get the person in the event, and person.sam works as a target for a private message. A link gives no rights.",
+    "choosePerson": "Choose a person",
+    "homeOnly": "Only at home",
+    "homeOnlyHelp": "Unlocking and moving covers only work while this person is home.",
+    "unlink": "Unlink",
+    "linkAdd": "Link",
+    "noPersons": "There are no people in Home Assistant yet (Settings → People).",
+    "testPersonHome": "Linked to {person} (home).",
+    "testPersonAway": "Linked to {person} (not home).",
+    "testHomeOnly": "Unlocking and covers: allowed, this person is home.",
+    "testHomeOnlyBlocked": "Unlocking and covers: blocked until this person is home."
   }
 }

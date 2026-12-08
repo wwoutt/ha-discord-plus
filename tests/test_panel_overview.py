@@ -120,7 +120,7 @@ async def test_ws_test_user_combines_discord_roles_and_page_rules():
     result = conn.send_result.call_args.args[1]
     assert result == {
         "name": "Sam", "guilds": ["Home", "Other"], "roles": ["10", "12"],
-        "admin": False, "buttons": ["pb_pause"], "entities": ["light.hall"],
+        "admin": False, "buttons": ["pb_pause"], "entities": ["light.hall"], "person": None,
     }
 
 

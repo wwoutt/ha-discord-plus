@@ -27,6 +27,7 @@ from .const import (
     CONF_ENTRY,
     DOMAIN,
 )
+from .people import resolve_targets
 from .sender import BUTTONS_SCHEMA, DELETE_AFTER, EMBED_SCHEMA, SELECT_SCHEMA, async_send
 
 _LOGGER = logging.getLogger(__name__)
@@ -85,7 +86,7 @@ class DiscordPlusNotificationService(BaseNotificationService):
         await async_send(
             self.hass,
             client,
-            targets if isinstance(targets, list) else [targets],
+            resolve_targets(client.people, targets if isinstance(targets, list) else [targets]),
             message,
             # One path or URL without a list is fine too (cv.ensure_list).
             images=[str(p) for p in cv.ensure_list(data.get(ATTR_IMAGES))],

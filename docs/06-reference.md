@@ -20,7 +20,7 @@
 
 | Field | Required | Type | Explanation |
 |---|---|---|---|
-| `channel_id` | yes | text or list | Channel or user ID(s) |
+| `channel_id` | yes | text or list | Channel or user ID(s), or `person.x` for the linked Discord users |
 | `message` | yes | text | Max. 2000 characters |
 | `buttons` | no | list | See [Button](#button) |
 | `images` | no | list | As above |
@@ -60,7 +60,7 @@ to remove it.
 
 | Field | Required | Type | Explanation |
 |---|---|---|---|
-| `channel_id` | yes | text or list | Channel ID(s) |
+| `channel_id` | yes | text or list | Channel ID(s), or `person.x` for the linked Discord users |
 | `entities` | yes | list | 1 to 24 entities from the [supported domains](05-control.md#what-can-be-controlled) |
 | `title` | no | text | Heading of the panel (default "Controls" in the Home Assistant language, max. 200 characters) |
 
@@ -113,6 +113,7 @@ same `custom_id` with another form replaces it.
 | `label` | yes | Button text (for control actions: the name of the action) |
 | `user_id` | yes | Discord ID of the person who clicked (text) |
 | `user_name` | yes | Discord user name |
+| `person` | yes | [Linked HA person](04-permissions.md#link-discord-users-to-ha-people) (`person.x`), or `null` |
 | `roles` | yes | List of role IDs (text), empty in a DM |
 | `channel_id` | yes | Channel where the click happened |
 | `message_id` | yes | Message that was clicked under; `null` for `/ha` |

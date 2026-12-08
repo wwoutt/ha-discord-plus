@@ -49,7 +49,7 @@
       "fields": {
         "channel_id": {
           "name": "ID kanal",
-          "description": "ID kanal Discord."
+          "description": "ID saluran Discord. Atau seseorang (person.sam): pesan pribadi ke pengguna Discord yang ditautkan ke orang itu."
         },
         "message": {
           "name": "Pesan",
@@ -91,7 +91,7 @@
       "fields": {
         "channel_id": {
           "name": "ID kanal",
-          "description": "ID kanal Discord."
+          "description": "ID saluran Discord. Atau seseorang (person.sam): pesan pribadi ke pengguna Discord yang ditautkan ke orang itu."
         },
         "entities": {
           "name": "Entitas",
@@ -176,6 +176,9 @@
     },
     "edit_failed": {
       "message": "Gagal mengubah pesan Discord: {error}"
+    },
+    "no_linked_user": {
+      "message": "Tidak ada pengguna Discord yang ditautkan ke {person}"
     }
   },
   "issues": {
@@ -242,7 +245,8 @@
       "option_entity_description": "Entitas mana",
       "option_action": "aksi",
       "option_action_description": "Apa yang dilakukan (bawaan: status)"
-    }
+    },
+    "not_home": "🏠 Hanya bisa saat {person} di rumah."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -330,6 +334,18 @@
     "addUser": "Tambah pengguna",
     "discordUser": "Pengguna Discord",
     "tileUsers": "Pengguna",
-    "removeUser": "Hapus pengguna ini"
+    "removeUser": "Hapus pengguna ini",
+    "peopleTitle": "Pengguna Discord dan orang HA",
+    "peopleHelp": "Tautkan pengguna Discord ke seseorang di Home Assistant. Buku log lalu menampilkan orang itu, otomasi menerima orang itu di event, dan person.sam bisa menjadi tujuan pesan pribadi. Tautan tidak memberi hak.",
+    "choosePerson": "Pilih orang",
+    "homeOnly": "Hanya di rumah",
+    "homeOnlyHelp": "Membuka kunci dan menggerakkan tirai hanya berfungsi saat orang ini di rumah.",
+    "unlink": "Lepas tautan",
+    "linkAdd": "Tautkan",
+    "noPersons": "Belum ada orang di Home Assistant (Pengaturan → Orang).",
+    "testPersonHome": "Ditautkan ke {person} (di rumah).",
+    "testPersonAway": "Ditautkan ke {person} (tidak di rumah).",
+    "testHomeOnly": "Buka kunci dan tirai: diizinkan, orang ini di rumah.",
+    "testHomeOnlyBlocked": "Buka kunci dan tirai: diblokir sampai orang ini di rumah."
   }
 }

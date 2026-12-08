@@ -49,7 +49,7 @@
       "fields": {
         "channel_id": {
           "name": "Kanal-ID",
-          "description": "Discord-kanalens ID."
+          "description": "Discord-kanalens ID. Eller en person (person.sam): ett privat meddelande till Discord-användarna som är kopplade till den personen."
         },
         "message": {
           "name": "Meddelande",
@@ -91,7 +91,7 @@
       "fields": {
         "channel_id": {
           "name": "Kanal-ID",
-          "description": "Discord-kanalens ID."
+          "description": "Discord-kanalens ID. Eller en person (person.sam): ett privat meddelande till Discord-användarna som är kopplade till den personen."
         },
         "entities": {
           "name": "Entiteter",
@@ -176,6 +176,9 @@
     },
     "edit_failed": {
       "message": "Det gick inte att ändra Discord-meddelandet: {error}"
+    },
+    "no_linked_user": {
+      "message": "Ingen Discord-användare är kopplad till {person}"
     }
   },
   "issues": {
@@ -242,7 +245,8 @@
       "option_entity_description": "Vilken entitet",
       "option_action": "åtgärd",
       "option_action_description": "Vad som ska göras (standard: status)"
-    }
+    },
+    "not_home": "🏠 Bara möjligt när {person} är hemma."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -330,6 +334,18 @@
     "addUser": "Lägg till användare",
     "discordUser": "Discord-användare",
     "tileUsers": "Användare",
-    "removeUser": "Ta bort den här användaren"
+    "removeUser": "Ta bort den här användaren",
+    "peopleTitle": "Discord-användare och HA-personer",
+    "peopleHelp": "Koppla en Discord-användare till en person i Home Assistant. Loggboken visar då personen, automationer får personen i händelsen och person.sam fungerar som mål för ett privat meddelande. En koppling ger inga rättigheter.",
+    "choosePerson": "Välj en person",
+    "homeOnly": "Bara hemma",
+    "homeOnlyHelp": "Låsa upp och flytta rullgardiner fungerar bara när personen är hemma.",
+    "unlink": "Koppla bort",
+    "linkAdd": "Koppla",
+    "noPersons": "Det finns inga personer i Home Assistant än (Inställningar → Personer).",
+    "testPersonHome": "Kopplad till {person} (hemma).",
+    "testPersonAway": "Kopplad till {person} (inte hemma).",
+    "testHomeOnly": "Upplåsning och rullgardiner: tillåtet, personen är hemma.",
+    "testHomeOnlyBlocked": "Upplåsning och rullgardiner: blockerat tills personen är hemma."
   }
 }

@@ -78,7 +78,7 @@ def test_embed_schema_keeps_extra_and_defaults_inline():
 
 
 def _service():
-    entry = SimpleNamespace(runtime_data=object())
+    entry = SimpleNamespace(runtime_data=SimpleNamespace(people={}))
     return DiscordPlusNotificationService(MagicMock(), entry)
 
 

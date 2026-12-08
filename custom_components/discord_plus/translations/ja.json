@@ -49,7 +49,7 @@
       "fields": {
         "channel_id": {
           "name": "チャンネル ID",
-          "description": "Discord チャンネルの ID。"
+          "description": "Discord チャンネル ID。または人物（person.sam）：その人物にリンクされた Discord ユーザーへのダイレクトメッセージ。"
         },
         "message": {
           "name": "メッセージ",
@@ -91,7 +91,7 @@
       "fields": {
         "channel_id": {
           "name": "チャンネル ID",
-          "description": "Discord チャンネルの ID。"
+          "description": "Discord チャンネル ID。または人物（person.sam）：その人物にリンクされた Discord ユーザーへのダイレクトメッセージ。"
         },
         "entities": {
           "name": "エンティティ",
@@ -176,6 +176,9 @@
     },
     "edit_failed": {
       "message": "Discord メッセージを変更できませんでした: {error}"
+    },
+    "no_linked_user": {
+      "message": "{person} にリンクされた Discord ユーザーがいません"
     }
   },
   "issues": {
@@ -242,7 +245,8 @@
       "option_entity_description": "どのエンティティ",
       "option_action": "アクション",
       "option_action_description": "何をするか（既定: 状態）"
-    }
+    },
+    "not_home": "🏠 {person} が在宅中のときのみ可能です。"
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -330,6 +334,18 @@
     "addUser": "ユーザーを追加",
     "discordUser": "Discord ユーザー",
     "tileUsers": "ユーザー",
-    "removeUser": "このユーザーを削除"
+    "removeUser": "このユーザーを削除",
+    "peopleTitle": "Discord ユーザーと HA の人物",
+    "peopleHelp": "Discord ユーザーを Home Assistant の人物にリンクします。ログブックにその人物が表示され、オートメーションはイベントで人物を受け取り、person.sam をダイレクトメッセージの宛先として使えます。リンクは権限を与えません。",
+    "choosePerson": "人物を選択",
+    "homeOnly": "在宅時のみ",
+    "homeOnlyHelp": "解錠とカバーの操作は、この人物が在宅中のときのみ可能です。",
+    "unlink": "リンク解除",
+    "linkAdd": "リンク",
+    "noPersons": "Home Assistant にはまだ人物がいません（設定 → 人物）。",
+    "testPersonHome": "{person} にリンク済み（在宅）。",
+    "testPersonAway": "{person} にリンク済み（外出中）。",
+    "testHomeOnly": "解錠とカバー：許可、この人物は在宅中です。",
+    "testHomeOnlyBlocked": "解錠とカバー：この人物が在宅になるまでブロック。"
   }
 }

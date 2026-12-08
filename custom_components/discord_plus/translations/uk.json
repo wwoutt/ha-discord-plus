@@ -49,7 +49,7 @@
       "fields": {
         "channel_id": {
           "name": "ID каналу",
-          "description": "ID каналу Discord."
+          "description": "ID каналу Discord. Або людина (person.sam): особисте повідомлення користувачам Discord, пов'язаним із цією людиною."
         },
         "message": {
           "name": "Повідомлення",
@@ -91,7 +91,7 @@
       "fields": {
         "channel_id": {
           "name": "ID каналу",
-          "description": "ID каналу Discord."
+          "description": "ID каналу Discord. Або людина (person.sam): особисте повідомлення користувачам Discord, пов'язаним із цією людиною."
         },
         "entities": {
           "name": "Сутності",
@@ -176,6 +176,9 @@
     },
     "edit_failed": {
       "message": "Не вдалося змінити повідомлення Discord: {error}"
+    },
+    "no_linked_user": {
+      "message": "З {person} не пов'язано жодного користувача Discord"
     }
   },
   "issues": {
@@ -242,7 +245,8 @@
       "option_entity_description": "Яка сутність",
       "option_action": "дія",
       "option_action_description": "Що зробити (типово: стан)"
-    }
+    },
+    "not_home": "🏠 Можливо, лише коли {person} вдома."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -330,6 +334,18 @@
     "addUser": "Додати користувача",
     "discordUser": "Користувач Discord",
     "tileUsers": "Користувачі",
-    "removeUser": "Видалити цього користувача"
+    "removeUser": "Видалити цього користувача",
+    "peopleTitle": "Користувачі Discord і люди HA",
+    "peopleHelp": "Пов'яжіть користувача Discord з людиною в Home Assistant. Тоді журнал показує людину, автоматизації отримують людину в події, а person.sam працює як ціль для особистого повідомлення. Зв'язок не дає прав.",
+    "choosePerson": "Оберіть людину",
+    "homeOnly": "Лише вдома",
+    "homeOnlyHelp": "Відмикання та рух штор працюють, лише коли ця людина вдома.",
+    "unlink": "Відв'язати",
+    "linkAdd": "Пов'язати",
+    "noPersons": "У Home Assistant ще немає людей (Налаштування → Люди).",
+    "testPersonHome": "Пов'язано з {person} (вдома).",
+    "testPersonAway": "Пов'язано з {person} (не вдома).",
+    "testHomeOnly": "Відмикання та штори: дозволено, ця людина вдома.",
+    "testHomeOnlyBlocked": "Відмикання та штори: заблоковано, доки ця людина не вдома."
   }
 }
