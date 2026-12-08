@@ -320,6 +320,10 @@
     "testRoles": "Roolit",
     "testNothing": "Tämä henkilö ei saa tehdä mitään.",
     "testSlashOn": "/ha-komennossa tämä henkilö näkee yllä olevat kohteet.",
-    "testSlashOff": "/ha on pois päältä."
+    "testSlashOff": "/ha on pois päältä.",
+    "viewRoles": "Rooleittain",
+    "viewMatrix": "Taulukko",
+    "matrixHelp": "Rastita salliaksesi roolille yhden kohteen tai painikkeen. Harmaa rasti tulee alueesta, tyypistä, tunnisteesta tai mallista: muuta sitä itse roolissa. Avaa rooli napsauttamalla sen nimeä.",
+    "allAreas": "Kaikki alueet"
   }
 }

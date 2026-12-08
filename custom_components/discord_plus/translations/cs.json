@@ -320,6 +320,10 @@
     "testRoles": "Role",
     "testNothing": "Tato osoba nesmí nic.",
     "testSlashOn": "V /ha tato osoba vidí entity výše.",
-    "testSlashOff": "/ha je vypnuto."
+    "testSlashOff": "/ha je vypnuto.",
+    "viewRoles": "Podle role",
+    "viewMatrix": "Tabulka",
+    "matrixHelp": "Zaškrtnutím povolíte roli jednu entitu nebo tlačítko. Šedé zaškrtnutí pochází z oblasti, typu, štítku nebo vzoru: změňte to přímo v roli. Kliknutím na název role ji otevřete.",
+    "allAreas": "Všechny oblasti"
   }
 }

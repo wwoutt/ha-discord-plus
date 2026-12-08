@@ -10,8 +10,13 @@ is published as a GitHub release, which is what HACS shows as the version number
 - **Status bar and counters** at the top of the Discord Plus panel: connected or not (and as which
   bot), Public Bot on or off, `/ha` on or off, how many roles may control locks or covers, and
   counters for admins, roles, known buttons and entities your roles may control.
-- **Locks/covers** label on a role card that reaches locks or covers.
-- **Quick start** on a role card: add lights and scenes, media players, everything except locks
+- **Locks/covers** label on a role that reaches locks or covers.
+- **Per role** view: your roles in a list on the left, the rights of the chosen role on the
+  right (below each other on a phone). Replaces the fold-out role cards.
+- **Table** view: all roles side by side, one row per button and entity, grouped by area. Tick
+  to allow; greyed-out ticks show where a right comes from (area, type, label, pattern). Search
+  and area filter; the panel remembers the view.
+- **Quick start** on a role: add lights and scenes, media players, everything except locks
   and covers, or all buttons in one click.
 - **Test as**: type a Discord user ID and see their roles, the buttons they may press and the
   entities they may control, with the same check as a real click. Unsaved changes on the page

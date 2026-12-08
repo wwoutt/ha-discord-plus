@@ -320,6 +320,10 @@
     "testRoles": "Rolės",
     "testNothing": "Šiam asmeniui nieko neleidžiama.",
     "testSlashOn": "/ha šis asmuo mato aukščiau esančius objektus.",
-    "testSlashOff": "/ha išjungta."
+    "testSlashOff": "/ha išjungta.",
+    "viewRoles": "Pagal roles",
+    "viewMatrix": "Lentelė",
+    "matrixHelp": "Pažymėkite, kad rolei leistumėte vieną objektą ar mygtuką. Pilka varnelė ateina iš srities, tipo, žymos ar šablono: pakeiskite tai pačioje rolėje. Spustelėkite rolės pavadinimą, kad ją atidarytumėte.",
+    "allAreas": "Visos sritys"
   }
 }

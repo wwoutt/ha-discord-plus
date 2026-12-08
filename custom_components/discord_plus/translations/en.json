@@ -320,6 +320,10 @@
     "testRoles": "Roles",
     "testNothing": "This person may do nothing.",
     "testSlashOn": "In /ha this person sees the entities above.",
-    "testSlashOff": "/ha is off."
+    "testSlashOff": "/ha is off.",
+    "viewRoles": "Per role",
+    "viewMatrix": "Table",
+    "matrixHelp": "Tick to allow one entity or button for a role. A greyed-out tick comes from an area, type, label or pattern: change that in the role itself. Click a role name to open it.",
+    "allAreas": "All areas"
   }
 }

@@ -320,6 +320,10 @@
     "testRoles": "Rôles",
     "testNothing": "Cette personne ne peut rien faire.",
     "testSlashOn": "Dans /ha, cette personne voit les entités ci-dessus.",
-    "testSlashOff": "/ha est désactivé."
+    "testSlashOff": "/ha est désactivé.",
+    "viewRoles": "Par rôle",
+    "viewMatrix": "Tableau",
+    "matrixHelp": "Cochez pour autoriser une entité ou un bouton pour un rôle. Une coche grisée vient d'une pièce, d'un type, d'une étiquette ou d'un motif : modifiez-la dans le rôle lui-même. Cliquez sur le nom d'un rôle pour l'ouvrir.",
+    "allAreas": "Toutes les pièces"
   }
 }

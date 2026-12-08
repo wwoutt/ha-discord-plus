@@ -320,6 +320,10 @@
     "testRoles": "Ruoli",
     "testNothing": "Questa persona non può fare nulla.",
     "testSlashOn": "In /ha questa persona vede le entità qui sopra.",
-    "testSlashOff": "/ha è disattivato."
+    "testSlashOff": "/ha è disattivato.",
+    "viewRoles": "Per ruolo",
+    "viewMatrix": "Tabella",
+    "matrixHelp": "Spunta per consentire un'entità o un pulsante a un ruolo. Una spunta grigia viene da un'area, un tipo, un'etichetta o un modello: cambiala nel ruolo stesso. Fai clic sul nome di un ruolo per aprirlo.",
+    "allAreas": "Tutte le aree"
   }
 }

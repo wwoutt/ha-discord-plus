@@ -41,15 +41,31 @@ const STYLE = `
   .person .name { font-weight: 500; }
   .person .name.unknown { font-weight: normal; color: var(--warning-color, #f57c00); }
   .mono { display: block; font-family: monospace; font-size: 12px; color: var(--secondary-text-color); overflow-wrap: anywhere; }
-  .role { padding: 0; overflow: hidden; }
-  .rolehead { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; padding: 14px 16px; cursor: pointer; user-select: none; }
-  .rolehead:hover { background: var(--secondary-background-color); }
-  .rolehead .name { font-weight: 500; font-size: 16px; flex: 1 1 140px; min-width: 0; overflow-wrap: break-word; }
-  .rolehead .badges { margin-left: auto; }
-  .rolehead .guild { display: block; font-size: 12px; font-weight: normal; color: var(--secondary-text-color); }
-  .chevron { color: var(--secondary-text-color); transition: transform .15s; }
-  .open .chevron { transform: rotate(90deg); }
-  .rolebody { padding: 0 16px 16px; border-top: 1px solid var(--divider-color); }
+  .seg { display: inline-flex; border: 1px solid var(--divider-color); border-radius: 8px; overflow: hidden; }
+  .seg button { background: transparent; color: var(--primary-text-color); border-radius: 0; padding: 6px 12px; }
+  .seg button.on { background: color-mix(in srgb, var(--primary-color) 20%, transparent); }
+  .split { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 12px; margin: 10px 0; }
+  @media (max-width: 760px) { .split { grid-template-columns: minmax(0, 1fr); } }
+  .rolelist { display: flex; flex-direction: column; gap: 2px; border: 1px solid var(--divider-color); border-radius: 10px; padding: 6px; align-self: start; }
+  .roleitem { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 8px; border-radius: 8px; cursor: pointer; }
+  .roleitem:hover { background: var(--secondary-background-color); }
+  .roleitem.sel { background: color-mix(in srgb, var(--primary-color) 16%, transparent); }
+  .roleitem .name { flex: 1 1 100px; min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
+  .roleitem .badges { width: 100%; justify-content: flex-start; padding-left: 20px; }
+  .guild { display: block; font-size: 12px; font-weight: normal; color: var(--secondary-text-color); }
+  .detail { border: 1px solid var(--divider-color); border-radius: 10px; padding: 14px 16px; min-width: 0; }
+  .detailhead { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; }
+  .detailhead .name { font-size: 18px; font-weight: 500; flex: 1 1 160px; min-width: 0; overflow-wrap: anywhere; }
+  .mwrap { overflow-x: auto; margin-top: 8px; border: 1px solid var(--divider-color); border-radius: 8px; }
+  table.matrix { border-collapse: collapse; width: 100%; font-size: 14px; }
+  .matrix th, .matrix td { padding: 6px 8px; border-bottom: 1px solid var(--divider-color); text-align: left; vertical-align: middle; }
+  .matrix th.rcol { cursor: pointer; white-space: nowrap; font-weight: 500; text-align: center; }
+  .matrix th.rcol:hover { background: var(--secondary-background-color); }
+  .matrix td.c { text-align: center; white-space: nowrap; }
+  .matrix td.c .why { display: block; font-size: 11px; color: var(--secondary-text-color); }
+  .matrix td.ent, .matrix th:first-child { position: sticky; left: 0; z-index: 1; background: var(--card-background-color); min-width: 140px; max-width: 220px; overflow-wrap: anywhere; }
+  .matrix tr.group td { background: var(--secondary-background-color); font-size: 13px; font-weight: 500; color: var(--secondary-text-color); }
+  .sensname { color: var(--warning-color, #f57c00); }
   .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; flex: none; }
   .badges { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
   .badge { font-size: 12px; padding: 2px 8px; border-radius: 10px; background: var(--secondary-background-color); color: var(--secondary-text-color); white-space: nowrap; }
@@ -143,7 +159,8 @@ class DiscordPlusPanel extends HTMLElement {
     this._loaded = false;
     this._data = null;
     this._dirty = false;
-    this._open = new Set();
+    this._selected = null;
+    try { this._view = localStorage.getItem("discord_plus_view") || "roles"; } catch (e) { this._view = "roles"; }
     this._filters = {};
   }
 
@@ -403,16 +420,45 @@ class DiscordPlusPanel extends HTMLElement {
     return [d.rules[roleId], e];
   }
 
+  _rule(roleId) {
+    const d = this._data;
+    return this._ensureRule(roleId, (d.rules[roleId] || d.entityRules[roleId]).name);
+  }
+
+  _roleName(roleId) {
+    const info = this._roleInfo(roleId);
+    const [rule, erule] = this._rule(roleId);
+    if (info) { rule.name = info.name; erule.name = info.name; } // follow renames in Discord
+    return info ? info.name : rule.name;
+  }
+
   _rolesSection() {
     const t = this._t;
     const d = this._data;
-    const section = el("div", { class: "card" }, el("h2", { text: t.roles }), el("div", { class: "help", text: t.rolesHelp }));
+    const view = this._view === "matrix" ? "matrix" : "roles";
+    const setView = (v) => {
+      this._view = v;
+      try { localStorage.setItem("discord_plus_view", v); } catch (e) { /* private mode */ }
+      this._render();
+    };
+    const section = el("div", { class: "card" },
+      el("div", { class: "row", style: "justify-content:space-between" },
+        el("h2", { text: t.roles }),
+        el("div", { class: "seg" },
+          el("button", { class: view === "roles" ? "on" : "", text: t.viewRoles, onclick: () => setView("roles") }),
+          el("button", { class: view === "matrix" ? "on" : "", text: t.viewMatrix, onclick: () => setView("matrix") }))),
+      el("div", { class: "help", text: view === "matrix" ? t.matrixHelp : t.rolesHelp }));
     if (d.rolesError) section.append(el("div", { class: "warn", text: `${t.rolesError}: ${d.rolesError}` }));
     const ids = this._roleIds();
+    this._badgeEls = {};
     if (!ids.length) section.append(el("p", { text: t.noRules }));
-
-    const wrap = el("div", { style: "display:grid;gap:10px;margin:10px 0" }, ids.map((id) => this._roleCard(id)));
-    section.append(wrap);
+    else if (view === "matrix") section.append(this._matrix(ids));
+    else {
+      if (!ids.includes(this._selected)) this._selected = ids[0];
+      section.append(el("div", { class: "split" },
+        el("div", { class: "rolelist" }, ids.map((id) => this._roleItem(id))),
+        this._roleDetail(this._selected)));
+    }
 
     const taken = new Set(ids);
     const available = d.roles.filter((r) => !taken.has(r.id));
@@ -423,7 +469,8 @@ class DiscordPlusPanel extends HTMLElement {
           const role = this._roleInfo(select.value);
           if (!role) return;
           this._ensureRule(role.id, role.name);
-          this._open.add(role.id);
+          this._selected = role.id;
+          this._view = "roles";
           this._markDirty();
           this._render();
         },
@@ -435,48 +482,56 @@ class DiscordPlusPanel extends HTMLElement {
     return section;
   }
 
-  _roleCard(roleId) {
+  // Badges with what a role may do; every copy on the page is refreshed by _fillBadges.
+  _badges(roleId) {
+    const box = el("span", { class: "badges" });
+    (this._badgeEls[roleId] = this._badgeEls[roleId] || []).push(box);
+    this._fillBadges(roleId);
+    return box;
+  }
+
+  _fillBadges(roleId) {
     const t = this._t;
     const d = this._data;
-    const info = this._roleInfo(roleId);
-    const [rule, erule] = this._ensureRule(roleId, (d.rules[roleId] || d.entityRules[roleId]).name);
-    if (info) { rule.name = info.name; erule.name = info.name; } // follow renames in Discord
-    const open = this._open.has(roleId);
-
-    const badges = el("span", { class: "badges" });
-    const updateBadges = () => {
-      const all = rule.allow.includes(ALL);
-      const nButtons = all ? t.all : d.buttons.filter((b) => rule.allow.some((p) => patternMatches(p, b.custom_id))).length;
-      const nEntities = d.entities.filter((e) => entityReason(erule, e, d.sensitive)).length;
-      const nothing = !all && !rule.allow.length && !nEntities;
-      badges.replaceChildren(...(nothing
+    const [rule, erule] = this._rule(roleId);
+    const all = rule.allow.includes(ALL);
+    const nButtons = all ? t.all : d.buttons.filter((b) => rule.allow.some((p) => patternMatches(p, b.custom_id))).length;
+    const nEntities = d.entities.filter((e) => entityReason(erule, e, d.sensitive)).length;
+    const nothing = !all && !rule.allow.length && !nEntities;
+    for (const box of this._badgeEls[roleId] || []) {
+      box.replaceChildren(...(nothing
         ? [el("span", { class: "badge", text: t.nothingYet })]
         : [
           el("span", { class: nButtons ? "badge on" : "badge", text: fmt(t.countButtons, { n: nButtons }) }),
           el("span", { class: nEntities ? "badge on" : "badge", text: fmt(t.countEntities, { n: nEntities }) }),
           this._sensitiveCount(erule) ? el("span", { class: "badge sens", text: t.badgeSensitive }) : null,
         ].filter(Boolean)));
-    };
-    updateBadges();
+    }
+  }
 
-    const multiGuild = new Set(d.roles.map((r) => r.guild)).size > 1;
-    const head = el("div", {
-      class: "rolehead",
-      onclick: () => { if (open) this._open.delete(roleId); else this._open.add(roleId); this._render(); },
+  _guildLine(roleId) {
+    const t = this._t;
+    const d = this._data;
+    const info = this._roleInfo(roleId);
+    if (!info) return d.roles.length ? el("span", { class: "warn", text: t.notFound }) : null;
+    return new Set(d.roles.map((r) => r.guild)).size > 1 ? el("span", { class: "guild", text: info.guild }) : null;
+  }
+
+  _roleItem(roleId) {
+    return el("div", {
+      class: roleId === this._selected ? "roleitem sel" : "roleitem",
+      onclick: () => { this._selected = roleId; this._render(); },
     },
-    el("span", { class: "chevron", text: "▶" }),
-    el("span", { class: "dot", style: `background:${roleColor(info)}` }),
-    el("span", { class: "name" },
-      info ? info.name : rule.name,
-      info && multiGuild ? el("span", { class: "guild", text: info.guild }) : null,
-      !info && d.roles.length ? el("span", { class: "warn", text: t.notFound }) : null,
-    ),
-    badges);
+    el("span", { class: "dot", style: `background:${roleColor(this._roleInfo(roleId))}` }),
+    el("span", { class: "name" }, this._roleName(roleId), this._guildLine(roleId)),
+    this._badges(roleId));
+  }
 
-    const card = el("div", { class: open ? "card role open" : "card role" }, head);
-    if (!open) return card;
-
-    const changed = () => { this._markDirty(); updateBadges(); };
+  _roleDetail(roleId) {
+    const t = this._t;
+    const d = this._data;
+    const [rule, erule] = this._rule(roleId);
+    const changed = () => { this._markDirty(); this._fillBadges(roleId); };
     const quick = el("div", { class: "quick" },
       el("span", { class: "label", text: t.quickStart }),
       TEMPLATES.map((tpl) => el("button", {
@@ -492,7 +547,11 @@ class DiscordPlusPanel extends HTMLElement {
           this._render();
         },
       })));
-    card.append(el("div", { class: "rolebody" },
+    return el("div", { class: "detail" },
+      el("div", { class: "detailhead" },
+        el("span", { class: "dot", style: `background:${roleColor(this._roleInfo(roleId))}` }),
+        el("span", { class: "name" }, this._roleName(roleId), this._guildLine(roleId)),
+        this._badges(roleId)),
       quick,
       this._buttonsPart(rule, changed),
       this._entitiesPart(roleId, erule, changed),
@@ -502,13 +561,97 @@ class DiscordPlusPanel extends HTMLElement {
           onclick: () => {
             delete d.rules[roleId];
             delete d.entityRules[roleId];
-            this._open.delete(roleId);
+            this._selected = null;
             this._markDirty();
             this._render();
           },
         })),
-    ));
-    return card;
+    );
+  }
+
+  // ---------- table: entities and buttons x roles ----------
+
+  _matrix(ids) {
+    const t = this._t;
+    const d = this._data;
+    const areaName = new Map(d.areas.map((a) => [a.id, a.name]));
+    const box = el("div", { class: "mwrap" });
+    const filter = el("input", {
+      type: "text", placeholder: t.filter, value: this._mFilter || "",
+      oninput: (e) => { this._mFilter = e.target.value; draw(); },
+    });
+    const areaSel = el("select", {
+      style: "width:auto;flex:0 1 200px",
+      onchange: (e) => { this._mArea = e.target.value; draw(); },
+    },
+    el("option", { value: "", text: t.allAreas }),
+    d.areas.map((a) => el("option", { value: a.id, text: a.name, selected: this._mArea === a.id })));
+
+    const changed = () => { this._markDirty(); draw(); };
+    const cell = (checked, why, onchange) => el("td", { class: "c", title: why || "" },
+      el("input", { type: "checkbox", checked, disabled: Boolean(why), onchange }),
+      why ? el("span", { class: "why", text: why }) : null);
+    const group = (text) => el("tr", { class: "group" }, el("td", { colSpan: ids.length + 1, text }));
+
+    const draw = () => {
+      const q = (this._mFilter || "").toLowerCase();
+      const rows = [];
+      if (!this._mArea) {
+        const buttons = d.buttons.filter((b) => !q || b.custom_id.toLowerCase().includes(q) || (b.label || "").toLowerCase().includes(q));
+        if (buttons.length) rows.push(group(t.sectionButtons));
+        for (const b of buttons) {
+          rows.push(el("tr", {},
+            el("td", { class: "ent" }, b.label || b.custom_id, el("span", { class: "mono", text: b.custom_id })),
+            ids.map((id) => {
+              const [rule] = this._rule(id);
+              const exact = rule.allow.includes(b.custom_id);
+              const via = rule.allow.includes(ALL) ? t.all : rule.allow.find((p) => p !== b.custom_id && patternMatches(p, b.custom_id));
+              return cell(exact || Boolean(via), exact ? "" : via, (e) => {
+                rule.allow = rule.allow.filter((p) => p !== b.custom_id);
+                if (e.target.checked) rule.allow.push(b.custom_id);
+                changed();
+              });
+            })));
+        }
+      }
+      const entities = d.entities
+        .filter((e) => !this._mArea || e.area === this._mArea)
+        .filter((e) => !q || e.entity_id.toLowerCase().includes(q) || (e.name || "").toLowerCase().includes(q))
+        .sort((a, b) => {
+          const an = a.area ? areaName.get(a.area) || a.area : "\uffff";
+          const bn = b.area ? areaName.get(b.area) || b.area : "\uffff";
+          return an.localeCompare(bn) || (a.name || a.entity_id).localeCompare(b.name || b.entity_id);
+        });
+      let lastArea;
+      for (const e of entities.slice(0, MAX_LIST)) {
+        if (e.area !== lastArea || rows.length === 0) {
+          lastArea = e.area;
+          rows.push(group(e.area ? areaName.get(e.area) || e.area : t.noArea));
+        }
+        rows.push(el("tr", {},
+          el("td", { class: "ent" },
+            el("span", { class: d.sensitive.has(e.domain) ? "sensname" : "", text: e.name || e.entity_id }),
+            el("span", { class: "mono", text: e.entity_id })),
+          ids.map((id) => {
+            const [, erule] = this._rule(id);
+            const reason = entityReason(erule, e, d.sensitive);
+            const why = reason && reason !== "explicit" ? t[`via${reason[0].toUpperCase()}${reason.slice(1)}`] : "";
+            return cell(Boolean(reason), why, (ev) => {
+              erule.entities = erule.entities.filter((x) => x !== e.entity_id);
+              if (ev.target.checked) erule.entities.push(e.entity_id);
+              changed();
+            });
+          })));
+      }
+      if (entities.length > MAX_LIST) rows.push(group(fmt(t.more, { n: entities.length - MAX_LIST })));
+      const head = el("tr", {}, el("th", {}), ids.map((id) => el("th", {
+        class: "rcol", title: this._roleName(id),
+        onclick: () => { this._selected = id; this._view = "roles"; this._render(); },
+      }, el("span", { class: "dot", style: `background:${roleColor(this._roleInfo(id))}` }), " ", this._roleName(id))));
+      box.replaceChildren(el("table", { class: "matrix" }, head, rows));
+    };
+    draw();
+    return el("div", {}, el("div", { class: "row" }, filter, areaSel), box);
   }
 
   _buttonsPart(rule, changed) {

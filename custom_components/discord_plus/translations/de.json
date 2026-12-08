@@ -320,6 +320,10 @@
     "testRoles": "Rollen",
     "testNothing": "Diese Person darf nichts.",
     "testSlashOn": "In /ha sieht diese Person die Entitäten oben.",
-    "testSlashOff": "/ha ist aus."
+    "testSlashOff": "/ha ist aus.",
+    "viewRoles": "Pro Rolle",
+    "viewMatrix": "Tabelle",
+    "matrixHelp": "Hake an, um einer Rolle eine Entität oder Schaltfläche zu erlauben. Ein grauer Haken kommt von einem Bereich, Typ, Label oder Muster: ändere das in der Rolle selbst. Klicke auf einen Rollennamen, um sie zu öffnen.",
+    "allAreas": "Alle Bereiche"
   }
 }

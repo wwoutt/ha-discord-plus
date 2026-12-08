@@ -320,6 +320,10 @@
     "testRoles": "Peran",
     "testNothing": "Orang ini tidak boleh melakukan apa pun.",
     "testSlashOn": "Di /ha orang ini melihat entitas di atas.",
-    "testSlashOff": "/ha nonaktif."
+    "testSlashOff": "/ha nonaktif.",
+    "viewRoles": "Per peran",
+    "viewMatrix": "Tabel",
+    "matrixHelp": "Centang untuk mengizinkan satu entitas atau tombol bagi sebuah peran. Centang abu-abu berasal dari area, jenis, label, atau pola: ubah itu di peran itu sendiri. Klik nama peran untuk membukanya.",
+    "allAreas": "Semua area"
   }
 }

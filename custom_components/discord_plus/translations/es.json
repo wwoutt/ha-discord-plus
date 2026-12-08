@@ -320,6 +320,10 @@
     "testRoles": "Roles",
     "testNothing": "Esta persona no puede hacer nada.",
     "testSlashOn": "En /ha esta persona ve las entidades de arriba.",
-    "testSlashOff": "/ha está desactivado."
+    "testSlashOff": "/ha está desactivado.",
+    "viewRoles": "Por rol",
+    "viewMatrix": "Tabla",
+    "matrixHelp": "Marca para permitir una entidad o un botón a un rol. Una marca gris viene de un área, tipo, etiqueta o patrón: cámbialo en el propio rol. Haz clic en el nombre de un rol para abrirlo.",
+    "allAreas": "Todas las áreas"
   }
 }

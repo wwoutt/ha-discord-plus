@@ -320,6 +320,10 @@
     "testRoles": "역할",
     "testNothing": "이 사람은 아무것도 할 수 없습니다.",
     "testSlashOn": "/ha에서 이 사람은 위의 엔터티를 봅니다.",
-    "testSlashOff": "/ha가 꺼져 있습니다."
+    "testSlashOff": "/ha가 꺼져 있습니다.",
+    "viewRoles": "역할별",
+    "viewMatrix": "표",
+    "matrixHelp": "체크하면 역할에 엔터티나 버튼 하나를 허용합니다. 회색 체크는 영역, 유형, 라벨 또는 패턴에서 온 것이므로 역할 자체에서 바꾸세요. 역할 이름을 클릭하면 열립니다.",
+    "allAreas": "모든 영역"
   }
 }

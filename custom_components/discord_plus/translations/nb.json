@@ -320,6 +320,10 @@
     "testRoles": "Roller",
     "testNothing": "Denne personen kan ikke gjøre noe.",
     "testSlashOn": "I /ha ser denne personen enhetene over.",
-    "testSlashOff": "/ha er av."
+    "testSlashOff": "/ha er av.",
+    "viewRoles": "Per rolle",
+    "viewMatrix": "Tabell",
+    "matrixHelp": "Huk av for å tillate én enhet eller knapp for en rolle. En grå hake kommer fra et område, en type, en etikett eller et mønster: endre det i selve rollen. Klikk på et rollenavn for å åpne den.",
+    "allAreas": "Alle områder"
   }
 }

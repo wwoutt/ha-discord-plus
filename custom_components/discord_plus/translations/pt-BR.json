@@ -320,6 +320,10 @@
     "testRoles": "Cargos",
     "testNothing": "Esta pessoa não pode fazer nada.",
     "testSlashOn": "No /ha esta pessoa vê as entidades acima.",
-    "testSlashOff": "/ha está desativado."
+    "testSlashOff": "/ha está desativado.",
+    "viewRoles": "Por cargo",
+    "viewMatrix": "Tabela",
+    "matrixHelp": "Marque para permitir uma entidade ou um botão para um cargo. Uma marca cinza vem de uma área, tipo, etiqueta ou padrão: altere isso no próprio cargo. Clique no nome de um cargo para abri-lo.",
+    "allAreas": "Todas as áreas"
   }
 }

@@ -320,6 +320,10 @@
     "testRoles": "Roller",
     "testNothing": "Denne person må ingenting.",
     "testSlashOn": "I /ha ser denne person entiteterne ovenfor.",
-    "testSlashOff": "/ha er slået fra."
+    "testSlashOff": "/ha er slået fra.",
+    "viewRoles": "Pr. rolle",
+    "viewMatrix": "Tabel",
+    "matrixHelp": "Sæt flueben for at tillade én entitet eller knap for en rolle. Et gråt flueben kommer fra et område, en type, en etiket eller et mønster: ret det i selve rollen. Klik på et rollenavn for at åbne den.",
+    "allAreas": "Alle områder"
   }
 }

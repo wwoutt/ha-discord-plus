@@ -17,7 +17,7 @@ It is one page with these parts:
 | **Status bar** (top) | Whether the bot is connected and under which name, whether **Public Bot** is off, whether `/ha` is on, and how many roles may control locks or covers |
 | **Counters** | Admins, roles, known buttons, and how many entities your roles may control together |
 | **Admins** | Discord users who may do everything |
-| **Roles** | One card per Discord role: which buttons its members may press and which HA entities they may control (see [5. Control](05-control.md)). A role that reaches locks or covers gets an orange **Locks/covers** label |
+| **Roles** | Which buttons each Discord role may press and which HA entities it may control (see [5. Control](05-control.md)), in two views: **Per role** and **Table**. A role that reaches locks or covers gets an orange **Locks/covers** label |
 | **Test as** | What one Discord user may do, with the settings on the page |
 | **Slash command /ha** | Turn `/ha` on or off |
 
@@ -47,9 +47,10 @@ are HA administrators. Only the IDs in this list count.
 ## Role permissions for buttons
 
 1. Under **Roles**, pick a role in **+ Add a Discord role…**. The list shows the roles of all
-   servers the bot is in; roles of bots and integrations are not listed. The role opens as a card.
-   Click the name of a role to open or close its card. The card header shows what the role may
-   do, for example "Buttons: 2" and "Entities: 5".
+   servers the bot is in; roles of bots and integrations are not listed. In the **Per role** view
+   your roles are listed on the left; click one to see and change its rights on the right (on a
+   phone the details appear below the list). Each role shows what it may do, for example
+   "Buttons: 2" and "Entities: 5".
 
    **Quick start** at the top of an open card adds a common set in one click: **Lights and
    scenes**, **Media players**, **Everything except locks and covers** (all supported types
@@ -79,6 +80,15 @@ You create and hand out **roles** in Discord itself: Server Settings → Roles. 
 ## Role permissions for entities
 
 See [5. Control, Setting permissions](05-control.md#setting-permissions).
+
+## Table: everything at a glance
+
+Click **Table** at the top of **Roles** to see all roles side by side: one column per role, one
+row per button and per entity (grouped by area). Tick a box to allow that one button or entity
+for that role. A greyed-out tick shows where a right comes from ("via area", "via type", a
+pattern such as `pb_*`, or "all"); change that in the role itself. Locks and covers are shown in
+orange. Search by name or narrow the table to one area; click a role name to open that role.
+The panel remembers which view you used last.
 
 ## Test as: check what someone may do
 

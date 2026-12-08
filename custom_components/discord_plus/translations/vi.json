@@ -320,6 +320,10 @@
     "testRoles": "Vai trò",
     "testNothing": "Người này không được làm gì.",
     "testSlashOn": "Trong /ha người này thấy các thực thể ở trên.",
-    "testSlashOff": "/ha đang tắt."
+    "testSlashOff": "/ha đang tắt.",
+    "viewRoles": "Theo vai trò",
+    "viewMatrix": "Bảng",
+    "matrixHelp": "Đánh dấu để cho phép một thực thể hoặc nút cho một vai trò. Dấu xám đến từ khu vực, loại, nhãn hoặc mẫu: hãy đổi ở chính vai trò đó. Nhấp vào tên vai trò để mở.",
+    "allAreas": "Tất cả khu vực"
   }
 }

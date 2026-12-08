@@ -320,6 +320,10 @@
     "testRoles": "Roller",
     "testNothing": "Bu kişi hiçbir şey yapamaz.",
     "testSlashOn": "/ha'da bu kişi yukarıdaki varlıkları görür.",
-    "testSlashOff": "/ha kapalı."
+    "testSlashOff": "/ha kapalı.",
+    "viewRoles": "Role göre",
+    "viewMatrix": "Tablo",
+    "matrixHelp": "Bir role tek bir varlık veya düğmeye izin vermek için işaretleyin. Gri işaret bir alan, tür, etiket veya desenden gelir: bunu rolün kendisinde değiştirin. Açmak için bir rol adına tıklayın.",
+    "allAreas": "Tüm alanlar"
   }
 }

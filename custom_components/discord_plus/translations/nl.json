@@ -320,6 +320,10 @@
     "testRoles": "Rollen",
     "testNothing": "Deze persoon mag niets.",
     "testSlashOn": "In /ha ziet deze persoon de entiteiten hierboven.",
-    "testSlashOff": "/ha staat uit."
+    "testSlashOff": "/ha staat uit.",
+    "viewRoles": "Per rol",
+    "viewMatrix": "Tabel",
+    "matrixHelp": "Vink aan om één entiteit of knop voor een rol toe te staan. Een grijs vinkje komt van een ruimte, soort, label of patroon: pas dat aan in de rol zelf. Klik op een rolnaam om die te openen.",
+    "allAreas": "Alle ruimtes"
   }
 }

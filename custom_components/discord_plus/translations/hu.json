@@ -320,6 +320,10 @@
     "testRoles": "Szerepkörök",
     "testNothing": "Ez a személy semmit sem tehet.",
     "testSlashOn": "A /ha parancsban ez a személy a fenti entitásokat látja.",
-    "testSlashOff": "A /ha ki van kapcsolva."
+    "testSlashOff": "A /ha ki van kapcsolva.",
+    "viewRoles": "Szerepkörönként",
+    "viewMatrix": "Táblázat",
+    "matrixHelp": "Pipáld be, hogy egy szerepkör használhasson egy entitást vagy gombot. A szürke pipa egy területből, típusból, címkéből vagy mintából jön: azt magában a szerepkörben módosítsd. Kattints egy szerepkör nevére a megnyitásához.",
+    "allAreas": "Minden terület"
   }
 }

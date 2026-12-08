@@ -320,6 +320,10 @@
     "testRoles": "Role",
     "testNothing": "Ta osoba nie może nic zrobić.",
     "testSlashOn": "W /ha ta osoba widzi powyższe encje.",
-    "testSlashOff": "/ha jest wyłączone."
+    "testSlashOff": "/ha jest wyłączone.",
+    "viewRoles": "Według roli",
+    "viewMatrix": "Tabela",
+    "matrixHelp": "Zaznacz, aby zezwolić roli na jedną encję lub przycisk. Szare zaznaczenie pochodzi z obszaru, typu, etykiety lub wzorca: zmień to w samej roli. Kliknij nazwę roli, aby ją otworzyć.",
+    "allAreas": "Wszystkie obszary"
   }
 }

@@ -320,6 +320,10 @@
     "testRoles": "身分組",
     "testNothing": "此人什麼都不能做。",
     "testSlashOn": "在 /ha 中，此人會看到上方的實體。",
-    "testSlashOff": "/ha 已關閉。"
+    "testSlashOff": "/ha 已關閉。",
+    "viewRoles": "依身分組",
+    "viewMatrix": "表格",
+    "matrixHelp": "勾選即可為身分組允許單一實體或按鈕。灰色勾選來自分區、類型、標籤或模式：請在身分組本身中修改。點選身分組名稱可開啟它。",
+    "allAreas": "所有分區"
   }
 }

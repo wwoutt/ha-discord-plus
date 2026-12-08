@@ -320,6 +320,10 @@
     "testRoles": "Roluri",
     "testNothing": "Această persoană nu poate face nimic.",
     "testSlashOn": "În /ha această persoană vede entitățile de mai sus.",
-    "testSlashOff": "/ha este dezactivat."
+    "testSlashOff": "/ha este dezactivat.",
+    "viewRoles": "Pe rol",
+    "viewMatrix": "Tabel",
+    "matrixHelp": "Bifează pentru a permite unui rol o entitate sau un buton. O bifă gri vine dintr-o zonă, un tip, o etichetă sau un model: schimb-o în rolul însuși. Dă clic pe numele unui rol pentru a-l deschide.",
+    "allAreas": "Toate zonele"
   }
 }
