@@ -4,6 +4,26 @@ All notable changes to Discord Plus. Versions follow [semantic versioning](https
 `MAJOR.MINOR.PATCH`, where a new feature raises MINOR and a fix raises PATCH. Every version here
 is published as a GitHub release, which is what HACS shows as the version number.
 
+## 1.9.0 - 2026-12-08
+
+### Added
+- **[SECURITY.md](SECURITY.md)**: the risks of controlling your home from Discord and the safe
+  settings, linked from the README and the docs. Also explains how to report a vulnerability
+  privately.
+- Warning under **Settings → Repairs** while **Public Bot** is on in the Discord Developer Portal,
+  because then anyone can add your bot to their own server. It disappears after you turn it off
+  and reload Discord Plus.
+
+### Security
+- The log no longer shows the part of a URL after `?` (or a user name and password in it) when a
+  download is refused or fails, because that part often holds a key or token.
+
+### Docs
+- Installation: turn off Public Bot (with the Install Link step Discord needs first), and do not
+  give the bot Administrator, Manage Roles or Mention Everyone.
+- Security notes in the permissions and control chapters and a troubleshooting row for the new
+  warning.
+
 ## 1.8.1 - 2026-12-08
 
 ### Fixed

@@ -21,6 +21,10 @@ access-controlled Discord buttons.
 [troubleshooting](docs/07-troubleshooting.md), [languages](docs/08-languages.md) and
 **[44 examples of messages and buttons](docs/09-examples.md)**.
 
+> 🔒 **Security:** Discord Plus can unlock doors and open covers from Discord. Read
+> **[SECURITY.md](SECURITY.md)** before you give anyone rights: use a Discord server of your own,
+> turn on two-factor authentication for admins, turn off **Public Bot**, and keep the bot token secret.
+
 ## Installation
 1. With HACS: ⋮ → Custom repositories → `https://github.com/wwoutt/ha-discord-plus` (type Integration),
    install **Discord Plus** and restart HA. Or manually: copy `custom_components/discord_plus`

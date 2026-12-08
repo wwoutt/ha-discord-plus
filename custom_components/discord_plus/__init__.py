@@ -31,7 +31,7 @@ from homeassistant.exceptions import (
     ConfigEntryNotReady,
     HomeAssistantError,
 )
-from homeassistant.helpers import discovery
+from homeassistant.helpers import discovery, issue_registry as ir
 import homeassistant.helpers.config_validation as cv
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.util import slugify
@@ -56,6 +56,8 @@ from .const import (
     DATA_HASS_CONFIG,
     DOMAIN,
     EVENT_BUTTON,
+    ISSUE_PUBLIC_BOT,
+    SECURITY_URL,
     SERVICE_PANEL,
     SERVICE_SEND,
 )
@@ -150,9 +152,31 @@ class DiscordPlusClient(nextcord.Client):
 
     async def on_ready(self) -> None:
         _LOGGER.info("Discord Plus connected as %s", self.user)
+        await self.async_check_public()
         # Alleen aanzetten: uit gebeurt in _options_updated (dan bestaat het nog).
         if self.slash_enabled:
             await self.async_sync_slash()
+
+    async def async_check_public(self) -> None:
+        """Repair warning while Public Bot is on: then anyone can add the bot to their own server."""
+        try:
+            info = await self.application_info()
+        except (nextcord.HTTPException, OSError) as err:
+            _LOGGER.debug("Cannot read the bot settings: %s", err)
+            return
+        if not info.bot_public:
+            ir.async_delete_issue(self.hass, DOMAIN, ISSUE_PUBLIC_BOT)
+            return
+        ir.async_create_issue(
+            self.hass,
+            DOMAIN,
+            ISSUE_PUBLIC_BOT,
+            is_fixable=False,
+            severity=ir.IssueSeverity.WARNING,
+            translation_key=ISSUE_PUBLIC_BOT,
+            translation_placeholders={"bot": info.name},
+            learn_more_url=f"{SECURITY_URL}#public-bot",
+        )
 
     async def async_sync_slash(self) -> None:
         try:
@@ -376,6 +400,7 @@ async def _options_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     async_remove_panel(hass)
+    ir.async_delete_issue(hass, DOMAIN, ISSUE_PUBLIC_BOT)
     if not [
         e
         for e in hass.config_entries.async_loaded_entries(DOMAIN)

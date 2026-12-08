@@ -22,7 +22,7 @@ PLACEHOLDER = re.compile(r"\{([^{}]*)\}")
 LANGUAGE_FILE = re.compile(r"^[a-z]{2,3}(-[A-Za-z0-9]{2,4})?$")
 SLASH_NAME = re.compile(r"^[-_\w]{1,32}$")
 # Sections Home Assistant shows in its own interface (parsed as ICU messages there).
-HA_SECTIONS = ("title", "config", "options", "services", "exceptions")
+HA_SECTIONS = ("title", "config", "options", "services", "exceptions", "issues")
 LIMITS = {  # dotted key prefix -> max length (Discord limits)
     "bot_messages.slash.": 100,
     "bot_messages.actions.": 80,

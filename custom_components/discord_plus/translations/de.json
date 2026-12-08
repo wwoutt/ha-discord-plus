@@ -113,6 +113,12 @@
       "message": "Ungültiges Embed: {error}"
     }
   },
+  "issues": {
+    "public_bot": {
+      "title": "Discord-Bot {bot} ist öffentlich",
+      "description": "Jeder kann deinen Bot {bot} jetzt zu einem eigenen Discord-Server hinzufügen. Ohne Rechte kann dort niemand etwas steuern, aber /ha erscheint auf diesem Server und dessen Rollen tauchen im Discord-Plus-Panel auf, wo du versehentlich die falsche wählen könntest.\n\nSchalte es im Discord Developer Portal bei deiner Anwendung aus:\n1. **Installation**: setze **Install Link** auf **None** und speichere.\n2. **Bot**: schalte **Public Bot** aus und speichere.\n\nLade danach Discord Plus neu; diese Warnung verschwindet."
+    }
+  },
   "bot_messages": {
     "received": "✅ Empfangen: **{label}**",
     "no_access_button": "⛔ Kein Zugriff auf diesen Button. Deine Discord-ID ist `{user_id}`.",

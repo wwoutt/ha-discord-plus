@@ -113,6 +113,12 @@
       "message": "잘못된 embed: {error}"
     }
   },
+  "issues": {
+    "public_bot": {
+      "title": "Discord 봇 {bot}이(가) 공개 상태입니다",
+      "description": "지금은 누구나 봇 {bot}을(를) 자신의 Discord 서버에 추가할 수 있습니다. 권한이 없으면 아무것도 제어할 수 없지만, 그 서버에 /ha가 나타나고 그 서버의 역할이 Discord Plus 패널에 표시되어 잘못된 역할을 고를 수 있습니다.\n\nDiscord Developer Portal의 애플리케이션에서 끄세요:\n1. **Installation**: **Install Link**를 **None**으로 설정하고 저장합니다.\n2. **Bot**: **Public Bot**을 끄고 저장합니다.\n\n그런 다음 Discord Plus를 다시 로드하면 이 경고가 사라집니다."
+    }
+  },
   "bot_messages": {
     "received": "✅ 받았습니다: **{label}**",
     "no_access_button": "⛔ 이 버튼에 대한 권한이 없습니다. 내 Discord ID는 `{user_id}`입니다.",

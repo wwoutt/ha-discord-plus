@@ -113,6 +113,12 @@
       "message": "Embed 无效：{error}"
     }
   },
+  "issues": {
+    "public_bot": {
+      "title": "Discord 机器人 {bot} 是公开的",
+      "description": "现在任何人都可以把你的机器人 {bot} 添加到他们自己的 Discord 服务器。没有权限他们什么也控制不了，但 /ha 会出现在那个服务器上，其身份组也会出现在 Discord Plus 面板中，你可能会选错。\n\n请在 Discord Developer Portal 中你的应用下关闭它：\n1. **Installation**：将 **Install Link** 设为 **None** 并保存。\n2. **Bot**：关闭 **Public Bot** 并保存。\n\n然后重新加载 Discord Plus，此警告就会消失。"
+    }
+  },
   "bot_messages": {
     "received": "✅ 已收到：**{label}**",
     "no_access_button": "⛔ 无权使用此按钮。你的 Discord ID 是 `{user_id}`。",

@@ -113,6 +113,12 @@
       "message": "Nieprawidłowy embed: {error}"
     }
   },
+  "issues": {
+    "public_bot": {
+      "title": "Bot Discorda {bot} jest publiczny",
+      "description": "Każdy może teraz dodać twojego bota {bot} do własnego serwera Discorda. Bez uprawnień niczym nie steruje, ale /ha pojawia się na tym serwerze, a jego role widać w panelu Discord Plus, gdzie możesz przez pomyłkę wybrać złą.\n\nWyłącz to w Discord Developer Portal, w swojej aplikacji:\n1. **Installation**: ustaw **Install Link** na **None** i zapisz.\n2. **Bot**: wyłącz **Public Bot** i zapisz.\n\nNastępnie przeładuj Discord Plus; to ostrzeżenie zniknie."
+    }
+  },
   "bot_messages": {
     "received": "✅ Odebrano: **{label}**",
     "no_access_button": "⛔ Brak dostępu do tego przycisku. Twoje ID na Discordzie to `{user_id}`.",

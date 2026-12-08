@@ -113,6 +113,12 @@
       "message": "Embed が無効です: {error}"
     }
   },
+  "issues": {
+    "public_bot": {
+      "title": "Discord ボット {bot} が公開されています",
+      "description": "現在、誰でもあなたのボット {bot} を自分の Discord サーバーに追加できます。権限がなければ何も操作できませんが、そのサーバーに /ha が表示され、そのロールが Discord Plus パネルに表示されるため、間違ったロールを選ぶおそれがあります。\n\nDiscord Developer Portal のアプリケーションでオフにしてください:\n1. **Installation**: **Install Link** を **None** にして保存します。\n2. **Bot**: **Public Bot** をオフにして保存します。\n\nその後 Discord Plus を再読み込みすると、この警告は消えます。"
+    }
+  },
   "bot_messages": {
     "received": "✅ 受け付けました: **{label}**",
     "no_access_button": "⛔ このボタンを使う権限がありません。あなたの Discord ID は `{user_id}` です。",

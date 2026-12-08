@@ -11,6 +11,7 @@ from typing import Any
 import aiohttp
 import nextcord
 import voluptuous as vol
+from yarl import URL
 
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
@@ -163,11 +164,28 @@ async def _read_images(hass: HomeAssistant, paths: list[str]) -> list[tuple[byte
     return await hass.async_add_executor_job(_read)
 
 
+def safe_url(url: str) -> str:
+    """URL for the log: without user name, password, query or fragment (they may hold a key)."""
+    try:
+        return str(URL(url).with_user(None).with_query(None).with_fragment(None))
+    except (TypeError, ValueError):
+        return "(invalid URL)"
+
+
+def _download_error(err: Exception) -> str:
+    """Reason for the log; aiohttp puts the full URL (with its query) in some errors."""
+    if isinstance(err, aiohttp.ClientResponseError):
+        return f"HTTP {err.status}"
+    if isinstance(err, (aiohttp.InvalidURL, asyncio.TimeoutError)):
+        return type(err).__name__
+    return str(err) or type(err).__name__
+
+
 async def _download(
     hass: HomeAssistant, url: str, verify_ssl: bool
 ) -> tuple[bytes, str] | None:
     if not hass.config.is_allowed_external_url(url):
-        _LOGGER.error("URL not allowed: %s", url)
+        _LOGGER.error("URL not allowed: %s", safe_url(url))
         return None
     session = async_get_clientsession(hass)
     try:
@@ -189,7 +207,7 @@ async def _download(
                     return None
             return bytes(data), os.path.basename(url.split("?")[0]) or "attachment"
     except (aiohttp.ClientError, asyncio.TimeoutError) as err:
-        _LOGGER.error("Download failed %s: %s", url, err)
+        _LOGGER.error("Download failed %s: %s", safe_url(url), _download_error(err))
         return None
 
 

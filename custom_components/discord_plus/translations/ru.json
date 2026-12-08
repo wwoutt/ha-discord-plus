@@ -113,6 +113,12 @@
       "message": "Неверный embed: {error}"
     }
   },
+  "issues": {
+    "public_bot": {
+      "title": "Бот Discord {bot} публичный",
+      "description": "Сейчас любой может добавить вашего бота {bot} на свой сервер Discord. Без прав он ничем не управляет, но /ha появляется на том сервере, а его роли видны на панели Discord Plus, где можно по ошибке выбрать не ту.\n\nОтключите это в Discord Developer Portal, в своём приложении:\n1. **Installation**: установите **Install Link** в **None** и сохраните.\n2. **Bot**: выключите **Public Bot** и сохраните.\n\nЗатем перезагрузите Discord Plus; это предупреждение исчезнет."
+    }
+  },
   "bot_messages": {
     "received": "✅ Получено: **{label}**",
     "no_access_button": "⛔ Нет доступа к этой кнопке. Ваш ID в Discord: `{user_id}`.",

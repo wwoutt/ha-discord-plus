@@ -18,6 +18,7 @@ Restart HA afterwards. Turn it back off later: debug logging is noisy.
 | Message | Solution |
 |---|---|
 | **Invalid bot token** | Token copied wrongly or reset in the meantime. Create a new token (Developer Portal → Bot → Reset Token). |
+| **Discord bot … is public** (Settings → Repairs) | Turn off Public Bot in the Developer Portal; see [Security → Public bot](../SECURITY.md#public-bot). |
 | **Cannot reach Discord** | HA has no internet, or Discord has an outage. Try again later. |
 | **No token found** | You left the token empty, but there is no official Discord integration to take it from. Enter the token. |
 | **Enter at least one numeric Discord user ID** | Admins needs an ID (digits only), not a name. See [Copying Discord IDs](01-installation.md#copying-discord-ids). |

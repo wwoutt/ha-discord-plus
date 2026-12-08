@@ -22,7 +22,9 @@ Time: about 15 minutes.
      somewhere safe for a moment; you need it in step 4.
    - Under **Privileged Gateway Intents** you do **not** need to enable anything. Discord Plus
      does not need them.
-   - You can turn **Public Bot** off, so only you can add the bot to a server.
+   - Turn **Public Bot** off, so only you can add the bot to a server. Discord only allows that
+     once **Installation → Install Link** is set to **None**. While Public Bot is on, Home Assistant
+     shows a warning under **Settings → Repairs** ([why](../SECURITY.md#public-bot)).
 
 > **The bot token is a password.** Never put it in a chat, screenshot, forum or Git repository.
 > Leaked? Click **Reset Token** again and follow [Replacing the bot token](07-troubleshooting.md#replacing-the-bot-token).
@@ -39,6 +41,8 @@ Time: about 15 minutes.
    - Embed Links
    - Attach Files
    - Read Message History
+   Do **not** tick **Administrator**, **Manage Roles** or **Mention Everyone**; Discord Plus does not
+   need them ([why](../SECURITY.md#who-may-hand-out-roles-may-control-your-home)).
 4. Copy the URL at the bottom, open it in your browser, pick your server and click **Authorize**.
 
 The bot is now in the member list of your server (offline). It comes online once Discord Plus runs.

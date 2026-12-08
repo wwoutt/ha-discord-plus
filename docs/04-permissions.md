@@ -3,6 +3,10 @@
 By default only **admins** can do anything. Others get permissions through their **Discord role**.
 Everything except the admins is configured in the sidebar panel **Discord Plus**.
 
+> 🔒 Rights follow the **role**: anyone who can hand out roles on your Discord server can give
+> themselves rights. Read [Security](../SECURITY.md#who-may-hand-out-roles-may-control-your-home)
+> before you give a role access to locks or covers.
+
 ## The sidebar panel
 
 In HA, click **Discord Plus** (shield icon) on the left. Only HA administrators see this panel.

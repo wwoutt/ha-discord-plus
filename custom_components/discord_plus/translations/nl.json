@@ -113,6 +113,12 @@
       "message": "Ongeldige embed: {error}"
     }
   },
+  "issues": {
+    "public_bot": {
+      "title": "Discord-bot {bot} is openbaar",
+      "description": "Iedereen kan je bot {bot} nu aan een eigen Discord-server toevoegen. Zonder rechten kan diegene niets bedienen, maar /ha verschijnt op die server en de rollen daarvan staan in het Discord Plus-paneel, waar je per ongeluk de verkeerde kunt kiezen.\n\nZet het uit in het Discord Developer Portal, bij je applicatie:\n1. **Installation**: zet **Install Link** op **None** en sla op.\n2. **Bot**: zet **Public Bot** uit en sla op.\n\nHerlaad daarna Discord Plus; deze waarschuwing verdwijnt dan."
+    }
+  },
   "bot_messages": {
     "received": "✅ Ontvangen: **{label}**",
     "no_access_button": "⛔ Geen toegang tot deze knop. Jouw Discord-ID is `{user_id}`.",

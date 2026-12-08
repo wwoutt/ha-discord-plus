@@ -113,6 +113,12 @@
       "message": "Embed non valide : {error}"
     }
   },
+  "issues": {
+    "public_bot": {
+      "title": "Le bot Discord {bot} est public",
+      "description": "N'importe qui peut maintenant ajouter ton bot {bot} à son propre serveur Discord. Sans droits, il ne peut rien contrôler, mais /ha apparaît sur ce serveur et ses rôles s'affichent dans le panneau Discord Plus, où tu pourrais choisir le mauvais.\n\nDésactive-le dans le Discord Developer Portal, dans ton application :\n1. **Installation** : mets **Install Link** sur **None** et enregistre.\n2. **Bot** : désactive **Public Bot** et enregistre.\n\nRecharge ensuite Discord Plus ; cet avertissement disparaît."
+    }
+  },
   "bot_messages": {
     "received": "✅ Reçu : **{label}**",
     "no_access_button": "⛔ Pas d'accès à ce bouton. Votre ID Discord est `{user_id}`.",

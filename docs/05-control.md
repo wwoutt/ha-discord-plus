@@ -11,6 +11,10 @@ There are three ways:
 
 All three use the same permissions.
 
+> 🔒 A control button or `/ha` acts at once, without "are you sure?", and a control panel shows its
+> states to everyone in the channel. Read [Security](../SECURITY.md) before you put locks or
+> covers on Discord.
+
 ## What can be controlled?
 
 Only fixed actions per kind of entity. Discord Plus never makes arbitrary service calls.

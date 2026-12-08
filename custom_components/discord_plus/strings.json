@@ -113,6 +113,12 @@
       "message": "Invalid embed: {error}"
     }
   },
+  "issues": {
+    "public_bot": {
+      "title": "Discord bot {bot} is public",
+      "description": "Anyone can now add your bot {bot} to their own Discord server. They cannot control anything without rights, but /ha appears on their server and their roles show up in the Discord Plus panel, where you could pick the wrong one.\n\nTurn it off in the Discord Developer Portal, under your application:\n1. **Installation**: set **Install Link** to **None** and save.\n2. **Bot**: turn off **Public Bot** and save.\n\nThen reload Discord Plus; this warning disappears."
+    }
+  },
   "bot_messages": {
     "received": "✅ Received: **{label}**",
     "no_access_button": "⛔ No access to this button. Your Discord ID is `{user_id}`.",
