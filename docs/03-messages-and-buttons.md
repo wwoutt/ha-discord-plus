@@ -114,6 +114,8 @@ automation does not need to check who clicked (it may, with `user_id` or `roles`
 
 ## Examples
 
+Many more, from text formatting to complete automations: [9. Examples](09-examples.md).
+
 ### Simple: react to a button
 
 ```yaml

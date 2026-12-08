@@ -18,7 +18,8 @@ access-controlled Discord buttons.
 [migrate from the official integration](docs/02-migration.md),
 [messages and buttons](docs/03-messages-and-buttons.md), [permissions](docs/04-permissions.md),
 [control from Discord](docs/05-control.md), [reference](docs/06-reference.md),
-[troubleshooting](docs/07-troubleshooting.md) and [languages](docs/08-languages.md).
+[troubleshooting](docs/07-troubleshooting.md), [languages](docs/08-languages.md) and
+**[44 examples of messages and buttons](docs/09-examples.md)**.
 
 ## Installation
 1. With HACS: ⋮ → Custom repositories → `https://github.com/wwoutt/ha-discord-plus` (type Integration),
