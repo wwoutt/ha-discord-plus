@@ -64,8 +64,49 @@ BUTTON_SCHEMA = vol.All(
 BUTTONS_SCHEMA = vol.All(cv.ensure_list, [BUTTON_SCHEMA], vol.Length(max=25))
 
 
+def _color(value: Any) -> int:
+    """Embed colour: a number, or a hex colour such as ``#1ABC9C``."""
+    if isinstance(value, str) and value.strip().startswith("#"):
+        return int(value.strip()[1:], 16)
+    return int(value)
+
+
+_URL_PART = vol.Schema({vol.Required("url"): cv.string})
+# Same fields as the official Discord integration; unknown top-level keys are ignored.
+EMBED_SCHEMA = vol.Schema(
+    {
+        vol.Optional("title"): cv.string,
+        vol.Optional("description"): cv.string,
+        vol.Optional("url"): cv.string,
+        vol.Optional("color"): vol.All(_color, vol.Range(min=0, max=0xFFFFFF)),
+        vol.Optional("fields"): [
+            vol.Schema(
+                {
+                    vol.Required("name"): cv.string,
+                    vol.Required("value"): cv.string,
+                    vol.Optional("inline", default=False): cv.boolean,
+                }
+            )
+        ],
+        vol.Optional("footer"): vol.Schema(
+            {vol.Required("text"): cv.string, vol.Optional("icon_url"): cv.string}
+        ),
+        vol.Optional("author"): vol.Schema(
+            {
+                vol.Required("name"): cv.string,
+                vol.Optional("url"): cv.string,
+                vol.Optional("icon_url"): cv.string,
+            }
+        ),
+        vol.Optional("thumbnail"): _URL_PART,
+        vol.Optional("image"): _URL_PART,
+    },
+    extra=vol.ALLOW_EXTRA,
+)
+
+
 def build_embed(embedding: dict[str, Any] | None) -> list[nextcord.Embed]:
-    """Bouw een embed zoals de officiële Discord-integratie dat doet."""
+    """Bouw een embed zoals de officiële Discord-integratie dat doet (gecontroleerd met EMBED_SCHEMA)."""
     if not embedding:
         return []
     embed = nextcord.Embed(
@@ -146,7 +187,7 @@ async def _download(
                 if len(data) > MAX_DOWNLOAD_BYTES:
                     _LOGGER.error("Attachment too large (> %s bytes)", MAX_DOWNLOAD_BYTES)
                     return None
-            return bytes(data), os.path.basename(url.split("?")[0]) or "bijlage"
+            return bytes(data), os.path.basename(url.split("?")[0]) or "attachment"
     except (aiohttp.ClientError, asyncio.TimeoutError) as err:
         _LOGGER.error("Download failed %s: %s", url, err)
         return None

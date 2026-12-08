@@ -108,6 +108,9 @@
     },
     "invalid_buttons": {
       "message": "Pulsanti non validi: {error}"
+    },
+    "invalid_embed": {
+      "message": "Embed non valido: {error}"
     }
   },
   "bot_messages": {

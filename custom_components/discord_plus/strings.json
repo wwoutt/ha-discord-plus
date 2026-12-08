@@ -108,6 +108,9 @@
     },
     "invalid_buttons": {
       "message": "Invalid buttons: {error}"
+    },
+    "invalid_embed": {
+      "message": "Invalid embed: {error}"
     }
   },
   "bot_messages": {

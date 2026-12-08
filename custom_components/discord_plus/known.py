@@ -11,6 +11,7 @@ from .const import STORE_KNOWN_BUTTONS
 from .entity_rights import PREFIX
 
 SAVE_DELAY = 10
+MAX_KNOWN = 100  # newest buttons kept for the panel; older ones drop off
 
 
 class KnownButtons:
@@ -20,18 +21,24 @@ class KnownButtons:
 
     async def async_load(self) -> None:
         self.data = await self._store.async_load() or {}
+        self._trim()
+
+    def _trim(self) -> None:
+        """Keep only the MAX_KNOWN most recently sent buttons (dicts keep insertion order)."""
+        for custom_id in list(self.data)[: max(len(self.data) - MAX_KNOWN, 0)]:
+            del self.data[custom_id]
 
     @callback
     def add(self, buttons: list[dict[str, Any]]) -> None:
-        changed = False
+        """Remember sent buttons; a resent button moves to the end (most recent)."""
+        before = list(self.data.items())
         for btn in buttons:
             if btn["custom_id"].startswith(PREFIX):
                 continue  # bedieningsknoppen: rechten via entiteiten, niet per knop
-            entry = {"label": str(btn.get("label", ""))}
-            if self.data.get(btn["custom_id"]) != entry:
-                self.data[btn["custom_id"]] = entry
-                changed = True
-        if changed:
+            self.data.pop(btn["custom_id"], None)
+            self.data[btn["custom_id"]] = {"label": str(btn.get("label", ""))}
+        self._trim()
+        if list(self.data.items()) != before:
             self._store.async_delay_save(lambda: self.data, SAVE_DELAY)
 
     def as_list(self) -> list[dict[str, str]]:

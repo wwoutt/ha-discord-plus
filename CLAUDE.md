@@ -95,6 +95,7 @@ Persoonlijke setup (HA-adres, notify-naam, kanalen, automatiseringen) staat in
 - v1.6.0: vertaalbaar (en standaard, nl erbij), docs in het Engels.
 - v1.7.0: 10 extra talen (de, es, fr, it, pt-BR, pl, ru, zh-Hans, ja, ko), door AI vertaald; review door moedertaalsprekers welkom.
 - v1.8.0: paneel herschreven tot één pagina (beheerders met Discord-naam via ws `discord_plus/user_names`, kaart per rol met knoppen + entiteiten, "Alle knoppen" = patroon `*`, opslaanbalk onderaan). Rollen zonder rechten verdwijnen bij herladen (backend normaliseert ze weg).
+- v1.8.1 (audit-fixes): `_run_gateway` start reauth bij ConnectionClosed 4004/LoginFailure tijdens draaien; notify gebruikt `cv.ensure_list` voor images/urls; `EMBED_SCHEMA` in sender.py (kleur ook `#RRGGBB`), fout = `invalid_embed`; status-klik vuurt geen event; KnownButtons max `MAX_KNOWN` = 100 (nieuwste blijven). Tests: tests/test_audit_fixes.py.
 - Releases: nieuwe versie = `version` in manifest.json ophogen + sectie `## X.Y.Z - datum` bovenaan CHANGELOG.md (test controleert dat ze gelijk zijn). Push naar main laat `.github/workflows/release.yml` automatisch release `vX.Y.Z` maken met die sectie als notes; HACS toont die als versienummer.
 - v1.5.0: entiteiten bedienen (knoppen, bedieningspaneel, `/ha`);
   unit-tests + paneel met nepdata getest, nog niet live.

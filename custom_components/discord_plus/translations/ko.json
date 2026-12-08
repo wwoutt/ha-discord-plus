@@ -108,6 +108,9 @@
     },
     "invalid_buttons": {
       "message": "잘못된 버튼: {error}"
+    },
+    "invalid_embed": {
+      "message": "잘못된 embed: {error}"
     }
   },
   "bot_messages": {

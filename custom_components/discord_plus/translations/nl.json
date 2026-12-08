@@ -108,6 +108,9 @@
     },
     "invalid_buttons": {
       "message": "Ongeldige knoppen: {error}"
+    },
+    "invalid_embed": {
+      "message": "Ongeldige embed: {error}"
     }
   },
   "bot_messages": {

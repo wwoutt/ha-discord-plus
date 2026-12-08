@@ -85,7 +85,7 @@ class DiscordPlusConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_reauth(
         self, entry_data: Mapping[str, Any]
     ) -> ConfigFlowResult:
-        """Gestart door ConfigEntryAuthFailed in async_setup_entry."""
+        """Gestart door ConfigEntryAuthFailed in async_setup_entry, of door _run_gateway."""
         return await self.async_step_reauth_confirm()
 
     async def async_step_reauth_confirm(
@@ -100,8 +100,8 @@ class DiscordPlusConfigFlow(ConfigFlow, domain=DOMAIN):
             elif err := await _check_token(token):
                 errors["base"] = err
             else:
-                # Reauth komt alleen uit een mislukte setup, dus er hangt nog geen
-                # update-listener aan de entry: herladen via deze helper is juist.
+                # Reauth komt uit een mislukte setup of uit een geweigerd token tijdens
+                # het draaien; in beide gevallen herlaadt deze helper de entry.
                 return self.async_update_reload_and_abort(
                     self._get_reauth_entry(), data_updates={CONF_API_TOKEN: token}
                 )

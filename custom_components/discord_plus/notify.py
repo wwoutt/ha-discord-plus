@@ -13,6 +13,7 @@ import voluptuous as vol
 from homeassistant.components.notify import BaseNotificationService
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
+import homeassistant.helpers.config_validation as cv
 from homeassistant.helpers.typing import ConfigType, DiscoveryInfoType
 
 from .const import (
@@ -24,7 +25,7 @@ from .const import (
     CONF_ENTRY,
     DOMAIN,
 )
-from .sender import BUTTONS_SCHEMA, async_send
+from .sender import BUTTONS_SCHEMA, EMBED_SCHEMA, async_send
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -45,6 +46,20 @@ async def async_get_service(
     return service
 
 
+def _validate(schema: vol.Schema, value: Any, error_key: str) -> Any:
+    """Check an optional part of ``data``; a mistake becomes a readable error."""
+    if not value:
+        return None
+    try:
+        return schema(value)
+    except vol.Invalid as err:
+        raise HomeAssistantError(
+            translation_domain=DOMAIN,
+            translation_key=error_key,
+            translation_placeholders={"error": str(err)},
+        ) from err
+
+
 class DiscordPlusNotificationService(BaseNotificationService):
     def __init__(self, hass: HomeAssistant, entry) -> None:
         self.hass = hass
@@ -56,16 +71,8 @@ class DiscordPlusNotificationService(BaseNotificationService):
             _LOGGER.error("No target given")
             return
         data = kwargs.get(ATTR_DATA) or {}
-        buttons = None
-        if data.get(ATTR_BUTTONS):
-            try:
-                buttons = BUTTONS_SCHEMA(data[ATTR_BUTTONS])
-            except vol.Invalid as err:
-                raise HomeAssistantError(
-                    translation_domain=DOMAIN,
-                    translation_key="invalid_buttons",
-                    translation_placeholders={"error": str(err)},
-                ) from err
+        buttons = _validate(BUTTONS_SCHEMA, data.get(ATTR_BUTTONS), "invalid_buttons")
+        embed = _validate(EMBED_SCHEMA, data.get(ATTR_EMBED), "invalid_embed")
 
         client = getattr(self._entry, "runtime_data", None)
         if client is None:
@@ -76,9 +83,10 @@ class DiscordPlusNotificationService(BaseNotificationService):
             client,
             targets if isinstance(targets, list) else [targets],
             message,
-            images=data.get(ATTR_IMAGES),
-            urls=data.get(ATTR_URLS),
+            # One path or URL without a list is fine too (cv.ensure_list).
+            images=[str(p) for p in cv.ensure_list(data.get(ATTR_IMAGES))],
+            urls=[str(u) for u in cv.ensure_list(data.get(ATTR_URLS))],
             verify_ssl=data.get(ATTR_VERIFY_SSL, True),
-            embed=data.get(ATTR_EMBED),
+            embed=embed,
             buttons=buttons,
         )

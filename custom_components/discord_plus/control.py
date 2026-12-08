@@ -18,7 +18,7 @@ from typing import TYPE_CHECKING, Any
 import nextcord
 
 from homeassistant.core import Context, HomeAssistant, split_entity_id
-from homeassistant.exceptions import HomeAssistantError, ServiceNotFound
+from homeassistant.exceptions import HomeAssistantError
 
 from .const import DOMAIN, EVENT_BUTTON, MAX_MESSAGE
 from .entity_rights import (
@@ -123,8 +123,6 @@ async def async_control(
             )
     except TimeoutError as err:
         raise ControlError("timeout") from err
-    except ServiceNotFound as err:
-        raise HomeAssistantError(str(err)) from err
     lang = i18n.lang(hass.config.language)
     hass.bus.async_fire(
         "logbook_entry",
@@ -236,20 +234,21 @@ async def handle_control_click(
             i18n.text(lang, "failed", error=error_text(i18n, lang, err)), ephemeral=True
         )
         return
-    hass.bus.async_fire(
-        EVENT_BUTTON,
-        {
-            "custom_id": custom_id,
-            "label": action_label(i18n, DEFAULT_LANGUAGE, action),
-            "entity_id": entity_id,
-            "action": action,
-            "user_id": str(user_id),
-            "user_name": str(user),
-            "roles": [str(r) for r in role_ids],
-            "channel_id": str(interaction.channel_id),
-            "message_id": str(message.id) if message else None,
-        },
-    )
+    if action != STATUS:  # only looking is not a click that changed something (same as /ha)
+        hass.bus.async_fire(
+            EVENT_BUTTON,
+            {
+                "custom_id": custom_id,
+                "label": action_label(i18n, DEFAULT_LANGUAGE, action),
+                "entity_id": entity_id,
+                "action": action,
+                "user_id": str(user_id),
+                "user_name": str(user),
+                "roles": [str(r) for r in role_ids],
+                "channel_id": str(interaction.channel_id),
+                "message_id": str(message.id) if message else None,
+            },
+        )
     if message and _is_panel(components):
         try:
             await _rebuild_panel(client, message)

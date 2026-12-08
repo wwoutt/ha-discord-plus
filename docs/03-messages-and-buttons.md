@@ -66,7 +66,7 @@ A formatted block, as with the official integration:
 embed:
   title: "Printer"
   description: "Print finished after 3 hours and 12 minutes"
-  color: 3066993          # decimal number, green here
+  color: 3066993          # decimal number or "#2ECC71", green here
   url: "https://example.com"
   fields:
     - {name: "Filament", value: "42 g", inline: true}

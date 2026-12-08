@@ -108,6 +108,9 @@
     },
     "invalid_buttons": {
       "message": "ボタンが無効です: {error}"
+    },
+    "invalid_embed": {
+      "message": "Embed が無効です: {error}"
     }
   },
   "bot_messages": {

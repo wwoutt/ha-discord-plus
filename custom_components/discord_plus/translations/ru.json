@@ -108,6 +108,9 @@
     },
     "invalid_buttons": {
       "message": "Неверные кнопки: {error}"
+    },
+    "invalid_embed": {
+      "message": "Неверный embed: {error}"
     }
   },
   "bot_messages": {

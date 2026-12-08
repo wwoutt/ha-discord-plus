@@ -70,7 +70,7 @@ from .entity_rights import (
 from .known import KnownButtons
 from .panel import async_register_panel, async_remove_panel
 from .permissions import Rules, is_allowed, normalize_rules
-from .sender import BUTTONS_SCHEMA, async_send
+from .sender import BUTTONS_SCHEMA, EMBED_SCHEMA, async_send
 from .slash import async_sync_command, handle_autocomplete, handle_command
 
 _LOGGER = logging.getLogger(__name__)
@@ -85,7 +85,7 @@ SEND_SCHEMA = vol.Schema(
         vol.Optional(ATTR_IMAGES, default=[]): vol.All(cv.ensure_list, [cv.string]),
         vol.Optional(ATTR_URLS, default=[]): vol.All(cv.ensure_list, [cv.string]),
         vol.Optional(ATTR_VERIFY_SSL, default=True): cv.boolean,
-        vol.Optional(ATTR_EMBED): dict,
+        vol.Optional(ATTR_EMBED): EMBED_SCHEMA,
     }
 )
 
@@ -298,7 +298,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         raise ConfigEntryNotReady(f"Cannot reach Discord: {err}") from err
 
     task = entry.async_create_background_task(
-        hass, client.connect(reconnect=True), "discord_plus_gateway"
+        hass, _run_gateway(hass, entry, client), "discord_plus_gateway"
     )
     entry.runtime_data = client
 
@@ -336,6 +336,23 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         _register_services(hass)
     await async_register_panel(hass)
     return True
+
+
+async def _run_gateway(
+    hass: HomeAssistant, entry: ConfigEntry, client: DiscordPlusClient
+) -> None:
+    """Gateway connection; ask for a new token when Discord rejects it while running."""
+    try:
+        await client.connect(reconnect=True)
+    except nextcord.LoginFailure:
+        pass
+    except nextcord.ConnectionClosed as err:
+        if err.code != 4004:  # 4004 = authentication failed
+            raise
+    else:
+        return
+    _LOGGER.error("Discord rejected the bot token; enter a new one under Settings → Devices & services")
+    entry.async_start_reauth(hass)
 
 
 def _apply_options(client: DiscordPlusClient, entry: ConfigEntry) -> None:

@@ -4,6 +4,26 @@ All notable changes to Discord Plus. Versions follow [semantic versioning](https
 `MAJOR.MINOR.PATCH`, where a new feature raises MINOR and a fix raises PATCH. Every version here
 is published as a GitHub release, which is what HACS shows as the version number.
 
+## 1.8.1 - 2026-12-08
+
+### Fixed
+- When Discord rejects the bot token while Home Assistant is running (for example after
+  **Reset Token**), Discord Plus now asks for a new token under **Settings → Devices & services**
+  instead of silently staying offline until a restart.
+- `notify` with one image or URL as plain text (not a list) sends that file instead of
+  splitting it into letters.
+- A wrong `embed` (a field without `value`, a footer as text, a colour as text) gives a clear
+  error instead of a crash. A colour may now also be a hex colour such as `"#1ABC9C"`.
+- A click on a **Status** control button no longer fires a `discord_plus_klik` event, same as
+  `/ha` with action status.
+- The list of known buttons in the panel keeps only the 100 most recently sent buttons, so it
+  no longer grows forever.
+- Downloaded attachments without a file name in the URL are called `attachment`.
+
+### Docs
+- The `script.discord_ask` example uses fixed button IDs `ask_0`, `ask_1`, … so it no longer
+  fills the panel with a new button for every question.
+
 ## 1.8.0 - 2026-12-07
 
 ### Changed

@@ -349,7 +349,7 @@ Colours are decimal numbers. Some useful ones:
 | Grey | `9807270` |
 | Discord blurple | `5793266` |
 
-A hex colour such as `#1ABC9C` becomes a number with `{{ 0x1ABC9C }}` (= `1752220`).
+A hex colour also works: `color: "#1ABC9C"`.
 
 ### 12. An embed with everything
 
@@ -910,8 +910,6 @@ fields:
         min: 1
         max: 1440
 sequence:
-  - variables:
-      prefix: "ask_{{ now().timestamp() | int }}_"
   - action: discord_plus.send_message
     data:
       channel_id: "{{ channel }}"
@@ -919,7 +917,7 @@ sequence:
       buttons: >
         {%- set ns = namespace(list=[]) -%}
         {%- for a in answers[:25] -%}
-          {%- set ns.list = ns.list + [{'label': a[:80], 'custom_id': prefix ~ loop.index0,
+          {%- set ns.list = ns.list + [{'label': a[:80], 'custom_id': 'ask_' ~ loop.index0,
              'style': 'primary' if loop.first else 'secondary'}] -%}
         {%- endfor -%}
         {{ ns.list }}
@@ -937,7 +935,7 @@ sequence:
         {%- if wait.trigger is none -%}
           {{ {'answered': false, 'answer': none, 'by': none} }}
         {%- else -%}
-          {%- set i = wait.trigger.event.data.custom_id.removeprefix(prefix) | int -%}
+          {%- set i = wait.trigger.event.data.custom_id.removeprefix('ask_') | int -%}
           {{ {'answered': true, 'answer': answers[i], 'by': wait.trigger.event.data.user_name} }}
         {%- endif -%}
   - stop: "Done"
@@ -966,8 +964,9 @@ actions:
           message: "🔥 Heating turned off by {{ reply.by }}"
 ```
 
-> The `custom_id` of these buttons starts with `ask_`. Allow the pattern `ask_*` in the
-> [panel](04-permissions.md) for the roles that may answer.
+> The buttons always get the `custom_id`s `ask_0`, `ask_1`, … The `message_id` tells the
+> answers of different questions apart, so the panel's list of known buttons stays short.
+> Allow the pattern `ask_*` in the [panel](04-permissions.md) for the roles that may answer.
 
 ---
 
