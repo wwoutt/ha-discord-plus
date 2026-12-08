@@ -57,7 +57,7 @@
         },
         "buttons": {
           "name": "Knoppen",
-          "description": "Lijst met knoppen: label, custom_id, style (primary/secondary/success/danger) en emoji. Een bedieningsknop krijgt entity_id en action in plaats van custom_id."
+          "description": "Lijst met knoppen: label, custom_id, style (primary/secondary/success/danger) en emoji. Een bedieningsknop krijgt entity_id en action in plaats van custom_id. Een knop met form opent een pop-upformulier; de antwoorden staan in het event onder fields."
         },
         "images": {
           "name": "Afbeeldingen",
@@ -74,6 +74,14 @@
         "embed": {
           "name": "Embed",
           "description": "Embed zoals bij de Discord-integratie (title, description, color, url, fields, footer, author, thumbnail, image)."
+        },
+        "select": {
+          "name": "Keuzemenu",
+          "description": "Uitklapmenu onder het bericht: custom_id, placeholder en maximaal 25 opties. Een keuze vuurt discord_plus_klik met value en values."
+        },
+        "delete_after": {
+          "name": "Verwijderen na",
+          "description": "Verwijder het bericht na zoveel seconden (vergeten als Home Assistant herstart)."
         }
       }
     },
@@ -94,6 +102,54 @@
           "description": "Kop van het paneel."
         }
       }
+    },
+    "edit_message": {
+      "name": "Bericht bewerken",
+      "description": "Wijzig een bericht van Discord Plus: tekst, embed, knoppen of keuzemenu. Wat je weglaat blijft zoals het is; geef het leeg om het te verwijderen.",
+      "fields": {
+        "channel_id": {
+          "name": "Kanaal-ID",
+          "description": "ID van het Discord-kanaal."
+        },
+        "message_id": {
+          "name": "Bericht-ID",
+          "description": "ID van het bericht, bijvoorbeeld uit het event discord_plus_klik."
+        },
+        "message": {
+          "name": "Bericht",
+          "description": "Nieuwe tekst."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Nieuwe embed; leeg verwijdert hem."
+        },
+        "buttons": {
+          "name": "Knoppen",
+          "description": "Nieuwe knoppen. Een lege lijst verwijdert alle knoppen en het keuzemenu."
+        },
+        "select": {
+          "name": "Keuzemenu",
+          "description": "Nieuw keuzemenu. Knoppen en keuzemenu worden samen vervangen."
+        },
+        "disable_buttons": {
+          "name": "Knoppen uitschakelen",
+          "description": "Maak de knoppen en het menu grijs, zodat niemand er nog op kan klikken."
+        }
+      }
+    },
+    "delete_message": {
+      "name": "Bericht verwijderen",
+      "description": "Verwijder een bericht van Discord Plus.",
+      "fields": {
+        "channel_id": {
+          "name": "Kanaal-ID",
+          "description": "ID van het Discord-kanaal."
+        },
+        "message_id": {
+          "name": "Bericht-ID",
+          "description": "ID van het bericht, bijvoorbeeld uit het event discord_plus_klik."
+        }
+      }
     }
   },
   "exceptions": {
@@ -111,6 +167,15 @@
     },
     "invalid_embed": {
       "message": "Ongeldige embed: {error}"
+    },
+    "invalid_select": {
+      "message": "Ongeldig keuzemenu: {error}"
+    },
+    "invalid_delete_after": {
+      "message": "Ongeldige delete_after (seconden, 1 tot 604800): {error}"
+    },
+    "edit_failed": {
+      "message": "Wijzigen van het Discord-bericht mislukt: {error}"
     }
   },
   "issues": {
@@ -127,6 +192,10 @@
     "failed": "⚠️ Mislukt: {error}",
     "slash_disabled": "⛔ /ha staat uit in Home Assistant.",
     "action_not_possible": "⚠️ '{action}' kan niet op `{entity_id}`.",
+    "confirm_question": "⚠️ **{action}**: {name}. Weet je het zeker?",
+    "cancel": "Annuleren",
+    "cancelled": "Geannuleerd. Er is niets gebeurd.",
+    "expired": "⌛ Deze vraag is verlopen. Probeer het opnieuw.",
     "timeout": "Home Assistant reageerde niet op tijd",
     "does_not_exist": "bestaat niet",
     "refresh": "Vernieuw",

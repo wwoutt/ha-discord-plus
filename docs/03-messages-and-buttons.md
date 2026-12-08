@@ -91,7 +91,99 @@ Every button has:
 Up to 25 buttons per message, 5 per row; they are spread over rows automatically.
 
 Buttons keep working as long as the message exists, also after an HA restart. So they can be
-clicked more than once; every allowed click is a new event.
+clicked more than once; every allowed click is a new event. Want only the first click to count?
+Grey the buttons out after the click, see [Changing a message afterwards](#changing-or-deleting-a-message-afterwards).
+
+## Select menu
+
+A drop-down menu under the message, with up to 25 options. Handy when there are more choices than
+fit on buttons, or when people may pick several.
+
+```yaml
+action: discord_plus.send_message
+data:
+  channel_id: "123456789012345678"
+  message: "🎬 Which scene?"
+  select:
+    custom_id: scene_choice
+    placeholder: "Choose a scene"
+    options:
+      - Film                          # plain text: label and value are both "Film"
+      - label: Dinner
+        value: scene.dinner
+        description: Warm light at the table
+        emoji: "🍽️"
+```
+
+A choice fires `discord_plus_klik` with the chosen `value` (and `values` for a menu where several
+may be chosen: `min_values` / `max_values`). Rights work like for buttons: the menu's `custom_id`
+must be allowed for the person. A message can have buttons **and** one menu (then at most 20 buttons).
+
+## Pop-up form
+
+A button with `form` opens a small window in Discord where people type an answer. The event comes
+when they press **Submit**, with the answers in `fields`.
+
+```yaml
+action: discord_plus.send_message
+data:
+  channel_id: "123456789012345678"
+  message: "🧺 The laundry is done."
+  buttons:
+    - label: "Snooze…"
+      custom_id: laundry_snooze
+      form:
+        title: Snooze the reminder
+        fields:
+          - label: Minutes
+            value: "30"               # pre-filled
+          - label: Note
+            style: paragraph          # several lines
+            required: false
+```
+
+```yaml
+# in the automation
+trigger:
+  - trigger: event
+    event_type: discord_plus_klik
+    event_data:
+      custom_id: laundry_snooze
+action:
+  - delay:
+      minutes: "{{ trigger.event.data.fields.minutes | int(30) }}"
+```
+
+Each field gets an `id` (default: the label in lower case), so `Minutes` becomes
+`trigger.event.data.fields.minutes`. Max. 5 fields.
+
+## Changing or deleting a message afterwards
+
+The event tells you which message was clicked (`channel_id` and `message_id`). Use them to update
+that message, for example "first click wins":
+
+```yaml
+trigger:
+  - trigger: event
+    event_type: discord_plus_klik
+    event_data:
+      custom_id: laundry_take
+mode: single                          # a second click at the same moment is ignored
+action:
+  - action: discord_plus.edit_message
+    data:
+      channel_id: "{{ trigger.event.data.channel_id }}"
+      message_id: "{{ trigger.event.data.message_id }}"
+      message: "🧺 {{ trigger.event.data.user_name }} takes the laundry"
+      disable_buttons: true           # buttons stay visible, greyed out
+```
+
+- `edit_message` changes only what you give: `message`, `embed`, `buttons`, `select`.
+  `buttons: []` removes all buttons, `disable_buttons: true` greys them out.
+- `delete_message` deletes the message.
+- `delete_after: 600` in `send_message` (or in `data` of notify) deletes the message by itself after
+  10 minutes. Good for "someone is at the door". This timer is forgotten when Home Assistant
+  restarts; the message then stays.
 
 ## The event `discord_plus_klik`
 
@@ -107,6 +199,9 @@ data:
   roles: ["222222222222222222"]      # role IDs of the person who clicked (empty in a DM)
   channel_id: "123456789012345678"
   message_id: "333333333333333333"
+  value: null                         # select menu: the chosen value; form: the first answer
+  values: []                          # select menu: all chosen values; form: all answers
+  fields: {}                          # form: answers by field id
 ```
 
 Someone who is not allowed gets "⛔ No access to this button" and there is **no** event. So your

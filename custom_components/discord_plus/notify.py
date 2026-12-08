@@ -18,14 +18,16 @@ from homeassistant.helpers.typing import ConfigType, DiscoveryInfoType
 
 from .const import (
     ATTR_BUTTONS,
+    ATTR_DELETE_AFTER,
     ATTR_EMBED,
     ATTR_IMAGES,
+    ATTR_SELECT,
     ATTR_URLS,
     ATTR_VERIFY_SSL,
     CONF_ENTRY,
     DOMAIN,
 )
-from .sender import BUTTONS_SCHEMA, EMBED_SCHEMA, async_send
+from .sender import BUTTONS_SCHEMA, DELETE_AFTER, EMBED_SCHEMA, SELECT_SCHEMA, async_send
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -73,6 +75,8 @@ class DiscordPlusNotificationService(BaseNotificationService):
         data = kwargs.get(ATTR_DATA) or {}
         buttons = _validate(BUTTONS_SCHEMA, data.get(ATTR_BUTTONS), "invalid_buttons")
         embed = _validate(EMBED_SCHEMA, data.get(ATTR_EMBED), "invalid_embed")
+        select = _validate(SELECT_SCHEMA, data.get(ATTR_SELECT), "invalid_select")
+        delete_after = _validate(DELETE_AFTER, data.get(ATTR_DELETE_AFTER), "invalid_delete_after")
 
         client = getattr(self._entry, "runtime_data", None)
         if client is None:
@@ -89,4 +93,6 @@ class DiscordPlusNotificationService(BaseNotificationService):
             verify_ssl=data.get(ATTR_VERIFY_SSL, True),
             embed=embed,
             buttons=buttons,
+            select=select,
+            delete_after=delete_after,
         )

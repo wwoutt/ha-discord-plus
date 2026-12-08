@@ -27,6 +27,8 @@ stays private until there is a fix.
 - **Only fixed actions.** From Discord people can only run a short list of actions per type
   (toggle a light, press a button, lock or unlock a lock, …). They can never call any other
   Home Assistant action.
+- **Unlocking and moving covers ask "are you sure?" first.** See
+  [Locks and covers: one confirmation](#locks-and-covers-one-confirmation).
 - **Locks and covers need a deliberate choice.** A role that gets a whole area, type or label does
   not get the locks and covers in it, unless you tick the setting for that. Entities you tick one by
   one are always allowed.
@@ -61,14 +63,16 @@ an admin, they can use `/ha` or a control button like that admin.
 - Do you never want to unlock from Discord? Then do not offer unlock buttons, and keep locks out of
   the rights of every role.
 
-### One click acts at once
+### Locks and covers: one confirmation
 
-A control button or `/ha` runs the action right away, without asking "are you sure?". A wrong tap
-on a phone is enough to open a cover or unlock a lock.
+Unlocking a lock and opening, closing or toggling a cover always ask "are you sure?" first, through
+a control button, a control panel and `/ha` alike. Only the person who clicked sees the question;
+it is valid for one minute, and rights are checked again on "yes". Locking a lock and stopping a
+cover happen at once. Still, anyone with rights can confirm in two taps.
 
 - Put locks and covers in a separate message or channel, away from everyday buttons.
-- Want a confirmation step? Send a normal button and let an automation ask for confirmation
-  first (see [example 28: "Are you sure?"](docs/09-examples.md#28-are-you-sure-before-something-risky)).
+- For other risky things (an alarm, a garage behind a `script`), ask for confirmation in your
+  automation (see [example 28: "Are you sure?"](docs/09-examples.md#28-are-you-sure-before-something-risky)).
 
 ### Control panels show their states to the whole channel
 
@@ -116,6 +120,19 @@ that text can contain `@everyone` and ping the whole server.
 
 - Do not give the bot the **Mention Everyone** permission. The permissions in
   [the installation guide](docs/01-installation.md#step-2-add-the-bot-to-your-server) do not include it.
+
+### Form answers are free text
+
+A [pop-up form](docs/03-messages-and-buttons.md#pop-up-form) lets people type anything. Only people
+with rights to that button can send it, but treat the answers as text from outside:
+
+- Use them as text in a message or notification, or as a number with a default
+  (`fields.minutes | int(30)`).
+- Never put them in a `shell_command`, `command_line`, a script that runs code, or use them as an
+  entity ID or action name.
+
+Choices from a select menu are safer: Discord Plus only passes on values that are options of that
+menu.
 
 ### Home Assistant users without admin rights
 

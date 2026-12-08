@@ -39,10 +39,14 @@ from homeassistant.util import slugify
 from .const import (
     ATTR_BUTTONS,
     ATTR_CHANNEL_ID,
+    ATTR_DELETE_AFTER,
+    ATTR_DISABLE_BUTTONS,
     ATTR_EMBED,
     ATTR_ENTITIES,
     ATTR_IMAGES,
     ATTR_MESSAGE,
+    ATTR_MESSAGE_ID,
+    ATTR_SELECT,
     ATTR_TITLE,
     ATTR_URLS,
     ATTR_VERIFY_SSL,
@@ -58,21 +62,33 @@ from .const import (
     EVENT_BUTTON,
     ISSUE_PUBLIC_BOT,
     SECURITY_URL,
+    SERVICE_DELETE,
+    SERVICE_EDIT,
     SERVICE_PANEL,
     SERVICE_SEND,
 )
+from .confirm import Confirmations
 from .control import MAX_PANEL_ENTITIES, PANEL_MARK, build_panel, handle_control_click
 from .i18n import I18n, async_get_i18n
 from .entity_rights import (
     ACTIONS,
     EntityRules,
+    PREFIX,
     normalize_entity_rules,
-    parse_control_id,
 )
 from .known import KnownButtons
 from .panel import async_register_panel, async_remove_panel
 from .permissions import Rules, is_allowed, normalize_rules
-from .sender import BUTTONS_SCHEMA, EMBED_SCHEMA, async_send
+from .sender import (
+    BUTTONS_SCHEMA,
+    DELETE_AFTER,
+    EMBED_SCHEMA,
+    SELECT_SCHEMA,
+    async_delete,
+    async_edit,
+    async_send,
+    build_form,
+)
 from .slash import async_sync_command, handle_autocomplete, handle_command
 
 _LOGGER = logging.getLogger(__name__)
@@ -88,6 +104,27 @@ SEND_SCHEMA = vol.Schema(
         vol.Optional(ATTR_URLS, default=[]): vol.All(cv.ensure_list, [cv.string]),
         vol.Optional(ATTR_VERIFY_SSL, default=True): cv.boolean,
         vol.Optional(ATTR_EMBED): EMBED_SCHEMA,
+        vol.Optional(ATTR_SELECT): SELECT_SCHEMA,
+        vol.Optional(ATTR_DELETE_AFTER): DELETE_AFTER,
+    }
+)
+
+EDIT_SCHEMA = vol.Schema(
+    {
+        vol.Required(ATTR_CHANNEL_ID): cv.string,
+        vol.Required(ATTR_MESSAGE_ID): cv.string,
+        vol.Optional(ATTR_MESSAGE): cv.string,
+        vol.Optional(ATTR_EMBED): vol.Any(EMBED_SCHEMA, None),
+        vol.Optional(ATTR_BUTTONS): vol.Any(BUTTONS_SCHEMA, None),
+        vol.Optional(ATTR_SELECT): vol.Any(SELECT_SCHEMA, None),
+        vol.Optional(ATTR_DISABLE_BUTTONS, default=False): cv.boolean,
+    }
+)
+
+DELETE_SCHEMA = vol.Schema(
+    {
+        vol.Required(ATTR_CHANNEL_ID): cv.string,
+        vol.Required(ATTR_MESSAGE_ID): cv.string,
     }
 )
 
@@ -103,6 +140,24 @@ PANEL_SCHEMA = vol.Schema(
         ),
     }
 )
+
+
+def _component_label(message: Any, custom_id: str, values: list[str]) -> tuple[str, list[str]]:
+    """Label for the event (button text or chosen option labels) and the menu values.
+
+    Only values that are options of this menu on this message count, so an automation can trust
+    ``value`` even if someone sends a made-up choice.
+    """
+    for row in getattr(message, "components", None) or []:
+        for child in getattr(row, "children", []):
+            if getattr(child, "custom_id", None) != custom_id:
+                continue
+            if (options := getattr(child, "options", None)) is not None:
+                chosen = [o for o in options if o.value in values]
+                label = ", ".join(o.label for o in chosen)
+                return label or getattr(child, "placeholder", None) or custom_id, [o.value for o in chosen]
+            return getattr(child, "label", None) or custom_id, []
+    return custom_id, []
 
 
 def parse_user_ids(raw: str | list | None) -> set[int]:
@@ -140,6 +195,7 @@ class DiscordPlusClient(nextcord.Client):
         )
         self.hass = hass
         self.allowed = allowed
+        self.confirmations = Confirmations()
 
     @property
     def public_lang(self) -> str:
@@ -192,6 +248,8 @@ class DiscordPlusClient(nextcord.Client):
                 await handle_autocomplete(self, interaction)
             elif interaction.type == nextcord.InteractionType.component:
                 await self._on_click(interaction)
+            elif interaction.type == nextcord.InteractionType.modal_submit:
+                await self._on_form(interaction)
         except nextcord.HTTPException as err:
             _LOGGER.debug("Discord interaction not answered: %s", err)
 
@@ -203,40 +261,78 @@ class DiscordPlusClient(nextcord.Client):
         # Member._roles: rol-ID's uit de interactie zelf (geen guild-cache/intent nodig).
         role_ids = [int(r) for r in getattr(user, "_roles", None) or []]
 
-        if parse_control_id(custom_id) is not None:
+        if custom_id.startswith(PREFIX):
             await handle_control_click(self, interaction, user_id, role_ids, custom_id)
             return
-
-        if not is_allowed(user_id, role_ids, custom_id, self.allowed, self.rules):
-            _LOGGER.warning(
-                "Discord button '%s' denied for %s (ID %s, roles %s)",
-                custom_id, user, user_id, role_ids,
-            )
-            try:
-                await interaction.response.send_message(
-                    self.i18n.text(self.lang_for(interaction), "no_access_button", user_id=user_id),
-                    ephemeral=True,
-                )
-            except nextcord.HTTPException:
-                pass
+        if not await self._allowed(interaction, custom_id, user_id, role_ids):
             return
 
-        label = custom_id
-        try:
-            for row in interaction.message.components if interaction.message else []:
-                for child in getattr(row, "children", []):
-                    if getattr(child, "custom_id", None) == custom_id and child.label:
-                        label = child.label
-        except Exception:  # noqa: BLE001
-            pass
+        values = [str(v) for v in data.get("values") or []]  # choices in a select menu
+        if not values and (form := self.known.form(custom_id) if self.known else None):
+            # Button with a form: the event follows when the form is sent.
+            await interaction.response.send_modal(build_form(custom_id, form))
+            return
+        label, values = _component_label(interaction.message, custom_id, values)
+        await self._fire_and_confirm(interaction, custom_id, label, user_id, role_ids, values, {})
 
+    async def _on_form(self, interaction: nextcord.Interaction) -> None:
+        """A pop-up form was sent: one event with the answers in ``fields``."""
+        data = interaction.data or {}
+        custom_id = str(data.get("custom_id", ""))
+        user = interaction.user
+        user_id = user.id if user else 0
+        role_ids = [int(r) for r in getattr(user, "_roles", None) or []]
+        # Checked again: rights may have changed while the form was open.
+        if not await self._allowed(interaction, custom_id, user_id, role_ids):
+            return
+        fields = {
+            str(comp.get("custom_id")): str(comp.get("value") or "")
+            for row in data.get("components") or []
+            for comp in row.get("components") or []
+        }
+        label = (self.known.label(custom_id) if self.known else None) or custom_id
+        await self._fire_and_confirm(
+            interaction, custom_id, label, user_id, role_ids, list(fields.values()), fields
+        )
+
+    async def _allowed(
+        self, interaction: nextcord.Interaction, custom_id: str, user_id: int, role_ids: list[int]
+    ) -> bool:
+        if is_allowed(user_id, role_ids, custom_id, self.allowed, self.rules):
+            return True
+        _LOGGER.warning(
+            "Discord button '%s' denied for %s (ID %s, roles %s)",
+            custom_id, interaction.user, user_id, role_ids,
+        )
+        try:
+            await interaction.response.send_message(
+                self.i18n.text(self.lang_for(interaction), "no_access_button", user_id=user_id),
+                ephemeral=True,
+            )
+        except nextcord.HTTPException:
+            pass
+        return False
+
+    async def _fire_and_confirm(
+        self,
+        interaction: nextcord.Interaction,
+        custom_id: str,
+        label: str,
+        user_id: int,
+        role_ids: list[int],
+        values: list[str],
+        fields: dict[str, str],
+    ) -> None:
         self.hass.bus.async_fire(
             EVENT_BUTTON,
             {
                 "custom_id": custom_id,
                 "label": label,
+                "value": values[0] if values else None,
+                "values": values,
+                "fields": fields,
                 "user_id": str(user_id),
-                "user_name": str(user),
+                "user_name": str(interaction.user),
                 "roles": [str(r) for r in role_ids],
                 "channel_id": str(interaction.channel_id),
                 "message_id": str(interaction.message.id) if interaction.message else None,
@@ -408,6 +504,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     ]:
         hass.services.async_remove(DOMAIN, SERVICE_SEND)
         hass.services.async_remove(DOMAIN, SERVICE_PANEL)
+        hass.services.async_remove(DOMAIN, SERVICE_EDIT)
+        hass.services.async_remove(DOMAIN, SERVICE_DELETE)
     return True
 
 
@@ -432,6 +530,8 @@ def _register_services(hass: HomeAssistant) -> None:
             verify_ssl=call.data[ATTR_VERIFY_SSL],
             embed=call.data.get(ATTR_EMBED),
             buttons=call.data[ATTR_BUTTONS],
+            select=call.data.get(ATTR_SELECT),
+            delete_after=call.data.get(ATTR_DELETE_AFTER),
         )
         return {"message_ids": ids, "message_id": ids[0] if ids else None}
 
@@ -467,3 +567,29 @@ def _register_services(hass: HomeAssistant) -> None:
         schema=PANEL_SCHEMA,
         supports_response=SupportsResponse.OPTIONAL,
     )
+
+    async def _edit(call: ServiceCall) -> None:
+        data = call.data
+
+        def part(key: str, empty: Any) -> Any:
+            # Not given: keep that part. Given but empty (null, [] or {}): remove it.
+            return (data[key] or empty) if key in data else None
+
+        await async_edit(
+            hass,
+            _client(hass),
+            data[ATTR_CHANNEL_ID],
+            data[ATTR_MESSAGE_ID],
+            message=data.get(ATTR_MESSAGE),
+            embed=part(ATTR_EMBED, {}),
+            buttons=part(ATTR_BUTTONS, []),
+            select=part(ATTR_SELECT, {}),
+            disable_buttons=data[ATTR_DISABLE_BUTTONS],
+        )
+
+    hass.services.async_register(DOMAIN, SERVICE_EDIT, _edit, schema=EDIT_SCHEMA)
+
+    async def _delete(call: ServiceCall) -> None:
+        await async_delete(_client(hass), call.data[ATTR_CHANNEL_ID], call.data[ATTR_MESSAGE_ID])
+
+    hass.services.async_register(DOMAIN, SERVICE_DELETE, _delete, schema=DELETE_SCHEMA)

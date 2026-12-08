@@ -21,6 +21,8 @@ EVENT_BUTTON = "discord_plus_klik"
 
 SERVICE_SEND = "send_message"
 SERVICE_PANEL = "send_control_panel"
+SERVICE_EDIT = "edit_message"
+SERVICE_DELETE = "delete_message"
 
 ATTR_CHANNEL_ID = "channel_id"
 ATTR_MESSAGE = "message"
@@ -31,6 +33,10 @@ ATTR_VERIFY_SSL = "verify_ssl"
 ATTR_EMBED = "embed"
 ATTR_ENTITIES = "entities"
 ATTR_TITLE = "title"
+ATTR_SELECT = "select"
+ATTR_DELETE_AFTER = "delete_after"
+ATTR_MESSAGE_ID = "message_id"
+ATTR_DISABLE_BUTTONS = "disable_buttons"
 
 MAX_MESSAGE = 2000
 MAX_DOWNLOAD_BYTES = 8_000_000

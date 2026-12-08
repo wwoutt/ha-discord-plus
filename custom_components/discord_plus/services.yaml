@@ -31,6 +31,18 @@ send_message:
       example: '{"title": "Title", "description": "Text", "color": 16711680}'
       selector:
         object:
+    select:
+      example: '{"custom_id": "scene", "placeholder": "Choose a scene", "options": ["Film", "Dinner"]}'
+      selector:
+        object:
+    delete_after:
+      example: 600
+      selector:
+        number:
+          min: 1
+          max: 604800
+          unit_of_measurement: s
+          mode: box
 send_control_panel:
   fields:
     channel_id:
@@ -58,5 +70,48 @@ send_control_panel:
             - lock
     title:
       example: Living room
+      selector:
+        text:
+edit_message:
+  fields:
+    channel_id:
+      required: true
+      example: "123456789012345678"
+      selector:
+        text:
+    message_id:
+      required: true
+      example: "{{ trigger.event.data.message_id }}"
+      selector:
+        text:
+    message:
+      example: "✅ Jan takes the laundry"
+      selector:
+        text:
+          multiline: true
+    embed:
+      selector:
+        object:
+    buttons:
+      example: "[]"
+      selector:
+        object:
+    select:
+      selector:
+        object:
+    disable_buttons:
+      default: false
+      selector:
+        boolean:
+delete_message:
+  fields:
+    channel_id:
+      required: true
+      example: "123456789012345678"
+      selector:
+        text:
+    message_id:
+      required: true
+      example: "{{ trigger.event.data.message_id }}"
       selector:
         text:

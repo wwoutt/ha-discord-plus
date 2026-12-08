@@ -53,6 +53,9 @@ are HA administrators. Only the IDs in this list count.
    - `?` = exactly one character;
    - several patterns: comma separated.
    Buttons already allowed through a pattern are shown ticked and greyed out.
+
+   Select menus and buttons with a form work the same way: they appear in this list by their
+   `custom_id` (a menu with its placeholder text) and are allowed like any other button.
 5. **Save** in the bar at the bottom.
 
 A role that may do nothing is removed when the page is reloaded; it has no effect anyway.

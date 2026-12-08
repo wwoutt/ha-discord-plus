@@ -57,7 +57,7 @@
         },
         "buttons": {
           "name": "按钮",
-          "description": "按钮列表：label、custom_id、style（primary/secondary/success/danger）和 emoji。控制按钮使用 entity_id 和 action 代替 custom_id。"
+          "description": "按钮列表：label、custom_id、style（primary/secondary/success/danger）和 emoji。控制按钮使用 entity_id 和 action 代替 custom_id。 带 form 的按钮会打开弹出表单；答案在事件的 fields 中。"
         },
         "images": {
           "name": "图片",
@@ -74,6 +74,14 @@
         "embed": {
           "name": "Embed",
           "description": "与 Discord 集成相同的 embed。"
+        },
+        "select": {
+          "name": "选择菜单",
+          "description": "消息下方的下拉菜单：custom_id、placeholder 和最多 25 个选项。做出选择会触发带 value 和 values 的 discord_plus_klik 事件。"
+        },
+        "delete_after": {
+          "name": "多久后删除",
+          "description": "在这么多秒后删除消息（Home Assistant 重启后会忘记）。"
         }
       }
     },
@@ -94,6 +102,54 @@
           "description": "面板的标题。"
         }
       }
+    },
+    "edit_message": {
+      "name": "编辑消息",
+      "description": "修改 Discord Plus 发送的消息：文本、embed、按钮或选择菜单。未提供的部分保持不变；留空则删除。",
+      "fields": {
+        "channel_id": {
+          "name": "频道 ID",
+          "description": "Discord 频道的 ID。"
+        },
+        "message_id": {
+          "name": "消息 ID",
+          "description": "消息的 ID，例如来自 discord_plus_klik 事件。"
+        },
+        "message": {
+          "name": "消息",
+          "description": "新文本。"
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "新的 embed；留空则删除。"
+        },
+        "buttons": {
+          "name": "按钮",
+          "description": "新按钮。空列表会删除所有按钮和选择菜单。"
+        },
+        "select": {
+          "name": "选择菜单",
+          "description": "新的选择菜单。按钮和选择菜单会一起被替换。"
+        },
+        "disable_buttons": {
+          "name": "停用按钮",
+          "description": "把按钮和菜单变灰，任何人都不能再点击。"
+        }
+      }
+    },
+    "delete_message": {
+      "name": "删除消息",
+      "description": "删除 Discord Plus 发送的消息。",
+      "fields": {
+        "channel_id": {
+          "name": "频道 ID",
+          "description": "Discord 频道的 ID。"
+        },
+        "message_id": {
+          "name": "消息 ID",
+          "description": "消息的 ID，例如来自 discord_plus_klik 事件。"
+        }
+      }
     }
   },
   "exceptions": {
@@ -111,6 +167,15 @@
     },
     "invalid_embed": {
       "message": "Embed 无效：{error}"
+    },
+    "invalid_select": {
+      "message": "选择菜单无效：{error}"
+    },
+    "invalid_delete_after": {
+      "message": "delete_after 无效（秒，1 到 604800）：{error}"
+    },
+    "edit_failed": {
+      "message": "修改 Discord 消息失败：{error}"
     }
   },
   "issues": {
@@ -127,6 +192,10 @@
     "failed": "⚠️ 失败：{error}",
     "slash_disabled": "⛔ /ha 已在 Home Assistant 中停用。",
     "action_not_possible": "⚠️ 无法对 `{entity_id}` 执行“{action}”。",
+    "confirm_question": "⚠️ **{action}**：{name}。确定吗？",
+    "cancel": "取消",
+    "cancelled": "已取消，什么也没发生。",
+    "expired": "⌛ 此问题已过期，请重试。",
     "timeout": "Home Assistant 未及时响应",
     "does_not_exist": "不存在",
     "refresh": "刷新",

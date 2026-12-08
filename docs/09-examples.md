@@ -72,6 +72,16 @@ Actions** (switch to YAML mode).
   42. [A control panel](#42-a-control-panel)
   43. [A control panel every evening](#43-a-control-panel-every-evening)
   44. [A control panel per room](#44-a-control-panel-per-room)
+- [Part 6: menus, forms and changing messages](#part-6-menus-forms-and-changing-messages)
+  45. [A menu to pick a scene](#45-a-menu-to-pick-a-scene)
+  46. [Pick several things at once: the shopping list](#46-pick-several-things-at-once-the-shopping-list)
+  47. [Snooze for as long as you type](#47-snooze-for-as-long-as-you-type)
+  48. [Leave a note for the house](#48-leave-a-note-for-the-house)
+  49. [First click wins](#49-first-click-wins)
+  50. [Replace the buttons with the answer](#50-replace-the-buttons-with-the-answer)
+  51. [A message that deletes itself](#51-a-message-that-deletes-itself)
+  52. [Remove the question when nobody answered](#52-remove-the-question-when-nobody-answered)
+  53. [Unlock the door from a notification](#53-unlock-the-door-from-a-notification)
 - [Limits and what is not possible](#limits-and-what-is-not-possible)
 
 ---
@@ -1501,6 +1511,301 @@ data:
 
 ---
 
+## Part 6: menus, forms and changing messages
+
+### 45. A menu to pick a scene
+
+```yaml
+action: discord_plus.send_message
+data:
+  channel_id: "123456789012345678"
+  message: "🎬 Which scene?"
+  select:
+    custom_id: scene_choice
+    placeholder: "Choose a scene"
+    options:
+      - label: Film
+        value: scene.film
+        emoji: "🎬"
+      - label: Dinner
+        value: scene.dinner
+        emoji: "🍽️"
+      - label: Night
+        value: scene.night
+        emoji: "🌙"
+```
+
+```yaml
+alias: Discord - scene menu
+triggers:
+  - trigger: event
+    event_type: discord_plus_klik
+    event_data:
+      custom_id: scene_choice
+actions:
+  - action: scene.turn_on
+    target:
+      entity_id: "{{ trigger.event.data.value }}"
+```
+
+> `value` is always one of the options of that menu: Discord Plus drops anything else. Allow
+> `scene_choice` in the [panel](04-permissions.md) for the roles that may choose.
+
+### 46. Pick several things at once: the shopping list
+
+```yaml
+action: discord_plus.send_message
+data:
+  channel_id: "123456789012345678"
+  message: "🛒 What do we need?"
+  select:
+    custom_id: shopping_add
+    placeholder: "Pick one or more"
+    min_values: 1
+    max_values: 5
+    options: [Milk, Bread, Eggs, Coffee, Cheese]
+```
+
+```yaml
+alias: Discord - shopping list
+triggers:
+  - trigger: event
+    event_type: discord_plus_klik
+    event_data:
+      custom_id: shopping_add
+actions:
+  - repeat:
+      for_each: "{{ trigger.event.data.values }}"
+      sequence:
+        - action: todo.add_item
+          target:
+            entity_id: todo.shopping_list
+          data:
+            item: "{{ repeat.item }}"
+```
+
+### 47. Snooze for as long as you type
+
+```yaml
+alias: Discord - laundry reminder with snooze
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.washing_machine_running
+    to: "off"
+actions:
+  - repeat:
+      sequence:
+        - action: discord_plus.send_message
+          data:
+            channel_id: "123456789012345678"
+            message: "🧺 The laundry is done."
+            buttons:
+              - label: "Emptied"
+                custom_id: laundry_done
+                style: success
+              - label: "Snooze…"
+                custom_id: laundry_snooze
+                form:
+                  title: Snooze the reminder
+                  fields:
+                    - label: Minutes
+                      value: "30"
+          response_variable: sent
+        - wait_for_trigger:
+            - trigger: event
+              event_type: discord_plus_klik
+              event_data:
+                message_id: "{{ sent.message_id }}"
+          timeout:
+            hours: 2
+        - if: "{{ wait.trigger is not none and wait.trigger.event.data.custom_id == 'laundry_snooze' }}"
+          then:
+            - delay:
+                minutes: "{{ wait.trigger.event.data.fields.minutes | int(30) }}"
+      until: "{{ wait.trigger is none or wait.trigger.event.data.custom_id == 'laundry_done' }}"
+```
+
+### 48. Leave a note for the house
+
+```yaml
+action: discord_plus.send_message
+data:
+  channel_id: "123456789012345678"
+  message: "📝 Want to leave a note on the dashboard?"
+  buttons:
+    - label: "Write a note"
+      custom_id: house_note
+      emoji: "📝"
+      form:
+        title: Note for the house
+        fields:
+          - label: Note
+            style: paragraph
+            placeholder: "Plants need water…"
+            max_length: 500
+```
+
+```yaml
+alias: Discord - note on the dashboard
+triggers:
+  - trigger: event
+    event_type: discord_plus_klik
+    event_data:
+      custom_id: house_note
+actions:
+  - action: persistent_notification.create
+    data:
+      title: "Note from {{ trigger.event.data.user_name }}"
+      message: "{{ trigger.event.data.fields.note }}"
+```
+
+> Form answers are free text that anyone with rights can type. Use them as text only; never in a
+> `shell_command` or as an entity ID (see [Security](../SECURITY.md#form-answers-are-free-text)).
+
+### 49. First click wins
+
+```yaml
+action: discord_plus.send_message
+data:
+  channel_id: "123456789012345678"
+  message: "🗑️ The bins go out tonight. Who takes them?"
+  buttons:
+    - label: "I'll do it"
+      custom_id: bins_take
+      style: success
+```
+
+```yaml
+alias: Discord - who takes the bins
+mode: single                          # a second click at the same moment is ignored
+triggers:
+  - trigger: event
+    event_type: discord_plus_klik
+    event_data:
+      custom_id: bins_take
+actions:
+  - action: discord_plus.edit_message
+    data:
+      channel_id: "{{ trigger.event.data.channel_id }}"
+      message_id: "{{ trigger.event.data.message_id }}"
+      message: "🗑️ **{{ trigger.event.data.user_name }}** takes the bins out tonight. Thanks!"
+      disable_buttons: true
+```
+
+### 50. Replace the buttons with the answer
+
+```yaml
+alias: Discord - printer answer
+triggers:
+  - trigger: event
+    event_type: discord_plus_klik
+    event_data:
+      custom_id: printer_pause
+actions:
+  - action: button.press
+    target:
+      entity_id: button.printer_pause
+  - action: discord_plus.edit_message
+    data:
+      channel_id: "{{ trigger.event.data.channel_id }}"
+      message_id: "{{ trigger.event.data.message_id }}"
+      message: "⏸️ Print paused by {{ trigger.event.data.user_name }}"
+      buttons: []                     # all buttons gone
+```
+
+### 51. A message that deletes itself
+
+```yaml
+alias: Discord - doorbell
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.doorbell
+    to: "on"
+actions:
+  - action: camera.snapshot
+    target:
+      entity_id: camera.front_door
+    data:
+      filename: /config/www/doorbell.jpg
+  - action: discord_plus.send_message
+    data:
+      channel_id: "123456789012345678"
+      message: "🔔 Someone is at the door ({{ now().strftime('%H:%M') }})"
+      images: ["/config/www/doorbell.jpg"]
+      delete_after: 600               # gone after 10 minutes
+```
+
+> The timer lives in Home Assistant: after a restart within those 10 minutes the message stays.
+
+### 52. Remove the question when nobody answered
+
+```yaml
+alias: Discord - heating question that cleans up
+triggers:
+  - trigger: state
+    entity_id: group.family
+    to: not_home
+actions:
+  - action: discord_plus.send_message
+    data:
+      channel_id: "123456789012345678"
+      message: "🔥 Nobody is home. Turn the heating down?"
+      buttons:
+        - label: "Yes"
+          custom_id: heating_down
+          style: success
+        - label: "No"
+          custom_id: heating_keep
+    response_variable: sent
+  - wait_for_trigger:
+      - trigger: event
+        event_type: discord_plus_klik
+        event_data:
+          message_id: "{{ sent.message_id }}"
+    timeout:
+      minutes: 30
+    continue_on_timeout: true
+  - if: "{{ wait.trigger is none }}"
+    then:
+      - action: discord_plus.delete_message
+        data:
+          channel_id: "123456789012345678"
+          message_id: "{{ sent.message_id }}"
+    else:
+      - if: "{{ wait.trigger.event.data.custom_id == 'heating_down' }}"
+        then:
+          - action: climate.set_temperature
+            target:
+              entity_id: climate.living_room
+            data:
+              temperature: 16
+      - action: discord_plus.edit_message
+        data:
+          channel_id: "123456789012345678"
+          message_id: "{{ sent.message_id }}"
+          message: "🔥 {{ wait.trigger.event.data.label }} ({{ wait.trigger.event.data.user_name }})"
+          disable_buttons: true
+```
+
+### 53. Unlock the door from a notification
+
+```yaml
+action: discord_plus.send_message
+data:
+  channel_id: "123456789012345678"
+  message: "🔔 The courier is at the door."
+  buttons:
+    - label: "Unlock"
+      entity_id: lock.front_door
+      action: unlock
+      emoji: "🔓"
+```
+
+A click does not unlock right away: Discord Plus first asks the person privately
+"⚠️ **Unlock**: Front door. Are you sure?". The door opens only after **Unlock**, within a minute.
+
+---
+
 ## Limits and what is not possible
 
 | Limit | Value |
@@ -1513,16 +1818,15 @@ data:
 | Attachments per message | 10 (Discord's limit) |
 | Embeds per message | 1 |
 | Entities per control panel | 24 |
+| Select menus per message | 1, with up to 25 options (then at most 20 buttons) |
+| Form fields | 5 per form; title and labels 45 characters |
 
 Not possible (yet) with Discord Plus:
 
 - **Link buttons** (a button that opens a website). Use a link in the text instead:
   `[Open dashboard](https://…)`.
 - **Choosing rows yourself**: rows always fill up with 5 buttons.
-- **Editing or deleting** a message, or removing its buttons after a click. Clicking a button
-  again simply fires a new event; handle that in your automation (for example with
-  `wait_for_trigger` on the `message_id`, see [example 25](#25-send-then-wait-for-the-answer-to-that-message)).
-- **Dropdown menus, text input forms and reactions**.
+- **Reactions** (emoji under a message) as input.
 - **A timestamp in the embed footer**: put `<t:…>` in the description instead (see
   [example 5](#5-times-that-show-in-everyones-own-time-zone)).
 

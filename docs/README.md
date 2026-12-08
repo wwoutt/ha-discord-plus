@@ -28,7 +28,7 @@ integration and adds three things:
 | [7. Troubleshooting, replacing the token, removing](07-troubleshooting.md) | When something does not work |
 | [8. Languages and translating](08-languages.md) | Which language is shown where, and adding your own |
 | [Security](../SECURITY.md) | **Read this before you give anyone rights**: risks and safe settings |
-| [9. Examples: messages and buttons](09-examples.md) | 44 ready-to-use examples: formatting, images, embeds, buttons, reacting to clicks, complete automations |
+| [9. Examples: messages and buttons](09-examples.md) | 53 ready-to-use examples: formatting, images, embeds, buttons, menus, forms, reacting to clicks, changing messages, complete automations |
 
 ## How it works
 

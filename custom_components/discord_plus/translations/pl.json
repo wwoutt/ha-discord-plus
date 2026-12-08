@@ -57,7 +57,7 @@
         },
         "buttons": {
           "name": "Przyciski",
-          "description": "Lista przycisków: label, custom_id, style (primary/secondary/success/danger) i emoji. Przycisk sterujący dostaje entity_id i action zamiast custom_id."
+          "description": "Lista przycisków: label, custom_id, style (primary/secondary/success/danger) i emoji. Przycisk sterujący dostaje entity_id i action zamiast custom_id. Przycisk z form otwiera formularz w okienku; odpowiedzi trafiają do zdarzenia w fields."
         },
         "images": {
           "name": "Obrazy",
@@ -74,6 +74,14 @@
         "embed": {
           "name": "Embed",
           "description": "Embed jak w integracji Discord."
+        },
+        "select": {
+          "name": "Menu wyboru",
+          "description": "Rozwijane menu pod wiadomością: custom_id, placeholder i do 25 opcji. Wybór wywołuje discord_plus_klik z value i values."
+        },
+        "delete_after": {
+          "name": "Usuń po",
+          "description": "Usuń wiadomość po tylu sekundach (zapominane po restarcie Home Assistant)."
         }
       }
     },
@@ -94,6 +102,54 @@
           "description": "Nagłówek panelu."
         }
       }
+    },
+    "edit_message": {
+      "name": "Edytuj wiadomość",
+      "description": "Zmień wiadomość wysłaną przez Discord Plus: tekst, embed, przyciski lub menu wyboru. To, co pominiesz, zostaje; puste usuwa.",
+      "fields": {
+        "channel_id": {
+          "name": "ID kanału",
+          "description": "ID kanału Discorda."
+        },
+        "message_id": {
+          "name": "ID wiadomości",
+          "description": "ID wiadomości, na przykład ze zdarzenia discord_plus_klik."
+        },
+        "message": {
+          "name": "Wiadomość",
+          "description": "Nowy tekst."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Nowy embed; pusty usuwa."
+        },
+        "buttons": {
+          "name": "Przyciski",
+          "description": "Nowe przyciski. Pusta lista usuwa wszystkie przyciski i menu wyboru."
+        },
+        "select": {
+          "name": "Menu wyboru",
+          "description": "Nowe menu wyboru. Przyciski i menu są zastępowane razem."
+        },
+        "disable_buttons": {
+          "name": "Wyłącz przyciski",
+          "description": "Wyszarza przyciski i menu, żeby nikt nie mógł ich już kliknąć."
+        }
+      }
+    },
+    "delete_message": {
+      "name": "Usuń wiadomość",
+      "description": "Usuwa wiadomość wysłaną przez Discord Plus.",
+      "fields": {
+        "channel_id": {
+          "name": "ID kanału",
+          "description": "ID kanału Discorda."
+        },
+        "message_id": {
+          "name": "ID wiadomości",
+          "description": "ID wiadomości, na przykład ze zdarzenia discord_plus_klik."
+        }
+      }
     }
   },
   "exceptions": {
@@ -111,6 +167,15 @@
     },
     "invalid_embed": {
       "message": "Nieprawidłowy embed: {error}"
+    },
+    "invalid_select": {
+      "message": "Nieprawidłowe menu wyboru: {error}"
+    },
+    "invalid_delete_after": {
+      "message": "Nieprawidłowe delete_after (sekundy, od 1 do 604800): {error}"
+    },
+    "edit_failed": {
+      "message": "Nie udało się zmienić wiadomości na Discordzie: {error}"
     }
   },
   "issues": {
@@ -127,6 +192,10 @@
     "failed": "⚠️ Nie powiodło się: {error}",
     "slash_disabled": "⛔ /ha jest wyłączone w Home Assistant.",
     "action_not_possible": "⚠️ '{action}' nie jest możliwe dla `{entity_id}`.",
+    "confirm_question": "⚠️ **{action}**: {name}. Na pewno?",
+    "cancel": "Anuluj",
+    "cancelled": "Anulowano. Nic się nie stało.",
+    "expired": "⌛ To pytanie wygasło. Spróbuj ponownie.",
     "timeout": "Home Assistant nie odpowiedział na czas",
     "does_not_exist": "nie istnieje",
     "refresh": "Odśwież",

@@ -57,7 +57,7 @@
         },
         "buttons": {
           "name": "ボタン",
-          "description": "ボタンのリスト: label、custom_id、style（primary/secondary/success/danger）、emoji。操作ボタンは custom_id の代わりに entity_id と action を使います。"
+          "description": "ボタンのリスト: label、custom_id、style（primary/secondary/success/danger）、emoji。操作ボタンは custom_id の代わりに entity_id と action を使います。 form 付きのボタンはポップアップフォームを開きます。回答はイベントの fields に入ります。"
         },
         "images": {
           "name": "画像",
@@ -74,6 +74,14 @@
         "embed": {
           "name": "Embed",
           "description": "Discord 統合と同じ embed。"
+        },
+        "select": {
+          "name": "選択メニュー",
+          "description": "メッセージの下のドロップダウンメニュー: custom_id、placeholder、最大 25 個の選択肢。選ぶと value と values 付きで discord_plus_klik が発生します。"
+        },
+        "delete_after": {
+          "name": "削除までの時間",
+          "description": "この秒数が経過したらメッセージを削除します (Home Assistant を再起動すると忘れられます)。"
         }
       }
     },
@@ -94,6 +102,54 @@
           "description": "パネルの見出し。"
         }
       }
+    },
+    "edit_message": {
+      "name": "メッセージを編集",
+      "description": "Discord Plus が送ったメッセージを変更します: テキスト、embed、ボタン、選択メニュー。省略した部分はそのまま残り、空にすると削除されます。",
+      "fields": {
+        "channel_id": {
+          "name": "チャンネル ID",
+          "description": "Discord チャンネルの ID。"
+        },
+        "message_id": {
+          "name": "メッセージ ID",
+          "description": "メッセージの ID。例: discord_plus_klik イベントから。"
+        },
+        "message": {
+          "name": "メッセージ",
+          "description": "新しいテキスト。"
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "新しい embed。空にすると削除されます。"
+        },
+        "buttons": {
+          "name": "ボタン",
+          "description": "新しいボタン。空のリストはすべてのボタンと選択メニューを削除します。"
+        },
+        "select": {
+          "name": "選択メニュー",
+          "description": "新しい選択メニュー。ボタンと選択メニューは一緒に置き換えられます。"
+        },
+        "disable_buttons": {
+          "name": "ボタンを無効化",
+          "description": "ボタンとメニューをグレーにして、誰もクリックできないようにします。"
+        }
+      }
+    },
+    "delete_message": {
+      "name": "メッセージを削除",
+      "description": "Discord Plus が送ったメッセージを削除します。",
+      "fields": {
+        "channel_id": {
+          "name": "チャンネル ID",
+          "description": "Discord チャンネルの ID。"
+        },
+        "message_id": {
+          "name": "メッセージ ID",
+          "description": "メッセージの ID。例: discord_plus_klik イベントから。"
+        }
+      }
     }
   },
   "exceptions": {
@@ -111,6 +167,15 @@
     },
     "invalid_embed": {
       "message": "Embed が無効です: {error}"
+    },
+    "invalid_select": {
+      "message": "選択メニューが無効です: {error}"
+    },
+    "invalid_delete_after": {
+      "message": "delete_after が無効です (秒、1～604800): {error}"
+    },
+    "edit_failed": {
+      "message": "Discord メッセージを変更できませんでした: {error}"
     }
   },
   "issues": {
@@ -127,6 +192,10 @@
     "failed": "⚠️ 失敗しました: {error}",
     "slash_disabled": "⛔ /ha は Home Assistant で無効になっています。",
     "action_not_possible": "⚠️ `{entity_id}` では「{action}」を実行できません。",
+    "confirm_question": "⚠️ **{action}**: {name}。よろしいですか?",
+    "cancel": "キャンセル",
+    "cancelled": "キャンセルしました。何も起きていません。",
+    "expired": "⌛ この質問は期限切れです。もう一度お試しください。",
     "timeout": "Home Assistant が時間内に応答しませんでした",
     "does_not_exist": "存在しません",
     "refresh": "更新",

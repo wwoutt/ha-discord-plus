@@ -57,7 +57,7 @@
         },
         "buttons": {
           "name": "Botones",
-          "description": "Lista de botones: label, custom_id, style (primary/secondary/success/danger) y emoji. Un botón de control lleva entity_id y action en lugar de custom_id."
+          "description": "Lista de botones: label, custom_id, style (primary/secondary/success/danger) y emoji. Un botón de control lleva entity_id y action en lugar de custom_id. Un botón con form abre un formulario emergente; las respuestas llegan en el evento en fields."
         },
         "images": {
           "name": "Imágenes",
@@ -74,6 +74,14 @@
         "embed": {
           "name": "Embed",
           "description": "Embed como en la integración de Discord."
+        },
+        "select": {
+          "name": "Menú de selección",
+          "description": "Menú desplegable bajo el mensaje: custom_id, placeholder y hasta 25 opciones. Una elección lanza discord_plus_klik con value y values."
+        },
+        "delete_after": {
+          "name": "Borrar después de",
+          "description": "Borra el mensaje tras estos segundos (se olvida si Home Assistant se reinicia)."
         }
       }
     },
@@ -94,6 +102,54 @@
           "description": "Encabezado del panel."
         }
       }
+    },
+    "edit_message": {
+      "name": "Editar mensaje",
+      "description": "Cambia un mensaje enviado por Discord Plus: texto, embed, botones o menú de selección. Lo que omitas se queda igual; déjalo vacío para quitarlo.",
+      "fields": {
+        "channel_id": {
+          "name": "ID del canal",
+          "description": "ID del canal de Discord."
+        },
+        "message_id": {
+          "name": "ID del mensaje",
+          "description": "ID del mensaje, por ejemplo del evento discord_plus_klik."
+        },
+        "message": {
+          "name": "Mensaje",
+          "description": "Texto nuevo."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Embed nuevo; vacío lo quita."
+        },
+        "buttons": {
+          "name": "Botones",
+          "description": "Botones nuevos. Una lista vacía quita todos los botones y el menú de selección."
+        },
+        "select": {
+          "name": "Menú de selección",
+          "description": "Menú de selección nuevo. Los botones y el menú se reemplazan juntos."
+        },
+        "disable_buttons": {
+          "name": "Desactivar botones",
+          "description": "Pone en gris los botones y el menú para que nadie pueda volver a pulsarlos."
+        }
+      }
+    },
+    "delete_message": {
+      "name": "Borrar mensaje",
+      "description": "Borra un mensaje enviado por Discord Plus.",
+      "fields": {
+        "channel_id": {
+          "name": "ID del canal",
+          "description": "ID del canal de Discord."
+        },
+        "message_id": {
+          "name": "ID del mensaje",
+          "description": "ID del mensaje, por ejemplo del evento discord_plus_klik."
+        }
+      }
     }
   },
   "exceptions": {
@@ -111,6 +167,15 @@
     },
     "invalid_embed": {
       "message": "Embed no válido: {error}"
+    },
+    "invalid_select": {
+      "message": "Menú de selección no válido: {error}"
+    },
+    "invalid_delete_after": {
+      "message": "delete_after no válido (segundos, de 1 a 604800): {error}"
+    },
+    "edit_failed": {
+      "message": "No se pudo cambiar el mensaje de Discord: {error}"
     }
   },
   "issues": {
@@ -127,6 +192,10 @@
     "failed": "⚠️ Error: {error}",
     "slash_disabled": "⛔ /ha está desactivado en Home Assistant.",
     "action_not_possible": "⚠️ '{action}' no es posible en `{entity_id}`.",
+    "confirm_question": "⚠️ **{action}**: {name}. ¿Seguro?",
+    "cancel": "Cancelar",
+    "cancelled": "Cancelado. No ha pasado nada.",
+    "expired": "⌛ Esta pregunta ha caducado. Inténtalo de nuevo.",
     "timeout": "Home Assistant no respondió a tiempo",
     "does_not_exist": "no existe",
     "refresh": "Actualizar",

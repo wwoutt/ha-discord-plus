@@ -4,6 +4,30 @@ All notable changes to Discord Plus. Versions follow [semantic versioning](https
 `MAJOR.MINOR.PATCH`, where a new feature raises MINOR and a fix raises PATCH. Every version here
 is published as a GitHub release, which is what HACS shows as the version number.
 
+## 1.10.0 - 2026-12-08
+
+### Added
+- **"Are you sure?" for locks and covers.** Unlocking a lock and opening, closing or toggling a
+  cover first ask the person privately, with the buttons **Unlock** (or Open, …) and **Cancel**.
+  Works for control buttons, the control panel and `/ha`. The question is valid for one minute and
+  rights are checked again on "yes". Locking and stopping a cover still happen at once.
+- **Select menus**: `select` in `send_message` and notify, a drop-down menu with up to 25 options.
+  A choice fires `discord_plus_klik` with `value` and `values`; only real options of that menu are
+  passed on.
+- **Pop-up forms**: a button with `form` opens a window with up to 5 text fields. The event comes
+  when the form is sent, with the answers in `fields`.
+- **`discord_plus.edit_message`**: change the text, embed, buttons or menu of a sent message, or
+  grey out its buttons with `disable_buttons` ("first click wins").
+- **`discord_plus.delete_message`**, and **`delete_after`** in `send_message` and notify for
+  messages that delete themselves.
+- Nine new examples (45 to 53) in the cookbook.
+
+### Changed
+- The event `discord_plus_klik` now always has `value`, `values` and `fields` (empty for a normal
+  button).
+- Every `custom_id` that starts with `dp:` is handled as a control click; an unknown one gets
+  "no access" instead of being treated as a normal button.
+
 ## 1.9.0 - 2026-12-08
 
 ### Added

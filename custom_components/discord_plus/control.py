@@ -21,13 +21,18 @@ from homeassistant.core import Context, HomeAssistant, split_entity_id
 from homeassistant.exceptions import HomeAssistantError
 
 from .const import DOMAIN, EVENT_BUTTON, MAX_MESSAGE
+from .confirm import Pending
 from .entity_rights import (
+    CANCEL,
+    CONFIRM,
+    PREFIX,
     REFRESH,
     STATUS,
     action_allowed,
     control_id,
     entity_facts,
     may_control,
+    needs_confirm,
     panel_action,
     parse_control_id,
 )
@@ -195,6 +200,82 @@ async def _rebuild_panel(client: DiscordPlusClient, message: Any) -> None:
     await message.edit(content=content, view=build_view(buttons))
 
 
+async def execute_control(client: DiscordPlusClient, pending: Pending, user: Any, roles: list[int], lang: str) -> str:
+    """Run an allowed action, fire the event, update the panel. Returns the reply for the user."""
+    hass = client.hass
+    i18n = client.i18n
+    try:
+        await async_control(hass, i18n, pending.entity_id, pending.action, str(user))
+    except HomeAssistantError as err:
+        return i18n.text(lang, "failed", error=error_text(i18n, lang, err))
+    line = state_line(hass, pending.entity_id, i18n, lang)
+    if pending.action == STATUS:  # only looking is not a click that changed something
+        return line
+    hass.bus.async_fire(
+        EVENT_BUTTON,
+        {
+            "custom_id": pending.custom_id,
+            "label": pending.label,
+            "entity_id": pending.entity_id,
+            "action": pending.action,
+            "user_id": str(pending.user_id),
+            "user_name": str(user),
+            "roles": [str(r) for r in roles],
+            "channel_id": pending.channel_id,
+            "message_id": pending.message_id,
+        },
+    )
+    if pending.panel is not None:
+        try:
+            await _rebuild_panel(client, pending.panel)
+        except nextcord.HTTPException as err:
+            _LOGGER.debug("Control panel not updated: %s", err)
+    return f"✅ {line}"
+
+
+def confirm_question(client: DiscordPlusClient, pending: Pending, lang: str) -> tuple[str, nextcord.ui.View]:
+    """Private "are you sure?" text and its two buttons."""
+    from .sender import build_view  # imported here: sender does not import control back
+
+    i18n = client.i18n
+    token = client.confirmations.add(pending)
+    action = action_label(i18n, lang, pending.action)
+    state = client.hass.states.get(pending.entity_id)
+    text = i18n.text(lang, "confirm_question", action=action, name=_name(state, pending.entity_id))
+    view = build_view(
+        [
+            {"label": action[:80], "custom_id": f"{PREFIX}{CONFIRM}:{token}", "style": "danger", "emoji": "⚠️"},
+            {"label": i18n.text(lang, "cancel")[:80], "custom_id": f"{PREFIX}{CANCEL}:{token}", "style": "secondary"},
+        ]
+    )
+    return text, view
+
+
+async def _answer_confirm(
+    client: DiscordPlusClient, interaction: nextcord.Interaction, user_id: int, role_ids: list[int], custom_id: str
+) -> None:
+    """Click on "yes" or "cancel" under a confirmation question."""
+    i18n = client.i18n
+    lang = client.lang_for(interaction)
+    choice, _, token = custom_id[len(PREFIX):].partition(":")
+    pending = client.confirmations.pop(token, user_id)
+    if choice == CANCEL or pending is None:
+        key = "cancelled" if choice == CANCEL else "expired"
+        await interaction.response.edit_message(content=i18n.text(lang, key), view=None)
+        return
+    # Rights are checked again: they may have changed while the question was open.
+    if not may_control(
+        user_id, role_ids, entity_facts(client.hass, pending.entity_id), client.allowed, client.entity_rules
+    ):
+        await interaction.response.edit_message(
+            content=i18n.text(lang, "no_access_control", user_id=user_id), view=None
+        )
+        return
+    await interaction.response.defer()
+    text = await execute_control(client, pending, interaction.user, role_ids, lang)
+    await interaction.edit_original_message(content=text, view=None)
+
+
 async def handle_control_click(
     client: DiscordPlusClient,
     interaction: nextcord.Interaction,
@@ -202,14 +283,18 @@ async def handle_control_click(
     role_ids: list[int],
     custom_id: str,
 ) -> None:
-    """Click on a ``dp:`` button (control button or control panel)."""
+    """Click on a ``dp:`` button (control button, control panel or confirmation)."""
     hass = client.hass
     i18n = client.i18n
     lang = client.lang_for(interaction)
     message = interaction.message
     components = message.components if message else []
-    action, entity_id = parse_control_id(custom_id) or (None, None)
 
+    if custom_id.startswith((f"{PREFIX}{CONFIRM}:", f"{PREFIX}{CANCEL}:")):
+        await _answer_confirm(client, interaction, user_id, role_ids, custom_id)
+        return
+
+    action, entity_id = parse_control_id(custom_id) or (None, None)
     if action == REFRESH:
         await interaction.response.defer()
         if message and _is_panel(components):
@@ -225,33 +310,21 @@ async def handle_control_click(
         )
         return
 
-    await interaction.response.defer(ephemeral=True, with_message=True)
-    user = interaction.user
-    try:
-        await async_control(hass, i18n, entity_id, action, str(user))
-    except HomeAssistantError as err:
-        await interaction.followup.send(
-            i18n.text(lang, "failed", error=error_text(i18n, lang, err)), ephemeral=True
-        )
+    pending = Pending(
+        user_id=user_id,
+        entity_id=entity_id,
+        action=action,
+        custom_id=custom_id,
+        label=action_label(i18n, DEFAULT_LANGUAGE, action),
+        channel_id=str(interaction.channel_id),
+        message_id=str(message.id) if message else None,
+        panel=message if message and _is_panel(components) else None,
+    )
+    if needs_confirm(split_entity_id(entity_id)[0], action):
+        text, view = confirm_question(client, pending, lang)
+        await interaction.response.send_message(text, view=view, ephemeral=True)
         return
-    if action != STATUS:  # only looking is not a click that changed something (same as /ha)
-        hass.bus.async_fire(
-            EVENT_BUTTON,
-            {
-                "custom_id": custom_id,
-                "label": action_label(i18n, DEFAULT_LANGUAGE, action),
-                "entity_id": entity_id,
-                "action": action,
-                "user_id": str(user_id),
-                "user_name": str(user),
-                "roles": [str(r) for r in role_ids],
-                "channel_id": str(interaction.channel_id),
-                "message_id": str(message.id) if message else None,
-            },
-        )
-    if message and _is_panel(components):
-        try:
-            await _rebuild_panel(client, message)
-        except nextcord.HTTPException as err:
-            _LOGGER.debug("Control panel not updated: %s", err)
-    await interaction.followup.send(f"✅ {state_line(hass, entity_id, i18n, lang)}", ephemeral=True)
+    await interaction.response.defer(ephemeral=True, with_message=True)
+    await interaction.followup.send(
+        await execute_control(client, pending, interaction.user, role_ids, lang), ephemeral=True
+    )

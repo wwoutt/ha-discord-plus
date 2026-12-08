@@ -15,10 +15,9 @@ from typing import TYPE_CHECKING, Any
 import nextcord
 
 from homeassistant.core import split_entity_id
-from homeassistant.exceptions import HomeAssistantError
 
-from .const import EVENT_BUTTON
-from .control import action_label, async_control, error_text, state_line
+from .confirm import Pending
+from .control import action_label, confirm_question, execute_control
 from .entity_rights import (
     ACTIONS,
     STATUS,
@@ -26,6 +25,7 @@ from .entity_rights import (
     controllable_entities,
     entity_facts,
     may_control,
+    needs_confirm,
 )
 from .i18n import DEFAULT_LANGUAGE, I18n
 
@@ -174,25 +174,17 @@ async def handle_command(client: DiscordPlusClient, interaction: nextcord.Intera
             i18n.text(lang, "action_not_possible", action=action_label(i18n, lang, action), entity_id=entity_id)
         )
         return
-    try:
-        await async_control(hass, i18n, entity_id, action, str(interaction.user))
-    except HomeAssistantError as err:
-        await reply(i18n.text(lang, "failed", error=error_text(i18n, lang, err)))
+    pending = Pending(
+        user_id=user_id,
+        entity_id=entity_id,
+        action=action,
+        custom_id=f"dp:{action}:{entity_id}",
+        label=f"/ha {action_label(i18n, DEFAULT_LANGUAGE, action)}",
+        channel_id=str(interaction.channel_id),
+        message_id=None,
+    )
+    if needs_confirm(split_entity_id(entity_id)[0], action):
+        text, view = confirm_question(client, pending, lang)
+        await interaction.followup.send(text, view=view, ephemeral=True)
         return
-    if action != STATUS:
-        hass.bus.async_fire(
-            EVENT_BUTTON,
-            {
-                "custom_id": f"dp:{action}:{entity_id}",
-                "label": f"/ha {action_label(i18n, DEFAULT_LANGUAGE, action)}",
-                "entity_id": entity_id,
-                "action": action,
-                "user_id": str(user_id),
-                "user_name": str(interaction.user),
-                "roles": [str(r) for r in role_ids],
-                "channel_id": str(interaction.channel_id),
-                "message_id": None,
-            },
-        )
-    line = state_line(hass, entity_id, i18n, lang)
-    await reply(line if action == STATUS else f"✅ {line}")
+    await reply(await execute_control(client, pending, interaction.user, role_ids, lang))

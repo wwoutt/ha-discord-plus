@@ -57,7 +57,7 @@
         },
         "buttons": {
           "name": "Кнопки",
-          "description": "Список кнопок: label, custom_id, style (primary/secondary/success/danger) и emoji. Кнопка управления получает entity_id и action вместо custom_id."
+          "description": "Список кнопок: label, custom_id, style (primary/secondary/success/danger) и emoji. Кнопка управления получает entity_id и action вместо custom_id. Кнопка с form открывает всплывающую форму; ответы приходят в событии в fields."
         },
         "images": {
           "name": "Изображения",
@@ -74,6 +74,14 @@
         "embed": {
           "name": "Embed",
           "description": "Embed как в интеграции Discord."
+        },
+        "select": {
+          "name": "Меню выбора",
+          "description": "Выпадающее меню под сообщением: custom_id, placeholder и до 25 вариантов. Выбор вызывает discord_plus_klik с value и values."
+        },
+        "delete_after": {
+          "name": "Удалить через",
+          "description": "Удалить сообщение через столько секунд (забывается при перезапуске Home Assistant)."
         }
       }
     },
@@ -94,6 +102,54 @@
           "description": "Заголовок панели."
         }
       }
+    },
+    "edit_message": {
+      "name": "Изменить сообщение",
+      "description": "Изменяет сообщение Discord Plus: текст, embed, кнопки или меню выбора. Что вы не указали, остаётся как есть; пустое значение удаляет.",
+      "fields": {
+        "channel_id": {
+          "name": "ID канала",
+          "description": "ID канала Discord."
+        },
+        "message_id": {
+          "name": "ID сообщения",
+          "description": "ID сообщения, например из события discord_plus_klik."
+        },
+        "message": {
+          "name": "Сообщение",
+          "description": "Новый текст."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Новый embed; пустой удаляет его."
+        },
+        "buttons": {
+          "name": "Кнопки",
+          "description": "Новые кнопки. Пустой список удаляет все кнопки и меню выбора."
+        },
+        "select": {
+          "name": "Меню выбора",
+          "description": "Новое меню выбора. Кнопки и меню заменяются вместе."
+        },
+        "disable_buttons": {
+          "name": "Отключить кнопки",
+          "description": "Делает кнопки и меню серыми, чтобы на них больше нельзя было нажать."
+        }
+      }
+    },
+    "delete_message": {
+      "name": "Удалить сообщение",
+      "description": "Удаляет сообщение, отправленное Discord Plus.",
+      "fields": {
+        "channel_id": {
+          "name": "ID канала",
+          "description": "ID канала Discord."
+        },
+        "message_id": {
+          "name": "ID сообщения",
+          "description": "ID сообщения, например из события discord_plus_klik."
+        }
+      }
     }
   },
   "exceptions": {
@@ -111,6 +167,15 @@
     },
     "invalid_embed": {
       "message": "Неверный embed: {error}"
+    },
+    "invalid_select": {
+      "message": "Неверное меню выбора: {error}"
+    },
+    "invalid_delete_after": {
+      "message": "Неверный delete_after (секунды, от 1 до 604800): {error}"
+    },
+    "edit_failed": {
+      "message": "Не удалось изменить сообщение Discord: {error}"
     }
   },
   "issues": {
@@ -127,6 +192,10 @@
     "failed": "⚠️ Ошибка: {error}",
     "slash_disabled": "⛔ /ha отключена в Home Assistant.",
     "action_not_possible": "⚠️ '{action}' невозможно для `{entity_id}`.",
+    "confirm_question": "⚠️ **{action}**: {name}. Вы уверены?",
+    "cancel": "Отмена",
+    "cancelled": "Отменено. Ничего не произошло.",
+    "expired": "⌛ Срок этого вопроса истёк. Попробуйте ещё раз.",
     "timeout": "Home Assistant не ответил вовремя",
     "does_not_exist": "не существует",
     "refresh": "Обновить",

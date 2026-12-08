@@ -7,9 +7,12 @@ access-controlled Discord buttons.
 
 - `notify.<name>`: text, `images`, `urls`, `verify_ssl`, `embed` (like core) + **`buttons`**
 - `discord_plus.send_message`: the same, and returns the `message_id`
+- **Select menus** and **pop-up forms** for choices and typed answers
+- `discord_plus.edit_message` / `delete_message`, and `delete_after` for messages that clean up themselves
 - Event `discord_plus_klik` on a click, only for allowed Discord users
 - Sidebar panel **Discord Plus** (HA admins only): admins and, per Discord role, which buttons are allowed
-- Control entities from Discord per role: control buttons, a control panel message and `/ha`
+- Control entities from Discord per role: control buttons, a control panel message and `/ha`;
+  unlocking and moving covers ask "are you sure?" first
 
 > Unofficial project; not affiliated with Discord or Home Assistant. Not yet extensively tested in real use.
 > Available in 12 languages; [translations and corrections are welcome](CONTRIBUTING.md#translating-discord-plus).
@@ -19,7 +22,7 @@ access-controlled Discord buttons.
 [messages and buttons](docs/03-messages-and-buttons.md), [permissions](docs/04-permissions.md),
 [control from Discord](docs/05-control.md), [reference](docs/06-reference.md),
 [troubleshooting](docs/07-troubleshooting.md), [languages](docs/08-languages.md) and
-**[44 examples of messages and buttons](docs/09-examples.md)**.
+**[53 examples of messages, buttons, menus and forms](docs/09-examples.md)**.
 
 > 🔒 **Security:** Discord Plus can unlock doors and open covers from Discord. Read
 > **[SECURITY.md](SECURITY.md)** before you give anyone rights: use a Discord server of your own,

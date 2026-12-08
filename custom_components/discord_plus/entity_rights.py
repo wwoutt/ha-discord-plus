@@ -35,6 +35,10 @@ SENSITIVE_DOMAINS = frozenset({"cover", "lock"})
 STATUS = "status"
 PREFIX = "dp:"
 REFRESH = "refresh"
+CONFIRM = "ok"  # dp:ok:<token>: "yes" on a confirmation question
+CANCEL = "no"  # dp:no:<token>
+# Actions on sensitive domains that ask "are you sure?" first (locking and stopping do not).
+NO_CONFIRM = frozenset({STATUS, "lock", "stop_cover"})
 RULE_LISTS = ("entities", "areas", "domains", "labels")
 
 EntityRules = dict[str, dict[str, Any]]
@@ -50,6 +54,11 @@ class EntityFacts:
 
 def action_allowed(domain: str, action: str) -> bool:
     return domain in ACTIONS and (action == STATUS or action in ACTIONS[domain])
+
+
+def needs_confirm(domain: str, action: str) -> bool:
+    """Unlocking a lock or moving a cover asks for confirmation first."""
+    return domain in SENSITIVE_DOMAINS and action not in NO_CONFIRM
 
 
 def may_control(

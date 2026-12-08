@@ -1,4 +1,4 @@
-"""Onthoudt welke knoppen (custom_id + label) Discord Plus verstuurd heeft, voor het rechtenpaneel."""
+"""Onthoudt welke knoppen (custom_id + label, en een eventueel formulier) Discord Plus verstuurd heeft."""
 
 from __future__ import annotations
 
@@ -36,10 +36,20 @@ class KnownButtons:
             if btn["custom_id"].startswith(PREFIX):
                 continue  # bedieningsknoppen: rechten via entiteiten, niet per knop
             self.data.pop(btn["custom_id"], None)
-            self.data[btn["custom_id"]] = {"label": str(btn.get("label", ""))}
+            entry: dict[str, Any] = {"label": str(btn.get("label", ""))}
+            if btn.get("form"):
+                entry["form"] = btn["form"]  # opened when someone clicks this button
+            self.data[btn["custom_id"]] = entry
         self._trim()
         if list(self.data.items()) != before:
             self._store.async_delay_save(lambda: self.data, SAVE_DELAY)
 
     def as_list(self) -> list[dict[str, str]]:
-        return [{"custom_id": cid, **v} for cid, v in sorted(self.data.items())]
+        return [{"custom_id": cid, "label": v.get("label", "")} for cid, v in sorted(self.data.items())]
+
+    def label(self, custom_id: str) -> str | None:
+        return (self.data.get(custom_id) or {}).get("label")
+
+    def form(self, custom_id: str) -> dict[str, Any] | None:
+        """The pop-up form of a sent button, if it has one."""
+        return (self.data.get(custom_id) or {}).get("form")

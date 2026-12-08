@@ -13,6 +13,8 @@
 | `data.verify_ssl` | yes/no | Verify SSL when downloading (default yes) |
 | `data.embed` | object | `title`, `description`, `color`, `url`, `fields`, `footer`, `author`, `thumbnail`, `image` |
 | `data.buttons` | list | See [Button](#button) |
+| `data.select` | object | See [Select menu](#select-menu) |
+| `data.delete_after` | number | Delete the message after this many seconds (1 to 604800) |
 
 ### `discord_plus.send_message`
 
@@ -25,8 +27,34 @@
 | `urls` | no | list | As above |
 | `verify_ssl` | no | yes/no | Default yes |
 | `embed` | no | object | As above |
+| `select` | no | object | See [Select menu](#select-menu) |
+| `delete_after` | no | number | Delete the message after this many seconds (1 to 604800). Forgotten when Home Assistant restarts. |
 
 Response (with `response_variable`): `message_id` (first message) and `message_ids` (all).
+
+### `discord_plus.edit_message`
+
+Changes a message the bot sent. A field you leave out stays as it is; give it empty (`null`, `[]`)
+to remove it.
+
+| Field | Required | Type | Explanation |
+|---|---|---|---|
+| `channel_id` | yes | text | Channel of the message (`trigger.event.data.channel_id`) |
+| `message_id` | yes | text | The message (`trigger.event.data.message_id` or the response of `send_message`) |
+| `message` | no | text | New text |
+| `embed` | no | object | New embed; `null` removes it |
+| `buttons` | no | list | New buttons; `[]` removes all buttons **and** the select menu |
+| `select` | no | object | New select menu; `null` removes it |
+| `disable_buttons` | no | yes/no | Grey out the buttons and menu that are there now (they stay visible) |
+
+`buttons` and `select` are replaced together: give both if you change one and want to keep the other.
+
+### `discord_plus.delete_message`
+
+| Field | Required | Type | Explanation |
+|---|---|---|---|
+| `channel_id` | yes | text | Channel of the message |
+| `message_id` | yes | text | The message; already deleted is fine |
 
 ### `discord_plus.send_control_panel`
 
@@ -47,8 +75,35 @@ Response: `message_id` and `message_ids`.
 | `entity_id` + `action` | Instead of `custom_id`: control button. The action must fit the domain. |
 | `style` | `primary`, `secondary` (default), `success`, `danger` |
 | `emoji` | Optional |
+| `form` | Optional: the button opens a [pop-up form](#form). Not for control buttons. |
 
-Max. 25 buttons per message, 5 per row.
+Max. 25 buttons per message, 5 per row. With a select menu: max. 20 buttons.
+
+### Select menu
+
+| Field | Explanation |
+|---|---|
+| `custom_id` | Required, 1 to 100 characters, must not start with `dp:`. Rights work like for buttons. |
+| `options` | Required, 1 to 25. Plain text (`Film`), or `label` (required), `value` (default: the label), `description`, `emoji`, `default` (pre-selected) |
+| `placeholder` | Grey text when nothing is chosen, max. 150 characters |
+| `min_values` / `max_values` | How many options may be chosen (default 1 and 1) |
+
+### Form
+
+| Field | Explanation |
+|---|---|
+| `title` | Required, max. 45 characters |
+| `fields` | Required, 1 to 5 fields |
+| `fields[].label` | Required, max. 45 characters |
+| `fields[].id` | Name of the answer in the event (default: the label in lower case, `Minutes` → `minutes`) |
+| `fields[].style` | `short` (one line, default) or `paragraph` (several lines) |
+| `fields[].placeholder` | Grey example text, max. 100 characters |
+| `fields[].value` | Pre-filled text |
+| `fields[].required` | Default yes |
+| `fields[].min_length` / `max_length` | 0 to 4000 |
+
+Discord Plus remembers the form with the button's `custom_id` (the newest 100 buttons). Using the
+same `custom_id` with another form replaces it.
 
 ## Event `discord_plus_klik`
 
@@ -61,10 +116,14 @@ Max. 25 buttons per message, 5 per row.
 | `roles` | yes | List of role IDs (text), empty in a DM |
 | `channel_id` | yes | Channel where the click happened |
 | `message_id` | yes | Message that was clicked under; `null` for `/ha` |
+| `value` | not for control | Chosen menu value or first form answer; `null` for a button |
+| `values` | not for control | All chosen menu values or all form answers; `[]` for a button |
+| `fields` | not for control | Form answers by field `id`; `{}` otherwise |
 | `entity_id` | control only | Entity that was controlled |
 | `action` | control only | Action that was run |
 
-Only allowed clicks fire an event. A `status` request through `/ha` and the 🔄 refresh button do
+Only allowed clicks fire an event. A button with a form fires its event when the form is sent,
+not when the button is clicked. A `status` request through `/ha` and the 🔄 refresh button do
 not fire an event.
 
 ## Control actions

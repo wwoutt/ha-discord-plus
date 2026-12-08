@@ -57,7 +57,7 @@
         },
         "buttons": {
           "name": "버튼",
-          "description": "버튼 목록: label, custom_id, style (primary/secondary/success/danger), emoji. 제어 버튼은 custom_id 대신 entity_id와 action을 사용합니다."
+          "description": "버튼 목록: label, custom_id, style (primary/secondary/success/danger), emoji. 제어 버튼은 custom_id 대신 entity_id와 action을 사용합니다. form이 있는 버튼은 팝업 양식을 엽니다. 답변은 이벤트의 fields에 들어갑니다."
         },
         "images": {
           "name": "이미지",
@@ -74,6 +74,14 @@
         "embed": {
           "name": "Embed",
           "description": "Discord 통합과 같은 embed."
+        },
+        "select": {
+          "name": "선택 메뉴",
+          "description": "메시지 아래의 드롭다운 메뉴: custom_id, placeholder, 최대 25개 옵션. 선택하면 value와 values가 담긴 discord_plus_klik 이벤트가 발생합니다."
+        },
+        "delete_after": {
+          "name": "삭제 시간",
+          "description": "이 시간(초)이 지나면 메시지를 삭제합니다 (Home Assistant를 재시작하면 잊습니다)."
         }
       }
     },
@@ -94,6 +102,54 @@
           "description": "패널의 제목."
         }
       }
+    },
+    "edit_message": {
+      "name": "메시지 편집",
+      "description": "Discord Plus가 보낸 메시지를 변경합니다: 텍스트, embed, 버튼 또는 선택 메뉴. 생략한 부분은 그대로 두고, 비우면 제거합니다.",
+      "fields": {
+        "channel_id": {
+          "name": "채널 ID",
+          "description": "Discord 채널 ID."
+        },
+        "message_id": {
+          "name": "메시지 ID",
+          "description": "메시지 ID. 예: discord_plus_klik 이벤트에서."
+        },
+        "message": {
+          "name": "메시지",
+          "description": "새 텍스트."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "새 embed. 비우면 제거합니다."
+        },
+        "buttons": {
+          "name": "버튼",
+          "description": "새 버튼. 빈 목록은 모든 버튼과 선택 메뉴를 제거합니다."
+        },
+        "select": {
+          "name": "선택 메뉴",
+          "description": "새 선택 메뉴. 버튼과 선택 메뉴는 함께 교체됩니다."
+        },
+        "disable_buttons": {
+          "name": "버튼 비활성화",
+          "description": "버튼과 메뉴를 회색으로 만들어 아무도 다시 누를 수 없게 합니다."
+        }
+      }
+    },
+    "delete_message": {
+      "name": "메시지 삭제",
+      "description": "Discord Plus가 보낸 메시지를 삭제합니다.",
+      "fields": {
+        "channel_id": {
+          "name": "채널 ID",
+          "description": "Discord 채널 ID."
+        },
+        "message_id": {
+          "name": "메시지 ID",
+          "description": "메시지 ID. 예: discord_plus_klik 이벤트에서."
+        }
+      }
     }
   },
   "exceptions": {
@@ -111,6 +167,15 @@
     },
     "invalid_embed": {
       "message": "잘못된 embed: {error}"
+    },
+    "invalid_select": {
+      "message": "잘못된 선택 메뉴: {error}"
+    },
+    "invalid_delete_after": {
+      "message": "잘못된 delete_after (초, 1~604800): {error}"
+    },
+    "edit_failed": {
+      "message": "Discord 메시지를 변경하지 못했습니다: {error}"
     }
   },
   "issues": {
@@ -127,6 +192,10 @@
     "failed": "⚠️ 실패: {error}",
     "slash_disabled": "⛔ /ha가 Home Assistant에서 꺼져 있습니다.",
     "action_not_possible": "⚠️ `{entity_id}`에서는 '{action}'을(를) 할 수 없습니다.",
+    "confirm_question": "⚠️ **{action}**: {name}. 확실합니까?",
+    "cancel": "취소",
+    "cancelled": "취소했습니다. 아무 일도 일어나지 않았습니다.",
+    "expired": "⌛ 이 질문은 만료되었습니다. 다시 시도하세요.",
     "timeout": "Home Assistant가 제시간에 응답하지 않았습니다",
     "does_not_exist": "존재하지 않음",
     "refresh": "새로고침",

@@ -11,9 +11,13 @@ There are three ways:
 
 All three use the same permissions.
 
-> 🔒 A control button or `/ha` acts at once, without "are you sure?", and a control panel shows its
-> states to everyone in the channel. Read [Security](../SECURITY.md) before you put locks or
-> covers on Discord.
+**Locks and covers ask first.** Unlocking a lock, or opening, closing or toggling a cover, first
+shows a private question "⚠️ **Unlock**: Front door. Are you sure?" with the buttons **Unlock** and
+**Cancel**. Only the person who clicked sees it, and it is valid for one minute. Rights are checked
+again when they confirm. Locking and stopping a cover happen at once.
+
+> 🔒 A control panel shows its states to everyone in the channel. Read [Security](../SECURITY.md)
+> before you put locks or covers on Discord.
 
 ## What can be controlled?
 
