@@ -130,6 +130,18 @@
         "pin": {
           "name": "Fest",
           "description": "Fest meldingen i kanalen."
+        },
+        "reaction_id": {
+          "name": "Reaksjons-ID",
+          "description": "Reaksjoner på denne meldingen gir discord_plus_reaction; rettigheter som en knapp med denne custom_id."
+        },
+        "expires": {
+          "name": "Utløper",
+          "description": "Sekunder før knapper og menyer slutter å virke."
+        },
+        "once": {
+          "name": "Bare én gang",
+          "description": "Knapper og menyer gjelder bare det første tillatte klikket og blir så grå."
         }
       }
     },
@@ -254,6 +266,58 @@
           "description": "Slett også meldingen i Discord."
         }
       }
+    },
+    "ask": {
+      "name": "Spør",
+      "description": "Send et spørsmål med knapper eller en meny og vent på det første tillatte svaret, som handlingen returnerer.",
+      "fields": {
+        "channel_id": {
+          "name": "Kanal-ID",
+          "description": "Discord-kanalens ID. Eller en person (person.sam): en privat melding til Discord-brukerne som er koblet til personen."
+        },
+        "message": {
+          "name": "Melding",
+          "description": "Tekst (maks. 2000 tegn)."
+        },
+        "buttons": {
+          "name": "Knapper",
+          "description": "Liste over knapper: label, custom_id, style (primary/secondary/success/danger) og emoji. En styringsknapp får entity_id og action i stedet for custom_id. En knapp med form åpner et popup-skjema; svarene kommer i hendelsen under fields."
+        },
+        "select": {
+          "name": "Valgmeny",
+          "description": "Nedtrekksmeny under meldingen: custom_id, placeholder og opptil 25 valg. Et valg utløser discord_plus_klik med value og values."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Embed som i Discord-integrasjonen."
+        },
+        "mentions": {
+          "name": "Omtaler",
+          "description": "Hvem som pinges: bruker-ID-er, person.sam, role:ID, everyone eller here. Bare disse pinges."
+        },
+        "silent": {
+          "name": "Stille",
+          "description": "Send uten push-varsel."
+        },
+        "timeout": {
+          "name": "Tidsgrense",
+          "description": "Sekunder å vente på et svar."
+        },
+        "disable_buttons": {
+          "name": "Deaktiver knapper",
+          "description": "Gjør knappene grå etter svaret eller tidsgrensen."
+        }
+      }
+    },
+    "set_commands": {
+      "name": "Angi kommandoer",
+      "description": "Egne skråstrekkommandoer på hver server med boten; bruk gir discord_plus_command. Erstatter den forrige listen.",
+      "fields": {
+        "commands": {
+          "name": "Kommandoer",
+          "description": "Liste over kommandoer: navn, beskrivelse og valg (navn, type, påkrevd, valgmuligheter)."
+        }
+      }
     }
   },
   "exceptions": {
@@ -331,7 +395,47 @@
       "close_cover": "Lukk",
       "stop_cover": "Stopp",
       "lock": "Lås",
-      "unlock": "Lås opp"
+      "unlock": "Lås opp",
+      "brightness_up": "Lysere",
+      "brightness_down": "Mørkere",
+      "color_warm": "Varm hvit",
+      "color_cold": "Kald hvit",
+      "volume_up": "Volum opp",
+      "volume_down": "Volum ned",
+      "volume_mute": "Demp",
+      "media_next_track": "Neste",
+      "media_previous_track": "Forrige",
+      "source": "Kilde",
+      "position_up": "Åpne mer",
+      "position_down": "Lukk mer",
+      "open_cover_tilt": "Vipp åpen",
+      "close_cover_tilt": "Vipp lukket",
+      "temperature_up": "Varmere",
+      "temperature_down": "Kjøligere",
+      "hvac_mode": "HVAC-modus",
+      "preset_mode": "Forhåndsvalg",
+      "start": "Start",
+      "pause": "Pause",
+      "stop": "Stopp",
+      "return_to_base": "Tilbake til dokk",
+      "start_mowing": "Start klipping",
+      "dock": "Dokk",
+      "alarm_arm_home": "Aktiver hjemme",
+      "alarm_arm_away": "Aktiver borte",
+      "alarm_arm_night": "Aktiver natt",
+      "alarm_disarm": "Deaktiver",
+      "select_next": "Neste valg",
+      "select_previous": "Forrige valg",
+      "option": "Valg",
+      "increment": "Opp",
+      "decrement": "Ned",
+      "open_valve": "Åpne",
+      "close_valve": "Lukk",
+      "stop_valve": "Stopp",
+      "cancel": "Avbryt",
+      "reset": "Nullstill",
+      "snapshot": "Øyeblikksbilde",
+      "fav": "Favoritt"
     },
     "states": {
       "on": "på",
@@ -350,15 +454,35 @@
       "idle": "inaktiv",
       "standby": "standby",
       "unavailable": "utilgjengelig",
-      "unknown": "ukjent"
+      "unknown": "ukjent",
+      "heat": "varme",
+      "cool": "kjøling",
+      "heat_cool": "varme/kjøling",
+      "auto": "auto",
+      "dry": "avfukting",
+      "fan_only": "bare vifte",
+      "cleaning": "rengjør",
+      "docked": "i dokk",
+      "returning": "returnerer",
+      "mowing": "klipper",
+      "error": "feil",
+      "active": "aktiv",
+      "armed_home": "aktivert hjemme",
+      "armed_away": "aktivert borte",
+      "armed_night": "aktivert natt",
+      "disarmed": "deaktivert",
+      "triggered": "utløst"
     },
     "slash": {
       "description": "Styr Home Assistant",
       "option_entity": "enhet",
-      "option_entity_description": "Hvilken enhet",
+      "option_entity_description": "Hvilken entitet (tom: et kontrollpanel)",
       "option_action": "handling",
       "option_action_description": "Hva som skal gjøres (standard: status)",
-      "link_description": "Be om å bli koblet til personen din i Home Assistant"
+      "link_description": "Be om å bli koblet til personen din i Home Assistant",
+      "option_area": "område",
+      "option_area_description": "Bare entiteter i dette området",
+      "context_menu": "Send til Home Assistant"
     },
     "not_home": "🏠 Bare mulig når {person} er hjemme.",
     "account_disabled": "⛔ Home Assistant-kontoen til {person} er deaktivert, så denne Discord-kontoen kan ikke gjøre noe.",
@@ -375,7 +499,33 @@
     "link_full": "For mange åpne forespørsler. Spør en administrator.",
     "link_requested": "✅ Forespørsel sendt. En administrator kobler deg til personen din i Home Assistant.",
     "link_request_title": "Discord Plus: forespørsel om kobling",
-    "link_request_message": "Discord-brukeren **{user}** (ID {id}) ba med /link om å bli koblet til personen sin i Home Assistant. Åpne Discord Plus-panelet i sidefeltet for å koble eller avvise."
+    "link_request_message": "Discord-brukeren **{user}** (ID {id}) ba med /link om å bli koblet til personen sin i Home Assistant. Åpne Discord Plus-panelet i sidefeltet for å koble eller avvise.",
+    "favorites_title": "Favoritter",
+    "favorites_hint": "Tips: bruk /ha med en entitet og trykk ⭐ for å lage ditt eget panel.",
+    "nothing_to_control": "Ingenting her du har lov til å styre.",
+    "favorite_add": "Legg til i favoritter",
+    "favorite_remove": "Fjern fra favoritter",
+    "favorite_added": "⭐ {name} lagt til i favorittene dine.",
+    "favorite_removed": "{name} fjernet fra favorittene dine.",
+    "favorites_full": "Favorittene dine er fulle (24). Fjern en først.",
+    "code_title": "Kode kreves",
+    "pin_label": "Din PIN",
+    "code_label": "Alarmkode",
+    "pin_wrong": "⛔ Feil PIN.",
+    "pin_locked": "⛔ For mange feil PIN. Prøv igjen om 5 minutter.",
+    "approval_question": "🔐 {user} ber om: {action} **{name}**. Godkjenne?",
+    "approve": "Godkjenn",
+    "deny": "Avslå",
+    "approved_by": "✅ Godkjent av {admin}.",
+    "denied_by": "⛔ Avslått av {admin}.",
+    "approval_timeout": "⌛ Ingen administrator svarte innen 5 minutter.",
+    "approval_denied": "⛔ En administrator ({admin}) avslo dette.",
+    "approval_none": "⚠️ Ingen annen administrator kunne bes om godkjenning.",
+    "approval_waiting": "⏳ Venter på godkjenning fra en annen administrator…",
+    "no_snapshot": "ikke noe kamerabilde",
+    "cooldown": "⏳ Vent {seconds} s før du bruker dette igjen.",
+    "already_answered": "Dette er allerede besvart.",
+    "sent_to_ha": "✅ Sendt til Home Assistant."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -412,7 +562,7 @@
     "areas": "Områder",
     "domains": "Typer",
     "labels": "Etiketter",
-    "sensitive": "Også sensitive domener (gardiner, låser) via domene, område eller etikett",
+    "sensitive": "Også sensitive domener (skjerming, låser, ventiler, alarmer, kameraer) via domene, område eller etikett",
     "sensitiveHelp": "Enheter som er krysset av enkeltvis, er alltid tillatt, også sensitive.",
     "entities": "Enkeltenheter",
     "filter": "Søk etter navn eller entity_id…",
@@ -436,7 +586,7 @@
     "statusPublic": "Public Bot er på",
     "statusSlashOn": "/ha på",
     "statusSlashOff": "/ha av",
-    "statusSensitive": "Låser eller gardiner tillatt: {n}",
+    "statusSensitive": "Sensitive entiteter tillatt: {n}",
     "tileButtons": "Kjente knapper",
     "tileEntities": "Enheter roller og brukere kan styre",
     "badgeSensitive": "Låser/gardiner",
@@ -495,7 +645,19 @@
     "personRule": "HA-person, {n} Discord-konto(er) koblet",
     "testBlocked": "Opplåsing og gardiner nå: blokkert ({reason})",
     "testUnlockOk": "Opplåsing og gardiner nå: tillatt.",
-    "testPhone": "Krever bekreftelse på telefonen."
+    "testPhone": "Krever bekreftelse på telefonen.",
+    "inputDm": "Direktemeldinger til boten",
+    "inputAssist": "Snakk med Assist (i en DM)",
+    "inputContext": "Meldingsmeny: Send til Home Assistant",
+    "approval": "En annen administrator godkjenner",
+    "approvalHelp": "Risikable handlinger venter til en annen administrator godkjenner dem i Discord (5 minutter).",
+    "pin": "PIN",
+    "pinSet": "PIN satt (skriv for å endre)",
+    "pinNone": "Ingen PIN",
+    "pinRemove": "Fjern PIN",
+    "pinHelp": "4 til 12 sifre, spurt om i et popup-vindu før risikable handlinger. Bare en hash lagres. 3 feil: låst i 5 minutter.",
+    "assistLabel": "Assist i direktemeldinger",
+    "assistHelp": "Koblede brukere som får 'Snakk med Assist' snakker med Home Assistants taleassistent via DM, som sin egen HA-bruker. Av: en DM gir bare en hendelse."
   },
   "config_subentries": {
     "target": {
@@ -522,6 +684,25 @@
     "sensor": {
       "last_action": {
         "name": "Siste Discord-handling {person}"
+      }
+    },
+    "event": {
+      "activity": {
+        "name": "Discord-aktivitet",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "button": "Knapp",
+              "select": "Menyvalg",
+              "form": "Skjema",
+              "control": "Styring",
+              "poll_vote": "Avstemningsstemme",
+              "message": "Melding",
+              "reaction": "Reaksjon",
+              "command": "Kommando"
+            }
+          }
+        }
       }
     }
   }

@@ -130,6 +130,18 @@
         "pin": {
           "name": "Kitűzés",
           "description": "Az üzenet kitűzése a csatornán."
+        },
+        "reaction_id": {
+          "name": "Reakcióazonosító",
+          "description": "Az erre az üzenetre adott reakciók discord_plus_reaction eseményt váltanak ki; jogok, mint egy ilyen custom_id-jű gombnál."
+        },
+        "expires": {
+          "name": "Lejárat",
+          "description": "Másodpercek, amelyek után a gombok és menük nem működnek."
+        },
+        "once": {
+          "name": "Csak egyszer",
+          "description": "A gombok és menük csak az első engedélyezett kattintásra működnek, aztán szürkék lesznek."
         }
       }
     },
@@ -254,6 +266,58 @@
           "description": "Az üzenet törlése a Discordban is."
         }
       }
+    },
+    "ask": {
+      "name": "Kérdezés",
+      "description": "Kérdést küld gombokkal vagy menüvel, és megvárja az első engedélyezett választ, amelyet a művelet visszaad.",
+      "fields": {
+        "channel_id": {
+          "name": "Csatornaazonosító",
+          "description": "Discord-csatorna azonosítója. Vagy egy személy (person.sam): privát üzenet a hozzá kapcsolt Discord-felhasználóknak."
+        },
+        "message": {
+          "name": "Üzenet",
+          "description": "Szöveg (legfeljebb 2000 karakter)."
+        },
+        "buttons": {
+          "name": "Gombok",
+          "description": "Gombok listája: label, custom_id, style (primary/secondary/success/danger) és emoji. A vezérlőgomb custom_id helyett entity_id-t és action-t kap. A form mezővel rendelkező gomb felugró űrlapot nyit; a válaszok az eseményben, a fields alatt érkeznek."
+        },
+        "select": {
+          "name": "Választómenü",
+          "description": "Legördülő menü az üzenet alatt: custom_id, placeholder és legfeljebb 25 lehetőség. A választás discord_plus_klik eseményt vált ki value és values értékkel."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Embed, mint a Discord-integrációban."
+        },
+        "mentions": {
+          "name": "Említések",
+          "description": "Kit pingeljen: felhasználói azonosítók, person.sam, role:ID, everyone vagy here. Csak őket pingeli."
+        },
+        "silent": {
+          "name": "Néma",
+          "description": "Küldés push-értesítés nélkül."
+        },
+        "timeout": {
+          "name": "Időkorlát",
+          "description": "Másodpercek a válaszra várva."
+        },
+        "disable_buttons": {
+          "name": "Gombok letiltása",
+          "description": "Gombok kiszürkítése a válasz vagy az időkorlát után."
+        }
+      }
+    },
+    "set_commands": {
+      "name": "Parancsok beállítása",
+      "description": "Saját perjeles parancsok a bot minden szerverén; használatuk discord_plus_command eseményt vált ki. Felülírja az előző listát.",
+      "fields": {
+        "commands": {
+          "name": "Parancsok",
+          "description": "Parancsok listája: név, leírás és opciók (név, típus, kötelező, választások)."
+        }
+      }
     }
   },
   "exceptions": {
@@ -331,7 +395,47 @@
       "close_cover": "Zárás",
       "stop_cover": "Állj",
       "lock": "Zárás",
-      "unlock": "Nyitás"
+      "unlock": "Nyitás",
+      "brightness_up": "Világosabb",
+      "brightness_down": "Sötétebb",
+      "color_warm": "Meleg fehér",
+      "color_cold": "Hideg fehér",
+      "volume_up": "Hangosabb",
+      "volume_down": "Halkabb",
+      "volume_mute": "Némítás",
+      "media_next_track": "Következő",
+      "media_previous_track": "Előző",
+      "source": "Forrás",
+      "position_up": "Nyitás tovább",
+      "position_down": "Zárás tovább",
+      "open_cover_tilt": "Lamella nyitva",
+      "close_cover_tilt": "Lamella zárva",
+      "temperature_up": "Melegebb",
+      "temperature_down": "Hűvösebb",
+      "hvac_mode": "HVAC mód",
+      "preset_mode": "Előbeállítás",
+      "start": "Indítás",
+      "pause": "Szünet",
+      "stop": "Leállítás",
+      "return_to_base": "Vissza a dokkba",
+      "start_mowing": "Fűnyírás indítása",
+      "dock": "Dokkolás",
+      "alarm_arm_home": "Élesítés otthon",
+      "alarm_arm_away": "Élesítés távol",
+      "alarm_arm_night": "Élesítés éjjel",
+      "alarm_disarm": "Hatástalanítás",
+      "select_next": "Következő opció",
+      "select_previous": "Előző opció",
+      "option": "Opció",
+      "increment": "Fel",
+      "decrement": "Le",
+      "open_valve": "Nyitás",
+      "close_valve": "Zárás",
+      "stop_valve": "Leállítás",
+      "cancel": "Mégse",
+      "reset": "Visszaállítás",
+      "snapshot": "Pillanatkép",
+      "fav": "Kedvenc"
     },
     "states": {
       "on": "be",
@@ -350,15 +454,35 @@
       "idle": "tétlen",
       "standby": "készenlét",
       "unavailable": "nem elérhető",
-      "unknown": "ismeretlen"
+      "unknown": "ismeretlen",
+      "heat": "fűtés",
+      "cool": "hűtés",
+      "heat_cool": "fűtés/hűtés",
+      "auto": "auto",
+      "dry": "párátlanítás",
+      "fan_only": "csak ventilátor",
+      "cleaning": "takarít",
+      "docked": "dokkolva",
+      "returning": "visszatér",
+      "mowing": "nyír",
+      "error": "hiba",
+      "active": "aktív",
+      "armed_home": "élesítve otthon",
+      "armed_away": "élesítve távol",
+      "armed_night": "élesítve éjjel",
+      "disarmed": "hatástalanítva",
+      "triggered": "riasztott"
     },
     "slash": {
       "description": "Home Assistant vezérlése",
       "option_entity": "entitás",
-      "option_entity_description": "Melyik entitás",
+      "option_entity_description": "Melyik entitás (üres: vezérlőpanel)",
       "option_action": "művelet",
       "option_action_description": "Mit tegyen (alapértelmezés: állapot)",
-      "link_description": "Kérd az összekapcsolást a Home Assistant-beli személyeddel"
+      "link_description": "Kérd az összekapcsolást a Home Assistant-beli személyeddel",
+      "option_area": "terület",
+      "option_area_description": "Csak az ezen a területen lévő entitások",
+      "context_menu": "Küldés a Home Assistantnek"
     },
     "not_home": "🏠 Csak akkor lehetséges, ha {person} otthon van.",
     "account_disabled": "⛔ {person} Home Assistant-fiókja le van tiltva, ezért ez a Discord-fiók semmit sem tehet.",
@@ -375,7 +499,33 @@
     "link_full": "Túl sok nyitott kérés. Kérdezz meg egy adminisztrátort.",
     "link_requested": "✅ Kérés elküldve. Egy adminisztrátor összekapcsol a Home Assistant-beli személyeddel.",
     "link_request_title": "Discord Plus: összekapcsolási kérés",
-    "link_request_message": "**{user}** Discord-felhasználó (azonosító: {id}) a /link paranccsal kérte, hogy összekapcsolják a Home Assistant-beli személyével. Nyisd meg az oldalsáv Discord Plus paneljét az összekapcsoláshoz vagy elutasításhoz."
+    "link_request_message": "**{user}** Discord-felhasználó (azonosító: {id}) a /link paranccsal kérte, hogy összekapcsolják a Home Assistant-beli személyével. Nyisd meg az oldalsáv Discord Plus paneljét az összekapcsoláshoz vagy elutasításhoz.",
+    "favorites_title": "Kedvencek",
+    "favorites_hint": "Tipp: használd a /ha parancsot egy entitással, és nyomd meg a ⭐ gombot a saját paneledhez.",
+    "nothing_to_control": "Itt nincs semmi, amit vezérelhetsz.",
+    "favorite_add": "Hozzáadás a kedvencekhez",
+    "favorite_remove": "Eltávolítás a kedvencekből",
+    "favorite_added": "⭐ {name} hozzáadva a kedvenceidhez.",
+    "favorite_removed": "{name} eltávolítva a kedvenceidből.",
+    "favorites_full": "A kedvenceid megteltek (24). Előbb távolíts el egyet.",
+    "code_title": "Kód szükséges",
+    "pin_label": "A PIN-kódod",
+    "code_label": "Riasztókód",
+    "pin_wrong": "⛔ Hibás PIN.",
+    "pin_locked": "⛔ Túl sok hibás PIN. Próbáld újra 5 perc múlva.",
+    "approval_question": "🔐 {user} kéri: {action} **{name}**. Jóváhagyod?",
+    "approve": "Jóváhagyás",
+    "deny": "Elutasítás",
+    "approved_by": "✅ Jóváhagyta: {admin}.",
+    "denied_by": "⛔ Elutasította: {admin}.",
+    "approval_timeout": "⌛ Egy rendszergazda sem válaszolt 5 percen belül.",
+    "approval_denied": "⛔ Egy rendszergazda ({admin}) elutasította.",
+    "approval_none": "⚠️ Nem lehetett más rendszergazdát jóváhagyásra kérni.",
+    "approval_waiting": "⏳ Várakozás egy második rendszergazda jóváhagyására…",
+    "no_snapshot": "nincs kamerakép",
+    "cooldown": "⏳ Várj {seconds} mp-et, mielőtt újra használod.",
+    "already_answered": "Erre már válaszoltak.",
+    "sent_to_ha": "✅ Elküldve a Home Assistantnek."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -412,7 +562,7 @@
     "areas": "Területek",
     "domains": "Típusok",
     "labels": "Címkék",
-    "sensitive": "Érzékeny tartományok (redőnyök, zárak) is tartomány, terület vagy címke alapján",
+    "sensitive": "Érzékeny tartományok is (redőnyök, zárak, szelepek, riasztók, kamerák) tartomány, terület vagy címke alapján",
     "sensitiveHelp": "Az egyenként bejelölt entitások mindig engedélyezettek, még az érzékenyek is.",
     "entities": "Egyes entitások",
     "filter": "Keresés név vagy entity_id alapján…",
@@ -436,7 +586,7 @@
     "statusPublic": "A Public Bot be van kapcsolva",
     "statusSlashOn": "/ha be",
     "statusSlashOff": "/ha ki",
-    "statusSensitive": "Engedélyezett zárak vagy redőnyök: {n}",
+    "statusSensitive": "Engedélyezett érzékeny entitások: {n}",
     "tileButtons": "Ismert gombok",
     "tileEntities": "Szerepkörök és felhasználók által vezérelhető entitások",
     "badgeSensitive": "Zárak/redőnyök",
@@ -495,7 +645,19 @@
     "personRule": "HA-személy, {n} Discord-fiók összekapcsolva",
     "testBlocked": "Zárnyitás és redőnyök most: tiltva ({reason})",
     "testUnlockOk": "Zárnyitás és redőnyök most: engedélyezve.",
-    "testPhone": "Megerősítés kell a telefonon."
+    "testPhone": "Megerősítés kell a telefonon.",
+    "inputDm": "Közvetlen üzenetek a botnak",
+    "inputAssist": "Beszélgetés az Assisttal (DM-ben)",
+    "inputContext": "Üzenetmenü: Küldés a Home Assistantnek",
+    "approval": "Egy második rendszergazda jóváhagyja",
+    "approvalHelp": "A kockázatos műveletek megvárják, amíg egy másik rendszergazda jóváhagyja őket a Discordban (5 perc).",
+    "pin": "PIN",
+    "pinSet": "PIN beállítva (írj a módosításhoz)",
+    "pinNone": "Nincs PIN",
+    "pinRemove": "PIN eltávolítása",
+    "pinHelp": "4–12 számjegy, felugró ablakban kérve kockázatos műveletek előtt. Csak egy hash tárolódik. 3 hiba: 5 percre zárolva.",
+    "assistLabel": "Assist a közvetlen üzenetekben",
+    "assistHelp": "Az összekapcsolt felhasználók, akiknek engedélyezett a 'Beszélgetés az Assisttal', DM-ben beszélhetnek a Home Assistant hangasszisztensével saját HA-felhasználóként. Ki: a DM csak eseményt vált ki."
   },
   "config_subentries": {
     "target": {
@@ -522,6 +684,25 @@
     "sensor": {
       "last_action": {
         "name": "Utolsó Discord-művelet {person}"
+      }
+    },
+    "event": {
+      "activity": {
+        "name": "Discord-tevékenység",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "button": "Gomb",
+              "select": "Menüválasztás",
+              "form": "Űrlap",
+              "control": "Vezérlés",
+              "poll_vote": "Szavazat",
+              "message": "Üzenet",
+              "reaction": "Reakció",
+              "command": "Parancs"
+            }
+          }
+        }
       }
     }
   }

@@ -130,6 +130,18 @@
         "pin": {
           "name": "Ghim",
           "description": "Ghim tin nhắn trong kênh."
+        },
+        "reaction_id": {
+          "name": "ID phản ứng",
+          "description": "Phản ứng với tin nhắn này kích hoạt discord_plus_reaction; quyền như nút có custom_id này."
+        },
+        "expires": {
+          "name": "Hết hạn",
+          "description": "Số giây sau đó nút và menu ngừng hoạt động."
+        },
+        "once": {
+          "name": "Chỉ một lần",
+          "description": "Nút và menu chỉ có tác dụng với lần nhấp được phép đầu tiên, sau đó chuyển xám."
         }
       }
     },
@@ -254,6 +266,58 @@
           "description": "Xóa cả tin nhắn trên Discord."
         }
       }
+    },
+    "ask": {
+      "name": "Hỏi",
+      "description": "Gửi câu hỏi kèm nút hoặc menu và chờ câu trả lời được phép đầu tiên, hành động sẽ trả về câu trả lời đó.",
+      "fields": {
+        "channel_id": {
+          "name": "ID kênh",
+          "description": "ID kênh Discord. Hoặc một người (person.sam): tin nhắn riêng tới những người dùng Discord liên kết với người đó."
+        },
+        "message": {
+          "name": "Tin nhắn",
+          "description": "Văn bản (tối đa 2000 ký tự)."
+        },
+        "buttons": {
+          "name": "Nút",
+          "description": "Danh sách nút: label, custom_id, style (primary/secondary/success/danger) và emoji. Nút điều khiển dùng entity_id và action thay cho custom_id. Nút có form sẽ mở một biểu mẫu bật lên; câu trả lời nằm trong sự kiện ở fields."
+        },
+        "select": {
+          "name": "Menu chọn",
+          "description": "Menu thả xuống dưới tin nhắn: custom_id, placeholder và tối đa 25 lựa chọn. Một lựa chọn kích hoạt discord_plus_klik với value và values."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Embed như trong tích hợp Discord."
+        },
+        "mentions": {
+          "name": "Nhắc đến",
+          "description": "Ai được ping: ID người dùng, person.sam, role:ID, everyone hoặc here. Chỉ những người này được ping."
+        },
+        "silent": {
+          "name": "Im lặng",
+          "description": "Gửi không có thông báo đẩy."
+        },
+        "timeout": {
+          "name": "Thời gian chờ",
+          "description": "Số giây chờ câu trả lời."
+        },
+        "disable_buttons": {
+          "name": "Tắt nút",
+          "description": "Làm xám các nút sau khi có câu trả lời hoặc hết thời gian."
+        }
+      }
+    },
+    "set_commands": {
+      "name": "Đặt lệnh",
+      "description": "Lệnh gạch chéo của riêng bạn trên mọi máy chủ của bot; khi dùng sẽ kích hoạt discord_plus_command. Thay thế danh sách trước.",
+      "fields": {
+        "commands": {
+          "name": "Lệnh",
+          "description": "Danh sách lệnh: tên, mô tả và tùy chọn (tên, kiểu, bắt buộc, lựa chọn)."
+        }
+      }
     }
   },
   "exceptions": {
@@ -331,7 +395,47 @@
       "close_cover": "Đóng",
       "stop_cover": "Dừng",
       "lock": "Khóa",
-      "unlock": "Mở khóa"
+      "unlock": "Mở khóa",
+      "brightness_up": "Sáng hơn",
+      "brightness_down": "Tối hơn",
+      "color_warm": "Trắng ấm",
+      "color_cold": "Trắng lạnh",
+      "volume_up": "Tăng âm lượng",
+      "volume_down": "Giảm âm lượng",
+      "volume_mute": "Tắt tiếng",
+      "media_next_track": "Tiếp theo",
+      "media_previous_track": "Trước",
+      "source": "Nguồn",
+      "position_up": "Mở thêm",
+      "position_down": "Đóng thêm",
+      "open_cover_tilt": "Nghiêng mở",
+      "close_cover_tilt": "Nghiêng đóng",
+      "temperature_up": "Ấm hơn",
+      "temperature_down": "Mát hơn",
+      "hvac_mode": "Chế độ HVAC",
+      "preset_mode": "Cài sẵn",
+      "start": "Bắt đầu",
+      "pause": "Tạm dừng",
+      "stop": "Dừng",
+      "return_to_base": "Về đế sạc",
+      "start_mowing": "Bắt đầu cắt cỏ",
+      "dock": "Đế sạc",
+      "alarm_arm_home": "Bật ở nhà",
+      "alarm_arm_away": "Bật vắng nhà",
+      "alarm_arm_night": "Bật ban đêm",
+      "alarm_disarm": "Tắt báo động",
+      "select_next": "Tùy chọn tiếp",
+      "select_previous": "Tùy chọn trước",
+      "option": "Tùy chọn",
+      "increment": "Tăng",
+      "decrement": "Giảm",
+      "open_valve": "Mở",
+      "close_valve": "Đóng",
+      "stop_valve": "Dừng",
+      "cancel": "Hủy",
+      "reset": "Đặt lại",
+      "snapshot": "Ảnh chụp nhanh",
+      "fav": "Yêu thích"
     },
     "states": {
       "on": "bật",
@@ -350,15 +454,35 @@
       "idle": "rảnh",
       "standby": "chờ",
       "unavailable": "không khả dụng",
-      "unknown": "không xác định"
+      "unknown": "không xác định",
+      "heat": "sưởi",
+      "cool": "làm mát",
+      "heat_cool": "sưởi/làm mát",
+      "auto": "tự động",
+      "dry": "hút ẩm",
+      "fan_only": "chỉ quạt",
+      "cleaning": "đang dọn",
+      "docked": "ở đế sạc",
+      "returning": "đang quay về",
+      "mowing": "đang cắt cỏ",
+      "error": "lỗi",
+      "active": "hoạt động",
+      "armed_home": "bật ở nhà",
+      "armed_away": "bật vắng nhà",
+      "armed_night": "bật ban đêm",
+      "disarmed": "đã tắt báo động",
+      "triggered": "đã kích hoạt"
     },
     "slash": {
       "description": "Điều khiển Home Assistant",
       "option_entity": "thực_thể",
-      "option_entity_description": "Thực thể nào",
+      "option_entity_description": "Thực thể nào (trống: bảng điều khiển)",
       "option_action": "hành_động",
       "option_action_description": "Làm gì (mặc định: trạng thái)",
-      "link_description": "Yêu cầu liên kết với người của bạn trong Home Assistant"
+      "link_description": "Yêu cầu liên kết với người của bạn trong Home Assistant",
+      "option_area": "khu_vực",
+      "option_area_description": "Chỉ thực thể trong khu vực này",
+      "context_menu": "Gửi tới Home Assistant"
     },
     "not_home": "🏠 Chỉ có thể khi {person} ở nhà.",
     "account_disabled": "⛔ Tài khoản Home Assistant của {person} đã bị tắt, nên tài khoản Discord này không thể làm gì.",
@@ -375,7 +499,33 @@
     "link_full": "Có quá nhiều yêu cầu đang chờ. Hãy hỏi quản trị viên.",
     "link_requested": "✅ Đã gửi yêu cầu. Quản trị viên sẽ liên kết bạn với người của bạn trong Home Assistant.",
     "link_request_title": "Discord Plus: yêu cầu liên kết",
-    "link_request_message": "Người dùng Discord **{user}** (ID {id}) đã dùng /link để yêu cầu liên kết với người của họ trong Home Assistant. Mở bảng Discord Plus ở thanh bên để liên kết hoặc từ chối."
+    "link_request_message": "Người dùng Discord **{user}** (ID {id}) đã dùng /link để yêu cầu liên kết với người của họ trong Home Assistant. Mở bảng Discord Plus ở thanh bên để liên kết hoặc từ chối.",
+    "favorites_title": "Yêu thích",
+    "favorites_hint": "Mẹo: dùng /ha với một thực thể và nhấn ⭐ để tạo bảng riêng.",
+    "nothing_to_control": "Không có gì ở đây bạn được điều khiển.",
+    "favorite_add": "Thêm vào yêu thích",
+    "favorite_remove": "Bỏ khỏi yêu thích",
+    "favorite_added": "⭐ Đã thêm {name} vào yêu thích.",
+    "favorite_removed": "Đã bỏ {name} khỏi yêu thích.",
+    "favorites_full": "Danh sách yêu thích đã đầy (24). Hãy bỏ bớt một mục.",
+    "code_title": "Cần mã",
+    "pin_label": "Mã PIN của bạn",
+    "code_label": "Mã báo động",
+    "pin_wrong": "⛔ Sai PIN.",
+    "pin_locked": "⛔ Sai PIN quá nhiều lần. Thử lại sau 5 phút.",
+    "approval_question": "🔐 {user} yêu cầu: {action} **{name}**. Phê duyệt?",
+    "approve": "Phê duyệt",
+    "deny": "Từ chối",
+    "approved_by": "✅ Được {admin} phê duyệt.",
+    "denied_by": "⛔ Bị {admin} từ chối.",
+    "approval_timeout": "⌛ Không quản trị viên nào trả lời trong 5 phút.",
+    "approval_denied": "⛔ Một quản trị viên ({admin}) đã từ chối.",
+    "approval_none": "⚠️ Không thể xin phê duyệt từ quản trị viên khác.",
+    "approval_waiting": "⏳ Đang chờ quản trị viên thứ hai phê duyệt…",
+    "no_snapshot": "không có ảnh camera",
+    "cooldown": "⏳ Chờ {seconds} giây trước khi dùng lại.",
+    "already_answered": "Việc này đã được trả lời.",
+    "sent_to_ha": "✅ Đã gửi tới Home Assistant."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -412,7 +562,7 @@
     "areas": "Khu vực",
     "domains": "Loại",
     "labels": "Nhãn",
-    "sensitive": "Cả các miền nhạy cảm (rèm, khóa) qua miền, khu vực hoặc nhãn",
+    "sensitive": "Cả miền nhạy cảm (rèm, khóa, van, báo động, camera) qua miền, khu vực hoặc nhãn",
     "sensitiveHelp": "Thực thể được đánh dấu riêng lẻ luôn được cho phép, kể cả thực thể nhạy cảm.",
     "entities": "Từng thực thể",
     "filter": "Tìm theo tên hoặc entity_id…",
@@ -436,7 +586,7 @@
     "statusPublic": "Public Bot đang bật",
     "statusSlashOn": "/ha bật",
     "statusSlashOff": "/ha tắt",
-    "statusSensitive": "Được dùng khóa hoặc rèm: {n}",
+    "statusSensitive": "Thực thể nhạy cảm được phép: {n}",
     "tileButtons": "Nút đã biết",
     "tileEntities": "Thực thể mà vai trò và người dùng được điều khiển",
     "badgeSensitive": "Khóa/rèm",
@@ -495,7 +645,19 @@
     "personRule": "Người HA, đã liên kết {n} tài khoản Discord",
     "testBlocked": "Mở khóa và rèm lúc này: bị chặn ({reason})",
     "testUnlockOk": "Mở khóa và rèm lúc này: được phép.",
-    "testPhone": "Cần xác nhận trên điện thoại."
+    "testPhone": "Cần xác nhận trên điện thoại.",
+    "inputDm": "Tin nhắn riêng tới bot",
+    "inputAssist": "Nói chuyện với Assist (qua DM)",
+    "inputContext": "Menu tin nhắn: Gửi tới Home Assistant",
+    "approval": "Quản trị viên thứ hai phê duyệt",
+    "approvalHelp": "Hành động rủi ro sẽ chờ đến khi quản trị viên khác phê duyệt trong Discord (5 phút).",
+    "pin": "PIN",
+    "pinSet": "Đã đặt PIN (nhập để đổi)",
+    "pinNone": "Không có PIN",
+    "pinRemove": "Xóa PIN",
+    "pinHelp": "4 đến 12 chữ số, được hỏi trong cửa sổ bật lên trước hành động rủi ro. Chỉ lưu mã băm. Sai 3 lần: khóa 5 phút.",
+    "assistLabel": "Assist trong tin nhắn riêng",
+    "assistHelp": "Người dùng đã liên kết được phép 'Nói chuyện với Assist' có thể trò chuyện qua DM với trợ lý giọng nói Home Assistant dưới tư cách người dùng HA của họ. Tắt: DM chỉ kích hoạt sự kiện."
   },
   "config_subentries": {
     "target": {
@@ -522,6 +684,25 @@
     "sensor": {
       "last_action": {
         "name": "Hành động Discord gần nhất {person}"
+      }
+    },
+    "event": {
+      "activity": {
+        "name": "Hoạt động Discord",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "button": "Nút",
+              "select": "Lựa chọn menu",
+              "form": "Biểu mẫu",
+              "control": "Điều khiển",
+              "poll_vote": "Phiếu bình chọn",
+              "message": "Tin nhắn",
+              "reaction": "Phản ứng",
+              "command": "Lệnh"
+            }
+          }
+        }
       }
     }
   }

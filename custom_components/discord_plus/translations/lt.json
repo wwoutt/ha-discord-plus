@@ -130,6 +130,18 @@
         "pin": {
           "name": "Prisegti",
           "description": "Prisegti žinutę kanale."
+        },
+        "reaction_id": {
+          "name": "Reakcijos ID",
+          "description": "Reakcijos į šią žinutę sukelia discord_plus_reaction; teisės kaip mygtukui su šiuo custom_id."
+        },
+        "expires": {
+          "name": "Galioja iki",
+          "description": "Sekundės, po kurių mygtukai ir meniu nebeveikia."
+        },
+        "once": {
+          "name": "Tik kartą",
+          "description": "Mygtukai ir meniu veikia tik pirmam leidžiamam paspaudimui, paskui tampa pilki."
         }
       }
     },
@@ -254,6 +266,58 @@
           "description": "Ištrinti žinutę ir Discord."
         }
       }
+    },
+    "ask": {
+      "name": "Klausti",
+      "description": "Išsiunčia klausimą su mygtukais ar meniu ir laukia pirmo leidžiamo atsakymo, kurį grąžina veiksmas.",
+      "fields": {
+        "channel_id": {
+          "name": "Kanalo ID",
+          "description": "Discord kanalo ID. Arba asmuo (person.sam): privati žinutė su tuo asmeniu susietiems Discord naudotojams."
+        },
+        "message": {
+          "name": "Žinutė",
+          "description": "Tekstas (iki 2000 simbolių)."
+        },
+        "buttons": {
+          "name": "Mygtukai",
+          "description": "Mygtukų sąrašas: label, custom_id, style (primary/secondary/success/danger) ir emoji. Valdymo mygtukas vietoj custom_id gauna entity_id ir action. Mygtukas su form atveria iššokančią formą; atsakymai ateina įvykyje, laukelyje fields."
+        },
+        "select": {
+          "name": "Pasirinkimo meniu",
+          "description": "Išskleidžiamasis meniu po žinute: custom_id, placeholder ir iki 25 parinkčių. Pasirinkimas sukelia discord_plus_klik su value ir values."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Embed kaip Discord integracijoje."
+        },
+        "mentions": {
+          "name": "Paminėjimai",
+          "description": "Ką paminėti: naudotojų ID, person.sam, role:ID, everyone arba here. Pranešimą gauna tik jie."
+        },
+        "silent": {
+          "name": "Tyliai",
+          "description": "Siųsti be pranešimo."
+        },
+        "timeout": {
+          "name": "Laiko limitas",
+          "description": "Sekundės atsakymo laukimui."
+        },
+        "disable_buttons": {
+          "name": "Išjungti mygtukus",
+          "description": "Padaryti mygtukus pilkus po atsakymo ar laiko limito."
+        }
+      }
+    },
+    "set_commands": {
+      "name": "Nustatyti komandas",
+      "description": "Savos pasvirojo brūkšnio komandos kiekviename boto serveryje; naudojimas sukelia discord_plus_command. Pakeičia ankstesnį sąrašą.",
+      "fields": {
+        "commands": {
+          "name": "Komandos",
+          "description": "Komandų sąrašas: pavadinimas, aprašas ir parinktys (pavadinimas, tipas, privaloma, pasirinkimai)."
+        }
+      }
     }
   },
   "exceptions": {
@@ -331,7 +395,47 @@
       "close_cover": "Uždaryti",
       "stop_cover": "Sustabdyti",
       "lock": "Užrakinti",
-      "unlock": "Atrakinti"
+      "unlock": "Atrakinti",
+      "brightness_up": "Šviesiau",
+      "brightness_down": "Tamsiau",
+      "color_warm": "Šilta balta",
+      "color_cold": "Šalta balta",
+      "volume_up": "Garsiau",
+      "volume_down": "Tyliau",
+      "volume_mute": "Nutildyti",
+      "media_next_track": "Kitas",
+      "media_previous_track": "Ankstesnis",
+      "source": "Šaltinis",
+      "position_up": "Atidaryti daugiau",
+      "position_down": "Uždaryti daugiau",
+      "open_cover_tilt": "Pakreipti atvirai",
+      "close_cover_tilt": "Pakreipti uždarai",
+      "temperature_up": "Šilčiau",
+      "temperature_down": "Vėsiau",
+      "hvac_mode": "HVAC režimas",
+      "preset_mode": "Nustatymas",
+      "start": "Pradėti",
+      "pause": "Pauzė",
+      "stop": "Sustabdyti",
+      "return_to_base": "Grįžti į stotelę",
+      "start_mowing": "Pradėti pjauti",
+      "dock": "Stotelė",
+      "alarm_arm_home": "Įjungti namuose",
+      "alarm_arm_away": "Įjungti išvykus",
+      "alarm_arm_night": "Įjungti naktį",
+      "alarm_disarm": "Išjungti apsaugą",
+      "select_next": "Kita parinktis",
+      "select_previous": "Ankstesnė parinktis",
+      "option": "Parinktis",
+      "increment": "Aukštyn",
+      "decrement": "Žemyn",
+      "open_valve": "Atidaryti",
+      "close_valve": "Uždaryti",
+      "stop_valve": "Sustabdyti",
+      "cancel": "Atšaukti",
+      "reset": "Atstatyti",
+      "snapshot": "Momentinė nuotrauka",
+      "fav": "Mėgstamas"
     },
     "states": {
       "on": "įjungta",
@@ -350,15 +454,35 @@
       "idle": "neveikia",
       "standby": "budėjimo režimas",
       "unavailable": "nepasiekiama",
-      "unknown": "nežinoma"
+      "unknown": "nežinoma",
+      "heat": "šildymas",
+      "cool": "vėsinimas",
+      "heat_cool": "šildymas/vėsinimas",
+      "auto": "auto",
+      "dry": "sausinimas",
+      "fan_only": "tik ventiliatorius",
+      "cleaning": "valo",
+      "docked": "stotelėje",
+      "returning": "grįžta",
+      "mowing": "pjauna",
+      "error": "klaida",
+      "active": "aktyvus",
+      "armed_home": "apsauga namuose",
+      "armed_away": "apsauga išvykus",
+      "armed_night": "apsauga naktį",
+      "disarmed": "apsauga išjungta",
+      "triggered": "suveikė"
     },
     "slash": {
       "description": "Valdyti Home Assistant",
       "option_entity": "objektas",
-      "option_entity_description": "Kuris objektas",
+      "option_entity_description": "Kuris objektas (tuščia: valdymo skydelis)",
       "option_action": "veiksmas",
       "option_action_description": "Ką daryti (numatytasis: būsena)",
-      "link_description": "Paprašykite susieti su jūsų asmeniu Home Assistant"
+      "link_description": "Paprašykite susieti su jūsų asmeniu Home Assistant",
+      "option_area": "sritis",
+      "option_area_description": "Tik šios srities objektai",
+      "context_menu": "Siųsti į Home Assistant"
     },
     "not_home": "🏠 Galima tik kai {person} yra namie.",
     "account_disabled": "⛔ Asmens {person} Home Assistant paskyra išjungta, todėl ši Discord paskyra nieko negali daryti.",
@@ -375,7 +499,33 @@
     "link_full": "Per daug atvirų užklausų. Kreipkitės į administratorių.",
     "link_requested": "✅ Užklausa išsiųsta. Administratorius susies jus su jūsų asmeniu Home Assistant.",
     "link_request_title": "Discord Plus: susiejimo užklausa",
-    "link_request_message": "Discord naudotojas **{user}** (ID {id}) per /link paprašė susieti jį su jo asmeniu Home Assistant. Atidarykite Discord Plus skydelį šoninėje juostoje ir susiekite arba atmeskite."
+    "link_request_message": "Discord naudotojas **{user}** (ID {id}) per /link paprašė susieti jį su jo asmeniu Home Assistant. Atidarykite Discord Plus skydelį šoninėje juostoje ir susiekite arba atmeskite.",
+    "favorites_title": "Mėgstami",
+    "favorites_hint": "Patarimas: naudok /ha su objektu ir paspausk ⭐, kad susikurtum savo skydelį.",
+    "nothing_to_control": "Čia nėra nieko, ką galėtum valdyti.",
+    "favorite_add": "Pridėti prie mėgstamų",
+    "favorite_remove": "Pašalinti iš mėgstamų",
+    "favorite_added": "⭐ {name} pridėta prie mėgstamų.",
+    "favorite_removed": "{name} pašalinta iš mėgstamų.",
+    "favorites_full": "Mėgstamų sąrašas pilnas (24). Pirmiausia pašalink vieną.",
+    "code_title": "Reikia kodo",
+    "pin_label": "Tavo PIN",
+    "code_label": "Signalizacijos kodas",
+    "pin_wrong": "⛔ Neteisingas PIN.",
+    "pin_locked": "⛔ Per daug neteisingų PIN. Bandyk po 5 minučių.",
+    "approval_question": "🔐 {user} prašo: {action} **{name}**. Patvirtinti?",
+    "approve": "Patvirtinti",
+    "deny": "Atmesti",
+    "approved_by": "✅ Patvirtino {admin}.",
+    "denied_by": "⛔ Atmetė {admin}.",
+    "approval_timeout": "⌛ Joks administratorius neatsakė per 5 minutes.",
+    "approval_denied": "⛔ Administratorius ({admin}) tai atmetė.",
+    "approval_none": "⚠️ Nepavyko paprašyti kito administratoriaus patvirtinimo.",
+    "approval_waiting": "⏳ Laukiama antro administratoriaus patvirtinimo…",
+    "no_snapshot": "nėra kameros vaizdo",
+    "cooldown": "⏳ Palauk {seconds} s prieš naudodamas vėl.",
+    "already_answered": "Į tai jau atsakyta.",
+    "sent_to_ha": "✅ Išsiųsta į Home Assistant."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -412,7 +562,7 @@
     "areas": "Sritys",
     "domains": "Tipai",
     "labels": "Etiketės",
-    "sensitive": "Taip pat jautrūs domenai (žaliuzės, spynos) per domeną, sritį ar etiketę",
+    "sensitive": "Taip pat jautrios sritys (žaliuzės, spynos, vožtuvai, signalizacijos, kameros) per domeną, sritį ar etiketę",
     "sensitiveHelp": "Atskirai pažymėti objektai visada leidžiami, net jautrūs.",
     "entities": "Atskiri objektai",
     "filter": "Ieškoti pagal pavadinimą ar entity_id…",
@@ -436,7 +586,7 @@
     "statusPublic": "Public Bot įjungtas",
     "statusSlashOn": "/ha įjungta",
     "statusSlashOff": "/ha išjungta",
-    "statusSensitive": "Leidžiamos spynos ar užuolaidos: {n}",
+    "statusSensitive": "Leidžiami jautrūs objektai: {n}",
     "tileButtons": "Žinomi mygtukai",
     "tileEntities": "Objektai, kuriuos gali valdyti rolės ir naudotojai",
     "badgeSensitive": "Spynos/užuolaidos",
@@ -495,7 +645,19 @@
     "personRule": "HA asmuo, susietų Discord paskyrų: {n}",
     "testBlocked": "Atrakinimas ir užuolaidos dabar: užblokuota ({reason})",
     "testUnlockOk": "Atrakinimas ir užuolaidos dabar: leidžiama.",
-    "testPhone": "Reikia patvirtinimo telefone."
+    "testPhone": "Reikia patvirtinimo telefone.",
+    "inputDm": "Tiesioginės žinutės botui",
+    "inputAssist": "Kalbėti su Assist (DM)",
+    "inputContext": "Žinutės meniu: Siųsti į Home Assistant",
+    "approval": "Antras administratorius patvirtina",
+    "approvalHelp": "Rizikingi veiksmai laukia, kol kitas administratorius juos patvirtins Discord (5 minutės).",
+    "pin": "PIN",
+    "pinSet": "PIN nustatytas (rašyk, kad pakeistum)",
+    "pinNone": "Be PIN",
+    "pinRemove": "Pašalinti PIN",
+    "pinHelp": "Nuo 4 iki 12 skaitmenų, klausiama iššokančiame lange prieš rizikingus veiksmus. Saugoma tik maiša. 3 klaidos: užrakinta 5 minutėms.",
+    "assistLabel": "Assist tiesioginėse žinutėse",
+    "assistHelp": "Susieti naudotojai, kuriems leista 'Kalbėti su Assist', per DM kalba su Home Assistant balso asistentu kaip savo HA naudotojas. Išjungta: DM tik sukelia įvykį."
   },
   "config_subentries": {
     "target": {
@@ -522,6 +684,25 @@
     "sensor": {
       "last_action": {
         "name": "Paskutinis Discord veiksmas {person}"
+      }
+    },
+    "event": {
+      "activity": {
+        "name": "Discord veikla",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "button": "Mygtukas",
+              "select": "Meniu pasirinkimas",
+              "form": "Forma",
+              "control": "Valdymas",
+              "poll_vote": "Balsas apklausoje",
+              "message": "Žinutė",
+              "reaction": "Reakcija",
+              "command": "Komanda"
+            }
+          }
+        }
       }
     }
   }

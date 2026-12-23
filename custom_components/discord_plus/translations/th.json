@@ -130,6 +130,18 @@
         "pin": {
           "name": "ปักหมุด",
           "description": "ปักหมุดข้อความในช่อง"
+        },
+        "reaction_id": {
+          "name": "ID ปฏิกิริยา",
+          "description": "ปฏิกิริยาต่อข้อความนี้จะส่ง discord_plus_reaction; สิทธิ์เหมือนปุ่มที่มี custom_id นี้"
+        },
+        "expires": {
+          "name": "หมดอายุ",
+          "description": "จำนวนวินาทีหลังจากนั้นปุ่มและเมนูจะหยุดทำงาน"
+        },
+        "once": {
+          "name": "เพียงครั้งเดียว",
+          "description": "ปุ่มและเมนูใช้ได้เฉพาะการคลิกที่อนุญาตครั้งแรก แล้วจะเป็นสีเทา"
         }
       }
     },
@@ -254,6 +266,58 @@
           "description": "ลบข้อความใน Discord ด้วย"
         }
       }
+    },
+    "ask": {
+      "name": "ถาม",
+      "description": "ส่งคำถามพร้อมปุ่มหรือเมนูและรอคำตอบแรกที่อนุญาต ซึ่งแอ็กชันจะส่งคืน",
+      "fields": {
+        "channel_id": {
+          "name": "ID ช่อง",
+          "description": "ID ช่อง Discord หรือบุคคล (person.sam): ข้อความส่วนตัวถึงผู้ใช้ Discord ที่เชื่อมกับบุคคลนั้น"
+        },
+        "message": {
+          "name": "ข้อความ",
+          "description": "ข้อความ (สูงสุด 2000 ตัวอักษร)"
+        },
+        "buttons": {
+          "name": "ปุ่ม",
+          "description": "รายการปุ่ม: label, custom_id, style (primary/secondary/success/danger) และ emoji ปุ่มควบคุมใช้ entity_id และ action แทน custom_id ปุ่มที่มี form จะเปิดแบบฟอร์มป๊อปอัป คำตอบจะอยู่ในเหตุการณ์ที่ fields"
+        },
+        "select": {
+          "name": "เมนูตัวเลือก",
+          "description": "เมนูแบบเลื่อนลงใต้ข้อความ: custom_id, placeholder และตัวเลือกสูงสุด 25 รายการ การเลือกจะเรียก discord_plus_klik พร้อม value และ values"
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Embed แบบเดียวกับการเชื่อมต่อ Discord"
+        },
+        "mentions": {
+          "name": "การกล่าวถึง",
+          "description": "ใครจะได้รับการแจ้งเตือน: ID ผู้ใช้, person.sam, role:ID, everyone หรือ here เฉพาะรายการนี้เท่านั้น"
+        },
+        "silent": {
+          "name": "เงียบ",
+          "description": "ส่งโดยไม่มีการแจ้งเตือน"
+        },
+        "timeout": {
+          "name": "หมดเวลา",
+          "description": "จำนวนวินาทีที่รอคำตอบ"
+        },
+        "disable_buttons": {
+          "name": "ปิดใช้งานปุ่ม",
+          "description": "ทำให้ปุ่มเป็นสีเทาหลังได้คำตอบหรือหมดเวลา"
+        }
+      }
+    },
+    "set_commands": {
+      "name": "ตั้งค่าคำสั่ง",
+      "description": "คำสั่งสแลชของคุณเองในทุกเซิร์ฟเวอร์ของบอท การใช้จะส่ง discord_plus_command แทนที่รายการก่อนหน้า",
+      "fields": {
+        "commands": {
+          "name": "คำสั่ง",
+          "description": "รายการคำสั่ง: ชื่อ คำอธิบาย และตัวเลือก (ชื่อ ชนิด จำเป็น ตัวเลือก)"
+        }
+      }
     }
   },
   "exceptions": {
@@ -331,7 +395,47 @@
       "close_cover": "ปิด",
       "stop_cover": "หยุด",
       "lock": "ล็อก",
-      "unlock": "ปลดล็อก"
+      "unlock": "ปลดล็อก",
+      "brightness_up": "สว่างขึ้น",
+      "brightness_down": "หรี่ลง",
+      "color_warm": "ขาวอุ่น",
+      "color_cold": "ขาวเย็น",
+      "volume_up": "เพิ่มเสียง",
+      "volume_down": "ลดเสียง",
+      "volume_mute": "ปิดเสียง",
+      "media_next_track": "ถัดไป",
+      "media_previous_track": "ก่อนหน้า",
+      "source": "แหล่งที่มา",
+      "position_up": "เปิดเพิ่ม",
+      "position_down": "ปิดเพิ่ม",
+      "open_cover_tilt": "ปรับเอียงเปิด",
+      "close_cover_tilt": "ปรับเอียงปิด",
+      "temperature_up": "อุ่นขึ้น",
+      "temperature_down": "เย็นลง",
+      "hvac_mode": "โหมด HVAC",
+      "preset_mode": "ค่าที่ตั้งไว้",
+      "start": "เริ่ม",
+      "pause": "หยุดชั่วคราว",
+      "stop": "หยุด",
+      "return_to_base": "กลับแท่นชาร์จ",
+      "start_mowing": "เริ่มตัดหญ้า",
+      "dock": "แท่นชาร์จ",
+      "alarm_arm_home": "เปิดระบบอยู่บ้าน",
+      "alarm_arm_away": "เปิดระบบไม่อยู่",
+      "alarm_arm_night": "เปิดระบบกลางคืน",
+      "alarm_disarm": "ปิดระบบ",
+      "select_next": "ตัวเลือกถัดไป",
+      "select_previous": "ตัวเลือกก่อนหน้า",
+      "option": "ตัวเลือก",
+      "increment": "เพิ่ม",
+      "decrement": "ลด",
+      "open_valve": "เปิด",
+      "close_valve": "ปิด",
+      "stop_valve": "หยุด",
+      "cancel": "ยกเลิก",
+      "reset": "รีเซ็ต",
+      "snapshot": "ภาพนิ่ง",
+      "fav": "รายการโปรด"
     },
     "states": {
       "on": "เปิด",
@@ -350,15 +454,35 @@
       "idle": "ว่าง",
       "standby": "สแตนด์บาย",
       "unavailable": "ไม่พร้อมใช้งาน",
-      "unknown": "ไม่ทราบ"
+      "unknown": "ไม่ทราบ",
+      "heat": "ทำความร้อน",
+      "cool": "ทำความเย็น",
+      "heat_cool": "ร้อน/เย็น",
+      "auto": "อัตโนมัติ",
+      "dry": "ลดความชื้น",
+      "fan_only": "พัดลมอย่างเดียว",
+      "cleaning": "กำลังทำความสะอาด",
+      "docked": "อยู่ที่แท่น",
+      "returning": "กำลังกลับ",
+      "mowing": "กำลังตัดหญ้า",
+      "error": "ข้อผิดพลาด",
+      "active": "ทำงาน",
+      "armed_home": "เปิดระบบอยู่บ้าน",
+      "armed_away": "เปิดระบบไม่อยู่",
+      "armed_night": "เปิดระบบกลางคืน",
+      "disarmed": "ปิดระบบ",
+      "triggered": "ถูกกระตุ้น"
     },
     "slash": {
       "description": "ควบคุม Home Assistant",
       "option_entity": "เอนทิตี",
-      "option_entity_description": "เอนทิตีใด",
+      "option_entity_description": "เอนทิตีใด (ว่าง: แผงควบคุม)",
       "option_action": "การกระทำ",
       "option_action_description": "จะทำอะไร (ค่าเริ่มต้น: สถานะ)",
-      "link_description": "ขอเชื่อมกับบุคคลของคุณใน Home Assistant"
+      "link_description": "ขอเชื่อมกับบุคคลของคุณใน Home Assistant",
+      "option_area": "พื้นที่",
+      "option_area_description": "เฉพาะเอนทิตีในพื้นที่นี้",
+      "context_menu": "ส่งไปยัง Home Assistant"
     },
     "not_home": "🏠 ทำได้เฉพาะเมื่อ {person} อยู่บ้าน",
     "account_disabled": "⛔ บัญชี Home Assistant ของ {person} ถูกปิดใช้งาน บัญชี Discord นี้จึงทำอะไรไม่ได้",
@@ -375,7 +499,33 @@
     "link_full": "มีคำขอที่ค้างอยู่มากเกินไป โปรดติดต่อผู้ดูแล",
     "link_requested": "✅ ส่งคำขอแล้ว ผู้ดูแลจะเชื่อมคุณกับบุคคลของคุณใน Home Assistant",
     "link_request_title": "Discord Plus: คำขอเชื่อม",
-    "link_request_message": "ผู้ใช้ Discord **{user}** (ID {id}) ใช้ /link ขอเชื่อมกับบุคคลของตนใน Home Assistant เปิดแผง Discord Plus ในแถบด้านข้างเพื่อเชื่อมหรือปฏิเสธ"
+    "link_request_message": "ผู้ใช้ Discord **{user}** (ID {id}) ใช้ /link ขอเชื่อมกับบุคคลของตนใน Home Assistant เปิดแผง Discord Plus ในแถบด้านข้างเพื่อเชื่อมหรือปฏิเสธ",
+    "favorites_title": "รายการโปรด",
+    "favorites_hint": "เคล็ดลับ: ใช้ /ha กับเอนทิตีแล้วกด ⭐ เพื่อสร้างแผงของคุณเอง",
+    "nothing_to_control": "ไม่มีอะไรที่คุณควบคุมได้ที่นี่",
+    "favorite_add": "เพิ่มในรายการโปรด",
+    "favorite_remove": "นำออกจากรายการโปรด",
+    "favorite_added": "⭐ เพิ่ม {name} ในรายการโปรดแล้ว",
+    "favorite_removed": "นำ {name} ออกจากรายการโปรดแล้ว",
+    "favorites_full": "รายการโปรดเต็มแล้ว (24) นำออกหนึ่งรายการก่อน",
+    "code_title": "ต้องใช้รหัส",
+    "pin_label": "PIN ของคุณ",
+    "code_label": "รหัสสัญญาณกันขโมย",
+    "pin_wrong": "⛔ PIN ไม่ถูกต้อง",
+    "pin_locked": "⛔ PIN ผิดหลายครั้งเกินไป ลองใหม่ในอีก 5 นาที",
+    "approval_question": "🔐 {user} ขอ: {action} **{name}** อนุมัติไหม?",
+    "approve": "อนุมัติ",
+    "deny": "ปฏิเสธ",
+    "approved_by": "✅ อนุมัติโดย {admin}",
+    "denied_by": "⛔ ปฏิเสธโดย {admin}",
+    "approval_timeout": "⌛ ไม่มีผู้ดูแลตอบภายใน 5 นาที",
+    "approval_denied": "⛔ ผู้ดูแล ({admin}) ปฏิเสธเรื่องนี้",
+    "approval_none": "⚠️ ไม่สามารถขออนุมัติจากผู้ดูแลคนอื่นได้",
+    "approval_waiting": "⏳ กำลังรอการอนุมัติจากผู้ดูแลคนที่สอง…",
+    "no_snapshot": "ไม่มีภาพจากกล้อง",
+    "cooldown": "⏳ รอ {seconds} วินาทีก่อนใช้อีกครั้ง",
+    "already_answered": "มีการตอบเรื่องนี้แล้ว",
+    "sent_to_ha": "✅ ส่งไปยัง Home Assistant แล้ว"
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -412,7 +562,7 @@
     "areas": "พื้นที่",
     "domains": "ประเภท",
     "labels": "ป้ายกำกับ",
-    "sensitive": "รวมโดเมนที่อ่อนไหว (ม่าน กุญแจ) ผ่านโดเมน พื้นที่ หรือป้ายกำกับด้วย",
+    "sensitive": "รวมโดเมนที่อ่อนไหวด้วย (ม่าน, ล็อก, วาล์ว, สัญญาณกันขโมย, กล้อง) ผ่านโดเมน พื้นที่ หรือป้ายกำกับ",
     "sensitiveHelp": "เอนทิตีที่เลือกทีละรายการจะได้รับอนุญาตเสมอ แม้เป็นเอนทิตีที่อ่อนไหว",
     "entities": "เอนทิตีทีละรายการ",
     "filter": "ค้นหาตามชื่อหรือ entity_id…",
@@ -436,7 +586,7 @@
     "statusPublic": "Public Bot เปิดอยู่",
     "statusSlashOn": "/ha เปิด",
     "statusSlashOff": "/ha ปิด",
-    "statusSensitive": "อนุญาตกุญแจหรือม่าน: {n}",
+    "statusSensitive": "เอนทิตีที่อ่อนไหวที่อนุญาต: {n}",
     "tileButtons": "ปุ่มที่รู้จัก",
     "tileEntities": "เอนทิตีที่บทบาทและผู้ใช้ควบคุมได้",
     "badgeSensitive": "กุญแจ/ม่าน",
@@ -495,7 +645,19 @@
     "personRule": "บุคคล HA เชื่อมบัญชี Discord แล้ว {n} บัญชี",
     "testBlocked": "ปลดล็อกและม่านตอนนี้: ถูกบล็อก ({reason})",
     "testUnlockOk": "ปลดล็อกและม่านตอนนี้: อนุญาต",
-    "testPhone": "ต้องยืนยันบนโทรศัพท์"
+    "testPhone": "ต้องยืนยันบนโทรศัพท์",
+    "inputDm": "ข้อความส่วนตัวถึงบอท",
+    "inputAssist": "คุยกับ Assist (ใน DM)",
+    "inputContext": "เมนูข้อความ: ส่งไปยัง Home Assistant",
+    "approval": "ผู้ดูแลคนที่สองอนุมัติ",
+    "approvalHelp": "การกระทำที่มีความเสี่ยงจะรอจนกว่าผู้ดูแลอีกคนอนุมัติใน Discord (5 นาที)",
+    "pin": "PIN",
+    "pinSet": "ตั้ง PIN แล้ว (พิมพ์เพื่อเปลี่ยน)",
+    "pinNone": "ไม่มี PIN",
+    "pinRemove": "ลบ PIN",
+    "pinHelp": "ตัวเลข 4 ถึง 12 หลัก ถามในหน้าต่างป๊อปอัปก่อนการกระทำที่มีความเสี่ยง เก็บเฉพาะค่าแฮช ผิด 3 ครั้ง: ล็อก 5 นาที",
+    "assistLabel": "Assist ในข้อความส่วนตัว",
+    "assistHelp": "ผู้ใช้ที่เชื่อมโยงและได้รับสิทธิ์ 'คุยกับ Assist' คุยกับผู้ช่วยเสียงของ Home Assistant ผ่าน DM ในฐานะผู้ใช้ HA ของตนเอง ปิด: DM จะส่งเพียงอีเวนต์"
   },
   "config_subentries": {
     "target": {
@@ -522,6 +684,25 @@
     "sensor": {
       "last_action": {
         "name": "การทำงาน Discord ล่าสุด {person}"
+      }
+    },
+    "event": {
+      "activity": {
+        "name": "กิจกรรม Discord",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "button": "ปุ่ม",
+              "select": "ตัวเลือกเมนู",
+              "form": "แบบฟอร์ม",
+              "control": "การควบคุม",
+              "poll_vote": "โหวตโพล",
+              "message": "ข้อความ",
+              "reaction": "ปฏิกิริยา",
+              "command": "คำสั่ง"
+            }
+          }
+        }
       }
     }
   }

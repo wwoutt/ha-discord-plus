@@ -33,6 +33,7 @@ def _client(enabled=True):
     client.hass.services.async_call = AsyncMock()
     client.allowed, client.rules, client.entity_rules = {111}, {}, ROLE
     client.slash_enabled = enabled
+    client.favorites = None
     client.hass.config.language = "en"
     client.i18n = I18N
     return client
@@ -54,13 +55,11 @@ def _inter(kind, user_id, roles, options, locale=None):
 def test_payload_has_autocomplete_and_choices():
     payload = command_payload(I18N)
     assert payload["name"] == "ha" and payload["description"] == "Control Home Assistant"
-    entity, action = payload["options"]
+    entity, action, area = payload["options"]
     assert entity["name"] == "entity" and entity["name_localizations"]["nl"] == "entiteit"
-    assert entity["autocomplete"] is True and entity["required"] is True
-    toggle = next(c for c in action["choices"] if c["value"] == "toggle")
-    assert toggle["name"] == "Toggle" and toggle["name_localizations"]["nl"] == "Schakel"
-    values = [c["value"] for c in action["choices"]]
-    assert values[0] == "status" and "toggle" in values and len(values) <= 25
+    assert entity["autocomplete"] is True and entity["required"] is False  # empty: panel
+    assert action["autocomplete"] is True and "choices" not in action
+    assert area["name"] == "area" and area["autocomplete"] is True
 
 
 async def test_autocomplete_only_shows_allowed_entities():
@@ -132,6 +131,8 @@ async def test_reply_follows_discord_language():
 def _sync_client(existing):
     client = MagicMock()
     client.application_id = 9
+    client.commands = None
+    client.i18n = I18N
 
     async def guilds(limit=None):
         yield SimpleNamespace(id=1, name="Server")
@@ -147,8 +148,9 @@ async def test_sync_enable_upserts_ha_and_link():
     client = _sync_client([])
     await async_sync_command(client, True)
     calls = client.http.upsert_guild_command.await_args_list
-    assert [c.args[:2] for c in calls] == [(9, 1), (9, 1)]
-    assert [c.args[2]["name"] for c in calls] == ["ha", "link"]
+    assert [c.args[:2] for c in calls] == [(9, 1)] * 3
+    assert [c.args[2]["name"] for c in calls] == ["ha", "link", "Send to Home Assistant"]
+    assert calls[2].args[2]["type"] == 3  # message menu
 
 
 async def test_sync_disable_only_deletes_ha():

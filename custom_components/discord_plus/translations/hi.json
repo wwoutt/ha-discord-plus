@@ -130,6 +130,18 @@
         "pin": {
           "name": "पिन करें",
           "description": "चैनल में संदेश पिन करें।"
+        },
+        "reaction_id": {
+          "name": "प्रतिक्रिया ID",
+          "description": "इस संदेश पर प्रतिक्रियाएँ discord_plus_reaction भेजती हैं; अधिकार इस custom_id वाले बटन जैसे।"
+        },
+        "expires": {
+          "name": "समाप्ति",
+          "description": "सेकंड जिनके बाद बटन और मेनू काम करना बंद कर देते हैं।"
+        },
+        "once": {
+          "name": "केवल एक बार",
+          "description": "बटन और मेनू केवल पहले अनुमत क्लिक पर काम करते हैं, फिर धूसर हो जाते हैं।"
         }
       }
     },
@@ -254,6 +266,58 @@
           "description": "Discord में भी संदेश हटाएँ।"
         }
       }
+    },
+    "ask": {
+      "name": "पूछें",
+      "description": "बटन या मेनू के साथ सवाल भेजें और पहले अनुमत जवाब का इंतज़ार करें, जिसे कार्रवाई लौटाती है।",
+      "fields": {
+        "channel_id": {
+          "name": "चैनल ID",
+          "description": "Discord चैनल ID. या कोई व्यक्ति (person.sam): उस व्यक्ति से जुड़े Discord उपयोगकर्ताओं को निजी संदेश।"
+        },
+        "message": {
+          "name": "संदेश",
+          "description": "टेक्स्ट (अधिकतम 2000 अक्षर)।"
+        },
+        "buttons": {
+          "name": "बटन",
+          "description": "बटनों की सूची: label, custom_id, style (primary/secondary/success/danger) और emoji। कंट्रोल बटन को custom_id की जगह entity_id और action मिलते हैं। form वाला बटन एक पॉप-अप फ़ॉर्म खोलता है; जवाब इवेंट में fields में आते हैं।"
+        },
+        "select": {
+          "name": "चयन मेनू",
+          "description": "संदेश के नीचे ड्रॉप-डाउन मेनू: custom_id, placeholder और अधिकतम 25 विकल्प। चुनाव से value और values के साथ discord_plus_klik चलता है।"
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Discord इंटीग्रेशन जैसा embed।"
+        },
+        "mentions": {
+          "name": "उल्लेख",
+          "description": "किसे पिंग करें: उपयोगकर्ता ID, person.sam, role:ID, everyone या here। केवल इन्हें पिंग किया जाता है।"
+        },
+        "silent": {
+          "name": "चुपचाप",
+          "description": "पुश सूचना के बिना भेजें।"
+        },
+        "timeout": {
+          "name": "समय सीमा",
+          "description": "जवाब के लिए इंतज़ार के सेकंड।"
+        },
+        "disable_buttons": {
+          "name": "बटन बंद करें",
+          "description": "जवाब या समय सीमा के बाद बटन धूसर करें।"
+        }
+      }
+    },
+    "set_commands": {
+      "name": "कमांड सेट करें",
+      "description": "बॉट के हर सर्वर पर आपके अपने स्लैश कमांड; इस्तेमाल पर discord_plus_command भेजा जाता है। पिछली सूची बदल देता है।",
+      "fields": {
+        "commands": {
+          "name": "कमांड",
+          "description": "कमांड सूची: नाम, विवरण और विकल्प (नाम, प्रकार, ज़रूरी, विकल्प)।"
+        }
+      }
     }
   },
   "exceptions": {
@@ -331,7 +395,47 @@
       "close_cover": "बंद करें",
       "stop_cover": "रोकें",
       "lock": "लॉक करें",
-      "unlock": "अनलॉक करें"
+      "unlock": "अनलॉक करें",
+      "brightness_up": "अधिक चमक",
+      "brightness_down": "कम चमक",
+      "color_warm": "गर्म सफ़ेद",
+      "color_cold": "ठंडा सफ़ेद",
+      "volume_up": "आवाज़ बढ़ाएँ",
+      "volume_down": "आवाज़ घटाएँ",
+      "volume_mute": "म्यूट",
+      "media_next_track": "अगला",
+      "media_previous_track": "पिछला",
+      "source": "स्रोत",
+      "position_up": "और खोलें",
+      "position_down": "और बंद करें",
+      "open_cover_tilt": "झुकाव खुला",
+      "close_cover_tilt": "झुकाव बंद",
+      "temperature_up": "गर्म",
+      "temperature_down": "ठंडा",
+      "hvac_mode": "HVAC मोड",
+      "preset_mode": "प्रीसेट",
+      "start": "शुरू करें",
+      "pause": "रोकें",
+      "stop": "बंद करें",
+      "return_to_base": "बेस पर लौटें",
+      "start_mowing": "कटाई शुरू करें",
+      "dock": "बेस",
+      "alarm_arm_home": "घर पर आर्म",
+      "alarm_arm_away": "बाहर आर्म",
+      "alarm_arm_night": "रात आर्म",
+      "alarm_disarm": "डिसआर्म",
+      "select_next": "अगला विकल्प",
+      "select_previous": "पिछला विकल्प",
+      "option": "विकल्प",
+      "increment": "बढ़ाएँ",
+      "decrement": "घटाएँ",
+      "open_valve": "खोलें",
+      "close_valve": "बंद करें",
+      "stop_valve": "रोकें",
+      "cancel": "रद्द करें",
+      "reset": "रीसेट",
+      "snapshot": "स्नैपशॉट",
+      "fav": "पसंदीदा"
     },
     "states": {
       "on": "चालू",
@@ -350,15 +454,35 @@
       "idle": "निष्क्रिय",
       "standby": "स्टैंडबाय",
       "unavailable": "अनुपलब्ध",
-      "unknown": "अज्ञात"
+      "unknown": "अज्ञात",
+      "heat": "गर्म",
+      "cool": "ठंडा",
+      "heat_cool": "गर्म/ठंडा",
+      "auto": "ऑटो",
+      "dry": "सुखाना",
+      "fan_only": "केवल पंखा",
+      "cleaning": "सफ़ाई",
+      "docked": "बेस पर",
+      "returning": "लौट रहा",
+      "mowing": "कटाई",
+      "error": "त्रुटि",
+      "active": "सक्रिय",
+      "armed_home": "घर पर आर्म",
+      "armed_away": "बाहर आर्म",
+      "armed_night": "रात आर्म",
+      "disarmed": "डिसआर्म",
+      "triggered": "ट्रिगर हुआ"
     },
     "slash": {
       "description": "Home Assistant नियंत्रित करें",
       "option_entity": "एंटिटी",
-      "option_entity_description": "कौन-सी एंटिटी",
+      "option_entity_description": "कौन-सी एंटिटी (खाली: नियंत्रण पैनल)",
       "option_action": "क्रिया",
       "option_action_description": "क्या करना है (डिफ़ॉल्ट: स्थिति)",
-      "link_description": "Home Assistant में अपने व्यक्ति से जोड़ने का अनुरोध करें"
+      "link_description": "Home Assistant में अपने व्यक्ति से जोड़ने का अनुरोध करें",
+      "option_area": "क्षेत्र",
+      "option_area_description": "केवल इस क्षेत्र की एंटिटी",
+      "context_menu": "Home Assistant को भेजें"
     },
     "not_home": "🏠 केवल तब संभव है जब {person} घर पर हो।",
     "account_disabled": "⛔ {person} का Home Assistant खाता बंद है, इसलिए यह Discord खाता कुछ नहीं कर सकता।",
@@ -375,7 +499,33 @@
     "link_full": "बहुत सारे खुले अनुरोध हैं। किसी व्यवस्थापक से पूछें।",
     "link_requested": "✅ अनुरोध भेजा गया। एक व्यवस्थापक आपको Home Assistant में आपके व्यक्ति से जोड़ेगा।",
     "link_request_title": "Discord Plus: जोड़ने का अनुरोध",
-    "link_request_message": "Discord उपयोगकर्ता **{user}** (ID {id}) ने /link से Home Assistant में अपने व्यक्ति से जोड़ने का अनुरोध किया है। जोड़ने या अस्वीकार करने के लिए साइडबार में Discord Plus पैनल खोलें।"
+    "link_request_message": "Discord उपयोगकर्ता **{user}** (ID {id}) ने /link से Home Assistant में अपने व्यक्ति से जोड़ने का अनुरोध किया है। जोड़ने या अस्वीकार करने के लिए साइडबार में Discord Plus पैनल खोलें।",
+    "favorites_title": "पसंदीदा",
+    "favorites_hint": "सुझाव: किसी एंटिटी के साथ /ha इस्तेमाल करें और अपना पैनल बनाने के लिए ⭐ दबाएँ।",
+    "nothing_to_control": "यहाँ ऐसा कुछ नहीं जिसे आप नियंत्रित कर सकें।",
+    "favorite_add": "पसंदीदा में जोड़ें",
+    "favorite_remove": "पसंदीदा से हटाएँ",
+    "favorite_added": "⭐ {name} आपके पसंदीदा में जोड़ा गया।",
+    "favorite_removed": "{name} आपके पसंदीदा से हटाया गया।",
+    "favorites_full": "आपके पसंदीदा भरे हैं (24)। पहले एक हटाएँ।",
+    "code_title": "कोड चाहिए",
+    "pin_label": "आपका PIN",
+    "code_label": "अलार्म कोड",
+    "pin_wrong": "⛔ गलत PIN।",
+    "pin_locked": "⛔ बहुत सारे गलत PIN। 5 मिनट बाद फिर कोशिश करें।",
+    "approval_question": "🔐 {user} चाहते हैं: {action} **{name}**। मंज़ूर करें?",
+    "approve": "मंज़ूर करें",
+    "deny": "अस्वीकार करें",
+    "approved_by": "✅ {admin} ने मंज़ूर किया।",
+    "denied_by": "⛔ {admin} ने अस्वीकार किया।",
+    "approval_timeout": "⌛ 5 मिनट में किसी एडमिन ने जवाब नहीं दिया।",
+    "approval_denied": "⛔ एक एडमिन ({admin}) ने इसे अस्वीकार किया।",
+    "approval_none": "⚠️ किसी दूसरे एडमिन से मंज़ूरी नहीं माँगी जा सकी।",
+    "approval_waiting": "⏳ दूसरे एडमिन की मंज़ूरी का इंतज़ार…",
+    "no_snapshot": "कैमरा छवि नहीं",
+    "cooldown": "⏳ इसे दोबारा इस्तेमाल करने से पहले {seconds} सेकंड रुकें।",
+    "already_answered": "इसका जवाब पहले ही दिया जा चुका है।",
+    "sent_to_ha": "✅ Home Assistant को भेजा गया।"
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -412,7 +562,7 @@
     "areas": "क्षेत्र",
     "domains": "प्रकार",
     "labels": "लेबल",
-    "sensitive": "संवेदनशील डोमेन (कवर, लॉक) भी डोमेन, क्षेत्र या लेबल के ज़रिए",
+    "sensitive": "संवेदनशील डोमेन भी (कवर, ताले, वाल्व, अलार्म, कैमरे) डोमेन, क्षेत्र या लेबल से",
     "sensitiveHelp": "एक-एक करके चुनी गई एंटिटी हमेशा अनुमत होती हैं, संवेदनशील भी।",
     "entities": "अलग-अलग एंटिटी",
     "filter": "नाम या entity_id से खोजें…",
@@ -436,7 +586,7 @@
     "statusPublic": "Public Bot चालू है",
     "statusSlashOn": "/ha चालू",
     "statusSlashOff": "/ha बंद",
-    "statusSensitive": "लॉक या कवर की अनुमति: {n}",
+    "statusSensitive": "अनुमत संवेदनशील एंटिटी: {n}",
     "tileButtons": "ज्ञात बटन",
     "tileEntities": "एंटिटी जिन्हें भूमिकाएँ और उपयोगकर्ता नियंत्रित कर सकते हैं",
     "badgeSensitive": "लॉक/कवर",
@@ -495,7 +645,19 @@
     "personRule": "HA व्यक्ति, {n} Discord खाते जुड़े",
     "testBlocked": "अनलॉक और पर्दे अभी: अवरुद्ध ({reason})",
     "testUnlockOk": "अनलॉक और पर्दे अभी: अनुमति है।",
-    "testPhone": "फ़ोन पर पुष्टि चाहिए।"
+    "testPhone": "फ़ोन पर पुष्टि चाहिए।",
+    "inputDm": "बॉट को सीधे संदेश",
+    "inputAssist": "Assist से बात करें (DM में)",
+    "inputContext": "संदेश मेनू: Home Assistant को भेजें",
+    "approval": "दूसरा एडमिन मंज़ूर करे",
+    "approvalHelp": "जोखिम भरी कार्रवाइयाँ तब तक रुकती हैं जब तक कोई दूसरा एडमिन Discord में उन्हें मंज़ूर न करे (5 मिनट)।",
+    "pin": "PIN",
+    "pinSet": "PIN सेट है (बदलने के लिए टाइप करें)",
+    "pinNone": "कोई PIN नहीं",
+    "pinRemove": "PIN हटाएँ",
+    "pinHelp": "4 से 12 अंक, जोखिम भरी कार्रवाइयों से पहले पॉप-अप में पूछे जाते हैं। केवल हैश रखा जाता है। 3 गलतियाँ: 5 मिनट लॉक।",
+    "assistLabel": "सीधे संदेशों में Assist",
+    "assistHelp": "जुड़े उपयोगकर्ता जिन्हें 'Assist से बात करें' की अनुमति है, अपने HA उपयोगकर्ता के रूप में DM से Home Assistant वॉइस असिस्टेंट से बात कर सकते हैं। बंद: DM केवल एक इवेंट भेजता है।"
   },
   "config_subentries": {
     "target": {
@@ -522,6 +684,25 @@
     "sensor": {
       "last_action": {
         "name": "अंतिम Discord कार्रवाई {person}"
+      }
+    },
+    "event": {
+      "activity": {
+        "name": "Discord गतिविधि",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "button": "बटन",
+              "select": "मेनू विकल्प",
+              "form": "फ़ॉर्म",
+              "control": "नियंत्रण",
+              "poll_vote": "पोल वोट",
+              "message": "संदेश",
+              "reaction": "प्रतिक्रिया",
+              "command": "कमांड"
+            }
+          }
+        }
       }
     }
   }

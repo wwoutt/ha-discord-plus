@@ -130,6 +130,18 @@
         "pin": {
           "name": "Fäst",
           "description": "Fäst meddelandet i kanalen."
+        },
+        "reaction_id": {
+          "name": "Reaktions-ID",
+          "description": "Reaktioner på detta meddelande ger discord_plus_reaction; behörighet som en knapp med detta custom_id."
+        },
+        "expires": {
+          "name": "Upphör",
+          "description": "Sekunder efter vilka knappar och menyer slutar fungera."
+        },
+        "once": {
+          "name": "Bara en gång",
+          "description": "Knappar och menyer gäller bara det första tillåtna klicket och blir sedan grå."
         }
       }
     },
@@ -254,6 +266,58 @@
           "description": "Radera även meddelandet i Discord."
         }
       }
+    },
+    "ask": {
+      "name": "Fråga",
+      "description": "Skicka en fråga med knappar eller en meny och vänta på det första tillåtna svaret, som åtgärden returnerar.",
+      "fields": {
+        "channel_id": {
+          "name": "Kanal-ID",
+          "description": "Discord-kanalens ID. Eller en person (person.sam): ett privat meddelande till Discord-användarna som är kopplade till den personen."
+        },
+        "message": {
+          "name": "Meddelande",
+          "description": "Text (högst 2000 tecken)."
+        },
+        "buttons": {
+          "name": "Knappar",
+          "description": "Lista med knappar: label, custom_id, style (primary/secondary/success/danger) och emoji. En styrknapp får entity_id och action i stället för custom_id. En knapp med form öppnar ett popup-formulär; svaren kommer i händelsen under fields."
+        },
+        "select": {
+          "name": "Valmeny",
+          "description": "Rullgardinsmeny under meddelandet: custom_id, placeholder och upp till 25 alternativ. Ett val utlöser discord_plus_klik med value och values."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Embed som i Discord-integrationen."
+        },
+        "mentions": {
+          "name": "Omnämnanden",
+          "description": "Vem som pingas: användar-ID, person.sam, role:ID, everyone eller here. Bara dessa pingas."
+        },
+        "silent": {
+          "name": "Tyst",
+          "description": "Skicka utan push-avisering."
+        },
+        "timeout": {
+          "name": "Tidsgräns",
+          "description": "Sekunder att vänta på ett svar."
+        },
+        "disable_buttons": {
+          "name": "Inaktivera knappar",
+          "description": "Gör knapparna grå efter svaret eller tidsgränsen."
+        }
+      }
+    },
+    "set_commands": {
+      "name": "Ställ in kommandon",
+      "description": "Egna snedstreckskommandon på varje server med boten; användning ger discord_plus_command. Ersätter den tidigare listan.",
+      "fields": {
+        "commands": {
+          "name": "Kommandon",
+          "description": "Lista med kommandon: namn, beskrivning och alternativ (namn, typ, obligatorisk, val)."
+        }
+      }
     }
   },
   "exceptions": {
@@ -331,7 +395,47 @@
       "close_cover": "Stäng",
       "stop_cover": "Stopp",
       "lock": "Lås",
-      "unlock": "Lås upp"
+      "unlock": "Lås upp",
+      "brightness_up": "Ljusare",
+      "brightness_down": "Mörkare",
+      "color_warm": "Varmvitt",
+      "color_cold": "Kallvitt",
+      "volume_up": "Volym upp",
+      "volume_down": "Volym ned",
+      "volume_mute": "Ljud av",
+      "media_next_track": "Nästa",
+      "media_previous_track": "Föregående",
+      "source": "Källa",
+      "position_up": "Öppna mer",
+      "position_down": "Stäng mer",
+      "open_cover_tilt": "Vinkla öppen",
+      "close_cover_tilt": "Vinkla stängd",
+      "temperature_up": "Varmare",
+      "temperature_down": "Svalare",
+      "hvac_mode": "HVAC-läge",
+      "preset_mode": "Förval",
+      "start": "Starta",
+      "pause": "Pausa",
+      "stop": "Stoppa",
+      "return_to_base": "Tillbaka till docka",
+      "start_mowing": "Börja klippa",
+      "dock": "Docka",
+      "alarm_arm_home": "Larma hemma",
+      "alarm_arm_away": "Larma borta",
+      "alarm_arm_night": "Larma natt",
+      "alarm_disarm": "Larma av",
+      "select_next": "Nästa alternativ",
+      "select_previous": "Föregående alternativ",
+      "option": "Alternativ",
+      "increment": "Upp",
+      "decrement": "Ned",
+      "open_valve": "Öppna",
+      "close_valve": "Stäng",
+      "stop_valve": "Stoppa",
+      "cancel": "Avbryt",
+      "reset": "Återställ",
+      "snapshot": "Ögonblicksbild",
+      "fav": "Favorit"
     },
     "states": {
       "on": "på",
@@ -350,15 +454,35 @@
       "idle": "inaktiv",
       "standby": "vänteläge",
       "unavailable": "otillgänglig",
-      "unknown": "okänd"
+      "unknown": "okänd",
+      "heat": "värme",
+      "cool": "kyla",
+      "heat_cool": "värme/kyla",
+      "auto": "auto",
+      "dry": "avfuktning",
+      "fan_only": "bara fläkt",
+      "cleaning": "städar",
+      "docked": "dockad",
+      "returning": "återvänder",
+      "mowing": "klipper",
+      "error": "fel",
+      "active": "aktiv",
+      "armed_home": "larmat hemma",
+      "armed_away": "larmat borta",
+      "armed_night": "larmat natt",
+      "disarmed": "avlarmat",
+      "triggered": "utlöst"
     },
     "slash": {
       "description": "Styr Home Assistant",
       "option_entity": "entitet",
-      "option_entity_description": "Vilken entitet",
+      "option_entity_description": "Vilken entitet (tom: en kontrollpanel)",
       "option_action": "åtgärd",
       "option_action_description": "Vad som ska göras (standard: status)",
-      "link_description": "Be om att kopplas till din person i Home Assistant"
+      "link_description": "Be om att kopplas till din person i Home Assistant",
+      "option_area": "område",
+      "option_area_description": "Bara entiteter i detta område",
+      "context_menu": "Skicka till Home Assistant"
     },
     "not_home": "🏠 Bara möjligt när {person} är hemma.",
     "account_disabled": "⛔ Home Assistant-kontot för {person} är inaktiverat, så det här Discord-kontot kan inte göra något.",
@@ -375,7 +499,33 @@
     "link_full": "För många öppna förfrågningar. Fråga en administratör.",
     "link_requested": "✅ Förfrågan skickad. En administratör kopplar dig till din person i Home Assistant.",
     "link_request_title": "Discord Plus: kopplingsförfrågan",
-    "link_request_message": "Discord-användaren **{user}** (ID {id}) bad med /link om att kopplas till sin person i Home Assistant. Öppna Discord Plus-panelen i sidofältet för att koppla eller neka."
+    "link_request_message": "Discord-användaren **{user}** (ID {id}) bad med /link om att kopplas till sin person i Home Assistant. Öppna Discord Plus-panelen i sidofältet för att koppla eller neka.",
+    "favorites_title": "Favoriter",
+    "favorites_hint": "Tips: använd /ha med en entitet och tryck ⭐ för att bygga din egen panel.",
+    "nothing_to_control": "Inget här som du får styra.",
+    "favorite_add": "Lägg till i favoriter",
+    "favorite_remove": "Ta bort från favoriter",
+    "favorite_added": "⭐ {name} har lagts till i dina favoriter.",
+    "favorite_removed": "{name} har tagits bort från dina favoriter.",
+    "favorites_full": "Dina favoriter är fulla (24). Ta bort en först.",
+    "code_title": "Kod krävs",
+    "pin_label": "Din PIN",
+    "code_label": "Larmkod",
+    "pin_wrong": "⛔ Fel PIN.",
+    "pin_locked": "⛔ För många felaktiga PIN. Försök igen om 5 minuter.",
+    "approval_question": "🔐 {user} ber om: {action} **{name}**. Godkänn?",
+    "approve": "Godkänn",
+    "deny": "Neka",
+    "approved_by": "✅ Godkänt av {admin}.",
+    "denied_by": "⛔ Nekat av {admin}.",
+    "approval_timeout": "⌛ Ingen administratör svarade inom 5 minuter.",
+    "approval_denied": "⛔ En administratör ({admin}) nekade detta.",
+    "approval_none": "⚠️ Ingen annan administratör kunde tillfrågas om godkännande.",
+    "approval_waiting": "⏳ Väntar på godkännande från en andra administratör…",
+    "no_snapshot": "ingen kamerabild",
+    "cooldown": "⏳ Vänta {seconds} s innan du använder detta igen.",
+    "already_answered": "Detta är redan besvarat.",
+    "sent_to_ha": "✅ Skickat till Home Assistant."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -412,7 +562,7 @@
     "areas": "Områden",
     "domains": "Typer",
     "labels": "Etiketter",
-    "sensitive": "Även känsliga domäner (rullgardiner, lås) via domän, område eller etikett",
+    "sensitive": "Även känsliga domäner (solskydd, lås, ventiler, larm, kameror) via domän, område eller etikett",
     "sensitiveHelp": "Entiteter som bockas i en och en är alltid tillåtna, även känsliga.",
     "entities": "Enskilda entiteter",
     "filter": "Sök på namn eller entity_id…",
@@ -436,7 +586,7 @@
     "statusPublic": "Public Bot är på",
     "statusSlashOn": "/ha på",
     "statusSlashOff": "/ha av",
-    "statusSensitive": "Lås eller rullgardiner tillåtna: {n}",
+    "statusSensitive": "Känsliga entiteter tillåtna: {n}",
     "tileButtons": "Kända knappar",
     "tileEntities": "Entiteter som roller och användare får styra",
     "badgeSensitive": "Lås/rullgardiner",
@@ -495,7 +645,19 @@
     "personRule": "HA-person, {n} Discord-konto(n) kopplade",
     "testBlocked": "Upplåsning och rullgardiner nu: blockerat ({reason})",
     "testUnlockOk": "Upplåsning och rullgardiner nu: tillåtet.",
-    "testPhone": "Kräver bekräftelse på telefonen."
+    "testPhone": "Kräver bekräftelse på telefonen.",
+    "inputDm": "Direktmeddelanden till boten",
+    "inputAssist": "Prata med Assist (i ett DM)",
+    "inputContext": "Meddelandemeny: Skicka till Home Assistant",
+    "approval": "En andra administratör godkänner",
+    "approvalHelp": "Riskfyllda åtgärder väntar tills en annan administratör godkänner dem i Discord (5 minuter).",
+    "pin": "PIN",
+    "pinSet": "PIN satt (skriv för att ändra)",
+    "pinNone": "Ingen PIN",
+    "pinRemove": "Ta bort PIN",
+    "pinHelp": "4 till 12 siffror, frågas i ett popup-fönster före riskfyllda åtgärder. Bara en hash sparas. 3 fel: låst i 5 minuter.",
+    "assistLabel": "Assist i direktmeddelanden",
+    "assistHelp": "Länkade användare som får 'Prata med Assist' pratar med Home Assistants röstassistent via DM, som sin egen HA-användare. Av: ett DM ger bara en händelse."
   },
   "config_subentries": {
     "target": {
@@ -522,6 +684,25 @@
     "sensor": {
       "last_action": {
         "name": "Senaste Discord-åtgärd {person}"
+      }
+    },
+    "event": {
+      "activity": {
+        "name": "Discord-aktivitet",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "button": "Knapp",
+              "select": "Menyval",
+              "form": "Formulär",
+              "control": "Styrning",
+              "poll_vote": "Omröstningsröst",
+              "message": "Meddelande",
+              "reaction": "Reaktion",
+              "command": "Kommando"
+            }
+          }
+        }
       }
     }
   }

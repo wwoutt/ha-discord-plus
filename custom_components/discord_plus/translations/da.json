@@ -130,6 +130,18 @@
         "pin": {
           "name": "Fastgør",
           "description": "Fastgør beskeden i kanalen."
+        },
+        "reaction_id": {
+          "name": "Reaktions-ID",
+          "description": "Reaktioner på denne besked udløser discord_plus_reaction; rettigheder som en knap med denne custom_id."
+        },
+        "expires": {
+          "name": "Udløber",
+          "description": "Sekunder, hvorefter knapper og menuer holder op med at virke."
+        },
+        "once": {
+          "name": "Kun én gang",
+          "description": "Knapper og menuer virker kun for det første tilladte klik og bliver derefter grå."
         }
       }
     },
@@ -254,6 +266,58 @@
           "description": "Slet også beskeden i Discord."
         }
       }
+    },
+    "ask": {
+      "name": "Spørg",
+      "description": "Send et spørgsmål med knapper eller en menu og vent på det første tilladte svar, som handlingen returnerer.",
+      "fields": {
+        "channel_id": {
+          "name": "Kanal-id",
+          "description": "Discord-kanalens ID. Eller en person (person.sam): en privat besked til de Discord-brugere, der er knyttet til personen."
+        },
+        "message": {
+          "name": "Besked",
+          "description": "Tekst (højst 2000 tegn)."
+        },
+        "buttons": {
+          "name": "Knapper",
+          "description": "Liste over knapper: label, custom_id, style (primary/secondary/success/danger) og emoji. En betjeningsknap får entity_id og action i stedet for custom_id. En knap med form åbner en pop op-formular; svarene kommer i hændelsen under fields."
+        },
+        "select": {
+          "name": "Valgmenu",
+          "description": "Rullemenu under beskeden: custom_id, placeholder og op til 25 muligheder. Et valg udløser discord_plus_klik med value og values."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Embed som i Discord-integrationen."
+        },
+        "mentions": {
+          "name": "Omtaler",
+          "description": "Hvem der pinges: bruger-ID'er, person.sam, role:ID, everyone eller here. Kun disse pinges."
+        },
+        "silent": {
+          "name": "Lydløs",
+          "description": "Send uden push-notifikation."
+        },
+        "timeout": {
+          "name": "Tidsgrænse",
+          "description": "Sekunder at vente på et svar."
+        },
+        "disable_buttons": {
+          "name": "Deaktiver knapper",
+          "description": "Gør knapperne grå efter svaret eller tidsgrænsen."
+        }
+      }
+    },
+    "set_commands": {
+      "name": "Angiv kommandoer",
+      "description": "Dine egne slash-kommandoer på hver server med botten; brug udløser discord_plus_command. Erstatter den forrige liste.",
+      "fields": {
+        "commands": {
+          "name": "Kommandoer",
+          "description": "Liste over kommandoer: navn, beskrivelse og valgmuligheder (navn, type, påkrævet, valg)."
+        }
+      }
     }
   },
   "exceptions": {
@@ -331,7 +395,47 @@
       "close_cover": "Luk",
       "stop_cover": "Stop",
       "lock": "Lås",
-      "unlock": "Lås op"
+      "unlock": "Lås op",
+      "brightness_up": "Lysere",
+      "brightness_down": "Mørkere",
+      "color_warm": "Varm hvid",
+      "color_cold": "Kold hvid",
+      "volume_up": "Lydstyrke op",
+      "volume_down": "Lydstyrke ned",
+      "volume_mute": "Lydløs",
+      "media_next_track": "Næste",
+      "media_previous_track": "Forrige",
+      "source": "Kilde",
+      "position_up": "Åbn mere",
+      "position_down": "Luk mere",
+      "open_cover_tilt": "Vip åben",
+      "close_cover_tilt": "Vip lukket",
+      "temperature_up": "Varmere",
+      "temperature_down": "Køligere",
+      "hvac_mode": "HVAC-tilstand",
+      "preset_mode": "Forvalg",
+      "start": "Start",
+      "pause": "Pause",
+      "stop": "Stop",
+      "return_to_base": "Tilbage til dock",
+      "start_mowing": "Start klipning",
+      "dock": "Dock",
+      "alarm_arm_home": "Tilkobl hjemme",
+      "alarm_arm_away": "Tilkobl ude",
+      "alarm_arm_night": "Tilkobl nat",
+      "alarm_disarm": "Frakobl",
+      "select_next": "Næste valg",
+      "select_previous": "Forrige valg",
+      "option": "Valg",
+      "increment": "Op",
+      "decrement": "Ned",
+      "open_valve": "Åbn",
+      "close_valve": "Luk",
+      "stop_valve": "Stop",
+      "cancel": "Annuller",
+      "reset": "Nulstil",
+      "snapshot": "Øjebliksbillede",
+      "fav": "Favorit"
     },
     "states": {
       "on": "tændt",
@@ -350,15 +454,35 @@
       "idle": "inaktiv",
       "standby": "standby",
       "unavailable": "utilgængelig",
-      "unknown": "ukendt"
+      "unknown": "ukendt",
+      "heat": "varme",
+      "cool": "køl",
+      "heat_cool": "varme/køl",
+      "auto": "auto",
+      "dry": "affugt",
+      "fan_only": "kun blæser",
+      "cleaning": "rengør",
+      "docked": "i dock",
+      "returning": "vender tilbage",
+      "mowing": "klipper",
+      "error": "fejl",
+      "active": "aktiv",
+      "armed_home": "tilkoblet hjemme",
+      "armed_away": "tilkoblet ude",
+      "armed_night": "tilkoblet nat",
+      "disarmed": "frakoblet",
+      "triggered": "udløst"
     },
     "slash": {
       "description": "Styr Home Assistant",
       "option_entity": "enhed",
-      "option_entity_description": "Hvilken enhed",
+      "option_entity_description": "Hvilken entitet (tom: et betjeningspanel)",
       "option_action": "handling",
       "option_action_description": "Hvad der skal ske (standard: status)",
-      "link_description": "Bed om at blive knyttet til din person i Home Assistant"
+      "link_description": "Bed om at blive knyttet til din person i Home Assistant",
+      "option_area": "område",
+      "option_area_description": "Kun entiteter i dette område",
+      "context_menu": "Send til Home Assistant"
     },
     "not_home": "🏠 Kun muligt, når {person} er hjemme.",
     "account_disabled": "⛔ Home Assistant-kontoen for {person} er deaktiveret, så denne Discord-konto kan ikke gøre noget.",
@@ -375,7 +499,33 @@
     "link_full": "For mange åbne anmodninger. Spørg en administrator.",
     "link_requested": "✅ Anmodning sendt. En administrator knytter dig til din person i Home Assistant.",
     "link_request_title": "Discord Plus: anmodning om tilknytning",
-    "link_request_message": "Discord-brugeren **{user}** (ID {id}) bad med /link om at blive knyttet til sin person i Home Assistant. Åbn Discord Plus-panelet i sidepanelet for at knytte eller afvise."
+    "link_request_message": "Discord-brugeren **{user}** (ID {id}) bad med /link om at blive knyttet til sin person i Home Assistant. Åbn Discord Plus-panelet i sidepanelet for at knytte eller afvise.",
+    "favorites_title": "Favoritter",
+    "favorites_hint": "Tip: brug /ha med en entitet og tryk ⭐ for at bygge dit eget panel.",
+    "nothing_to_control": "Intet her, du må betjene.",
+    "favorite_add": "Føj til favoritter",
+    "favorite_remove": "Fjern fra favoritter",
+    "favorite_added": "⭐ {name} føjet til dine favoritter.",
+    "favorite_removed": "{name} fjernet fra dine favoritter.",
+    "favorites_full": "Dine favoritter er fulde (24). Fjern en først.",
+    "code_title": "Kode påkrævet",
+    "pin_label": "Din PIN",
+    "code_label": "Alarmkode",
+    "pin_wrong": "⛔ Forkert PIN.",
+    "pin_locked": "⛔ For mange forkerte PIN. Prøv igen om 5 minutter.",
+    "approval_question": "🔐 {user} beder om: {action} **{name}**. Godkend?",
+    "approve": "Godkend",
+    "deny": "Afvis",
+    "approved_by": "✅ Godkendt af {admin}.",
+    "denied_by": "⛔ Afvist af {admin}.",
+    "approval_timeout": "⌛ Ingen administrator svarede inden for 5 minutter.",
+    "approval_denied": "⛔ En administrator ({admin}) afviste dette.",
+    "approval_none": "⚠️ Ingen anden administrator kunne spørges om godkendelse.",
+    "approval_waiting": "⏳ Venter på godkendelse fra en anden administrator…",
+    "no_snapshot": "intet kamerabillede",
+    "cooldown": "⏳ Vent {seconds} s, før du bruger dette igen.",
+    "already_answered": "Dette er allerede besvaret.",
+    "sent_to_ha": "✅ Sendt til Home Assistant."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -412,7 +562,7 @@
     "areas": "Områder",
     "domains": "Typer",
     "labels": "Etiketter",
-    "sensitive": "Også følsomme domæner (gardiner, låse) via domæne, område eller etiket",
+    "sensitive": "Også følsomme domæner (afskærmning, låse, ventiler, alarmer, kameraer) via domæne, område eller etiket",
     "sensitiveHelp": "Enheder, der er afkrydset enkeltvis, er altid tilladt, også følsomme.",
     "entities": "Enkelte enheder",
     "filter": "Søg på navn eller entity_id…",
@@ -436,7 +586,7 @@
     "statusPublic": "Public Bot er slået til",
     "statusSlashOn": "/ha til",
     "statusSlashOff": "/ha fra",
-    "statusSensitive": "Låse eller gardiner tilladt: {n}",
+    "statusSensitive": "Følsomme entiteter tilladt: {n}",
     "tileButtons": "Kendte knapper",
     "tileEntities": "Entiteter som roller og brugere må styre",
     "badgeSensitive": "Låse/gardiner",
@@ -495,7 +645,19 @@
     "personRule": "HA-person, {n} Discord-konto(er) knyttet",
     "testBlocked": "Oplåsning og gardiner nu: blokeret ({reason})",
     "testUnlockOk": "Oplåsning og gardiner nu: tilladt.",
-    "testPhone": "Kræver bekræftelse på telefonen."
+    "testPhone": "Kræver bekræftelse på telefonen.",
+    "inputDm": "Direkte beskeder til botten",
+    "inputAssist": "Tal med Assist (i en DM)",
+    "inputContext": "Beskedmenu: Send til Home Assistant",
+    "approval": "En anden administrator godkender",
+    "approvalHelp": "Risikable handlinger venter, til en anden administrator godkender dem i Discord (5 minutter).",
+    "pin": "PIN",
+    "pinSet": "PIN sat (skriv for at ændre)",
+    "pinNone": "Ingen PIN",
+    "pinRemove": "Fjern PIN",
+    "pinHelp": "4 til 12 cifre, spurgt i et pop-up før risikable handlinger. Kun en hash gemmes. 3 forkerte forsøg: låst i 5 minutter.",
+    "assistLabel": "Assist i direkte beskeder",
+    "assistHelp": "Tilknyttede brugere, der må 'Tal med Assist', taler med Home Assistants stemmeassistent via DM som deres egen HA-bruger. Fra: en DM udløser kun et event."
   },
   "config_subentries": {
     "target": {
@@ -522,6 +684,25 @@
     "sensor": {
       "last_action": {
         "name": "Seneste Discord-handling {person}"
+      }
+    },
+    "event": {
+      "activity": {
+        "name": "Discord-aktivitet",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "button": "Knap",
+              "select": "Menuvalg",
+              "form": "Formular",
+              "control": "Betjening",
+              "poll_vote": "Afstemningsstemme",
+              "message": "Besked",
+              "reaction": "Reaktion",
+              "command": "Kommando"
+            }
+          }
+        }
       }
     }
   }

@@ -18,6 +18,13 @@ access-controlled Discord buttons.
 - A `notify.*` entity per channel, user or person, a "last Discord action" sensor per person, and diagnostics
 - **Polls** with votes as events, **layouts** (Discord's newer message blocks), **status boards** that
   keep themselves up to date, and live control panels
+- **More input**: DMs to the bot, Assist by DM, emoji reactions, your own slash commands, the
+  message menu "Send to Home Assistant", `discord_plus.ask` (wait for the answer), buttons that
+  expire or work once, cooldowns, menus of users/roles/channels, forms with menus and file uploads,
+  and an event entity for all of it
+- **More to control**: climate, water heaters, vacuums, mowers, alarms (code in a pop-up), valves,
+  volume and sources, brightness, positions, selects, numbers, timers, counters and camera
+  snapshots; `/ha` with areas, favourites and a private panel; a PIN or a second admin for risky actions
 - Camera snapshots, history charts, spoken text (TTS) and "My media" files as attachments; link
   buttons, rows, threads, replies, silent messages, mentions, reactions and pins
 
@@ -29,7 +36,7 @@ access-controlled Discord buttons.
 [messages and buttons](docs/03-messages-and-buttons.md), [permissions](docs/04-permissions.md),
 [control from Discord](docs/05-control.md), [reference](docs/06-reference.md),
 [troubleshooting](docs/07-troubleshooting.md), [languages](docs/08-languages.md) and
-**[64 examples of messages, buttons, menus, forms, people and polls](docs/09-examples.md)**, and [polls, layouts and status boards](docs/10-polls-layouts-boards.md).
+**[64 examples of messages, buttons, menus, forms, people and polls](docs/09-examples.md)**, [polls, layouts and status boards](docs/10-polls-layouts-boards.md) and [more input and more to control](docs/11-input-and-more-control.md).
 
 > 🔒 **Security:** Discord Plus can unlock doors and open covers from Discord. Read
 > **[SECURITY.md](SECURITY.md)** before you give anyone rights: use a Discord server of your own,
@@ -57,8 +64,10 @@ Open **Discord Plus** in the sidebar (HA admins only).
 ## Control Home Assistant from Discord
 In the same role card you give each Discord role access to entities: by type
 (e.g. all lights), area, label or single entities. Supported are lights, switches,
-input_booleans, fans, automations, scenes, scripts, buttons, media players, covers and locks,
-with fixed actions only (no free service calls). Covers and locks count as sensitive: through
+input_booleans, fans, automations, scenes, scripts, buttons, media players, covers, locks,
+climate, water heaters, vacuums, mowers, alarms, valves, humidifiers, sirens, selects, numbers,
+timers, counters and cameras (snapshot), with fixed actions only (no free service calls). Covers,
+locks, valves, alarms and cameras count as sensitive: through
 domain, area or label only if you enable that per role; an entity ticked on its own is always
 allowed. Admins may control everything. Every action is written to the logbook with the name of
 the person who did it.

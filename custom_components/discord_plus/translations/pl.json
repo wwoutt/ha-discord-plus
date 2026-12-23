@@ -130,6 +130,18 @@
         "pin": {
           "name": "Przypnij",
           "description": "Przypnij wiadomość na kanale."
+        },
+        "reaction_id": {
+          "name": "ID reakcji",
+          "description": "Reakcje na tę wiadomość wywołują discord_plus_reaction; uprawnienia jak dla przycisku z tym custom_id."
+        },
+        "expires": {
+          "name": "Wygasa",
+          "description": "Sekundy, po których przyciski i menu przestają działać."
+        },
+        "once": {
+          "name": "Tylko raz",
+          "description": "Przyciski i menu działają tylko dla pierwszego dozwolonego kliknięcia, potem są wyszarzone."
         }
       }
     },
@@ -254,6 +266,58 @@
           "description": "Usuń też wiadomość w Discordzie."
         }
       }
+    },
+    "ask": {
+      "name": "Zapytaj",
+      "description": "Wysyła pytanie z przyciskami lub menu i czeka na pierwszą dozwoloną odpowiedź, którą zwraca akcja.",
+      "fields": {
+        "channel_id": {
+          "name": "ID kanału",
+          "description": "ID kanału Discord. Albo osoba (person.sam): prywatna wiadomość do użytkowników Discord powiązanych z tą osobą."
+        },
+        "message": {
+          "name": "Wiadomość",
+          "description": "Tekst (maks. 2000 znaków)."
+        },
+        "buttons": {
+          "name": "Przyciski",
+          "description": "Lista przycisków: label, custom_id, style (primary/secondary/success/danger) i emoji. Przycisk sterujący dostaje entity_id i action zamiast custom_id. Przycisk z form otwiera formularz w okienku; odpowiedzi trafiają do zdarzenia w fields."
+        },
+        "select": {
+          "name": "Menu wyboru",
+          "description": "Rozwijane menu pod wiadomością: custom_id, placeholder i do 25 opcji. Wybór wywołuje discord_plus_klik z value i values."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Embed jak w integracji Discord."
+        },
+        "mentions": {
+          "name": "Wzmianki",
+          "description": "Kogo oznaczyć: ID użytkowników, person.sam, role:ID, everyone lub here. Tylko oni dostaną powiadomienie."
+        },
+        "silent": {
+          "name": "Cicho",
+          "description": "Wyślij bez powiadomienia push."
+        },
+        "timeout": {
+          "name": "Limit czasu",
+          "description": "Sekundy oczekiwania na odpowiedź."
+        },
+        "disable_buttons": {
+          "name": "Wyłącz przyciski",
+          "description": "Wyszarz przyciski po odpowiedzi lub upływie czasu."
+        }
+      }
+    },
+    "set_commands": {
+      "name": "Ustaw polecenia",
+      "description": "Własne polecenia z ukośnikiem na każdym serwerze bota; użycie wywołuje discord_plus_command. Zastępuje poprzednią listę.",
+      "fields": {
+        "commands": {
+          "name": "Polecenia",
+          "description": "Lista poleceń: nazwa, opis i opcje (nazwa, typ, wymagane, wybory)."
+        }
+      }
     }
   },
   "exceptions": {
@@ -331,7 +395,47 @@
       "close_cover": "Zamknij",
       "stop_cover": "Zatrzymaj",
       "lock": "Zablokuj",
-      "unlock": "Odblokuj"
+      "unlock": "Odblokuj",
+      "brightness_up": "Jaśniej",
+      "brightness_down": "Ciemniej",
+      "color_warm": "Ciepła biel",
+      "color_cold": "Zimna biel",
+      "volume_up": "Głośniej",
+      "volume_down": "Ciszej",
+      "volume_mute": "Wycisz",
+      "media_next_track": "Następny",
+      "media_previous_track": "Poprzedni",
+      "source": "Źródło",
+      "position_up": "Otwórz bardziej",
+      "position_down": "Zamknij bardziej",
+      "open_cover_tilt": "Lamele otwarte",
+      "close_cover_tilt": "Lamele zamknięte",
+      "temperature_up": "Cieplej",
+      "temperature_down": "Chłodniej",
+      "hvac_mode": "Tryb HVAC",
+      "preset_mode": "Ustawienie",
+      "start": "Start",
+      "pause": "Pauza",
+      "stop": "Stop",
+      "return_to_base": "Powrót do stacji",
+      "start_mowing": "Zacznij koszenie",
+      "dock": "Stacja",
+      "alarm_arm_home": "Uzbrój w domu",
+      "alarm_arm_away": "Uzbrój poza domem",
+      "alarm_arm_night": "Uzbrój na noc",
+      "alarm_disarm": "Rozbrój",
+      "select_next": "Następna opcja",
+      "select_previous": "Poprzednia opcja",
+      "option": "Opcja",
+      "increment": "W górę",
+      "decrement": "W dół",
+      "open_valve": "Otwórz",
+      "close_valve": "Zamknij",
+      "stop_valve": "Stop",
+      "cancel": "Anuluj",
+      "reset": "Resetuj",
+      "snapshot": "Zrzut",
+      "fav": "Ulubione"
     },
     "states": {
       "on": "włączone",
@@ -350,15 +454,35 @@
       "idle": "bezczynne",
       "standby": "czuwanie",
       "unavailable": "niedostępne",
-      "unknown": "nieznane"
+      "unknown": "nieznane",
+      "heat": "grzanie",
+      "cool": "chłodzenie",
+      "heat_cool": "grzanie/chłodzenie",
+      "auto": "auto",
+      "dry": "osuszanie",
+      "fan_only": "tylko wentylator",
+      "cleaning": "sprząta",
+      "docked": "w stacji",
+      "returning": "wraca",
+      "mowing": "kosi",
+      "error": "błąd",
+      "active": "aktywny",
+      "armed_home": "uzbrojony w domu",
+      "armed_away": "uzbrojony poza domem",
+      "armed_night": "uzbrojony na noc",
+      "disarmed": "rozbrojony",
+      "triggered": "wyzwolony"
     },
     "slash": {
       "description": "Steruj Home Assistant",
       "option_entity": "encja",
-      "option_entity_description": "Która encja",
+      "option_entity_description": "Która encja (puste: panel sterowania)",
       "option_action": "akcja",
       "option_action_description": "Co zrobić (domyślnie: stan)",
-      "link_description": "Poproś o powiązanie ze swoją osobą w Home Assistant"
+      "link_description": "Poproś o powiązanie ze swoją osobą w Home Assistant",
+      "option_area": "obszar",
+      "option_area_description": "Tylko encje w tym obszarze",
+      "context_menu": "Wyślij do Home Assistant"
     },
     "not_home": "🏠 Możliwe tylko, gdy {person} jest w domu.",
     "account_disabled": "⛔ Konto Home Assistant osoby {person} jest wyłączone, więc to konto Discord nic nie może zrobić.",
@@ -375,7 +499,33 @@
     "link_full": "Za dużo otwartych próśb. Zapytaj administratora.",
     "link_requested": "✅ Prośba wysłana. Administrator powiąże cię z twoją osobą w Home Assistant.",
     "link_request_title": "Discord Plus: prośba o powiązanie",
-    "link_request_message": "Użytkownik Discord **{user}** (ID {id}) poprosił przez /link o powiązanie ze swoją osobą w Home Assistant. Otwórz panel Discord Plus na pasku bocznym, aby powiązać lub odrzucić."
+    "link_request_message": "Użytkownik Discord **{user}** (ID {id}) poprosił przez /link o powiązanie ze swoją osobą w Home Assistant. Otwórz panel Discord Plus na pasku bocznym, aby powiązać lub odrzucić.",
+    "favorites_title": "Ulubione",
+    "favorites_hint": "Wskazówka: użyj /ha z encją i naciśnij ⭐, aby zbudować własny panel.",
+    "nothing_to_control": "Nie ma tu nic, czym możesz sterować.",
+    "favorite_add": "Dodaj do ulubionych",
+    "favorite_remove": "Usuń z ulubionych",
+    "favorite_added": "⭐ Dodano {name} do ulubionych.",
+    "favorite_removed": "Usunięto {name} z ulubionych.",
+    "favorites_full": "Ulubione są pełne (24). Najpierw usuń jedną pozycję.",
+    "code_title": "Wymagany kod",
+    "pin_label": "Twój PIN",
+    "code_label": "Kod alarmu",
+    "pin_wrong": "⛔ Błędny PIN.",
+    "pin_locked": "⛔ Zbyt wiele błędnych PIN-ów. Spróbuj ponownie za 5 minut.",
+    "approval_question": "🔐 {user} prosi: {action} **{name}**. Zatwierdzić?",
+    "approve": "Zatwierdź",
+    "deny": "Odrzuć",
+    "approved_by": "✅ Zatwierdził(a) {admin}.",
+    "denied_by": "⛔ Odrzucił(a) {admin}.",
+    "approval_timeout": "⌛ Żaden administrator nie odpowiedział w ciągu 5 minut.",
+    "approval_denied": "⛔ Administrator ({admin}) odrzucił to.",
+    "approval_none": "⚠️ Nie udało się poprosić innego administratora o zatwierdzenie.",
+    "approval_waiting": "⏳ Czekam na zatwierdzenie przez drugiego administratora…",
+    "no_snapshot": "brak obrazu z kamery",
+    "cooldown": "⏳ Odczekaj {seconds} s, zanim użyjesz tego ponownie.",
+    "already_answered": "Już udzielono odpowiedzi.",
+    "sent_to_ha": "✅ Wysłano do Home Assistant."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -412,7 +562,7 @@
     "areas": "Obszary",
     "domains": "Typy",
     "labels": "Etykiety",
-    "sensitive": "Także wrażliwe domeny (rolety, zamki) przez domenę, obszar lub etykietę",
+    "sensitive": "Także wrażliwe domeny (rolety, zamki, zawory, alarmy, kamery) przez domenę, obszar lub etykietę",
     "sensitiveHelp": "Encje zaznaczone pojedynczo są zawsze dozwolone, nawet wrażliwe.",
     "entities": "Pojedyncze encje",
     "filter": "Szukaj po nazwie lub entity_id…",
@@ -436,7 +586,7 @@
     "statusPublic": "Public Bot jest włączony",
     "statusSlashOn": "/ha włączone",
     "statusSlashOff": "/ha wyłączone",
-    "statusSensitive": "Dozwolone zamki lub rolety: {n}",
+    "statusSensitive": "Dozwolone wrażliwe encje: {n}",
     "tileButtons": "Znane przyciski",
     "tileEntities": "Encje, którymi role i użytkownicy mogą sterować",
     "badgeSensitive": "Zamki/rolety",
@@ -495,7 +645,19 @@
     "personRule": "Osoba HA, powiązane konta Discord: {n}",
     "testBlocked": "Odblokowanie i rolety teraz: zablokowane ({reason})",
     "testUnlockOk": "Odblokowanie i rolety teraz: dozwolone.",
-    "testPhone": "Wymaga potwierdzenia na telefonie."
+    "testPhone": "Wymaga potwierdzenia na telefonie.",
+    "inputDm": "Wiadomości prywatne do bota",
+    "inputAssist": "Rozmowa z Assist (w DM)",
+    "inputContext": "Menu wiadomości: Wyślij do Home Assistant",
+    "approval": "Drugi administrator zatwierdza",
+    "approvalHelp": "Ryzykowne akcje czekają, aż inny administrator zatwierdzi je w Discordzie (5 minut).",
+    "pin": "PIN",
+    "pinSet": "PIN ustawiony (wpisz, aby zmienić)",
+    "pinNone": "Brak PIN-u",
+    "pinRemove": "Usuń PIN",
+    "pinHelp": "Od 4 do 12 cyfr, pytany w okienku przed ryzykownymi akcjami. Przechowywany jest tylko skrót. 3 błędy: blokada na 5 minut.",
+    "assistLabel": "Assist w wiadomościach prywatnych",
+    "assistHelp": "Połączeni użytkownicy z prawem 'Rozmowa z Assist' rozmawiają przez DM z asystentem głosowym Home Assistant jako własny użytkownik HA. Wyłączone: DM wywołuje tylko zdarzenie."
   },
   "config_subentries": {
     "target": {
@@ -522,6 +684,25 @@
     "sensor": {
       "last_action": {
         "name": "Ostatnia akcja Discord {person}"
+      }
+    },
+    "event": {
+      "activity": {
+        "name": "Aktywność Discord",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "button": "Przycisk",
+              "select": "Wybór z menu",
+              "form": "Formularz",
+              "control": "Sterowanie",
+              "poll_vote": "Głos w ankiecie",
+              "message": "Wiadomość",
+              "reaction": "Reakcja",
+              "command": "Polecenie"
+            }
+          }
+        }
       }
     }
   }

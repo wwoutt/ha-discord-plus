@@ -130,6 +130,18 @@
         "pin": {
           "name": "釘選",
           "description": "在頻道中釘選此訊息。"
+        },
+        "reaction_id": {
+          "name": "反應 ID",
+          "description": "對此訊息的反應會觸發 discord_plus_reaction；權限與具有此 custom_id 的按鈕相同。"
+        },
+        "expires": {
+          "name": "到期",
+          "description": "按鈕和選單停止運作前的秒數。"
+        },
+        "once": {
+          "name": "僅一次",
+          "description": "按鈕和選單僅對第一次允許的點擊有效，之後變灰。"
         }
       }
     },
@@ -254,6 +266,58 @@
           "description": "同時刪除 Discord 中的訊息。"
         }
       }
+    },
+    "ask": {
+      "name": "詢問",
+      "description": "傳送帶按鈕或選單的問題，並等待第一個允許的回答，由動作傳回。",
+      "fields": {
+        "channel_id": {
+          "name": "頻道 ID",
+          "description": "Discord 頻道 ID。或一位人員（person.sam）：私訊給連結到該人員的 Discord 使用者。"
+        },
+        "message": {
+          "name": "訊息",
+          "description": "文字（最多 2000 個字元）。"
+        },
+        "buttons": {
+          "name": "按鈕",
+          "description": "按鈕清單：label、custom_id、style（primary/secondary/success/danger）和 emoji。控制按鈕使用 entity_id 和 action 取代 custom_id。含 form 的按鈕會開啟彈出式表單；回答會放在事件的 fields 中。"
+        },
+        "select": {
+          "name": "選單",
+          "description": "訊息下方的下拉式選單：custom_id、placeholder 和最多 25 個選項。做出選擇會觸發帶有 value 和 values 的 discord_plus_klik 事件。"
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "與 Discord 整合相同的 embed。"
+        },
+        "mentions": {
+          "name": "提及",
+          "description": "要通知誰：使用者 ID、person.sam、role:ID、everyone 或 here。只通知這些對象。"
+        },
+        "silent": {
+          "name": "靜音",
+          "description": "傳送時不推播通知。"
+        },
+        "timeout": {
+          "name": "逾時",
+          "description": "等待回答的秒數。"
+        },
+        "disable_buttons": {
+          "name": "停用按鈕",
+          "description": "在回答或逾時後使按鈕變灰。"
+        }
+      }
+    },
+    "set_commands": {
+      "name": "設定指令",
+      "description": "在機器人的每個伺服器上註冊你自己的斜線指令；使用時觸發 discord_plus_command。取代之前的清單。",
+      "fields": {
+        "commands": {
+          "name": "指令",
+          "description": "指令清單：名稱、描述和選項（名稱、類型、必填、選項值）。"
+        }
+      }
     }
   },
   "exceptions": {
@@ -331,7 +395,47 @@
       "close_cover": "關閉",
       "stop_cover": "停止",
       "lock": "上鎖",
-      "unlock": "解鎖"
+      "unlock": "解鎖",
+      "brightness_up": "調亮",
+      "brightness_down": "調暗",
+      "color_warm": "暖白",
+      "color_cold": "冷白",
+      "volume_up": "調高音量",
+      "volume_down": "調低音量",
+      "volume_mute": "靜音",
+      "media_next_track": "下一首",
+      "media_previous_track": "上一首",
+      "source": "來源",
+      "position_up": "再開一些",
+      "position_down": "再關一些",
+      "open_cover_tilt": "傾斜開啟",
+      "close_cover_tilt": "傾斜關閉",
+      "temperature_up": "調暖",
+      "temperature_down": "調涼",
+      "hvac_mode": "HVAC 模式",
+      "preset_mode": "預設",
+      "start": "開始",
+      "pause": "暫停",
+      "stop": "停止",
+      "return_to_base": "返回基座",
+      "start_mowing": "開始割草",
+      "dock": "基座",
+      "alarm_arm_home": "在家布防",
+      "alarm_arm_away": "離家布防",
+      "alarm_arm_night": "夜間布防",
+      "alarm_disarm": "解除布防",
+      "select_next": "下一個選項",
+      "select_previous": "上一個選項",
+      "option": "選項",
+      "increment": "增加",
+      "decrement": "減少",
+      "open_valve": "開啟",
+      "close_valve": "關閉",
+      "stop_valve": "停止",
+      "cancel": "取消",
+      "reset": "重設",
+      "snapshot": "快照",
+      "fav": "最愛"
     },
     "states": {
       "on": "開",
@@ -350,15 +454,35 @@
       "idle": "閒置",
       "standby": "待機",
       "unavailable": "無法使用",
-      "unknown": "未知"
+      "unknown": "未知",
+      "heat": "暖氣",
+      "cool": "冷氣",
+      "heat_cool": "暖氣/冷氣",
+      "auto": "自動",
+      "dry": "除濕",
+      "fan_only": "僅送風",
+      "cleaning": "清掃中",
+      "docked": "在基座",
+      "returning": "返回中",
+      "mowing": "割草中",
+      "error": "錯誤",
+      "active": "運作中",
+      "armed_home": "在家布防",
+      "armed_away": "離家布防",
+      "armed_night": "夜間布防",
+      "disarmed": "已解除布防",
+      "triggered": "已觸發"
     },
     "slash": {
       "description": "控制 Home Assistant",
       "option_entity": "實體",
-      "option_entity_description": "哪個實體",
+      "option_entity_description": "哪個實體（留空：控制面板）",
       "option_action": "動作",
       "option_action_description": "要做什麼（預設：狀態）",
-      "link_description": "請求連結到你在 Home Assistant 中的人員"
+      "link_description": "請求連結到你在 Home Assistant 中的人員",
+      "option_area": "區域",
+      "option_area_description": "僅限此區域內的實體",
+      "context_menu": "傳送到 Home Assistant"
     },
     "not_home": "🏠 僅在 {person} 在家時可用。",
     "account_disabled": "⛔ {person} 的 Home Assistant 帳號已停用，因此此 Discord 帳號無法執行任何操作。",
@@ -375,7 +499,33 @@
     "link_full": "待處理的請求過多。請聯絡管理員。",
     "link_requested": "✅ 請求已送出。管理員會將你連結到你在 Home Assistant 中的人員。",
     "link_request_title": "Discord Plus：連結請求",
-    "link_request_message": "Discord 使用者 **{user}**（ID {id}）透過 /link 請求連結到其在 Home Assistant 中的人員。請開啟側邊欄中的 Discord Plus 面板進行連結或拒絕。"
+    "link_request_message": "Discord 使用者 **{user}**（ID {id}）透過 /link 請求連結到其在 Home Assistant 中的人員。請開啟側邊欄中的 Discord Plus 面板進行連結或拒絕。",
+    "favorites_title": "最愛",
+    "favorites_hint": "提示：對實體使用 /ha 並按 ⭐ 來建立你自己的面板。",
+    "nothing_to_control": "這裡沒有你可以控制的內容。",
+    "favorite_add": "加入最愛",
+    "favorite_remove": "從最愛移除",
+    "favorite_added": "⭐ 已將 {name} 加入最愛。",
+    "favorite_removed": "已將 {name} 從最愛移除。",
+    "favorites_full": "最愛已滿（24）。請先移除一個。",
+    "code_title": "需要代碼",
+    "pin_label": "你的 PIN",
+    "code_label": "警報代碼",
+    "pin_wrong": "⛔ PIN 錯誤。",
+    "pin_locked": "⛔ PIN 錯誤次數過多。請在 5 分鐘後重試。",
+    "approval_question": "🔐 {user} 請求：{action} **{name}**。核准嗎？",
+    "approve": "核准",
+    "deny": "拒絕",
+    "approved_by": "✅ 已由 {admin} 核准。",
+    "denied_by": "⛔ 已被 {admin} 拒絕。",
+    "approval_timeout": "⌛ 5 分鐘內沒有管理員回覆。",
+    "approval_denied": "⛔ 管理員（{admin}）拒絕了此請求。",
+    "approval_none": "⚠️ 無法請求其他管理員核准。",
+    "approval_waiting": "⏳ 正在等待第二位管理員核准…",
+    "no_snapshot": "沒有攝影機畫面",
+    "cooldown": "⏳ 請等待 {seconds} 秒後再使用。",
+    "already_answered": "此問題已有回答。",
+    "sent_to_ha": "✅ 已傳送到 Home Assistant。"
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -412,7 +562,7 @@
     "areas": "分區",
     "domains": "類型",
     "labels": "標籤",
-    "sensitive": "透過網域、分區或標籤也包含敏感網域（窗簾、門鎖）",
+    "sensitive": "也包括敏感網域（窗簾、門鎖、閥門、警報、攝影機），透過網域、區域或標籤",
     "sensitiveHelp": "個別勾選的實體一律允許，即使是敏感實體。",
     "entities": "個別實體",
     "filter": "依名稱或 entity_id 搜尋…",
@@ -436,7 +586,7 @@
     "statusPublic": "Public Bot 已開啟",
     "statusSlashOn": "/ha 已開啟",
     "statusSlashOff": "/ha 已關閉",
-    "statusSensitive": "允許門鎖或窗簾：{n}",
+    "statusSensitive": "允許的敏感實體：{n}",
     "tileButtons": "已知按鈕",
     "tileEntities": "身分組和使用者可控制的實體",
     "badgeSensitive": "門鎖/窗簾",
@@ -495,7 +645,19 @@
     "personRule": "HA 人員，已連結 {n} 個 Discord 帳號",
     "testBlocked": "目前解鎖和窗簾：已封鎖（{reason}）",
     "testUnlockOk": "目前解鎖和窗簾：允許。",
-    "testPhone": "需要在手機上確認。"
+    "testPhone": "需要在手機上確認。",
+    "inputDm": "傳給機器人的私訊",
+    "inputAssist": "與 Assist 對話（私訊）",
+    "inputContext": "訊息選單：傳送到 Home Assistant",
+    "approval": "第二位管理員核准",
+    "approvalHelp": "高風險操作需等待另一位管理員在 Discord 中核准（5 分鐘）。",
+    "pin": "PIN",
+    "pinSet": "已設定 PIN（輸入以變更）",
+    "pinNone": "無 PIN",
+    "pinRemove": "移除 PIN",
+    "pinHelp": "4 到 12 位數字，在高風險操作前以彈出視窗詢問。只儲存雜湊值。錯誤 3 次：鎖定 5 分鐘。",
+    "assistLabel": "私訊中的 Assist",
+    "assistHelp": "獲准「與 Assist 對話」的已連結使用者可以透過私訊以自己的 HA 使用者身分與 Home Assistant 語音助理對話。關閉時：私訊只觸發事件。"
   },
   "config_subentries": {
     "target": {
@@ -522,6 +684,25 @@
     "sensor": {
       "last_action": {
         "name": "最近一次 Discord 操作 {person}"
+      }
+    },
+    "event": {
+      "activity": {
+        "name": "Discord 活動",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "button": "按鈕",
+              "select": "選單選擇",
+              "form": "表單",
+              "control": "控制",
+              "poll_vote": "投票",
+              "message": "訊息",
+              "reaction": "反應",
+              "command": "指令"
+            }
+          }
+        }
       }
     }
   }

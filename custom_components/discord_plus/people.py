@@ -24,6 +24,8 @@ import asyncio
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from datetime import time
+import hashlib
+import hmac
 import re
 import secrets
 from typing import Any
@@ -36,6 +38,10 @@ from homeassistant.util import dt as dt_util
 from .const import DOMAIN
 from .entity_rights import needs_confirm
 from .sender import async_send
+
+PIN_ROUNDS = 100_000
+_PIN = re.compile(r"^\d{4,12}$")
+_PIN_HASH = re.compile(r"^[0-9a-f]{32}\$[0-9a-f]{64}$")
 
 People = dict[str, dict[str, Any]]
 PERSON_DOMAIN = "person"
@@ -76,6 +82,56 @@ def normalize_people(raw: Any) -> People:
             clean["quiet_from"], clean["quiet_to"] = start, end
         if _SERVICE_NAME.match(phone := str(link.get("phone") or "").strip()):
             clean["phone"] = phone
+        if link.get("approval"):
+            clean["approval"] = True
+        if _PIN_HASH.match(pin_hash := str(link.get("pin_hash") or "")):
+            clean["pin_hash"] = pin_hash
+        out[user_id] = clean
+    return out
+
+
+def hash_pin(pin: str) -> str:
+    """``salt$hash`` (PBKDF2-SHA256). The PIN itself is never stored."""
+    salt = secrets.token_hex(16)
+    digest = hashlib.pbkdf2_hmac("sha256", pin.encode(), bytes.fromhex(salt), PIN_ROUNDS).hex()
+    return f"{salt}${digest}"
+
+
+def check_pin(stored: str, pin: str) -> bool:
+    salt, _, digest = stored.partition("$")
+    try:
+        candidate = hashlib.pbkdf2_hmac("sha256", pin.encode(), bytes.fromhex(salt), PIN_ROUNDS).hex()
+    except ValueError:
+        return False
+    return hmac.compare_digest(candidate, digest)
+
+
+def apply_pins(raw: Any, old: People) -> Any:
+    """Links from the panel: ``pin`` (new, 4 to 12 digits) becomes ``pin_hash``; ``pin_set``
+    keeps the stored hash; neither removes it. The panel never sees a hash."""
+    if not isinstance(raw, Mapping):
+        return raw
+    out = {}
+    for user_id, link in raw.items():
+        if not isinstance(link, Mapping):
+            continue
+        link = {k: v for k, v in link.items() if k not in ("pin", "pin_set", "pin_hash")}
+        pin = str(raw[user_id].get("pin") or "").strip()
+        if _PIN.match(pin):
+            link["pin_hash"] = hash_pin(pin)
+        elif raw[user_id].get("pin_set") and (stored := (old.get(str(user_id)) or {}).get("pin_hash")):
+            link["pin_hash"] = stored
+        out[user_id] = link
+    return out
+
+
+def public_people(people: People) -> People:
+    """Links for the panel: ``pin_set`` instead of the hash."""
+    out = {}
+    for user_id, link in people.items():
+        clean = {k: v for k, v in link.items() if k != "pin_hash"}
+        if link.get("pin_hash"):
+            clean["pin_set"] = True
         out[user_id] = clean
     return out
 

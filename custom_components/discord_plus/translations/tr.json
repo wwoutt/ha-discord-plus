@@ -130,6 +130,18 @@
         "pin": {
           "name": "Sabitle",
           "description": "Mesajı kanalda sabitle."
+        },
+        "reaction_id": {
+          "name": "Tepki kimliği",
+          "description": "Bu mesaja verilen tepkiler discord_plus_reaction tetikler; yetkiler bu custom_id'ye sahip bir düğme gibidir."
+        },
+        "expires": {
+          "name": "Süre sonu",
+          "description": "Düğme ve menülerin çalışmayı bıraktığı saniye."
+        },
+        "once": {
+          "name": "Yalnızca bir kez",
+          "description": "Düğmeler ve menüler yalnızca ilk izinli tıklamada çalışır, sonra grileşir."
         }
       }
     },
@@ -254,6 +266,58 @@
           "description": "Mesajı Discord'da da sil."
         }
       }
+    },
+    "ask": {
+      "name": "Sor",
+      "description": "Düğmeler veya menü ile bir soru gönderir ve eylemin döndürdüğü ilk izinli yanıtı bekler.",
+      "fields": {
+        "channel_id": {
+          "name": "Kanal kimliği",
+          "description": "Discord kanal kimliği. Ya da bir kişi (person.sam): o kişiye bağlı Discord kullanıcılarına özel mesaj."
+        },
+        "message": {
+          "name": "Mesaj",
+          "description": "Metin (en fazla 2000 karakter)."
+        },
+        "buttons": {
+          "name": "Düğmeler",
+          "description": "Düğme listesi: label, custom_id, style (primary/secondary/success/danger) ve emoji. Kontrol düğmesi custom_id yerine entity_id ve action alır. form içeren bir düğme açılır bir form açar; yanıtlar olayda fields altında gelir."
+        },
+        "select": {
+          "name": "Seçim menüsü",
+          "description": "Mesajın altında açılır menü: custom_id, placeholder ve en fazla 25 seçenek. Bir seçim, value ve values ile discord_plus_klik olayını tetikler."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Discord entegrasyonundaki gibi embed."
+        },
+        "mentions": {
+          "name": "Bahsetmeler",
+          "description": "Kimlerin bildirim alacağı: kullanıcı kimlikleri, person.sam, role:ID, everyone veya here. Yalnızca bunlar bildirim alır."
+        },
+        "silent": {
+          "name": "Sessiz",
+          "description": "Anlık bildirim olmadan gönder."
+        },
+        "timeout": {
+          "name": "Zaman aşımı",
+          "description": "Yanıt için beklenecek saniye."
+        },
+        "disable_buttons": {
+          "name": "Düğmeleri devre dışı bırak",
+          "description": "Yanıttan veya zaman aşımından sonra düğmeleri grileştir."
+        }
+      }
+    },
+    "set_commands": {
+      "name": "Komutları ayarla",
+      "description": "Botun her sunucusunda kendi eğik çizgi komutların; kullanımları discord_plus_command tetikler. Önceki listenin yerini alır.",
+      "fields": {
+        "commands": {
+          "name": "Komutlar",
+          "description": "Komut listesi: ad, açıklama ve seçenekler (ad, tür, zorunlu, seçimler)."
+        }
+      }
     }
   },
   "exceptions": {
@@ -331,7 +395,47 @@
       "close_cover": "Kapat",
       "stop_cover": "Durdur",
       "lock": "Kilitle",
-      "unlock": "Kilidi aç"
+      "unlock": "Kilidi aç",
+      "brightness_up": "Daha parlak",
+      "brightness_down": "Daha loş",
+      "color_warm": "Sıcak beyaz",
+      "color_cold": "Soğuk beyaz",
+      "volume_up": "Sesi aç",
+      "volume_down": "Sesi kıs",
+      "volume_mute": "Sessiz",
+      "media_next_track": "Sonraki",
+      "media_previous_track": "Önceki",
+      "source": "Kaynak",
+      "position_up": "Daha fazla aç",
+      "position_down": "Daha fazla kapat",
+      "open_cover_tilt": "Eğim açık",
+      "close_cover_tilt": "Eğim kapalı",
+      "temperature_up": "Daha sıcak",
+      "temperature_down": "Daha serin",
+      "hvac_mode": "HVAC modu",
+      "preset_mode": "Ön ayar",
+      "start": "Başlat",
+      "pause": "Duraklat",
+      "stop": "Durdur",
+      "return_to_base": "İstasyona dön",
+      "start_mowing": "Biçmeye başla",
+      "dock": "İstasyon",
+      "alarm_arm_home": "Evde kur",
+      "alarm_arm_away": "Dışarıda kur",
+      "alarm_arm_night": "Gece kur",
+      "alarm_disarm": "Devre dışı bırak",
+      "select_next": "Sonraki seçenek",
+      "select_previous": "Önceki seçenek",
+      "option": "Seçenek",
+      "increment": "Artır",
+      "decrement": "Azalt",
+      "open_valve": "Aç",
+      "close_valve": "Kapat",
+      "stop_valve": "Durdur",
+      "cancel": "İptal",
+      "reset": "Sıfırla",
+      "snapshot": "Anlık görüntü",
+      "fav": "Favori"
     },
     "states": {
       "on": "açık",
@@ -350,15 +454,35 @@
       "idle": "boşta",
       "standby": "bekleme",
       "unavailable": "kullanılamıyor",
-      "unknown": "bilinmiyor"
+      "unknown": "bilinmiyor",
+      "heat": "ısıtma",
+      "cool": "soğutma",
+      "heat_cool": "ısıtma/soğutma",
+      "auto": "otomatik",
+      "dry": "nem alma",
+      "fan_only": "yalnızca fan",
+      "cleaning": "temizliyor",
+      "docked": "istasyonda",
+      "returning": "dönüyor",
+      "mowing": "biçiyor",
+      "error": "hata",
+      "active": "etkin",
+      "armed_home": "evde kurulu",
+      "armed_away": "dışarıda kurulu",
+      "armed_night": "gece kurulu",
+      "disarmed": "devre dışı",
+      "triggered": "tetiklendi"
     },
     "slash": {
       "description": "Home Assistant'ı kontrol et",
       "option_entity": "varlık",
-      "option_entity_description": "Hangi varlık",
+      "option_entity_description": "Hangi varlık (boş: kontrol paneli)",
       "option_action": "eylem",
       "option_action_description": "Ne yapılacak (varsayılan: durum)",
-      "link_description": "Home Assistant'taki kişine bağlanmayı iste"
+      "link_description": "Home Assistant'taki kişine bağlanmayı iste",
+      "option_area": "alan",
+      "option_area_description": "Yalnızca bu alandaki varlıklar",
+      "context_menu": "Home Assistant'a gönder"
     },
     "not_home": "🏠 Yalnızca {person} evdeyken mümkün.",
     "account_disabled": "⛔ {person} kişisinin Home Assistant hesabı devre dışı, bu yüzden bu Discord hesabı hiçbir şey yapamaz.",
@@ -375,7 +499,33 @@
     "link_full": "Çok fazla açık istek var. Bir yöneticiye sor.",
     "link_requested": "✅ İstek gönderildi. Bir yönetici seni Home Assistant'taki kişine bağlayacak.",
     "link_request_title": "Discord Plus: bağlantı isteği",
-    "link_request_message": "Discord kullanıcısı **{user}** (ID {id}) /link ile Home Assistant'taki kişisine bağlanmak istedi. Bağlamak veya reddetmek için kenar çubuğundaki Discord Plus panelini aç."
+    "link_request_message": "Discord kullanıcısı **{user}** (ID {id}) /link ile Home Assistant'taki kişisine bağlanmak istedi. Bağlamak veya reddetmek için kenar çubuğundaki Discord Plus panelini aç.",
+    "favorites_title": "Favoriler",
+    "favorites_hint": "İpucu: /ha komutunu bir varlıkla kullan ve kendi panelin için ⭐ tuşuna bas.",
+    "nothing_to_control": "Burada kontrol edebileceğin bir şey yok.",
+    "favorite_add": "Favorilere ekle",
+    "favorite_remove": "Favorilerden çıkar",
+    "favorite_added": "⭐ {name} favorilerine eklendi.",
+    "favorite_removed": "{name} favorilerinden çıkarıldı.",
+    "favorites_full": "Favorilerin dolu (24). Önce birini çıkar.",
+    "code_title": "Kod gerekli",
+    "pin_label": "PIN kodun",
+    "code_label": "Alarm kodu",
+    "pin_wrong": "⛔ Yanlış PIN.",
+    "pin_locked": "⛔ Çok fazla yanlış PIN. 5 dakika sonra tekrar dene.",
+    "approval_question": "🔐 {user} istiyor: {action} **{name}**. Onaylansın mı?",
+    "approve": "Onayla",
+    "deny": "Reddet",
+    "approved_by": "✅ {admin} onayladı.",
+    "denied_by": "⛔ {admin} reddetti.",
+    "approval_timeout": "⌛ Hiçbir yönetici 5 dakika içinde yanıt vermedi.",
+    "approval_denied": "⛔ Bir yönetici ({admin}) bunu reddetti.",
+    "approval_none": "⚠️ Başka bir yöneticiden onay istenemedi.",
+    "approval_waiting": "⏳ İkinci bir yöneticinin onayı bekleniyor…",
+    "no_snapshot": "kamera görüntüsü yok",
+    "cooldown": "⏳ Tekrar kullanmadan önce {seconds} sn bekle.",
+    "already_answered": "Buna zaten yanıt verildi.",
+    "sent_to_ha": "✅ Home Assistant'a gönderildi."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -412,7 +562,7 @@
     "areas": "Alanlar",
     "domains": "Türler",
     "labels": "Etiketler",
-    "sensitive": "Hassas alan adları (panjurlar, kilitler) da alan adı, alan veya etiket üzerinden",
+    "sensitive": "Hassas alanlar da (panjurlar, kilitler, vanalar, alarmlar, kameralar) alan adı, bölge veya etiket ile",
     "sensitiveHelp": "Tek tek işaretlenen varlıklara, hassas olsalar bile her zaman izin verilir.",
     "entities": "Tek tek varlıklar",
     "filter": "Ada veya entity_id değerine göre ara…",
@@ -436,7 +586,7 @@
     "statusPublic": "Public Bot açık",
     "statusSlashOn": "/ha açık",
     "statusSlashOff": "/ha kapalı",
-    "statusSensitive": "Kilit veya perdeye izin var: {n}",
+    "statusSensitive": "İzin verilen hassas varlıklar: {n}",
     "tileButtons": "Bilinen düğmeler",
     "tileEntities": "Rollerin ve kullanıcıların kontrol edebileceği varlıklar",
     "badgeSensitive": "Kilitler/perdeler",
@@ -495,7 +645,19 @@
     "personRule": "HA kişisi, {n} Discord hesabı bağlı",
     "testBlocked": "Kilit açma ve perdeler şu an: engelli ({reason})",
     "testUnlockOk": "Kilit açma ve perdeler şu an: izinli.",
-    "testPhone": "Telefonda onay gerekir."
+    "testPhone": "Telefonda onay gerekir.",
+    "inputDm": "Bota doğrudan mesajlar",
+    "inputAssist": "Assist ile konuş (DM'de)",
+    "inputContext": "Mesaj menüsü: Home Assistant'a gönder",
+    "approval": "İkinci bir yönetici onaylar",
+    "approvalHelp": "Riskli işlemler, başka bir yönetici Discord'da onaylayana kadar bekler (5 dakika).",
+    "pin": "PIN",
+    "pinSet": "PIN ayarlı (değiştirmek için yaz)",
+    "pinNone": "PIN yok",
+    "pinRemove": "PIN'i kaldır",
+    "pinHelp": "4 ile 12 rakam, riskli işlemlerden önce açılır pencerede sorulur. Yalnızca bir hash saklanır. 3 hata: 5 dakika kilitli.",
+    "assistLabel": "Doğrudan mesajlarda Assist",
+    "assistHelp": "'Assist ile konuş' izni olan bağlı kullanıcılar, kendi HA kullanıcıları olarak DM ile Home Assistant sesli asistanıyla konuşur. Kapalı: DM yalnızca bir olay tetikler."
   },
   "config_subentries": {
     "target": {
@@ -522,6 +684,25 @@
     "sensor": {
       "last_action": {
         "name": "Son Discord işlemi {person}"
+      }
+    },
+    "event": {
+      "activity": {
+        "name": "Discord etkinliği",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "button": "Düğme",
+              "select": "Menü seçimi",
+              "form": "Form",
+              "control": "Kontrol",
+              "poll_vote": "Anket oyu",
+              "message": "Mesaj",
+              "reaction": "Tepki",
+              "command": "Komut"
+            }
+          }
+        }
       }
     }
   }

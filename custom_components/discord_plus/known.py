@@ -39,6 +39,8 @@ class KnownButtons:
             entry: dict[str, Any] = {"label": str(btn.get("label", ""))}
             if btn.get("form"):
                 entry["form"] = btn["form"]  # opened when someone clicks this button
+            if btn.get("cooldown"):
+                entry["cooldown"] = btn["cooldown"]
             self.data[btn["custom_id"]] = entry
         self._trim()
         if list(self.data.items()) != before:
@@ -49,6 +51,9 @@ class KnownButtons:
 
     def label(self, custom_id: str) -> str | None:
         return (self.data.get(custom_id) or {}).get("label")
+
+    def cooldown(self, custom_id: str) -> int | None:
+        return (self.data.get(custom_id) or {}).get("cooldown")
 
     def form(self, custom_id: str) -> dict[str, Any] | None:
         """The pop-up form of a sent button, if it has one."""

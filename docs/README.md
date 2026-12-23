@@ -30,6 +30,7 @@ integration and adds three things:
 | [Security](../SECURITY.md) | **Read this before you give anyone rights**: risks and safe settings |
 | [9. Examples: messages and buttons](09-examples.md) | 64 ready-to-use examples: formatting, images, embeds, buttons, menus, forms, reacting to clicks, changing messages, people, polls, charts, complete automations |
 | [10. Polls, layouts and status boards](10-polls-layouts-boards.md) | Polls with votes in HA, messages built from blocks, a message that keeps itself up to date |
+| [11. More input, and more to control](11-input-and-more-control.md) | DMs, Assist, reactions, ask-and-wait, own slash commands, climate/vacuum/alarm and more, `/ha` favourites, PIN and a second admin |
 
 ## How it works
 

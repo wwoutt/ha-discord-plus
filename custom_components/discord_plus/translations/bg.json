@@ -130,6 +130,18 @@
         "pin": {
           "name": "Закачи",
           "description": "Закачи съобщението в канала."
+        },
+        "reaction_id": {
+          "name": "ID на реакция",
+          "description": "Реакциите на това съобщение задействат discord_plus_reaction; права като за бутон с този custom_id."
+        },
+        "expires": {
+          "name": "Изтича",
+          "description": "Секунди, след които бутоните и менютата спират да работят."
+        },
+        "once": {
+          "name": "Само веднъж",
+          "description": "Бутоните и менютата важат само за първото разрешено кликване, после стават сиви."
         }
       }
     },
@@ -254,6 +266,58 @@
           "description": "Изтрий съобщението и в Discord."
         }
       }
+    },
+    "ask": {
+      "name": "Попитай",
+      "description": "Изпраща въпрос с бутони или меню и чака първия разрешен отговор, който действието връща.",
+      "fields": {
+        "channel_id": {
+          "name": "ID на канала",
+          "description": "ID на канал в Discord. Или човек (person.sam): лично съобщение до потребителите на Discord, свързани с този човек."
+        },
+        "message": {
+          "name": "Съобщение",
+          "description": "Текст (до 2000 знака)."
+        },
+        "buttons": {
+          "name": "Бутони",
+          "description": "Списък с бутони: label, custom_id, style (primary/secondary/success/danger) и emoji. Бутон за управление получава entity_id и action вместо custom_id. Бутон с form отваря изскачащ формуляр; отговорите идват в събитието във fields."
+        },
+        "select": {
+          "name": "Меню за избор",
+          "description": "Падащо меню под съобщението: custom_id, placeholder и до 25 опции. Изборът задейства discord_plus_klik с value и values."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Embed както в интеграцията Discord."
+        },
+        "mentions": {
+          "name": "Споменавания",
+          "description": "Кого да уведоми: ID на потребители, person.sam, role:ID, everyone или here. Уведомяват се само те."
+        },
+        "silent": {
+          "name": "Тихо",
+          "description": "Изпрати без push известие."
+        },
+        "timeout": {
+          "name": "Време за изчакване",
+          "description": "Секунди за изчакване на отговор."
+        },
+        "disable_buttons": {
+          "name": "Деактивиране на бутоните",
+          "description": "Направи бутоните сиви след отговора или изтичането на времето."
+        }
+      }
+    },
+    "set_commands": {
+      "name": "Задай команди",
+      "description": "Собствени наклонени команди на всеки сървър на бота; употребата задейства discord_plus_command. Заменя предишния списък.",
+      "fields": {
+        "commands": {
+          "name": "Команди",
+          "description": "Списък с команди: име, описание и опции (име, тип, задължително, избори)."
+        }
+      }
     }
   },
   "exceptions": {
@@ -331,7 +395,47 @@
       "close_cover": "Затвори",
       "stop_cover": "Спри",
       "lock": "Заключи",
-      "unlock": "Отключи"
+      "unlock": "Отключи",
+      "brightness_up": "По-светло",
+      "brightness_down": "По-тъмно",
+      "color_warm": "Топло бяло",
+      "color_cold": "Студено бяло",
+      "volume_up": "Усилване",
+      "volume_down": "Намаляване",
+      "volume_mute": "Без звук",
+      "media_next_track": "Следващ",
+      "media_previous_track": "Предишен",
+      "source": "Източник",
+      "position_up": "Отвори повече",
+      "position_down": "Затвори повече",
+      "open_cover_tilt": "Наклон отворен",
+      "close_cover_tilt": "Наклон затворен",
+      "temperature_up": "По-топло",
+      "temperature_down": "По-хладно",
+      "hvac_mode": "HVAC режим",
+      "preset_mode": "Предварителна настройка",
+      "start": "Старт",
+      "pause": "Пауза",
+      "stop": "Стоп",
+      "return_to_base": "Към базата",
+      "start_mowing": "Започни косене",
+      "dock": "База",
+      "alarm_arm_home": "Охрана вкъщи",
+      "alarm_arm_away": "Охрана отсъствие",
+      "alarm_arm_night": "Охрана нощ",
+      "alarm_disarm": "Изключи охраната",
+      "select_next": "Следваща опция",
+      "select_previous": "Предишна опция",
+      "option": "Опция",
+      "increment": "Нагоре",
+      "decrement": "Надолу",
+      "open_valve": "Отвори",
+      "close_valve": "Затвори",
+      "stop_valve": "Стоп",
+      "cancel": "Отказ",
+      "reset": "Нулирай",
+      "snapshot": "Снимка",
+      "fav": "Любимо"
     },
     "states": {
       "on": "вкл.",
@@ -350,15 +454,35 @@
       "idle": "неактивно",
       "standby": "в готовност",
       "unavailable": "недостъпно",
-      "unknown": "неизвестно"
+      "unknown": "неизвестно",
+      "heat": "отопление",
+      "cool": "охлаждане",
+      "heat_cool": "отопление/охлаждане",
+      "auto": "авто",
+      "dry": "изсушаване",
+      "fan_only": "само вентилатор",
+      "cleaning": "почиства",
+      "docked": "в базата",
+      "returning": "връща се",
+      "mowing": "коси",
+      "error": "грешка",
+      "active": "активен",
+      "armed_home": "охрана вкъщи",
+      "armed_away": "охрана отсъствие",
+      "armed_night": "охрана нощ",
+      "disarmed": "без охрана",
+      "triggered": "задействана"
     },
     "slash": {
       "description": "Управление на Home Assistant",
       "option_entity": "обект",
-      "option_entity_description": "Кой обект",
+      "option_entity_description": "Кой обект (празно: контролен панел)",
       "option_action": "действие",
       "option_action_description": "Какво да се направи (по подразбиране: състояние)",
-      "link_description": "Поискайте свързване с вашия човек в Home Assistant"
+      "link_description": "Поискайте свързване с вашия човек в Home Assistant",
+      "option_area": "зона",
+      "option_area_description": "Само обекти в тази зона",
+      "context_menu": "Изпрати към Home Assistant"
     },
     "not_home": "🏠 Възможно само когато {person} е у дома.",
     "account_disabled": "⛔ Профилът в Home Assistant на {person} е деактивиран, затова този акаунт в Discord не може да прави нищо.",
@@ -375,7 +499,33 @@
     "link_full": "Твърде много отворени заявки. Попитайте администратор.",
     "link_requested": "✅ Заявката е изпратена. Администратор ще ви свърже с вашия човек в Home Assistant.",
     "link_request_title": "Discord Plus: заявка за свързване",
-    "link_request_message": "Потребителят на Discord **{user}** (ID {id}) поиска с /link да бъде свързан с човека си в Home Assistant. Отворете панела Discord Plus в страничната лента, за да свържете или откажете."
+    "link_request_message": "Потребителят на Discord **{user}** (ID {id}) поиска с /link да бъде свързан с човека си в Home Assistant. Отворете панела Discord Plus в страничната лента, за да свържете или откажете.",
+    "favorites_title": "Любими",
+    "favorites_hint": "Съвет: използвай /ha с обект и натисни ⭐, за да направиш свой панел.",
+    "nothing_to_control": "Тук няма нищо, което можеш да управляваш.",
+    "favorite_add": "Добави в любими",
+    "favorite_remove": "Премахни от любими",
+    "favorite_added": "⭐ {name} е добавено в любими.",
+    "favorite_removed": "{name} е премахнато от любими.",
+    "favorites_full": "Любимите са пълни (24). Първо премахни едно.",
+    "code_title": "Нужен е код",
+    "pin_label": "Твоят ПИН",
+    "code_label": "Код на алармата",
+    "pin_wrong": "⛔ Грешен ПИН.",
+    "pin_locked": "⛔ Твърде много грешни ПИН. Опитай пак след 5 минути.",
+    "approval_question": "🔐 {user} иска: {action} **{name}**. Одобряваш ли?",
+    "approve": "Одобри",
+    "deny": "Откажи",
+    "approved_by": "✅ Одобрено от {admin}.",
+    "denied_by": "⛔ Отказано от {admin}.",
+    "approval_timeout": "⌛ Никой администратор не отговори в рамките на 5 минути.",
+    "approval_denied": "⛔ Администратор ({admin}) отказа.",
+    "approval_none": "⚠️ Не можа да се поиска одобрение от друг администратор.",
+    "approval_waiting": "⏳ Изчаква се одобрение от втори администратор…",
+    "no_snapshot": "няма изображение от камерата",
+    "cooldown": "⏳ Изчакай {seconds} s, преди да използваш това отново.",
+    "already_answered": "Вече е отговорено.",
+    "sent_to_ha": "✅ Изпратено към Home Assistant."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -412,7 +562,7 @@
     "areas": "Зони",
     "domains": "Типове",
     "labels": "Етикети",
-    "sensitive": "Също чувствителни домейни (щори, ключалки) чрез домейн, зона или етикет",
+    "sensitive": "Също чувствителни домейни (щори, брави, вентили, аларми, камери) чрез домейн, зона или етикет",
     "sensitiveHelp": "Обектите, отметнати поотделно, са винаги разрешени, дори чувствителните.",
     "entities": "Отделни обекти",
     "filter": "Търсене по име или entity_id…",
@@ -436,7 +586,7 @@
     "statusPublic": "Public Bot е включен",
     "statusSlashOn": "/ha включена",
     "statusSlashOff": "/ha изключена",
-    "statusSensitive": "Разрешени ключалки или щори: {n}",
+    "statusSensitive": "Разрешени чувствителни обекти: {n}",
     "tileButtons": "Известни бутони",
     "tileEntities": "Обекти, които роли и потребители могат да управляват",
     "badgeSensitive": "Ключалки/щори",
@@ -495,7 +645,19 @@
     "personRule": "Човек от HA, свързани акаунти в Discord: {n}",
     "testBlocked": "Отключване и щори сега: блокирано ({reason})",
     "testUnlockOk": "Отключване и щори сега: разрешено.",
-    "testPhone": "Изисква потвърждение на телефона."
+    "testPhone": "Изисква потвърждение на телефона.",
+    "inputDm": "Лични съобщения до бота",
+    "inputAssist": "Говори с Assist (в ЛС)",
+    "inputContext": "Меню на съобщението: Изпрати към Home Assistant",
+    "approval": "Втори администратор одобрява",
+    "approvalHelp": "Рисковите действия чакат друг администратор да ги одобри в Discord (5 минути).",
+    "pin": "ПИН",
+    "pinSet": "ПИН зададен (пиши, за да смениш)",
+    "pinNone": "Без ПИН",
+    "pinRemove": "Премахни ПИН",
+    "pinHelp": "От 4 до 12 цифри, иска се в изскачащ прозорец преди рискови действия. Пази се само хеш. 3 грешки: заключено за 5 минути.",
+    "assistLabel": "Assist в лични съобщения",
+    "assistHelp": "Свързаните потребители с право 'Говори с Assist' говорят чрез ЛС с гласовия асистент на Home Assistant като свой HA потребител. Изключено: ЛС само задейства събитие."
   },
   "config_subentries": {
     "target": {
@@ -522,6 +684,25 @@
     "sensor": {
       "last_action": {
         "name": "Последно действие в Discord {person}"
+      }
+    },
+    "event": {
+      "activity": {
+        "name": "Discord активност",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "button": "Бутон",
+              "select": "Избор от меню",
+              "form": "Формуляр",
+              "control": "Управление",
+              "poll_vote": "Глас в анкета",
+              "message": "Съобщение",
+              "reaction": "Реакция",
+              "command": "Команда"
+            }
+          }
+        }
       }
     }
   }

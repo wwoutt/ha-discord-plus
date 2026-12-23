@@ -186,6 +186,17 @@ def button_payload(button: dict[str, Any]) -> dict[str, Any]:
 
 
 def select_payload(select: dict[str, Any]) -> dict[str, Any]:
+    kind = select.get("type", "string")
+    if kind != "string":
+        out = {
+            "type": {"user": 5, "role": 6, "mentionable": 7, "channel": 8}[kind],
+            "custom_id": select["custom_id"],
+            "min_values": select["min_values"],
+            "max_values": select["max_values"],
+        }
+        if select.get("placeholder"):
+            out["placeholder"] = select["placeholder"]
+        return out
     options = []
     for o in select["options"]:
         option = {"label": o["label"], "value": o["value"], "default": o.get("default", False)}

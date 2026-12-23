@@ -130,6 +130,18 @@
         "pin": {
           "name": "Épingler",
           "description": "Épingler le message dans le salon."
+        },
+        "reaction_id": {
+          "name": "ID de réaction",
+          "description": "Les réactions à ce message déclenchent discord_plus_reaction ; droits comme pour un bouton avec ce custom_id."
+        },
+        "expires": {
+          "name": "Expiration",
+          "description": "Secondes après lesquelles boutons et menus ne fonctionnent plus."
+        },
+        "once": {
+          "name": "Une seule fois",
+          "description": "Boutons et menus ne valent que pour le premier clic autorisé, puis sont grisés."
         }
       }
     },
@@ -254,6 +266,58 @@
           "description": "Supprimer aussi le message dans Discord."
         }
       }
+    },
+    "ask": {
+      "name": "Demander",
+      "description": "Envoie une question avec boutons ou menu et attend la première réponse autorisée, renvoyée par l'action.",
+      "fields": {
+        "channel_id": {
+          "name": "ID du salon",
+          "description": "ID du salon Discord. Ou une personne (person.sam) : un message privé aux utilisateurs Discord liés à cette personne."
+        },
+        "message": {
+          "name": "Message",
+          "description": "Texte (2000 caractères max.)."
+        },
+        "buttons": {
+          "name": "Boutons",
+          "description": "Liste de boutons : label, custom_id, style (primary/secondary/success/danger) et emoji. Un bouton de commande reçoit entity_id et action au lieu de custom_id. Un bouton avec form ouvre un formulaire contextuel ; les réponses arrivent dans l'événement sous fields."
+        },
+        "select": {
+          "name": "Menu de sélection",
+          "description": "Menu déroulant sous le message : custom_id, placeholder et jusqu'à 25 options. Un choix déclenche discord_plus_klik avec value et values."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Embed comme dans l'intégration Discord."
+        },
+        "mentions": {
+          "name": "Mentions",
+          "description": "Qui notifier : ID d'utilisateur, person.sam, role:ID, everyone ou here. Seuls ceux-ci sont notifiés."
+        },
+        "silent": {
+          "name": "Silencieux",
+          "description": "Envoyer sans notification push."
+        },
+        "timeout": {
+          "name": "Délai",
+          "description": "Secondes d'attente d'une réponse."
+        },
+        "disable_buttons": {
+          "name": "Désactiver les boutons",
+          "description": "Griser les boutons après la réponse ou le délai."
+        }
+      }
+    },
+    "set_commands": {
+      "name": "Définir les commandes",
+      "description": "Vos propres commandes slash sur chaque serveur du bot ; leur usage déclenche discord_plus_command. Remplace la liste précédente.",
+      "fields": {
+        "commands": {
+          "name": "Commandes",
+          "description": "Liste de commandes : nom, description et options (nom, type, obligatoire, choix)."
+        }
+      }
     }
   },
   "exceptions": {
@@ -331,7 +395,47 @@
       "close_cover": "Fermer",
       "stop_cover": "Arrêter",
       "lock": "Verrouiller",
-      "unlock": "Déverrouiller"
+      "unlock": "Déverrouiller",
+      "brightness_up": "Plus clair",
+      "brightness_down": "Plus sombre",
+      "color_warm": "Blanc chaud",
+      "color_cold": "Blanc froid",
+      "volume_up": "Volume +",
+      "volume_down": "Volume −",
+      "volume_mute": "Muet",
+      "media_next_track": "Suivant",
+      "media_previous_track": "Précédent",
+      "source": "Source",
+      "position_up": "Ouvrir plus",
+      "position_down": "Fermer plus",
+      "open_cover_tilt": "Inclinaison ouverte",
+      "close_cover_tilt": "Inclinaison fermée",
+      "temperature_up": "Plus chaud",
+      "temperature_down": "Plus frais",
+      "hvac_mode": "Mode CVC",
+      "preset_mode": "Préréglage",
+      "start": "Démarrer",
+      "pause": "Pause",
+      "stop": "Arrêter",
+      "return_to_base": "Retour à la base",
+      "start_mowing": "Commencer la tonte",
+      "dock": "Base",
+      "alarm_arm_home": "Armer présent",
+      "alarm_arm_away": "Armer absent",
+      "alarm_arm_night": "Armer nuit",
+      "alarm_disarm": "Désarmer",
+      "select_next": "Option suivante",
+      "select_previous": "Option précédente",
+      "option": "Option",
+      "increment": "Plus",
+      "decrement": "Moins",
+      "open_valve": "Ouvrir",
+      "close_valve": "Fermer",
+      "stop_valve": "Arrêter",
+      "cancel": "Annuler",
+      "reset": "Réinitialiser",
+      "snapshot": "Capture",
+      "fav": "Favori"
     },
     "states": {
       "on": "allumé",
@@ -350,15 +454,35 @@
       "idle": "inactif",
       "standby": "en veille",
       "unavailable": "indisponible",
-      "unknown": "inconnu"
+      "unknown": "inconnu",
+      "heat": "chauffage",
+      "cool": "climatisation",
+      "heat_cool": "chauffage/clim",
+      "auto": "auto",
+      "dry": "déshumidification",
+      "fan_only": "ventilation seule",
+      "cleaning": "nettoyage",
+      "docked": "sur la base",
+      "returning": "retour",
+      "mowing": "tonte",
+      "error": "erreur",
+      "active": "actif",
+      "armed_home": "armé présent",
+      "armed_away": "armé absent",
+      "armed_night": "armé nuit",
+      "disarmed": "désarmé",
+      "triggered": "déclenché"
     },
     "slash": {
       "description": "Commander Home Assistant",
       "option_entity": "entité",
-      "option_entity_description": "Quelle entité",
+      "option_entity_description": "Quelle entité (vide : un panneau de commande)",
       "option_action": "action",
       "option_action_description": "Que faire (par défaut : état)",
-      "link_description": "Demander à être lié à votre personne dans Home Assistant"
+      "link_description": "Demander à être lié à votre personne dans Home Assistant",
+      "option_area": "zone",
+      "option_area_description": "Seulement les entités de cette zone",
+      "context_menu": "Envoyer à Home Assistant"
     },
     "not_home": "🏠 Possible uniquement quand {person} est à la maison.",
     "account_disabled": "⛔ Le compte Home Assistant de {person} est désactivé, ce compte Discord ne peut donc rien faire.",
@@ -375,7 +499,33 @@
     "link_full": "Trop de demandes en attente. Demandez à un administrateur.",
     "link_requested": "✅ Demande envoyée. Un administrateur vous liera à votre personne dans Home Assistant.",
     "link_request_title": "Discord Plus : demande de liaison",
-    "link_request_message": "L'utilisateur Discord **{user}** (ID {id}) a demandé avec /link à être lié à sa personne dans Home Assistant. Ouvrez le panneau Discord Plus dans la barre latérale pour lier ou refuser."
+    "link_request_message": "L'utilisateur Discord **{user}** (ID {id}) a demandé avec /link à être lié à sa personne dans Home Assistant. Ouvrez le panneau Discord Plus dans la barre latérale pour lier ou refuser.",
+    "favorites_title": "Favoris",
+    "favorites_hint": "Astuce : utilisez /ha avec une entité et appuyez sur ⭐ pour créer votre panneau.",
+    "nothing_to_control": "Rien ici que vous puissiez commander.",
+    "favorite_add": "Ajouter aux favoris",
+    "favorite_remove": "Retirer des favoris",
+    "favorite_added": "⭐ {name} ajouté à vos favoris.",
+    "favorite_removed": "{name} retiré de vos favoris.",
+    "favorites_full": "Vos favoris sont pleins (24). Retirez-en un d'abord.",
+    "code_title": "Code requis",
+    "pin_label": "Votre code PIN",
+    "code_label": "Code d'alarme",
+    "pin_wrong": "⛔ Code PIN erroné.",
+    "pin_locked": "⛔ Trop de codes PIN erronés. Réessayez dans 5 minutes.",
+    "approval_question": "🔐 {user} demande : {action} **{name}**. Approuver ?",
+    "approve": "Approuver",
+    "deny": "Refuser",
+    "approved_by": "✅ Approuvé par {admin}.",
+    "denied_by": "⛔ Refusé par {admin}.",
+    "approval_timeout": "⌛ Aucun administrateur n'a répondu en 5 minutes.",
+    "approval_denied": "⛔ Un administrateur ({admin}) a refusé.",
+    "approval_none": "⚠️ Aucun autre administrateur n'a pu être sollicité.",
+    "approval_waiting": "⏳ En attente de l'approbation d'un second administrateur…",
+    "no_snapshot": "pas d'image de caméra",
+    "cooldown": "⏳ Attendez {seconds} s avant de réutiliser ceci.",
+    "already_answered": "Une réponse a déjà été donnée.",
+    "sent_to_ha": "✅ Envoyé à Home Assistant."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -412,7 +562,7 @@
     "areas": "Pièces",
     "domains": "Types",
     "labels": "Étiquettes",
-    "sensitive": "Aussi les domaines sensibles (volets, serrures) via domaine, pièce ou étiquette",
+    "sensitive": "Aussi les domaines sensibles (volets, serrures, vannes, alarmes, caméras) via domaine, pièce ou étiquette",
     "sensitiveHelp": "Les entités cochées une par une sont toujours autorisées, même sensibles.",
     "entities": "Entités individuelles",
     "filter": "Rechercher par nom ou entity_id…",
@@ -436,7 +586,7 @@
     "statusPublic": "Public Bot est activé",
     "statusSlashOn": "/ha activé",
     "statusSlashOff": "/ha désactivé",
-    "statusSensitive": "Serrures ou volets autorisés : {n}",
+    "statusSensitive": "Entités sensibles autorisées : {n}",
     "tileButtons": "Boutons connus",
     "tileEntities": "Entités que rôles et utilisateurs peuvent contrôler",
     "badgeSensitive": "Serrures/volets",
@@ -495,7 +645,19 @@
     "personRule": "Personne HA, {n} compte(s) Discord lié(s)",
     "testBlocked": "Déverrouillage et volets maintenant : bloqué ({reason})",
     "testUnlockOk": "Déverrouillage et volets maintenant : autorisé.",
-    "testPhone": "Demande une confirmation sur le téléphone."
+    "testPhone": "Demande une confirmation sur le téléphone.",
+    "inputDm": "Messages privés au bot",
+    "inputAssist": "Parler à Assist (en MP)",
+    "inputContext": "Menu du message : Envoyer à Home Assistant",
+    "approval": "Un second administrateur approuve",
+    "approvalHelp": "Les actions risquées attendent qu'un autre administrateur les approuve dans Discord (5 minutes).",
+    "pin": "Code PIN",
+    "pinSet": "Code PIN défini (tapez pour changer)",
+    "pinNone": "Pas de code PIN",
+    "pinRemove": "Supprimer le code PIN",
+    "pinHelp": "4 à 12 chiffres, demandés dans une fenêtre avant les actions risquées. Seul un hachage est conservé. 3 erreurs : bloqué 5 minutes.",
+    "assistLabel": "Assist dans les messages privés",
+    "assistHelp": "Les utilisateurs liés autorisés à « Parler à Assist » parlent à l'assistant vocal de Home Assistant en MP, avec leur propre utilisateur HA. Désactivé : un MP ne déclenche qu'un événement."
   },
   "config_subentries": {
     "target": {
@@ -522,6 +684,25 @@
     "sensor": {
       "last_action": {
         "name": "Dernière action Discord {person}"
+      }
+    },
+    "event": {
+      "activity": {
+        "name": "Activité Discord",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "button": "Bouton",
+              "select": "Choix de menu",
+              "form": "Formulaire",
+              "control": "Commande d'entité",
+              "poll_vote": "Vote de sondage",
+              "message": "Message",
+              "reaction": "Réaction",
+              "command": "Commande"
+            }
+          }
+        }
       }
     }
   }

@@ -130,6 +130,18 @@
         "pin": {
           "name": "Καρφίτσωμα",
           "description": "Καρφίτσωμα του μηνύματος στο κανάλι."
+        },
+        "reaction_id": {
+          "name": "ID αντίδρασης",
+          "description": "Οι αντιδράσεις σε αυτό το μήνυμα προκαλούν discord_plus_reaction· δικαιώματα όπως για κουμπί με αυτό το custom_id."
+        },
+        "expires": {
+          "name": "Λήξη",
+          "description": "Δευτερόλεπτα μετά τα οποία κουμπιά και μενού σταματούν να λειτουργούν."
+        },
+        "once": {
+          "name": "Μόνο μία φορά",
+          "description": "Κουμπιά και μενού ισχύουν μόνο για το πρώτο επιτρεπτό κλικ και μετά γίνονται γκρι."
         }
       }
     },
@@ -254,6 +266,58 @@
           "description": "Διαγραφή του μηνύματος και στο Discord."
         }
       }
+    },
+    "ask": {
+      "name": "Ερώτηση",
+      "description": "Στέλνει ερώτηση με κουμπιά ή μενού και περιμένει την πρώτη επιτρεπτή απάντηση, την οποία επιστρέφει η ενέργεια.",
+      "fields": {
+        "channel_id": {
+          "name": "ID καναλιού",
+          "description": "ID καναλιού Discord. Ή ένα άτομο (person.sam): ιδιωτικό μήνυμα στους χρήστες Discord που είναι συνδεδεμένοι με αυτό το άτομο."
+        },
+        "message": {
+          "name": "Μήνυμα",
+          "description": "Κείμενο (έως 2000 χαρακτήρες)."
+        },
+        "buttons": {
+          "name": "Κουμπιά",
+          "description": "Λίστα κουμπιών: label, custom_id, style (primary/secondary/success/danger) και emoji. Ένα κουμπί ελέγχου παίρνει entity_id και action αντί για custom_id. Ένα κουμπί με form ανοίγει αναδυόμενη φόρμα· οι απαντήσεις έρχονται στο συμβάν, στο fields."
+        },
+        "select": {
+          "name": "Μενού επιλογής",
+          "description": "Αναπτυσσόμενο μενού κάτω από το μήνυμα: custom_id, placeholder και έως 25 επιλογές. Μια επιλογή ενεργοποιεί το discord_plus_klik με value και values."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Embed όπως στην ενσωμάτωση Discord."
+        },
+        "mentions": {
+          "name": "Αναφορές",
+          "description": "Ποιους να ειδοποιήσει: ID χρηστών, person.sam, role:ID, everyone ή here. Ειδοποιούνται μόνο αυτοί."
+        },
+        "silent": {
+          "name": "Αθόρυβα",
+          "description": "Αποστολή χωρίς ειδοποίηση push."
+        },
+        "timeout": {
+          "name": "Χρονικό όριο",
+          "description": "Δευτερόλεπτα αναμονής για απάντηση."
+        },
+        "disable_buttons": {
+          "name": "Απενεργοποίηση κουμπιών",
+          "description": "Γκρίζαρε τα κουμπιά μετά την απάντηση ή το χρονικό όριο."
+        }
+      }
+    },
+    "set_commands": {
+      "name": "Ορισμός εντολών",
+      "description": "Δικές σου εντολές κάθετου σε κάθε διακομιστή του bot· η χρήση τους προκαλεί discord_plus_command. Αντικαθιστά την προηγούμενη λίστα.",
+      "fields": {
+        "commands": {
+          "name": "Εντολές",
+          "description": "Λίστα εντολών: όνομα, περιγραφή και επιλογές (όνομα, τύπος, υποχρεωτικό, επιλογές)."
+        }
+      }
     }
   },
   "exceptions": {
@@ -331,7 +395,47 @@
       "close_cover": "Κλείσιμο",
       "stop_cover": "Διακοπή",
       "lock": "Κλείδωμα",
-      "unlock": "Ξεκλείδωμα"
+      "unlock": "Ξεκλείδωμα",
+      "brightness_up": "Φωτεινότερο",
+      "brightness_down": "Πιο αμυδρό",
+      "color_warm": "Θερμό λευκό",
+      "color_cold": "Ψυχρό λευκό",
+      "volume_up": "Αύξηση έντασης",
+      "volume_down": "Μείωση έντασης",
+      "volume_mute": "Σίγαση",
+      "media_next_track": "Επόμενο",
+      "media_previous_track": "Προηγούμενο",
+      "source": "Πηγή",
+      "position_up": "Άνοιγμα περισσότερο",
+      "position_down": "Κλείσιμο περισσότερο",
+      "open_cover_tilt": "Κλίση ανοιχτή",
+      "close_cover_tilt": "Κλίση κλειστή",
+      "temperature_up": "Θερμότερο",
+      "temperature_down": "Δροσερότερο",
+      "hvac_mode": "Λειτουργία HVAC",
+      "preset_mode": "Προεπιλογή",
+      "start": "Έναρξη",
+      "pause": "Παύση",
+      "stop": "Διακοπή",
+      "return_to_base": "Επιστροφή στη βάση",
+      "start_mowing": "Έναρξη κουρέματος",
+      "dock": "Βάση",
+      "alarm_arm_home": "Όπλιση εντός",
+      "alarm_arm_away": "Όπλιση εκτός",
+      "alarm_arm_night": "Όπλιση νύχτας",
+      "alarm_disarm": "Αφόπλιση",
+      "select_next": "Επόμενη επιλογή",
+      "select_previous": "Προηγούμενη επιλογή",
+      "option": "Επιλογή",
+      "increment": "Πάνω",
+      "decrement": "Κάτω",
+      "open_valve": "Άνοιγμα",
+      "close_valve": "Κλείσιμο",
+      "stop_valve": "Διακοπή",
+      "cancel": "Ακύρωση",
+      "reset": "Επαναφορά",
+      "snapshot": "Στιγμιότυπο",
+      "fav": "Αγαπημένο"
     },
     "states": {
       "on": "ενεργό",
@@ -350,15 +454,35 @@
       "idle": "αδρανές",
       "standby": "αναμονή",
       "unavailable": "μη διαθέσιμο",
-      "unknown": "άγνωστο"
+      "unknown": "άγνωστο",
+      "heat": "θέρμανση",
+      "cool": "ψύξη",
+      "heat_cool": "θέρμανση/ψύξη",
+      "auto": "αυτόματο",
+      "dry": "αφύγρανση",
+      "fan_only": "μόνο ανεμιστήρας",
+      "cleaning": "καθαρίζει",
+      "docked": "στη βάση",
+      "returning": "επιστρέφει",
+      "mowing": "κουρεύει",
+      "error": "σφάλμα",
+      "active": "ενεργό",
+      "armed_home": "οπλισμένο εντός",
+      "armed_away": "οπλισμένο εκτός",
+      "armed_night": "οπλισμένο νύχτας",
+      "disarmed": "αφοπλισμένο",
+      "triggered": "ενεργοποιήθηκε"
     },
     "slash": {
       "description": "Έλεγχος του Home Assistant",
       "option_entity": "οντότητα",
-      "option_entity_description": "Ποια οντότητα",
+      "option_entity_description": "Ποια οντότητα (κενό: πίνακας ελέγχου)",
       "option_action": "ενέργεια",
       "option_action_description": "Τι να γίνει (προεπιλογή: κατάσταση)",
-      "link_description": "Ζητήστε σύνδεση με το άτομό σας στο Home Assistant"
+      "link_description": "Ζητήστε σύνδεση με το άτομό σας στο Home Assistant",
+      "option_area": "περιοχή",
+      "option_area_description": "Μόνο οντότητες σε αυτή την περιοχή",
+      "context_menu": "Αποστολή στο Home Assistant"
     },
     "not_home": "🏠 Δυνατό μόνο όταν ο/η {person} είναι στο σπίτι.",
     "account_disabled": "⛔ Ο λογαριασμός Home Assistant του/της {person} είναι απενεργοποιημένος, οπότε αυτός ο λογαριασμός Discord δεν μπορεί να κάνει τίποτα.",
@@ -375,7 +499,33 @@
     "link_full": "Πάρα πολλά ανοιχτά αιτήματα. Ρωτήστε έναν διαχειριστή.",
     "link_requested": "✅ Το αίτημα στάλθηκε. Ένας διαχειριστής θα σας συνδέσει με το άτομό σας στο Home Assistant.",
     "link_request_title": "Discord Plus: αίτημα σύνδεσης",
-    "link_request_message": "Ο χρήστης Discord **{user}** (ID {id}) ζήτησε με /link να συνδεθεί με το άτομό του στο Home Assistant. Ανοίξτε το πάνελ Discord Plus στην πλευρική στήλη για σύνδεση ή απόρριψη."
+    "link_request_message": "Ο χρήστης Discord **{user}** (ID {id}) ζήτησε με /link να συνδεθεί με το άτομό του στο Home Assistant. Ανοίξτε το πάνελ Discord Plus στην πλευρική στήλη για σύνδεση ή απόρριψη.",
+    "favorites_title": "Αγαπημένα",
+    "favorites_hint": "Συμβουλή: χρησιμοποίησε το /ha με μια οντότητα και πάτησε ⭐ για δικό σου πίνακα.",
+    "nothing_to_control": "Δεν υπάρχει τίποτα εδώ που μπορείς να ελέγξεις.",
+    "favorite_add": "Προσθήκη στα αγαπημένα",
+    "favorite_remove": "Αφαίρεση από τα αγαπημένα",
+    "favorite_added": "⭐ Το {name} προστέθηκε στα αγαπημένα.",
+    "favorite_removed": "Το {name} αφαιρέθηκε από τα αγαπημένα.",
+    "favorites_full": "Τα αγαπημένα είναι γεμάτα (24). Αφαίρεσε πρώτα ένα.",
+    "code_title": "Απαιτείται κωδικός",
+    "pin_label": "Το PIN σου",
+    "code_label": "Κωδικός συναγερμού",
+    "pin_wrong": "⛔ Λάθος PIN.",
+    "pin_locked": "⛔ Πάρα πολλά λάθος PIN. Δοκίμασε ξανά σε 5 λεπτά.",
+    "approval_question": "🔐 Ο/Η {user} ζητά: {action} **{name}**. Έγκριση;",
+    "approve": "Έγκριση",
+    "deny": "Απόρριψη",
+    "approved_by": "✅ Εγκρίθηκε από {admin}.",
+    "denied_by": "⛔ Απορρίφθηκε από {admin}.",
+    "approval_timeout": "⌛ Κανένας διαχειριστής δεν απάντησε μέσα σε 5 λεπτά.",
+    "approval_denied": "⛔ Ένας διαχειριστής ({admin}) το απέρριψε.",
+    "approval_none": "⚠️ Δεν ήταν δυνατό να ζητηθεί έγκριση από άλλον διαχειριστή.",
+    "approval_waiting": "⏳ Αναμονή για έγκριση από δεύτερο διαχειριστή…",
+    "no_snapshot": "καμία εικόνα κάμερας",
+    "cooldown": "⏳ Περίμενε {seconds} s πριν το ξαναχρησιμοποιήσεις.",
+    "already_answered": "Έχει ήδη απαντηθεί.",
+    "sent_to_ha": "✅ Στάλθηκε στο Home Assistant."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -412,7 +562,7 @@
     "areas": "Περιοχές",
     "domains": "Τύποι",
     "labels": "Ετικέτες",
-    "sensitive": "Και ευαίσθητοι τομείς (ρολά, κλειδαριές) μέσω τομέα, περιοχής ή ετικέτας",
+    "sensitive": "Επίσης ευαίσθητοι τομείς (ρολά, κλειδαριές, βαλβίδες, συναγερμοί, κάμερες) μέσω τομέα, περιοχής ή ετικέτας",
     "sensitiveHelp": "Οι οντότητες που επιλέγονται μία-μία επιτρέπονται πάντα, ακόμη και οι ευαίσθητες.",
     "entities": "Μεμονωμένες οντότητες",
     "filter": "Αναζήτηση με όνομα ή entity_id…",
@@ -436,7 +586,7 @@
     "statusPublic": "Το Public Bot είναι ενεργό",
     "statusSlashOn": "/ha ενεργό",
     "statusSlashOff": "/ha ανενεργό",
-    "statusSensitive": "Επιτρέπονται κλειδαριές ή ρολά: {n}",
+    "statusSensitive": "Επιτρεπόμενες ευαίσθητες οντότητες: {n}",
     "tileButtons": "Γνωστά κουμπιά",
     "tileEntities": "Οντότητες που ελέγχουν ρόλοι και χρήστες",
     "badgeSensitive": "Κλειδαριές/ρολά",
@@ -495,7 +645,19 @@
     "personRule": "Άτομο HA, {n} λογαριασμοί Discord συνδεδεμένοι",
     "testBlocked": "Ξεκλείδωμα και ρολά τώρα: αποκλεισμένο ({reason})",
     "testUnlockOk": "Ξεκλείδωμα και ρολά τώρα: επιτρέπεται.",
-    "testPhone": "Χρειάζεται επιβεβαίωση στο τηλέφωνο."
+    "testPhone": "Χρειάζεται επιβεβαίωση στο τηλέφωνο.",
+    "inputDm": "Άμεσα μηνύματα στο bot",
+    "inputAssist": "Συνομιλία με το Assist (σε DM)",
+    "inputContext": "Μενού μηνύματος: Αποστολή στο Home Assistant",
+    "approval": "Ένας δεύτερος διαχειριστής εγκρίνει",
+    "approvalHelp": "Οι επικίνδυνες ενέργειες περιμένουν έως ότου άλλος διαχειριστής τις εγκρίνει στο Discord (5 λεπτά).",
+    "pin": "PIN",
+    "pinSet": "PIN ορίστηκε (πληκτρολόγησε για αλλαγή)",
+    "pinNone": "Χωρίς PIN",
+    "pinRemove": "Αφαίρεση PIN",
+    "pinHelp": "4 έως 12 ψηφία, ζητούνται σε αναδυόμενο παράθυρο πριν από επικίνδυνες ενέργειες. Αποθηκεύεται μόνο hash. 3 λάθη: κλείδωμα για 5 λεπτά.",
+    "assistLabel": "Assist σε άμεσα μηνύματα",
+    "assistHelp": "Οι συνδεδεμένοι χρήστες με δικαίωμα 'Συνομιλία με το Assist' μιλούν μέσω DM με τον φωνητικό βοηθό του Home Assistant ως ο δικός τους χρήστης HA. Ανενεργό: ένα DM προκαλεί μόνο συμβάν."
   },
   "config_subentries": {
     "target": {
@@ -522,6 +684,25 @@
     "sensor": {
       "last_action": {
         "name": "Τελευταία ενέργεια Discord {person}"
+      }
+    },
+    "event": {
+      "activity": {
+        "name": "Δραστηριότητα Discord",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "button": "Κουμπί",
+              "select": "Επιλογή μενού",
+              "form": "Φόρμα",
+              "control": "Έλεγχος",
+              "poll_vote": "Ψήφος δημοσκόπησης",
+              "message": "Μήνυμα",
+              "reaction": "Αντίδραση",
+              "command": "Εντολή"
+            }
+          }
+        }
       }
     }
   }

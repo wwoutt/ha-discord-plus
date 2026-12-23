@@ -104,7 +104,7 @@ def _click(user_id, roles, custom_id, ids=()):
         user=SimpleNamespace(id=user_id, _roles=roles, __str__=lambda s: "piet"),
         channel_id=42,
         message=SimpleNamespace(id=7, components=rows, content="🎛️ **Huis**\noud", edit=AsyncMock()),
-        response=SimpleNamespace(send_message=AsyncMock(), defer=AsyncMock()),
+        response=SimpleNamespace(send_message=AsyncMock(), defer=AsyncMock(), edit_message=AsyncMock()),
         followup=SimpleNamespace(send=AsyncMock()),
     )
 
@@ -151,7 +151,7 @@ async def test_refresh_only_rebuilds():
     inter = _click(222, [], "dp:refresh", ["dp:toggle:light.bank", "dp:refresh"])
     await DiscordPlusClient.on_interaction(client, inter)
     client.hass.services.async_call.assert_not_called()
-    inter.message.edit.assert_awaited_once()
+    inter.response.edit_message.assert_awaited_once()  # the click's answer, so private panels work too
 
 
 # --- knoppen-schema ---------------------------------------------------------------

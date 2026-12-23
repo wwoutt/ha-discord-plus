@@ -130,6 +130,18 @@
         "pin": {
           "name": "Sematkan",
           "description": "Sematkan pesan di kanal."
+        },
+        "reaction_id": {
+          "name": "ID reaksi",
+          "description": "Reaksi pada pesan ini memicu discord_plus_reaction; hak akses seperti tombol dengan custom_id ini."
+        },
+        "expires": {
+          "name": "Kedaluwarsa",
+          "description": "Detik setelah tombol dan menu berhenti bekerja."
+        },
+        "once": {
+          "name": "Hanya sekali",
+          "description": "Tombol dan menu hanya berlaku untuk klik pertama yang diizinkan, lalu menjadi abu-abu."
         }
       }
     },
@@ -254,6 +266,58 @@
           "description": "Hapus juga pesan di Discord."
         }
       }
+    },
+    "ask": {
+      "name": "Tanya",
+      "description": "Mengirim pertanyaan dengan tombol atau menu dan menunggu jawaban pertama yang diizinkan, yang dikembalikan oleh aksi.",
+      "fields": {
+        "channel_id": {
+          "name": "ID kanal",
+          "description": "ID saluran Discord. Atau seseorang (person.sam): pesan pribadi ke pengguna Discord yang ditautkan ke orang itu."
+        },
+        "message": {
+          "name": "Pesan",
+          "description": "Teks (maks. 2000 karakter)."
+        },
+        "buttons": {
+          "name": "Tombol",
+          "description": "Daftar tombol: label, custom_id, style (primary/secondary/success/danger) dan emoji. Tombol kontrol memakai entity_id dan action sebagai ganti custom_id. Tombol dengan form membuka formulir pop-up; jawabannya masuk ke peristiwa di fields."
+        },
+        "select": {
+          "name": "Menu pilihan",
+          "description": "Menu tarik-turun di bawah pesan: custom_id, placeholder, dan hingga 25 opsi. Pilihan memicu discord_plus_klik dengan value dan values."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Embed seperti di integrasi Discord."
+        },
+        "mentions": {
+          "name": "Sebutan",
+          "description": "Siapa yang di-ping: ID pengguna, person.sam, role:ID, everyone atau here. Hanya mereka yang di-ping."
+        },
+        "silent": {
+          "name": "Senyap",
+          "description": "Kirim tanpa notifikasi push."
+        },
+        "timeout": {
+          "name": "Batas waktu",
+          "description": "Detik menunggu jawaban."
+        },
+        "disable_buttons": {
+          "name": "Nonaktifkan tombol",
+          "description": "Buat tombol abu-abu setelah jawaban atau batas waktu."
+        }
+      }
+    },
+    "set_commands": {
+      "name": "Atur perintah",
+      "description": "Perintah garis miring milikmu di setiap server bot; penggunaannya memicu discord_plus_command. Menggantikan daftar sebelumnya.",
+      "fields": {
+        "commands": {
+          "name": "Perintah",
+          "description": "Daftar perintah: nama, deskripsi, dan opsi (nama, tipe, wajib, pilihan)."
+        }
+      }
     }
   },
   "exceptions": {
@@ -331,7 +395,47 @@
       "close_cover": "Tutup",
       "stop_cover": "Berhenti",
       "lock": "Kunci",
-      "unlock": "Buka kunci"
+      "unlock": "Buka kunci",
+      "brightness_up": "Lebih terang",
+      "brightness_down": "Lebih redup",
+      "color_warm": "Putih hangat",
+      "color_cold": "Putih dingin",
+      "volume_up": "Volume naik",
+      "volume_down": "Volume turun",
+      "volume_mute": "Bisukan",
+      "media_next_track": "Berikutnya",
+      "media_previous_track": "Sebelumnya",
+      "source": "Sumber",
+      "position_up": "Buka lagi",
+      "position_down": "Tutup lagi",
+      "open_cover_tilt": "Kemiringan terbuka",
+      "close_cover_tilt": "Kemiringan tertutup",
+      "temperature_up": "Lebih hangat",
+      "temperature_down": "Lebih sejuk",
+      "hvac_mode": "Mode HVAC",
+      "preset_mode": "Preset",
+      "start": "Mulai",
+      "pause": "Jeda",
+      "stop": "Berhenti",
+      "return_to_base": "Kembali ke dok",
+      "start_mowing": "Mulai memotong",
+      "dock": "Dok",
+      "alarm_arm_home": "Aktifkan di rumah",
+      "alarm_arm_away": "Aktifkan pergi",
+      "alarm_arm_night": "Aktifkan malam",
+      "alarm_disarm": "Nonaktifkan",
+      "select_next": "Opsi berikutnya",
+      "select_previous": "Opsi sebelumnya",
+      "option": "Opsi",
+      "increment": "Naik",
+      "decrement": "Turun",
+      "open_valve": "Buka",
+      "close_valve": "Tutup",
+      "stop_valve": "Berhenti",
+      "cancel": "Batal",
+      "reset": "Atur ulang",
+      "snapshot": "Cuplikan",
+      "fav": "Favorit"
     },
     "states": {
       "on": "nyala",
@@ -350,15 +454,35 @@
       "idle": "diam",
       "standby": "siaga",
       "unavailable": "tidak tersedia",
-      "unknown": "tidak diketahui"
+      "unknown": "tidak diketahui",
+      "heat": "pemanas",
+      "cool": "pendingin",
+      "heat_cool": "pemanas/pendingin",
+      "auto": "otomatis",
+      "dry": "pengering",
+      "fan_only": "hanya kipas",
+      "cleaning": "membersihkan",
+      "docked": "di dok",
+      "returning": "kembali",
+      "mowing": "memotong",
+      "error": "galat",
+      "active": "aktif",
+      "armed_home": "aktif di rumah",
+      "armed_away": "aktif pergi",
+      "armed_night": "aktif malam",
+      "disarmed": "nonaktif",
+      "triggered": "terpicu"
     },
     "slash": {
       "description": "Kontrol Home Assistant",
       "option_entity": "entitas",
-      "option_entity_description": "Entitas mana",
+      "option_entity_description": "Entitas mana (kosong: panel kontrol)",
       "option_action": "aksi",
       "option_action_description": "Apa yang dilakukan (bawaan: status)",
-      "link_description": "Minta ditautkan ke orangmu di Home Assistant"
+      "link_description": "Minta ditautkan ke orangmu di Home Assistant",
+      "option_area": "area",
+      "option_area_description": "Hanya entitas di area ini",
+      "context_menu": "Kirim ke Home Assistant"
     },
     "not_home": "🏠 Hanya bisa saat {person} di rumah.",
     "account_disabled": "⛔ Akun Home Assistant milik {person} dinonaktifkan, jadi akun Discord ini tidak bisa melakukan apa pun.",
@@ -375,7 +499,33 @@
     "link_full": "Terlalu banyak permintaan terbuka. Tanyakan admin.",
     "link_requested": "✅ Permintaan terkirim. Admin akan menautkanmu ke orangmu di Home Assistant.",
     "link_request_title": "Discord Plus: permintaan tautan",
-    "link_request_message": "Pengguna Discord **{user}** (ID {id}) meminta lewat /link agar ditautkan ke orangnya di Home Assistant. Buka panel Discord Plus di bilah samping untuk menautkan atau menolak."
+    "link_request_message": "Pengguna Discord **{user}** (ID {id}) meminta lewat /link agar ditautkan ke orangnya di Home Assistant. Buka panel Discord Plus di bilah samping untuk menautkan atau menolak.",
+    "favorites_title": "Favorit",
+    "favorites_hint": "Tip: gunakan /ha dengan entitas dan tekan ⭐ untuk membuat panel sendiri.",
+    "nothing_to_control": "Tidak ada yang boleh kamu kendalikan di sini.",
+    "favorite_add": "Tambah ke favorit",
+    "favorite_remove": "Hapus dari favorit",
+    "favorite_added": "⭐ {name} ditambahkan ke favoritmu.",
+    "favorite_removed": "{name} dihapus dari favoritmu.",
+    "favorites_full": "Favoritmu penuh (24). Hapus satu dulu.",
+    "code_title": "Perlu kode",
+    "pin_label": "PIN-mu",
+    "code_label": "Kode alarm",
+    "pin_wrong": "⛔ PIN salah.",
+    "pin_locked": "⛔ Terlalu banyak PIN salah. Coba lagi dalam 5 menit.",
+    "approval_question": "🔐 {user} meminta: {action} **{name}**. Setujui?",
+    "approve": "Setujui",
+    "deny": "Tolak",
+    "approved_by": "✅ Disetujui oleh {admin}.",
+    "denied_by": "⛔ Ditolak oleh {admin}.",
+    "approval_timeout": "⌛ Tidak ada admin yang menjawab dalam 5 menit.",
+    "approval_denied": "⛔ Seorang admin ({admin}) menolak ini.",
+    "approval_none": "⚠️ Tidak bisa meminta persetujuan admin lain.",
+    "approval_waiting": "⏳ Menunggu persetujuan admin kedua…",
+    "no_snapshot": "tidak ada gambar kamera",
+    "cooldown": "⏳ Tunggu {seconds} dtk sebelum memakai ini lagi.",
+    "already_answered": "Ini sudah dijawab.",
+    "sent_to_ha": "✅ Terkirim ke Home Assistant."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -412,7 +562,7 @@
     "areas": "Area",
     "domains": "Jenis",
     "labels": "Label",
-    "sensitive": "Juga domain sensitif (penutup, kunci) melalui domain, area, atau label",
+    "sensitive": "Juga domain sensitif (tirai, kunci, katup, alarm, kamera) lewat domain, area, atau label",
     "sensitiveHelp": "Entitas yang dicentang satu per satu selalu diizinkan, termasuk yang sensitif.",
     "entities": "Entitas satu per satu",
     "filter": "Cari berdasarkan nama atau entity_id…",
@@ -436,7 +586,7 @@
     "statusPublic": "Public Bot aktif",
     "statusSlashOn": "/ha aktif",
     "statusSlashOff": "/ha nonaktif",
-    "statusSensitive": "Kunci atau penutup diizinkan: {n}",
+    "statusSensitive": "Entitas sensitif yang diizinkan: {n}",
     "tileButtons": "Tombol yang dikenal",
     "tileEntities": "Entitas yang boleh dikontrol peran dan pengguna",
     "badgeSensitive": "Kunci/penutup",
@@ -495,7 +645,19 @@
     "personRule": "Orang HA, {n} akun Discord tertaut",
     "testBlocked": "Buka kunci dan tirai sekarang: diblokir ({reason})",
     "testUnlockOk": "Buka kunci dan tirai sekarang: diizinkan.",
-    "testPhone": "Perlu konfirmasi di ponsel."
+    "testPhone": "Perlu konfirmasi di ponsel.",
+    "inputDm": "Pesan langsung ke bot",
+    "inputAssist": "Bicara dengan Assist (di DM)",
+    "inputContext": "Menu pesan: Kirim ke Home Assistant",
+    "approval": "Admin kedua menyetujui",
+    "approvalHelp": "Tindakan berisiko menunggu sampai admin lain menyetujuinya di Discord (5 menit).",
+    "pin": "PIN",
+    "pinSet": "PIN diatur (ketik untuk mengubah)",
+    "pinNone": "Tanpa PIN",
+    "pinRemove": "Hapus PIN",
+    "pinHelp": "4 sampai 12 digit, ditanyakan di jendela pop-up sebelum tindakan berisiko. Hanya hash yang disimpan. 3 kali salah: terkunci 5 menit.",
+    "assistLabel": "Assist di pesan langsung",
+    "assistHelp": "Pengguna tertaut yang boleh 'Bicara dengan Assist' berbicara lewat DM dengan asisten suara Home Assistant sebagai pengguna HA mereka sendiri. Mati: DM hanya memicu event."
   },
   "config_subentries": {
     "target": {
@@ -522,6 +684,25 @@
     "sensor": {
       "last_action": {
         "name": "Tindakan Discord terakhir {person}"
+      }
+    },
+    "event": {
+      "activity": {
+        "name": "Aktivitas Discord",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "button": "Tombol",
+              "select": "Pilihan menu",
+              "form": "Formulir",
+              "control": "Kontrol",
+              "poll_vote": "Suara jajak pendapat",
+              "message": "Pesan",
+              "reaction": "Reaksi",
+              "command": "Perintah"
+            }
+          }
+        }
       }
     }
   }

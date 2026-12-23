@@ -23,7 +23,7 @@ LAMP_KEUKEN = EntityFacts("light.keuken", "light", "keuken", frozenset())
 SLOT = EntityFacts("lock.voordeur", "lock", "woonkamer", frozenset({"discord"}))
 GORDIJN = EntityFacts("cover.gordijn", "cover", "woonkamer", frozenset())
 SENSOR = EntityFacts("sensor.temp", "sensor", "woonkamer", frozenset({"discord"}))
-KLIMAAT = EntityFacts("climate.cv", "climate", "woonkamer", frozenset())
+KLIMAAT = EntityFacts("sensor.cv", "sensor", "woonkamer", frozenset())
 
 
 @pytest.mark.parametrize(
@@ -55,7 +55,7 @@ def test_action_allowed():
     assert action_allowed("scene", "turn_on")
     assert not action_allowed("scene", "turn_off")
     assert not action_allowed("light", "unlock")
-    assert not action_allowed("climate", "status")
+    assert not action_allowed("sensor", "status")
     assert action_allowed("lock", "unlock")
 
 
@@ -65,12 +65,12 @@ def test_normalize_entity_rules():
             "name": " Woon ",
             "entities": ["light.a", "light.a", "geen_punt", 3, "sensor.x"],
             "areas": ["woonkamer", ""],
-            "domains": ["light", "climate"],
+            "domains": ["light", "sensor"],
             "labels": ["x"],
             "sensitive": 1,
         },
         "abc": {"entities": ["light.a"]},
-        "666": {"name": "leeg", "entities": [], "domains": ["climate"]},
+        "666": {"name": "leeg", "entities": [], "domains": ["sensor"]},
         "777": "kapot",
     }
     assert normalize_entity_rules(raw) == {

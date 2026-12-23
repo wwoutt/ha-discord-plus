@@ -10,6 +10,7 @@ CONF_ROLE_RULES = "role_rules"
 CONF_ENTITY_RULES = "entity_rules"
 CONF_SLASH = "slash_command"
 CONF_PEOPLE = "people"
+CONF_ASSIST = "assist"
 
 PANEL_URL = "discord-plus"
 PANEL_COMPONENT = "discord-plus-panel"
@@ -20,6 +21,9 @@ DATA_HASS_CONFIG = "discord_plus_hass_config"
 
 EVENT_BUTTON = "discord_plus_klik"
 EVENT_POLL = "discord_plus_poll_vote"
+EVENT_MESSAGE = "discord_plus_message"
+EVENT_REACTION = "discord_plus_reaction"
+EVENT_COMMAND = "discord_plus_command"
 
 SERVICE_SEND = "send_message"
 SERVICE_PANEL = "send_control_panel"
@@ -27,6 +31,8 @@ SERVICE_EDIT = "edit_message"
 SERVICE_DELETE = "delete_message"
 SERVICE_SET_BOARD = "set_status_board"
 SERVICE_REMOVE_BOARD = "remove_status_board"
+SERVICE_ASK = "ask"
+SERVICE_SET_COMMANDS = "set_commands"
 
 ATTR_CHANNEL_ID = "channel_id"
 ATTR_MESSAGE = "message"
@@ -49,6 +55,8 @@ ATTR_END_POLL = "end_poll"
 ATTR_LIVE = "live"
 ATTR_BOARD_ID = "board_id"
 ATTR_DELETE_MESSAGE = "delete_message"
+ATTR_TIMEOUT = "timeout"
+ATTR_DISABLE_AFTER = "disable_after"
 
 MAX_MESSAGE = 2000
 MAX_DOWNLOAD_BYTES = 8_000_000

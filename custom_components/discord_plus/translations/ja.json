@@ -130,6 +130,18 @@
         "pin": {
           "name": "ピン留め",
           "description": "チャンネルでメッセージをピン留めします。"
+        },
+        "reaction_id": {
+          "name": "リアクション ID",
+          "description": "このメッセージへのリアクションで discord_plus_reaction が発生します。権限はこの custom_id のボタンと同じです。"
+        },
+        "expires": {
+          "name": "有効期限",
+          "description": "ボタンとメニューが使えなくなるまでの秒数。"
+        },
+        "once": {
+          "name": "1 回のみ",
+          "description": "ボタンとメニューは最初に許可されたクリックにのみ有効で、その後グレーになります。"
         }
       }
     },
@@ -254,6 +266,58 @@
           "description": "Discord のメッセージも削除します。"
         }
       }
+    },
+    "ask": {
+      "name": "質問",
+      "description": "ボタンかメニュー付きの質問を送り、最初に許可された回答を待ちます。回答はアクションが返します。",
+      "fields": {
+        "channel_id": {
+          "name": "チャンネル ID",
+          "description": "Discord チャンネル ID。または人物（person.sam）：その人物にリンクされた Discord ユーザーへのダイレクトメッセージ。"
+        },
+        "message": {
+          "name": "メッセージ",
+          "description": "テキスト（最大 2000 文字）。"
+        },
+        "buttons": {
+          "name": "ボタン",
+          "description": "ボタンのリスト: label、custom_id、style（primary/secondary/success/danger）、emoji。操作ボタンは custom_id の代わりに entity_id と action を使います。 form 付きのボタンはポップアップフォームを開きます。回答はイベントの fields に入ります。"
+        },
+        "select": {
+          "name": "選択メニュー",
+          "description": "メッセージの下のドロップダウンメニュー: custom_id、placeholder、最大 25 個の選択肢。選ぶと value と values 付きで discord_plus_klik が発生します。"
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Discord 統合と同じ embed。"
+        },
+        "mentions": {
+          "name": "メンション",
+          "description": "通知する相手: ユーザー ID、person.sam、role:ID、everyone、here。ここに書いた相手だけに通知します。"
+        },
+        "silent": {
+          "name": "サイレント",
+          "description": "プッシュ通知なしで送信します。"
+        },
+        "timeout": {
+          "name": "タイムアウト",
+          "description": "回答を待つ秒数。"
+        },
+        "disable_buttons": {
+          "name": "ボタンを無効化",
+          "description": "回答またはタイムアウト後にボタンをグレーにする。"
+        }
+      }
+    },
+    "set_commands": {
+      "name": "コマンドを設定",
+      "description": "ボットの全サーバーに独自のスラッシュコマンドを登録。使用すると discord_plus_command が発生します。以前のリストを置き換えます。",
+      "fields": {
+        "commands": {
+          "name": "コマンド",
+          "description": "コマンドの一覧: 名前、説明、オプション (名前、型、必須、選択肢)。"
+        }
+      }
     }
   },
   "exceptions": {
@@ -331,7 +395,47 @@
       "close_cover": "閉じる",
       "stop_cover": "停止",
       "lock": "施錠",
-      "unlock": "解錠"
+      "unlock": "解錠",
+      "brightness_up": "明るく",
+      "brightness_down": "暗く",
+      "color_warm": "暖色",
+      "color_cold": "寒色",
+      "volume_up": "音量を上げる",
+      "volume_down": "音量を下げる",
+      "volume_mute": "ミュート",
+      "media_next_track": "次へ",
+      "media_previous_track": "前へ",
+      "source": "ソース",
+      "position_up": "もっと開く",
+      "position_down": "もっと閉じる",
+      "open_cover_tilt": "チルト開",
+      "close_cover_tilt": "チルト閉",
+      "temperature_up": "暖かく",
+      "temperature_down": "涼しく",
+      "hvac_mode": "HVACモード",
+      "preset_mode": "プリセット",
+      "start": "開始",
+      "pause": "一時停止",
+      "stop": "停止",
+      "return_to_base": "ドックに戻る",
+      "start_mowing": "芝刈り開始",
+      "dock": "ドック",
+      "alarm_arm_home": "在宅警戒",
+      "alarm_arm_away": "外出警戒",
+      "alarm_arm_night": "夜間警戒",
+      "alarm_disarm": "警戒解除",
+      "select_next": "次のオプション",
+      "select_previous": "前のオプション",
+      "option": "オプション",
+      "increment": "上げる",
+      "decrement": "下げる",
+      "open_valve": "開く",
+      "close_valve": "閉じる",
+      "stop_valve": "停止",
+      "cancel": "キャンセル",
+      "reset": "リセット",
+      "snapshot": "スナップショット",
+      "fav": "お気に入り"
     },
     "states": {
       "on": "オン",
@@ -350,15 +454,35 @@
       "idle": "アイドル",
       "standby": "スタンバイ",
       "unavailable": "利用不可",
-      "unknown": "不明"
+      "unknown": "不明",
+      "heat": "暖房",
+      "cool": "冷房",
+      "heat_cool": "暖房/冷房",
+      "auto": "自動",
+      "dry": "除湿",
+      "fan_only": "送風のみ",
+      "cleaning": "掃除中",
+      "docked": "ドック内",
+      "returning": "帰還中",
+      "mowing": "芝刈り中",
+      "error": "エラー",
+      "active": "動作中",
+      "armed_home": "在宅警戒",
+      "armed_away": "外出警戒",
+      "armed_night": "夜間警戒",
+      "disarmed": "警戒解除",
+      "triggered": "発報"
     },
     "slash": {
       "description": "Home Assistant を操作",
       "option_entity": "エンティティ",
-      "option_entity_description": "どのエンティティ",
+      "option_entity_description": "どのエンティティ（空欄: 操作パネル）",
       "option_action": "アクション",
       "option_action_description": "何をするか（既定: 状態）",
-      "link_description": "Home Assistant の自分の人物へのリンクをリクエスト"
+      "link_description": "Home Assistant の自分の人物へのリンクをリクエスト",
+      "option_area": "エリア",
+      "option_area_description": "このエリアのエンティティのみ",
+      "context_menu": "Home Assistant に送る"
     },
     "not_home": "🏠 {person} が在宅中のときのみ可能です。",
     "account_disabled": "⛔ {person} の Home Assistant アカウントが無効なため、この Discord アカウントでは何もできません。",
@@ -375,7 +499,33 @@
     "link_full": "未処理のリクエストが多すぎます。管理者に連絡してください。",
     "link_requested": "✅ リクエストを送信しました。管理者が Home Assistant の人物にリンクします。",
     "link_request_title": "Discord Plus: リンクのリクエスト",
-    "link_request_message": "Discord ユーザー **{user}**（ID {id}）が /link で Home Assistant の人物へのリンクを求めています。サイドバーの Discord Plus パネルを開いてリンクまたは拒否してください。"
+    "link_request_message": "Discord ユーザー **{user}**（ID {id}）が /link で Home Assistant の人物へのリンクを求めています。サイドバーの Discord Plus パネルを開いてリンクまたは拒否してください。",
+    "favorites_title": "お気に入り",
+    "favorites_hint": "ヒント: エンティティを指定して /ha を使い、⭐ を押すと自分のパネルを作れます。",
+    "nothing_to_control": "ここには操作できるものがありません。",
+    "favorite_add": "お気に入りに追加",
+    "favorite_remove": "お気に入りから削除",
+    "favorite_added": "⭐ {name} をお気に入りに追加しました。",
+    "favorite_removed": "{name} をお気に入りから削除しました。",
+    "favorites_full": "お気に入りがいっぱいです (24)。先に1つ削除してください。",
+    "code_title": "コードが必要",
+    "pin_label": "あなたの PIN",
+    "code_label": "アラームコード",
+    "pin_wrong": "⛔ PIN が違います。",
+    "pin_locked": "⛔ PIN の誤りが多すぎます。5 分後にもう一度お試しください。",
+    "approval_question": "🔐 {user} からの依頼: {action} **{name}**。承認しますか？",
+    "approve": "承認",
+    "deny": "拒否",
+    "approved_by": "✅ {admin} が承認しました。",
+    "denied_by": "⛔ {admin} が拒否しました。",
+    "approval_timeout": "⌛ 5 分以内に応答した管理者はいませんでした。",
+    "approval_denied": "⛔ 管理者 ({admin}) が拒否しました。",
+    "approval_none": "⚠️ 他の管理者に承認を依頼できませんでした。",
+    "approval_waiting": "⏳ 2 人目の管理者の承認を待っています…",
+    "no_snapshot": "カメラ画像なし",
+    "cooldown": "⏳ 再度使うまで {seconds} 秒お待ちください。",
+    "already_answered": "これはすでに回答済みです。",
+    "sent_to_ha": "✅ Home Assistant に送りました。"
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -412,7 +562,7 @@
     "areas": "エリア",
     "domains": "種類",
     "labels": "ラベル",
-    "sensitive": "ドメイン・エリア・ラベル経由で重要なドメイン（カバー、ロック）も含める",
+    "sensitive": "機密ドメイン (カバー、ロック、バルブ、アラーム、カメラ) もドメイン、エリア、ラベル経由で",
     "sensitiveHelp": "個別にチェックしたエンティティは、重要なものでも常に許可されます。",
     "entities": "個別のエンティティ",
     "filter": "名前または entity_id で検索…",
@@ -436,7 +586,7 @@
     "statusPublic": "Public Bot がオン",
     "statusSlashOn": "/ha オン",
     "statusSlashOff": "/ha オフ",
-    "statusSensitive": "ロックやカバーを許可: {n}",
+    "statusSensitive": "許可された機密エンティティ: {n}",
     "tileButtons": "既知のボタン",
     "tileEntities": "ロールとユーザーが操作できるエンティティ",
     "badgeSensitive": "ロック/カバー",
@@ -495,7 +645,19 @@
     "personRule": "HA の人物、Discord アカウント {n} 件リンク済み",
     "testBlocked": "現在の解錠とカバー: ブロック（{reason}）",
     "testUnlockOk": "現在の解錠とカバー: 許可。",
-    "testPhone": "スマートフォンでの確認が必要です。"
+    "testPhone": "スマートフォンでの確認が必要です。",
+    "inputDm": "ボットへのダイレクトメッセージ",
+    "inputAssist": "Assist と話す (DM で)",
+    "inputContext": "メッセージメニュー: Home Assistant に送る",
+    "approval": "2 人目の管理者が承認",
+    "approvalHelp": "危険な操作は、別の管理者が Discord で承認するまで待機します (5 分)。",
+    "pin": "PIN",
+    "pinSet": "PIN 設定済み (入力して変更)",
+    "pinNone": "PIN なし",
+    "pinRemove": "PIN を削除",
+    "pinHelp": "4〜12 桁。危険な操作の前にポップアップで尋ねます。保存されるのはハッシュのみ。3 回間違えると 5 分ロック。",
+    "assistLabel": "ダイレクトメッセージで Assist",
+    "assistHelp": "「Assist と話す」を許可されたリンク済みユーザーは、DM で自分の HA ユーザーとして Home Assistant の音声アシスタントと話せます。オフ: DM はイベントを発生させるだけです。"
   },
   "config_subentries": {
     "target": {
@@ -522,6 +684,25 @@
     "sensor": {
       "last_action": {
         "name": "最後の Discord 操作 {person}"
+      }
+    },
+    "event": {
+      "activity": {
+        "name": "Discord アクティビティ",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "button": "ボタン",
+              "select": "メニュー選択",
+              "form": "フォーム",
+              "control": "操作",
+              "poll_vote": "投票",
+              "message": "メッセージ",
+              "reaction": "リアクション",
+              "command": "コマンド"
+            }
+          }
+        }
       }
     }
   }

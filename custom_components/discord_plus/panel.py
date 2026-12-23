@@ -25,9 +25,11 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import area_registry as ar, label_registry as lr
 from homeassistant.loader import async_get_integration
 
-from .const import CONF_ENTITY_RULES, CONF_PEOPLE, CONF_ROLE_RULES, CONF_SLASH, DOMAIN, PANEL_COMPONENT, PANEL_URL, STATIC_URL
+from .commands import CMD_PREFIX, CONTEXT_ID
+from .const import CONF_ASSIST, CONF_ENTITY_RULES, CONF_PEOPLE, CONF_ROLE_RULES, CONF_SLASH, DOMAIN, PANEL_COMPONENT, PANEL_URL, STATIC_URL
+from .inputs import ASSIST_ID, DM_ID
 from .entity_rights import ACTIONS, SENSITIVE_DOMAINS, controllable_entities, entity_facts, normalize_entity_rules
-from .people import PERSON_DOMAIN, People, async_link_block, normalize_people, person_of
+from .people import PERSON_DOMAIN, People, apply_pins, async_link_block, normalize_people, person_of, public_people
 from .slash import link_notification_id
 from .permissions import build_options, is_allowed, normalize_rules
 
@@ -124,11 +126,19 @@ def permissions_payload(client: Any, roles: list, roles_error: str | None) -> di
         "rules": client.rules,
         "entity_rules": client.entity_rules,
         "slash_command": client.slash_enabled,
+        "assist": client.assist_enabled,
         "buttons": client.known.as_list() if client.known else [],
+        "inputs": input_ids(client),
         "roles": roles,
         "roles_error": roles_error,
-        "people": client.people,
+        "people": public_people(client.people),
     }
+
+
+def input_ids(client: Any) -> list[str]:
+    """Rights that are no button: DMs, Assist, the message menu and the own commands."""
+    own = [f"{CMD_PREFIX}{c['name']}" for c in client.commands.commands] if client.commands else []
+    return [DM_ID, ASSIST_ID, CONTEXT_ID, *own]
 
 
 def _named(states: list) -> list[dict[str, str]]:
@@ -195,6 +205,7 @@ async def ws_get_permissions(
         vol.Required("rules"): dict,
         vol.Optional("entity_rules"): dict,
         vol.Optional("slash_command"): bool,
+        vol.Optional("assist"): bool,
         vol.Optional("people"): dict,
     }
 )
@@ -213,7 +224,8 @@ def ws_save_permissions(
             msg["rules"],
             msg.get("entity_rules"),
             msg.get("slash_command"),
-            msg.get("people"),
+            apply_pins(msg["people"], getattr(entry.runtime_data, "people", {})) if "people" in msg else None,
+            msg.get("assist"),
         )
     except ValueError as err:
         connection.send_error(msg["id"], "invalid", str(err))
@@ -228,7 +240,8 @@ def ws_save_permissions(
             "rules": options[CONF_ROLE_RULES],
             "entity_rules": options.get(CONF_ENTITY_RULES, {}),
             "slash_command": options.get(CONF_SLASH, False),
-            "people": options.get(CONF_PEOPLE, {}),
+            "assist": options.get(CONF_ASSIST, False),
+            "people": public_people(options.get(CONF_PEOPLE, {})),
         },
     )
 
@@ -320,7 +333,7 @@ async def ws_test_user(
         return
     role_ids = sorted({r for ids in guilds.values() for r in ids})
     admins = {int(a) for a in msg["admins"] if a.isdigit()}
-    buttons = [b["custom_id"] for b in client.known.as_list()] if client.known else []
+    buttons = ([b["custom_id"] for b in client.known.as_list()] if client.known else []) + input_ids(client)
     names = await client.async_user_names([msg["user_id"]])
     people = normalize_people(msg.get("people", client.people))
     connection.send_result(

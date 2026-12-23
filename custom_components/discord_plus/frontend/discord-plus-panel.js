@@ -8,6 +8,12 @@
 const FALLBACK = { title: "Discord Plus", loading: "Loading…", error: "Error" };
 
 // "Buttons: {n}" + {n: 3} -> "Buttons: 3"
+// Rights for input that is no button: shown and chosen like buttons in a role.
+const inputButtons = (ids, t) => ids.map((id) => ({
+  custom_id: id,
+  label: id === "dm" ? t.inputDm : id === "assist" ? t.inputAssist : id === "send_to_ha" ? t.inputContext : `/${id.slice(4)}`,
+}));
+
 const fmt = (text, values) => String(text ?? "").replace(/\{(\w+)\}/g, (m, k) => (k in values ? values[k] : m));
 
 // Version this file was loaded as: Home Assistant imports it as discord-plus-panel.js?v=<version>.
@@ -202,11 +208,13 @@ class DiscordPlusPanel extends HTMLElement {
         admins: [...data.admins],
         names: { ...(data.admin_names || {}) },
         rules: JSON.parse(JSON.stringify(data.rules || {})),
-        buttons: data.buttons || [],
+        // Rights that are no button (DMs, Assist, message menu, own commands) are chosen like buttons.
+        buttons: [...inputButtons(data.inputs || [], this._t), ...(data.buttons || [])],
         roles: data.roles || [],
         rolesError: data.roles_error,
         entityRules: JSON.parse(JSON.stringify(data.entity_rules || {})),
         slash: Boolean(data.slash_command),
+        assist: Boolean(data.assist),
         entities: data.entities || [],
         areas: data.areas || [],
         labels: data.labels || [],
@@ -268,12 +276,14 @@ class DiscordPlusPanel extends HTMLElement {
         rules: this._data.rules,
         entity_rules: this._data.entityRules,
         slash_command: this._data.slash,
+        assist: this._data.assist,
         people: this._data.people,
       });
       const before = this._roleIds().map((id) => [id, (this._data.rules[id] || this._data.entityRules[id]).name, this._isUser(id)]);
       this._data.rules = result.rules;
       this._data.entityRules = result.entity_rules;
       this._data.slash = result.slash_command;
+      this._data.assist = Boolean(result.assist);
       this._data.people = result.people || {};
       // The backend drops roles that may do nothing; keep showing them until the page reloads.
       for (const [id, name, user] of before) this._ensureRule(id, name, user);
@@ -1060,7 +1070,8 @@ class DiscordPlusPanel extends HTMLElement {
     const t = this._t;
     const d = this._data;
     const changed = () => this._markDirty();
-    const count = [link.home_only, link.someone_home, (link.zones || []).length, link.quiet_from, link.phone].filter(Boolean).length;
+    const count = [link.home_only, link.someone_home, (link.zones || []).length, link.quiet_from, link.phone,
+      link.approval, link.pin_set || link.pin].filter(Boolean).length;
     const quiet = (key) => el("input", { type: "time", value: link[key] || "",
       onchange: (e) => { if (e.target.value) link[key] = e.target.value; else delete link[key]; changed(); } });
     const box = (key, label, help) => el("label", { class: "check" },
@@ -1089,6 +1100,20 @@ class DiscordPlusPanel extends HTMLElement {
         d.phones.map((ph) => el("option", { value: ph, text: ph.replace(/^mobile_app_/, ""), selected: ph === link.phone })),
         link.phone && !d.phones.includes(link.phone) ? el("option", { value: link.phone, text: link.phone, selected: true }) : null),
       el("div", { class: "help", text: d.phones.length ? t.phoneConfirmHelp : t.noPhones }),
+      box("approval", t.approval, t.approvalHelp),
+      el("h4", { text: t.pin }),
+      el("div", { class: "row" },
+        el("input", { type: "password", inputmode: "numeric", autocomplete: "new-password", maxlength: 12,
+          placeholder: link.pin_set ? t.pinSet : t.pinNone, value: link.pin || "",
+          onchange: (e) => {
+            const pin = e.target.value.trim();
+            if (/^\d{4,12}$/.test(pin)) link.pin = pin; else delete link.pin;
+            if (pin && !link.pin) e.target.value = "";
+            changed();
+          } }),
+        link.pin_set || link.pin ? el("button", { class: "text", text: t.pinRemove,
+          onclick: () => { delete link.pin; delete link.pin_set; changed(); this._render(); } }) : null),
+      el("div", { class: "help", text: t.pinHelp }),
     );
   }
 
@@ -1180,6 +1205,12 @@ class DiscordPlusPanel extends HTMLElement {
           onchange: (e) => { d.slash = e.target.checked; this._markDirty(); },
         }),
         el("span", {}, t.slashLabel, el("span", { class: "help", text: t.slashHelp }))),
+      el("label", { class: "check" },
+        el("input", {
+          type: "checkbox", checked: d.assist,
+          onchange: (e) => { d.assist = e.target.checked; this._markDirty(); },
+        }),
+        el("span", {}, t.assistLabel, el("span", { class: "help", text: t.assistHelp }))),
     );
   }
 }

@@ -91,6 +91,22 @@ send_message:
       default: false
       selector:
         boolean:
+    reaction_id:
+      example: vote_dinner
+      selector:
+        text:
+    expires:
+      example: 3600
+      selector:
+        number:
+          min: 10
+          max: 2592000
+          unit_of_measurement: s
+          mode: box
+    once:
+      default: false
+      selector:
+        boolean:
 send_control_panel:
   fields:
     channel_id:
@@ -214,3 +230,52 @@ remove_status_board:
       default: true
       selector:
         boolean:
+ask:
+  fields:
+    channel_id:
+      required: true
+      example: "123456789012345678"
+      selector:
+        text:
+    message:
+      required: true
+      example: Someone is at the door. Open?
+      selector:
+        text:
+          multiline: true
+    buttons:
+      example: '[{"label": "Open", "custom_id": "door_open", "style": "success"}, {"label": "No", "custom_id": "door_no"}]'
+      selector:
+        object:
+    select:
+      selector:
+        object:
+    embed:
+      selector:
+        object:
+    timeout:
+      default: 300
+      selector:
+        number:
+          min: 10
+          max: 3600
+          unit_of_measurement: s
+          mode: box
+    disable_buttons:
+      default: true
+      selector:
+        boolean:
+    mentions:
+      selector:
+        object:
+    silent:
+      default: false
+      selector:
+        boolean:
+set_commands:
+  fields:
+    commands:
+      required: true
+      example: '[{"name": "vacuum", "description": "Start the vacuum", "options": [{"name": "room", "choices": ["kitchen", "hall"]}]}]'
+      selector:
+        object:

@@ -33,10 +33,14 @@ stays private until there is a fix.
   add rules for unlocking and covers: only at home, quiet hours, zones, and confirmation on the
   phone (see [5. Control](docs/05-control.md#rules-per-link)).
 - **Diagnostics hold no token, IDs or names**, so you can attach them to an issue.
+- **PIN and a second admin** (per link, optional): risky actions can need a PIN (only a hash is
+  stored; 3 wrong tries lock it for 5 minutes) and/or the approval of another admin by DM.
+- **DMs, reactions, commands and the message menu are checked too**, with their own rights
+  (`dm`, `assist`, `send_to_ha`, `cmd:<name>`, the `reaction_id`). Without rights nothing happens.
 - **Unlocking and moving covers ask "are you sure?" first.** See
   [Locks and covers: one confirmation](#locks-and-covers-one-confirmation).
-- **Locks and covers need a deliberate choice.** A role that gets a whole area, type or label does
-  not get the locks and covers in it, unless you tick the setting for that. Entities you tick one by
+- **Locks, covers, valves, alarms and cameras need a deliberate choice.** A role that gets a whole
+  area, type or label does not get those in it, unless you tick the setting for that. Entities you tick one by
   one are always allowed.
 - **Only HA admins** can open the Discord Plus panel and change who may do what.
 - **The bot token is never written to the log** and is not shown in the panel.
@@ -86,6 +90,26 @@ cover happen at once. Still, anyone with rights can confirm in two taps.
 - Put locks and covers in a separate message or channel, away from everyday buttons.
 - For other risky things (an alarm, a garage behind a `script`), ask for confirmation in your
   automation (see [example 28: "Are you sure?"](docs/09-examples.md#28-are-you-sure-before-something-risky)).
+
+### Assist in direct messages
+
+With **Assist in direct messages** switched on, a linked user with the right `assist` talks to
+the Home Assistant voice assistant as their own HA user. Assist can control everything that is
+exposed to voice assistants (Settings → Voice assistants → Expose), also locks and alarms, without
+the "are you sure?", PIN or second admin of Discord Plus. Discord Plus entity rights do not limit
+it.
+
+- Leave it off unless you need it (it is off by default).
+- Give `assist` only to people you would also give the Home Assistant app, and do not use
+  **All buttons** or `*` for roles that should not have it.
+- Check what is exposed to Assist.
+
+### Alarms, valves and camera snapshots
+
+Disarming an alarm and opening or closing a valve ask "are you sure?" like unlocking. Arming does
+not. An alarm code is asked in a pop-up and passed on to Home Assistant; it is never stored or
+logged. A camera snapshot from a control button or `/ha` only goes to the person who asked, but it
+still leaves your home: keep cameras out of roles unless that is what you want.
 
 ### Control panels show their states to the whole channel
 

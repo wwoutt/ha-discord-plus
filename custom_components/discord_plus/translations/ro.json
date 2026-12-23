@@ -130,6 +130,18 @@
         "pin": {
           "name": "Fixează",
           "description": "Fixează mesajul în canal."
+        },
+        "reaction_id": {
+          "name": "ID reacție",
+          "description": "Reacțiile la acest mesaj declanșează discord_plus_reaction; drepturi ca pentru un buton cu acest custom_id."
+        },
+        "expires": {
+          "name": "Expiră",
+          "description": "Secunde după care butoanele și meniurile nu mai funcționează."
+        },
+        "once": {
+          "name": "O singură dată",
+          "description": "Butoanele și meniurile funcționează doar pentru primul clic permis, apoi devin gri."
         }
       }
     },
@@ -254,6 +266,58 @@
           "description": "Șterge și mesajul din Discord."
         }
       }
+    },
+    "ask": {
+      "name": "Întreabă",
+      "description": "Trimite o întrebare cu butoane sau un meniu și așteaptă primul răspuns permis, returnat de acțiune.",
+      "fields": {
+        "channel_id": {
+          "name": "ID canal",
+          "description": "ID-ul canalului Discord. Sau o persoană (person.sam): un mesaj privat către utilizatorii Discord legați de acea persoană."
+        },
+        "message": {
+          "name": "Mesaj",
+          "description": "Text (maximum 2000 de caractere)."
+        },
+        "buttons": {
+          "name": "Butoane",
+          "description": "Listă de butoane: label, custom_id, style (primary/secondary/success/danger) și emoji. Un buton de control primește entity_id și action în loc de custom_id. Un buton cu form deschide un formular pop-up; răspunsurile vin în eveniment, în fields."
+        },
+        "select": {
+          "name": "Meniu de selecție",
+          "description": "Meniu derulant sub mesaj: custom_id, placeholder și până la 25 de opțiuni. O alegere declanșează discord_plus_klik cu value și values."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Embed ca în integrarea Discord."
+        },
+        "mentions": {
+          "name": "Mențiuni",
+          "description": "Pe cine să notifice: ID-uri de utilizator, person.sam, role:ID, everyone sau here. Doar aceștia sunt notificați."
+        },
+        "silent": {
+          "name": "Silențios",
+          "description": "Trimite fără notificare push."
+        },
+        "timeout": {
+          "name": "Limită de timp",
+          "description": "Secunde de așteptare a unui răspuns."
+        },
+        "disable_buttons": {
+          "name": "Dezactivează butoanele",
+          "description": "Fă butoanele gri după răspuns sau după limita de timp."
+        }
+      }
+    },
+    "set_commands": {
+      "name": "Setează comenzi",
+      "description": "Comenzile tale slash pe fiecare server al botului; folosirea lor declanșează discord_plus_command. Înlocuiește lista anterioară.",
+      "fields": {
+        "commands": {
+          "name": "Comenzi",
+          "description": "Lista de comenzi: nume, descriere și opțiuni (nume, tip, obligatoriu, variante)."
+        }
+      }
     }
   },
   "exceptions": {
@@ -331,7 +395,47 @@
       "close_cover": "Închide",
       "stop_cover": "Oprește",
       "lock": "Încuie",
-      "unlock": "Descuie"
+      "unlock": "Descuie",
+      "brightness_up": "Mai luminos",
+      "brightness_down": "Mai întunecat",
+      "color_warm": "Alb cald",
+      "color_cold": "Alb rece",
+      "volume_up": "Volum mai tare",
+      "volume_down": "Volum mai încet",
+      "volume_mute": "Fără sonor",
+      "media_next_track": "Următorul",
+      "media_previous_track": "Anteriorul",
+      "source": "Sursă",
+      "position_up": "Deschide mai mult",
+      "position_down": "Închide mai mult",
+      "open_cover_tilt": "Înclinare deschisă",
+      "close_cover_tilt": "Înclinare închisă",
+      "temperature_up": "Mai cald",
+      "temperature_down": "Mai răcoros",
+      "hvac_mode": "Mod HVAC",
+      "preset_mode": "Presetare",
+      "start": "Pornește",
+      "pause": "Pauză",
+      "stop": "Oprește",
+      "return_to_base": "Înapoi la bază",
+      "start_mowing": "Începe tunderea",
+      "dock": "Bază",
+      "alarm_arm_home": "Armează acasă",
+      "alarm_arm_away": "Armează plecat",
+      "alarm_arm_night": "Armează noapte",
+      "alarm_disarm": "Dezarmează",
+      "select_next": "Opțiunea următoare",
+      "select_previous": "Opțiunea anterioară",
+      "option": "Opțiune",
+      "increment": "Sus",
+      "decrement": "Jos",
+      "open_valve": "Deschide",
+      "close_valve": "Închide",
+      "stop_valve": "Oprește",
+      "cancel": "Anulează",
+      "reset": "Resetează",
+      "snapshot": "Captură",
+      "fav": "Favorit"
     },
     "states": {
       "on": "pornit",
@@ -350,15 +454,35 @@
       "idle": "inactiv",
       "standby": "standby",
       "unavailable": "indisponibil",
-      "unknown": "necunoscut"
+      "unknown": "necunoscut",
+      "heat": "încălzire",
+      "cool": "răcire",
+      "heat_cool": "încălzire/răcire",
+      "auto": "auto",
+      "dry": "dezumidificare",
+      "fan_only": "doar ventilator",
+      "cleaning": "curăță",
+      "docked": "la bază",
+      "returning": "se întoarce",
+      "mowing": "tunde",
+      "error": "eroare",
+      "active": "activ",
+      "armed_home": "armat acasă",
+      "armed_away": "armat plecat",
+      "armed_night": "armat noapte",
+      "disarmed": "dezarmat",
+      "triggered": "declanșat"
     },
     "slash": {
       "description": "Controlează Home Assistant",
       "option_entity": "entitate",
-      "option_entity_description": "Ce entitate",
+      "option_entity_description": "Ce entitate (gol: un panou de control)",
       "option_action": "acțiune",
       "option_action_description": "Ce să facă (implicit: stare)",
-      "link_description": "Cere să fii legat de persoana ta din Home Assistant"
+      "link_description": "Cere să fii legat de persoana ta din Home Assistant",
+      "option_area": "zonă",
+      "option_area_description": "Doar entitățile din această zonă",
+      "context_menu": "Trimite la Home Assistant"
     },
     "not_home": "🏠 Posibil doar când {person} este acasă.",
     "account_disabled": "⛔ Contul Home Assistant al lui {person} este dezactivat, deci acest cont Discord nu poate face nimic.",
@@ -375,7 +499,33 @@
     "link_full": "Prea multe cereri deschise. Întreabă un administrator.",
     "link_requested": "✅ Cerere trimisă. Un administrator te va lega de persoana ta din Home Assistant.",
     "link_request_title": "Discord Plus: cerere de legare",
-    "link_request_message": "Utilizatorul Discord **{user}** (ID {id}) a cerut cu /link să fie legat de persoana sa din Home Assistant. Deschide panoul Discord Plus din bara laterală pentru a lega sau a refuza."
+    "link_request_message": "Utilizatorul Discord **{user}** (ID {id}) a cerut cu /link să fie legat de persoana sa din Home Assistant. Deschide panoul Discord Plus din bara laterală pentru a lega sau a refuza.",
+    "favorites_title": "Favorite",
+    "favorites_hint": "Sfat: folosește /ha cu o entitate și apasă ⭐ pentru propriul panou.",
+    "nothing_to_control": "Nimic aici pe care să-l poți controla.",
+    "favorite_add": "Adaugă la favorite",
+    "favorite_remove": "Elimină din favorite",
+    "favorite_added": "⭐ {name} adăugat la favorite.",
+    "favorite_removed": "{name} eliminat din favorite.",
+    "favorites_full": "Favoritele sunt pline (24). Elimină unul mai întâi.",
+    "code_title": "Cod necesar",
+    "pin_label": "PIN-ul tău",
+    "code_label": "Cod alarmă",
+    "pin_wrong": "⛔ PIN greșit.",
+    "pin_locked": "⛔ Prea multe PIN-uri greșite. Încearcă din nou peste 5 minute.",
+    "approval_question": "🔐 {user} cere: {action} **{name}**. Aprobi?",
+    "approve": "Aprobă",
+    "deny": "Refuză",
+    "approved_by": "✅ Aprobat de {admin}.",
+    "denied_by": "⛔ Refuzat de {admin}.",
+    "approval_timeout": "⌛ Niciun administrator nu a răspuns în 5 minute.",
+    "approval_denied": "⛔ Un administrator ({admin}) a refuzat.",
+    "approval_none": "⚠️ Nu s-a putut cere aprobarea altui administrator.",
+    "approval_waiting": "⏳ Se așteaptă aprobarea unui al doilea administrator…",
+    "no_snapshot": "nicio imagine de la cameră",
+    "cooldown": "⏳ Așteaptă {seconds} s înainte de a folosi din nou.",
+    "already_answered": "S-a răspuns deja la aceasta.",
+    "sent_to_ha": "✅ Trimis la Home Assistant."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -412,7 +562,7 @@
     "areas": "Zone",
     "domains": "Tipuri",
     "labels": "Etichete",
-    "sensitive": "Și domeniile sensibile (jaluzele, încuietori) prin domeniu, zonă sau etichetă",
+    "sensitive": "Și domenii sensibile (jaluzele, încuietori, robinete, alarme, camere) prin domeniu, zonă sau etichetă",
     "sensitiveHelp": "Entitățile bifate individual sunt mereu permise, chiar și cele sensibile.",
     "entities": "Entități individuale",
     "filter": "Caută după nume sau entity_id…",
@@ -436,7 +586,7 @@
     "statusPublic": "Public Bot este activat",
     "statusSlashOn": "/ha activat",
     "statusSlashOff": "/ha dezactivat",
-    "statusSensitive": "Încuietori sau jaluzele permise: {n}",
+    "statusSensitive": "Entități sensibile permise: {n}",
     "tileButtons": "Butoane cunoscute",
     "tileEntities": "Entități pe care rolurile și utilizatorii le pot controla",
     "badgeSensitive": "Încuietori/jaluzele",
@@ -495,7 +645,19 @@
     "personRule": "Persoană HA, {n} cont(uri) Discord legate",
     "testBlocked": "Deblocare și jaluzele acum: blocat ({reason})",
     "testUnlockOk": "Deblocare și jaluzele acum: permis.",
-    "testPhone": "Necesită confirmare pe telefon."
+    "testPhone": "Necesită confirmare pe telefon.",
+    "inputDm": "Mesaje directe către bot",
+    "inputAssist": "Vorbește cu Assist (în DM)",
+    "inputContext": "Meniul mesajului: Trimite la Home Assistant",
+    "approval": "Un al doilea administrator aprobă",
+    "approvalHelp": "Acțiunile riscante așteaptă până când alt administrator le aprobă în Discord (5 minute).",
+    "pin": "PIN",
+    "pinSet": "PIN setat (tastează pentru a schimba)",
+    "pinNone": "Fără PIN",
+    "pinRemove": "Elimină PIN",
+    "pinHelp": "Între 4 și 12 cifre, cerute într-o fereastră înaintea acțiunilor riscante. Se păstrează doar un hash. 3 greșeli: blocat 5 minute.",
+    "assistLabel": "Assist în mesaje directe",
+    "assistHelp": "Utilizatorii legați care au voie 'Vorbește cu Assist' vorbesc prin DM cu asistentul vocal Home Assistant, ca propriul utilizator HA. Oprit: un DM declanșează doar un eveniment."
   },
   "config_subentries": {
     "target": {
@@ -522,6 +684,25 @@
     "sensor": {
       "last_action": {
         "name": "Ultima acțiune Discord {person}"
+      }
+    },
+    "event": {
+      "activity": {
+        "name": "Activitate Discord",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "button": "Buton",
+              "select": "Alegere din meniu",
+              "form": "Formular",
+              "control": "Control",
+              "poll_vote": "Vot în sondaj",
+              "message": "Mesaj",
+              "reaction": "Reacție",
+              "command": "Comandă"
+            }
+          }
+        }
       }
     }
   }

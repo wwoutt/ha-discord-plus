@@ -130,6 +130,18 @@
         "pin": {
           "name": "Připnout",
           "description": "Připnout zprávu v kanálu."
+        },
+        "reaction_id": {
+          "name": "ID reakce",
+          "description": "Reakce na tuto zprávu vyvolají discord_plus_reaction; práva jako u tlačítka s tímto custom_id."
+        },
+        "expires": {
+          "name": "Vyprší",
+          "description": "Sekundy, po nichž tlačítka a nabídky přestanou fungovat."
+        },
+        "once": {
+          "name": "Jen jednou",
+          "description": "Tlačítka a nabídky platí jen pro první povolené kliknutí, pak zešednou."
         }
       }
     },
@@ -254,6 +266,58 @@
           "description": "Smazat zprávu i v Discordu."
         }
       }
+    },
+    "ask": {
+      "name": "Zeptat se",
+      "description": "Pošle otázku s tlačítky nebo nabídkou a čeká na první povolenou odpověď, kterou akce vrátí.",
+      "fields": {
+        "channel_id": {
+          "name": "ID kanálu",
+          "description": "ID kanálu Discord. Nebo osoba (person.sam): soukromá zpráva uživatelům Discordu propojeným s touto osobou."
+        },
+        "message": {
+          "name": "Zpráva",
+          "description": "Text (max. 2000 znaků)."
+        },
+        "buttons": {
+          "name": "Tlačítka",
+          "description": "Seznam tlačítek: label, custom_id, style (primary/secondary/success/danger) a emoji. Ovládací tlačítko dostane entity_id a action místo custom_id. Tlačítko s form otevře vyskakovací formulář; odpovědi přijdou v události ve fields."
+        },
+        "select": {
+          "name": "Výběrová nabídka",
+          "description": "Rozbalovací nabídka pod zprávou: custom_id, placeholder a až 25 možností. Volba vyvolá discord_plus_klik s value a values."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Embed jako v integraci Discord."
+        },
+        "mentions": {
+          "name": "Zmínky",
+          "description": "Koho upozornit: ID uživatelů, person.sam, role:ID, everyone nebo here. Upozorněni jsou jen oni."
+        },
+        "silent": {
+          "name": "Tiše",
+          "description": "Odeslat bez push oznámení."
+        },
+        "timeout": {
+          "name": "Časový limit",
+          "description": "Sekundy čekání na odpověď."
+        },
+        "disable_buttons": {
+          "name": "Vypnout tlačítka",
+          "description": "Zašednout tlačítka po odpovědi nebo vypršení limitu."
+        }
+      }
+    },
+    "set_commands": {
+      "name": "Nastavit příkazy",
+      "description": "Vlastní lomítkové příkazy na každém serveru bota; použití vyvolá discord_plus_command. Nahrazuje předchozí seznam.",
+      "fields": {
+        "commands": {
+          "name": "Příkazy",
+          "description": "Seznam příkazů: název, popis a volby (název, typ, povinné, možnosti)."
+        }
+      }
     }
   },
   "exceptions": {
@@ -331,7 +395,47 @@
       "close_cover": "Zavřít",
       "stop_cover": "Zastavit",
       "lock": "Zamknout",
-      "unlock": "Odemknout"
+      "unlock": "Odemknout",
+      "brightness_up": "Jasněji",
+      "brightness_down": "Tlumeněji",
+      "color_warm": "Teplá bílá",
+      "color_cold": "Studená bílá",
+      "volume_up": "Hlasitěji",
+      "volume_down": "Tišeji",
+      "volume_mute": "Ztlumit",
+      "media_next_track": "Další",
+      "media_previous_track": "Předchozí",
+      "source": "Zdroj",
+      "position_up": "Otevřít více",
+      "position_down": "Zavřít více",
+      "open_cover_tilt": "Naklopit otevřeno",
+      "close_cover_tilt": "Naklopit zavřeno",
+      "temperature_up": "Tepleji",
+      "temperature_down": "Chladněji",
+      "hvac_mode": "Režim HVAC",
+      "preset_mode": "Předvolba",
+      "start": "Spustit",
+      "pause": "Pozastavit",
+      "stop": "Zastavit",
+      "return_to_base": "Zpět do základny",
+      "start_mowing": "Začít sekat",
+      "dock": "Základna",
+      "alarm_arm_home": "Zastřežit doma",
+      "alarm_arm_away": "Zastřežit pryč",
+      "alarm_arm_night": "Zastřežit noc",
+      "alarm_disarm": "Odstřežit",
+      "select_next": "Další možnost",
+      "select_previous": "Předchozí možnost",
+      "option": "Možnost",
+      "increment": "Nahoru",
+      "decrement": "Dolů",
+      "open_valve": "Otevřít",
+      "close_valve": "Zavřít",
+      "stop_valve": "Zastavit",
+      "cancel": "Zrušit",
+      "reset": "Vynulovat",
+      "snapshot": "Snímek",
+      "fav": "Oblíbené"
     },
     "states": {
       "on": "zapnuto",
@@ -350,15 +454,35 @@
       "idle": "nečinné",
       "standby": "pohotovost",
       "unavailable": "nedostupné",
-      "unknown": "neznámé"
+      "unknown": "neznámé",
+      "heat": "topení",
+      "cool": "chlazení",
+      "heat_cool": "topení/chlazení",
+      "auto": "auto",
+      "dry": "odvlhčování",
+      "fan_only": "jen ventilátor",
+      "cleaning": "uklízí",
+      "docked": "v základně",
+      "returning": "vrací se",
+      "mowing": "seká",
+      "error": "chyba",
+      "active": "aktivní",
+      "armed_home": "zastřeženo doma",
+      "armed_away": "zastřeženo pryč",
+      "armed_night": "zastřeženo noc",
+      "disarmed": "odstřeženo",
+      "triggered": "spuštěno"
     },
     "slash": {
       "description": "Ovládat Home Assistant",
       "option_entity": "entita",
-      "option_entity_description": "Která entita",
+      "option_entity_description": "Která entita (prázdné: ovládací panel)",
       "option_action": "akce",
       "option_action_description": "Co udělat (výchozí: stav)",
-      "link_description": "Požádat o propojení s vaší osobou v Home Assistantu"
+      "link_description": "Požádat o propojení s vaší osobou v Home Assistantu",
+      "option_area": "oblast",
+      "option_area_description": "Jen entity v této oblasti",
+      "context_menu": "Odeslat do Home Assistant"
     },
     "not_home": "🏠 Možné jen, když je {person} doma.",
     "account_disabled": "⛔ Účet Home Assistant osoby {person} je vypnutý, takže tento účet Discord nemůže nic dělat.",
@@ -375,7 +499,33 @@
     "link_full": "Příliš mnoho otevřených žádostí. Zeptejte se správce.",
     "link_requested": "✅ Žádost odeslána. Správce vás propojí s vaší osobou v Home Assistantu.",
     "link_request_title": "Discord Plus: žádost o propojení",
-    "link_request_message": "Uživatel Discordu **{user}** (ID {id}) požádal přes /link o propojení se svou osobou v Home Assistantu. Otevřete panel Discord Plus v postranním panelu a propojte nebo odmítněte."
+    "link_request_message": "Uživatel Discordu **{user}** (ID {id}) požádal přes /link o propojení se svou osobou v Home Assistantu. Otevřete panel Discord Plus v postranním panelu a propojte nebo odmítněte.",
+    "favorites_title": "Oblíbené",
+    "favorites_hint": "Tip: použij /ha s entitou a stiskni ⭐ pro vlastní panel.",
+    "nothing_to_control": "Není tu nic, co smíš ovládat.",
+    "favorite_add": "Přidat do oblíbených",
+    "favorite_remove": "Odebrat z oblíbených",
+    "favorite_added": "⭐ {name} přidáno do oblíbených.",
+    "favorite_removed": "{name} odebráno z oblíbených.",
+    "favorites_full": "Oblíbené jsou plné (24). Nejdřív jednu odeber.",
+    "code_title": "Je potřeba kód",
+    "pin_label": "Tvůj PIN",
+    "code_label": "Kód alarmu",
+    "pin_wrong": "⛔ Chybný PIN.",
+    "pin_locked": "⛔ Příliš mnoho chybných PINů. Zkus to znovu za 5 minut.",
+    "approval_question": "🔐 {user} žádá: {action} **{name}**. Schválit?",
+    "approve": "Schválit",
+    "deny": "Zamítnout",
+    "approved_by": "✅ Schválil(a) {admin}.",
+    "denied_by": "⛔ Zamítl(a) {admin}.",
+    "approval_timeout": "⌛ Žádný správce neodpověděl do 5 minut.",
+    "approval_denied": "⛔ Správce ({admin}) to zamítl.",
+    "approval_none": "⚠️ Nebylo možné požádat jiného správce o schválení.",
+    "approval_waiting": "⏳ Čekám na schválení druhým správcem…",
+    "no_snapshot": "žádný obraz z kamery",
+    "cooldown": "⏳ Počkej {seconds} s, než to použiješ znovu.",
+    "already_answered": "Na toto už bylo odpovězeno.",
+    "sent_to_ha": "✅ Odesláno do Home Assistant."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -412,7 +562,7 @@
     "areas": "Oblasti",
     "domains": "Typy",
     "labels": "Štítky",
-    "sensitive": "Také citlivé domény (rolety, zámky) přes doménu, oblast nebo štítek",
+    "sensitive": "Také citlivé domény (rolety, zámky, ventily, alarmy, kamery) přes doménu, oblast nebo štítek",
     "sensitiveHelp": "Entity zaškrtnuté jednotlivě jsou povolené vždy, i citlivé.",
     "entities": "Jednotlivé entity",
     "filter": "Hledat podle názvu nebo entity_id…",
@@ -436,7 +586,7 @@
     "statusPublic": "Public Bot je zapnutý",
     "statusSlashOn": "/ha zapnuto",
     "statusSlashOff": "/ha vypnuto",
-    "statusSensitive": "Povolené zámky nebo rolety: {n}",
+    "statusSensitive": "Povolené citlivé entity: {n}",
     "tileButtons": "Známá tlačítka",
     "tileEntities": "Entity, které smějí ovládat role a uživatelé",
     "badgeSensitive": "Zámky/rolety",
@@ -495,7 +645,19 @@
     "personRule": "Osoba HA, propojené účty Discord: {n}",
     "testBlocked": "Odemykání a rolety teď: blokováno ({reason})",
     "testUnlockOk": "Odemykání a rolety teď: povoleno.",
-    "testPhone": "Vyžaduje potvrzení na telefonu."
+    "testPhone": "Vyžaduje potvrzení na telefonu.",
+    "inputDm": "Přímé zprávy botovi",
+    "inputAssist": "Mluvit s Assist (v DM)",
+    "inputContext": "Nabídka zprávy: Odeslat do Home Assistant",
+    "approval": "Druhý správce schvaluje",
+    "approvalHelp": "Riskantní akce čekají, až je jiný správce schválí v Discordu (5 minut).",
+    "pin": "PIN",
+    "pinSet": "PIN nastaven (pište pro změnu)",
+    "pinNone": "Bez PINu",
+    "pinRemove": "Odebrat PIN",
+    "pinHelp": "4 až 12 číslic, vyžádáno v okně před riskantními akcemi. Ukládá se jen hash. 3 chyby: zamčeno na 5 minut.",
+    "assistLabel": "Assist v přímých zprávách",
+    "assistHelp": "Propojení uživatelé s právem 'Mluvit s Assist' mluví přes DM s hlasovým asistentem Home Assistant jako vlastní uživatel HA. Vypnuto: DM vyvolá jen událost."
   },
   "config_subentries": {
     "target": {
@@ -522,6 +684,25 @@
     "sensor": {
       "last_action": {
         "name": "Poslední akce v Discordu {person}"
+      }
+    },
+    "event": {
+      "activity": {
+        "name": "Aktivita Discordu",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "button": "Tlačítko",
+              "select": "Volba v nabídce",
+              "form": "Formulář",
+              "control": "Ovládání",
+              "poll_vote": "Hlas v anketě",
+              "message": "Zpráva",
+              "reaction": "Reakce",
+              "command": "Příkaz"
+            }
+          }
+        }
       }
     }
   }

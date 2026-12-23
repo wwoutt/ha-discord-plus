@@ -2,8 +2,10 @@
 
 - Alleen vaste acties per domein (geen vrije service-calls vanuit Discord).
 - Een rol krijgt entiteiten via gekozen entiteiten, ruimtes, domeinen of labels.
-- Gevoelige domeinen (cover, lock) via ruimte/domein/label alleen met ``sensitive``;
-  een expliciet gekozen entiteit mag altijd.
+- Gevoelige domeinen (cover, lock, valve, alarm, camera) via ruimte/domein/label alleen met
+  ``sensitive``; een expliciet gekozen entiteit mag altijd.
+- Een actie met een waarde (``hvac_mode=heat``, ``source=TV``, ``option=Film``) mag alleen een
+  waarde die de entiteit zelf aanbiedt (gecontroleerd bij het uitvoeren).
 - Beheerders mogen alle bedienbare entiteiten.
 """
 
@@ -17,8 +19,9 @@ from homeassistant.core import HomeAssistant, split_entity_id, valid_entity_id
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 
 TOGGLE = ["toggle", "turn_on", "turn_off"]
+SELECTS = ["select_next", "select_previous", "option"]
 ACTIONS: dict[str, list[str]] = {
-    "light": TOGGLE,
+    "light": TOGGLE + ["brightness_up", "brightness_down", "color_warm", "color_cold"],
     "switch": TOGGLE,
     "input_boolean": TOGGLE,
     "fan": TOGGLE,
@@ -27,18 +30,49 @@ ACTIONS: dict[str, list[str]] = {
     "script": ["turn_on"],
     "button": ["press"],
     "input_button": ["press"],
-    "media_player": ["media_play_pause", "turn_on", "turn_off"],
-    "cover": ["open_cover", "close_cover", "stop_cover", "toggle"],
+    "media_player": [
+        "media_play_pause", "turn_on", "turn_off", "volume_up", "volume_down", "volume_mute",
+        "media_next_track", "media_previous_track", "source",
+    ],
+    "cover": [
+        "open_cover", "close_cover", "stop_cover", "toggle", "position_up", "position_down",
+        "open_cover_tilt", "close_cover_tilt",
+    ],
     "lock": ["lock", "unlock"],
+    "climate": TOGGLE + ["temperature_up", "temperature_down", "hvac_mode", "preset_mode"],
+    "water_heater": ["turn_on", "turn_off", "temperature_up", "temperature_down"],
+    "vacuum": ["start", "pause", "stop", "return_to_base"],
+    "lawn_mower": ["start_mowing", "pause", "dock"],
+    "alarm_control_panel": ["alarm_arm_home", "alarm_arm_away", "alarm_arm_night", "alarm_disarm"],
+    "input_select": SELECTS,
+    "select": SELECTS,
+    "input_number": ["increment", "decrement"],
+    "number": ["increment", "decrement"],
+    "valve": ["open_valve", "close_valve", "stop_valve", "toggle"],
+    "humidifier": TOGGLE,
+    "siren": TOGGLE,
+    "timer": ["start", "pause", "cancel"],
+    "counter": ["increment", "decrement", "reset"],
+    "camera": ["snapshot"],
 }
-SENSITIVE_DOMAINS = frozenset({"cover", "lock"})
+# Actions that take a value after "=": the attribute of the entity that lists the allowed values.
+PARAM_ACTIONS = {
+    "hvac_mode": "hvac_modes",
+    "preset_mode": "preset_modes",
+    "source": "source_list",
+    "option": "options",
+}
+MAX_PARAM = 40
+SENSITIVE_DOMAINS = frozenset({"cover", "lock", "valve", "alarm_control_panel", "camera"})
 STATUS = "status"
 PREFIX = "dp:"
 REFRESH = "refresh"
 CONFIRM = "ok"  # dp:ok:<token>: "yes" on a confirmation question
 CANCEL = "no"  # dp:no:<token>
 # Actions on sensitive domains that ask "are you sure?" first (locking and stopping do not).
-NO_CONFIRM = frozenset({STATUS, "lock", "stop_cover"})
+NO_CONFIRM = frozenset(
+    {STATUS, "lock", "stop_cover", "stop_valve", "alarm_arm_home", "alarm_arm_away", "alarm_arm_night", "snapshot"}
+)
 RULE_LISTS = ("entities", "areas", "domains", "labels")
 
 EntityRules = dict[str, dict[str, Any]]
@@ -52,13 +86,25 @@ class EntityFacts:
     labels: frozenset[str]
 
 
+def split_action(action: str) -> tuple[str, str | None]:
+    """``hvac_mode=heat`` -> (hvac_mode, heat); ``toggle`` -> (toggle, None)."""
+    base, sep, value = action.partition("=")
+    return base, (value if sep else None)
+
+
 def action_allowed(domain: str, action: str) -> bool:
-    return domain in ACTIONS and (action == STATUS or action in ACTIONS[domain])
+    """Fixed actions per domain. A value action needs a short value without ``:``."""
+    base, value = split_action(action)
+    if domain not in ACTIONS or not (action == STATUS or base in ACTIONS[domain]):
+        return False
+    if base in PARAM_ACTIONS:
+        return value is not None and 0 < len(value) <= MAX_PARAM and ":" not in value
+    return value is None
 
 
 def needs_confirm(domain: str, action: str) -> bool:
-    """Unlocking a lock or moving a cover asks for confirmation first."""
-    return domain in SENSITIVE_DOMAINS and action not in NO_CONFIRM
+    """Unlocking, disarming, opening a valve or moving a cover asks for confirmation first."""
+    return domain in SENSITIVE_DOMAINS and split_action(action)[0] not in NO_CONFIRM
 
 
 def rule_key_ok(key: str) -> bool:
@@ -186,8 +232,18 @@ def panel_action(entity_id: str, state: str | None) -> str:
         return "unlock" if state == "locked" else "lock"
     if domain == "media_player":
         return "media_play_pause"
+    if domain == "alarm_control_panel":
+        return "alarm_arm_away" if state == "disarmed" else "alarm_disarm"
+    if domain == "vacuum":
+        return "return_to_base" if state == "cleaning" else "start"
+    if domain == "lawn_mower":
+        return "dock" if state == "mowing" else "start_mowing"
+    if domain == "timer":
+        return "pause" if state == "active" else "start"
     if "toggle" in ACTIONS[domain]:
         return "toggle"
+    if "turn_off" in ACTIONS[domain]:
+        return "turn_on" if state == "off" else "turn_off"
     return ACTIONS[domain][0]
 
 

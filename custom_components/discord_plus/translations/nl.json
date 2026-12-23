@@ -130,6 +130,18 @@
         "pin": {
           "name": "Vastpinnen",
           "description": "Pin het bericht vast in het kanaal."
+        },
+        "reaction_id": {
+          "name": "Reactie-ID",
+          "description": "Reacties op dit bericht geven discord_plus_reaction; rechten als voor een knop met deze custom_id."
+        },
+        "expires": {
+          "name": "Verloopt",
+          "description": "Seconden waarna de knoppen en menu's niet meer werken."
+        },
+        "once": {
+          "name": "Maar één keer",
+          "description": "Knoppen en menu's werken alleen voor de eerste toegestane klik en worden daarna grijs."
         }
       }
     },
@@ -254,6 +266,58 @@
           "description": "Verwijder ook het bericht in Discord."
         }
       }
+    },
+    "ask": {
+      "name": "Vragen",
+      "description": "Stuur een vraag met knoppen of een menu en wacht op het eerste toegestane antwoord; de actie geeft dat terug.",
+      "fields": {
+        "channel_id": {
+          "name": "Kanaal-ID",
+          "description": "ID van het Discord-kanaal. Of een persoon (person.sam): een privébericht aan de Discord-gebruikers die aan die persoon gekoppeld zijn."
+        },
+        "message": {
+          "name": "Bericht",
+          "description": "Tekst (max 2000 tekens)."
+        },
+        "buttons": {
+          "name": "Knoppen",
+          "description": "Lijst met knoppen: label, custom_id, style (primary/secondary/success/danger) en emoji. Een bedieningsknop krijgt entity_id en action in plaats van custom_id. Een knop met form opent een pop-upformulier; de antwoorden staan in het event onder fields."
+        },
+        "select": {
+          "name": "Keuzemenu",
+          "description": "Uitklapmenu onder het bericht: custom_id, placeholder en maximaal 25 opties. Een keuze vuurt discord_plus_klik met value en values."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Embed zoals bij de Discord-integratie (title, description, color, url, fields, footer, author, thumbnail, image)."
+        },
+        "mentions": {
+          "name": "Vermeldingen",
+          "description": "Wie een ping krijgt: gebruikers-ID's, person.sam, role:ID, everyone of here. Alleen deze krijgen een ping."
+        },
+        "silent": {
+          "name": "Stil",
+          "description": "Versturen zonder pushmelding."
+        },
+        "timeout": {
+          "name": "Wachttijd",
+          "description": "Seconden om op een antwoord te wachten."
+        },
+        "disable_buttons": {
+          "name": "Knoppen uitschakelen",
+          "description": "Maak de knoppen grijs na het antwoord of de wachttijd."
+        }
+      }
+    },
+    "set_commands": {
+      "name": "Commando's instellen",
+      "description": "Je eigen slash-commando's op elke server van de bot; gebruik geeft discord_plus_command. Vervangt de vorige lijst.",
+      "fields": {
+        "commands": {
+          "name": "Commando's",
+          "description": "Lijst van commando's: naam, beschrijving en opties (naam, type, verplicht, keuzes)."
+        }
+      }
     }
   },
   "exceptions": {
@@ -331,7 +395,47 @@
       "close_cover": "Sluit",
       "stop_cover": "Stop",
       "lock": "Vergrendel",
-      "unlock": "Ontgrendel"
+      "unlock": "Ontgrendel",
+      "brightness_up": "Feller",
+      "brightness_down": "Zachter",
+      "color_warm": "Warm wit",
+      "color_cold": "Koel wit",
+      "volume_up": "Volume omhoog",
+      "volume_down": "Volume omlaag",
+      "volume_mute": "Dempen",
+      "media_next_track": "Volgende",
+      "media_previous_track": "Vorige",
+      "source": "Bron",
+      "position_up": "Verder open",
+      "position_down": "Verder dicht",
+      "open_cover_tilt": "Lamellen open",
+      "close_cover_tilt": "Lamellen dicht",
+      "temperature_up": "Warmer",
+      "temperature_down": "Koeler",
+      "hvac_mode": "HVAC-modus",
+      "preset_mode": "Voorinstelling",
+      "start": "Start",
+      "pause": "Pauze",
+      "stop": "Stop",
+      "return_to_base": "Terug naar dock",
+      "start_mowing": "Start maaien",
+      "dock": "Naar dock",
+      "alarm_arm_home": "Inschakelen thuis",
+      "alarm_arm_away": "Inschakelen weg",
+      "alarm_arm_night": "Inschakelen nacht",
+      "alarm_disarm": "Uitschakelen",
+      "select_next": "Volgende optie",
+      "select_previous": "Vorige optie",
+      "option": "Optie",
+      "increment": "Omhoog",
+      "decrement": "Omlaag",
+      "open_valve": "Openen",
+      "close_valve": "Sluiten",
+      "stop_valve": "Stop",
+      "cancel": "Annuleren",
+      "reset": "Resetten",
+      "snapshot": "Momentopname",
+      "fav": "Favoriet"
     },
     "states": {
       "on": "aan",
@@ -350,15 +454,35 @@
       "idle": "inactief",
       "standby": "stand-by",
       "unavailable": "niet beschikbaar",
-      "unknown": "onbekend"
+      "unknown": "onbekend",
+      "heat": "verwarmen",
+      "cool": "koelen",
+      "heat_cool": "verwarmen/koelen",
+      "auto": "auto",
+      "dry": "drogen",
+      "fan_only": "alleen ventilator",
+      "cleaning": "schoonmaken",
+      "docked": "in dock",
+      "returning": "terugkeren",
+      "mowing": "maaien",
+      "error": "fout",
+      "active": "actief",
+      "armed_home": "ingeschakeld thuis",
+      "armed_away": "ingeschakeld weg",
+      "armed_night": "ingeschakeld nacht",
+      "disarmed": "uitgeschakeld",
+      "triggered": "geactiveerd"
     },
     "slash": {
       "description": "Bedien Home Assistant",
       "option_entity": "entiteit",
-      "option_entity_description": "Welke entiteit",
+      "option_entity_description": "Welke entiteit (leeg: een bedieningspaneel)",
       "option_action": "actie",
       "option_action_description": "Wat doen (standaard: status)",
-      "link_description": "Vraag om koppeling aan je persoon in Home Assistant"
+      "link_description": "Vraag om koppeling aan je persoon in Home Assistant",
+      "option_area": "gebied",
+      "option_area_description": "Alleen entiteiten in dit gebied",
+      "context_menu": "Naar Home Assistant sturen"
     },
     "not_home": "🏠 Alleen mogelijk als {person} thuis is.",
     "account_disabled": "⛔ Het Home Assistant-account van {person} is uitgeschakeld, dus dit Discord-account kan niets doen.",
@@ -375,7 +499,33 @@
     "link_full": "Te veel open verzoeken. Vraag een beheerder.",
     "link_requested": "✅ Verzoek verstuurd. Een beheerder koppelt je aan je persoon in Home Assistant.",
     "link_request_title": "Discord Plus: koppelverzoek",
-    "link_request_message": "Discord-gebruiker **{user}** (ID {id}) vroeg met /link om gekoppeld te worden aan zijn of haar persoon in Home Assistant. Open het Discord Plus-paneel in de zijbalk om te koppelen of te weigeren."
+    "link_request_message": "Discord-gebruiker **{user}** (ID {id}) vroeg met /link om gekoppeld te worden aan zijn of haar persoon in Home Assistant. Open het Discord Plus-paneel in de zijbalk om te koppelen of te weigeren.",
+    "favorites_title": "Favorieten",
+    "favorites_hint": "Tip: gebruik /ha met een entiteit en druk op ⭐ voor je eigen paneel.",
+    "nothing_to_control": "Niets hier dat je mag bedienen.",
+    "favorite_add": "Toevoegen aan favorieten",
+    "favorite_remove": "Verwijderen uit favorieten",
+    "favorite_added": "⭐ {name} toegevoegd aan je favorieten.",
+    "favorite_removed": "{name} verwijderd uit je favorieten.",
+    "favorites_full": "Je favorieten zijn vol (24). Verwijder er eerst een.",
+    "code_title": "Code nodig",
+    "pin_label": "Je pincode",
+    "code_label": "Alarmcode",
+    "pin_wrong": "⛔ Verkeerde pincode.",
+    "pin_locked": "⛔ Te vaak een verkeerde pincode. Probeer het over 5 minuten opnieuw.",
+    "approval_question": "🔐 {user} vraagt: {action} **{name}**. Goedkeuren?",
+    "approve": "Goedkeuren",
+    "deny": "Weigeren",
+    "approved_by": "✅ Goedgekeurd door {admin}.",
+    "denied_by": "⛔ Geweigerd door {admin}.",
+    "approval_timeout": "⌛ Geen beheerder antwoordde binnen 5 minuten.",
+    "approval_denied": "⛔ Een beheerder ({admin}) heeft dit geweigerd.",
+    "approval_none": "⚠️ Er kon geen andere beheerder gevraagd worden dit goed te keuren.",
+    "approval_waiting": "⏳ Wachten tot een tweede beheerder dit goedkeurt…",
+    "no_snapshot": "geen camerabeeld",
+    "cooldown": "⏳ Wacht {seconds} s voor je dit opnieuw gebruikt.",
+    "already_answered": "Dit is al beantwoord.",
+    "sent_to_ha": "✅ Naar Home Assistant gestuurd."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -412,7 +562,7 @@
     "areas": "Ruimtes",
     "domains": "Soorten",
     "labels": "Labels",
-    "sensitive": "Ook gevoelige domeinen (gordijnen/rolluiken, sloten) via domein, ruimte of label",
+    "sensitive": "Ook gevoelige domeinen (zonwering, sloten, kranen, alarmen, camera's) via domein, ruimte of label",
     "sensitiveHelp": "Los aangevinkte entiteiten mogen altijd, ook als ze gevoelig zijn.",
     "entities": "Losse entiteiten",
     "filter": "Zoeken op naam of entity_id…",
@@ -436,7 +586,7 @@
     "statusPublic": "Public Bot staat aan",
     "statusSlashOn": "/ha aan",
     "statusSlashOff": "/ha uit",
-    "statusSensitive": "Sloten of rolluiken toegestaan: {n}",
+    "statusSensitive": "Gevoelige entiteiten toegestaan: {n}",
     "tileButtons": "Bekende knoppen",
     "tileEntities": "Entiteiten die rollen en gebruikers mogen bedienen",
     "badgeSensitive": "Sloten/rolluiken",
@@ -495,7 +645,19 @@
     "personRule": "HA-persoon, {n} Discord-account(s) gekoppeld",
     "testBlocked": "Ontgrendelen en rolluiken nu: geblokkeerd ({reason})",
     "testUnlockOk": "Ontgrendelen en rolluiken nu: toegestaan.",
-    "testPhone": "Vraagt bevestiging op de telefoon."
+    "testPhone": "Vraagt bevestiging op de telefoon.",
+    "inputDm": "Privéberichten aan de bot",
+    "inputAssist": "Praten met Assist (in een DM)",
+    "inputContext": "Berichtmenu: Naar Home Assistant sturen",
+    "approval": "Een tweede beheerder keurt goed",
+    "approvalHelp": "Risicovolle acties wachten tot een andere beheerder ze in Discord goedkeurt (5 minuten).",
+    "pin": "Pincode",
+    "pinSet": "Pincode ingesteld (typ om te wijzigen)",
+    "pinNone": "Geen pincode",
+    "pinRemove": "Pincode verwijderen",
+    "pinHelp": "4 tot 12 cijfers, gevraagd in een pop-up vóór risicovolle acties. Alleen een hash wordt bewaard. 3 keer fout: 5 minuten geblokkeerd.",
+    "assistLabel": "Assist in privéberichten",
+    "assistHelp": "Gekoppelde gebruikers die 'Praten met Assist' mogen, praten per DM met de spraakassistent van Home Assistant, als hun eigen HA-gebruiker. Uit: een DM geeft alleen een event."
   },
   "config_subentries": {
     "target": {
@@ -522,6 +684,25 @@
     "sensor": {
       "last_action": {
         "name": "Laatste Discord-actie {person}"
+      }
+    },
+    "event": {
+      "activity": {
+        "name": "Discord-activiteit",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "button": "Knop",
+              "select": "Menukeuze",
+              "form": "Formulier",
+              "control": "Bediening",
+              "poll_vote": "Peilingstem",
+              "message": "Bericht",
+              "reaction": "Reactie",
+              "command": "Commando"
+            }
+          }
+        }
       }
     }
   }

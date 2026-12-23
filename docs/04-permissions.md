@@ -79,6 +79,20 @@ with **Remove this role** at the bottom of the card.
 You create and hand out **roles** in Discord itself: Server Settings → Roles. For example a role
 "Housemates" that you give to your housemates.
 
+### Rights that are no button
+
+The same list has a few entries that are not buttons. Tick them like a button:
+
+| Entry | `custom_id` | Allows |
+|---|---|---|
+| Direct messages to the bot | `dm` | A DM to the bot fires `discord_plus_message` |
+| Talk to Assist (in a DM) | `assist` | Talking to Assist by DM, when that is switched on (see [Assist](11-input-and-more-control.md#talk-to-assist)) |
+| Message menu: Send to Home Assistant | `send_to_ha` | The message menu entry |
+| `/name` | `cmd:name` | One of [your own slash commands](11-input-and-more-control.md#your-own-slash-commands) |
+
+A message with `reaction_id` shows up with that ID too. Careful with **All buttons** and the
+pattern `*`: they include these entries, `assist` as well.
+
 ## Rights for one Discord user
 
 Want to give one person something, without a role? Under **Roles and users**, type their Discord

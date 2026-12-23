@@ -46,6 +46,8 @@ STYLES = {
 }
 MAX_ROWS = 5
 MAX_REACTIONS = 20
+MAX_FORM_FILES = 10
+SELECT_TYPES = {"string": 3, "user": 5, "role": 6, "mentionable": 7, "channel": 8}
 MAX_MENTIONS = 25
 
 
@@ -87,6 +89,13 @@ def _field_ids(form: dict[str, Any]) -> dict[str, Any]:
     """Every form field gets a unique ``id`` (default: from its label); it names the answer."""
     seen: set[str] = set()
     for n, field in enumerate(form["fields"], start=1):
+        kind = field.get("type", "text")
+        if (kind == "select") != bool(field.get("options")):
+            raise vol.Invalid("A form field of type select needs options (and only that type has them)")
+        if kind == "select" and field.get("max_values", 1) > len(field["options"]):
+            raise vol.Invalid("max_values of a form field is more than its options")
+        if kind == "file" and field.get("max_values", 1) > MAX_FORM_FILES:
+            raise vol.Invalid(f"A file field takes at most {MAX_FORM_FILES} files")
         field_id = field.get("id") or slugify(field["label"]) or f"field_{n}"
         if field_id in seen:
             raise vol.Invalid(f"Two form fields have the id '{field_id}'; give each an own id")
@@ -112,6 +121,13 @@ FORM_SCHEMA = vol.All(
                             vol.Optional("required", default=True): cv.boolean,
                             vol.Optional("min_length"): vol.All(vol.Coerce(int), vol.Range(min=0, max=4000)),
                             vol.Optional("max_length"): vol.All(vol.Coerce(int), vol.Range(min=1, max=4000)),
+                            # select: choose from options; file: upload (the event gets the URLs)
+                            vol.Optional("type", default="text"): vol.In(["text", "select", "file"]),
+                            vol.Optional("options"): vol.All(
+                                cv.ensure_list, [vol.All(cv.string, vol.Length(min=1, max=100))],
+                                vol.Length(min=1, max=25),
+                            ),
+                            vol.Optional("max_values", default=1): vol.All(vol.Coerce(int), vol.Range(min=1, max=25)),
                         }
                     )
                 ],
@@ -134,6 +150,8 @@ BUTTON_SCHEMA = vol.All(
             vol.Optional("style", default="secondary"): vol.In(list(STYLES)),
             vol.Optional("emoji"): cv.string,
             vol.Optional("form"): FORM_SCHEMA,
+            # Seconds before the same user may use this button again.
+            vol.Optional("cooldown"): vol.All(vol.Coerce(int), vol.Range(min=1, max=86400)),
         }
     ),
     _entity_button,
@@ -144,6 +162,15 @@ BUTTONS_SCHEMA = vol.All(cv.ensure_list, [BUTTON_SCHEMA], vol.Length(max=25))
 def _select_check(select: dict[str, Any]) -> dict[str, Any]:
     if str(select["custom_id"]).startswith(PREFIX):
         raise vol.Invalid(f"custom_id may not start with '{PREFIX}' (reserved)")
+    if select["type"] != "string":
+        # Discord fills the list (users, roles or channels); no options of our own.
+        if select["options"]:
+            raise vol.Invalid(f"A select menu of type {select['type']} has no options")
+        if select["min_values"] > select["max_values"]:
+            raise vol.Invalid("Need min_values <= max_values")
+        return select
+    if not select["options"]:
+        raise vol.Invalid("A select menu needs options")
     values = [o["value"] for o in select["options"]]
     if len(set(values)) != len(values):
         raise vol.Invalid("Every option of a select menu needs its own value")
@@ -165,8 +192,9 @@ SELECT_SCHEMA = vol.All(
     vol.Schema(
         {
             vol.Required("custom_id"): vol.All(cv.string, vol.Length(min=1, max=100)),
+            vol.Optional("type", default="string"): vol.In(list(SELECT_TYPES)),
             vol.Optional("placeholder"): vol.All(cv.string, vol.Length(max=150)),
-            vol.Required("options"): vol.All(
+            vol.Optional("options", default=list): vol.All(
                 cv.ensure_list,
                 [
                     vol.All(
@@ -183,7 +211,7 @@ SELECT_SCHEMA = vol.All(
                         _option_value,
                     )
                 ],
-                vol.Length(min=1, max=25),
+                vol.Length(max=25),
             ),
             vol.Optional("min_values", default=1): vol.All(vol.Coerce(int), vol.Range(min=0, max=25)),
             vol.Optional("max_values", default=1): vol.All(vol.Coerce(int), vol.Range(min=1, max=25)),
@@ -319,7 +347,19 @@ def build_view(
                 row=row,
             )
         view.add_item(item)
-    if select:
+    if select and select.get("type", "string") != "string":
+        kind = {"user": nextcord.ui.UserSelect, "role": nextcord.ui.RoleSelect,
+                "channel": nextcord.ui.ChannelSelect, "mentionable": nextcord.ui.MentionableSelect}
+        view.add_item(
+            kind[select["type"]](
+                custom_id=select["custom_id"],
+                placeholder=select.get("placeholder"),
+                min_values=select["min_values"],
+                max_values=select["max_values"],
+                row=max(rows, default=-1) + 1,
+            )
+        )
+    elif select:
         view.add_item(
             nextcord.ui.StringSelect(
                 custom_id=select["custom_id"],
@@ -340,6 +380,65 @@ def build_view(
             )
         )
     return view
+
+
+def is_raw_form(form: dict[str, Any]) -> bool:
+    """A form with a choice list or file upload: nextcord 3.1 cannot build those parts."""
+    return any(f.get("type", "text") != "text" for f in form["fields"])
+
+
+def form_payload(custom_id: str, form: dict[str, Any]) -> dict[str, Any]:
+    """Modal with label parts (type 18) around a text input, select menu or file upload."""
+    components = []
+    for field in form["fields"]:
+        kind = field.get("type", "text")
+        required = field.get("required", True)
+        if kind == "select":
+            inner: dict[str, Any] = {
+                "type": 3,
+                "custom_id": field["id"],
+                "options": [{"label": o, "value": o} for o in field["options"]],
+                "min_values": 1 if required else 0,
+                "max_values": field.get("max_values", 1),
+                "required": required,
+            }
+        elif kind == "file":
+            inner = {
+                "type": 19,
+                "custom_id": field["id"],
+                "min_values": 1 if required else 0,
+                "max_values": field.get("max_values", 1),
+                "required": required,
+            }
+        else:
+            inner = {
+                "type": 4,
+                "custom_id": field["id"],
+                "style": 2 if field.get("style") == "paragraph" else 1,
+                "required": required,
+                "min_length": field.get("min_length", 0),
+                "max_length": field.get("max_length", 4000),
+            }
+            if field.get("placeholder"):
+                inner["placeholder"] = field["placeholder"]
+            if field.get("value"):
+                inner["value"] = field["value"]
+        components.append({"type": 18, "label": field["label"], "component": inner})
+    return {"custom_id": custom_id, "title": form["title"], "components": components}
+
+
+async def send_raw_form(interaction: nextcord.Interaction, custom_id: str, form: dict[str, Any]) -> None:
+    """Answer a click with a raw modal (not kept by nextcord: its submit comes via on_interaction)."""
+    from nextcord.webhook.async_ import async_context  # noqa: PLC0415
+
+    await async_context.get().create_interaction_response(
+        interaction.id,
+        interaction.token,
+        session=interaction._session,  # noqa: SLF001
+        type=nextcord.InteractionResponseType.modal.value,
+        data=form_payload(custom_id, form),
+    )
+    interaction.response._responded = True  # noqa: SLF001
 
 
 def build_form(custom_id: str, form: dict[str, Any]) -> nextcord.ui.Modal:
@@ -459,6 +558,11 @@ SEND_OPTIONS: dict[str, Any] = {
     "mentions": vol.All(cv.ensure_list, [cv.string], vol.Length(max=MAX_MENTIONS)),
     "reactions": vol.All(cv.ensure_list, [cv.string], vol.Length(min=1, max=MAX_REACTIONS)),
     "pin": cv.boolean,
+    # Reactions on this message fire discord_plus_reaction; this is their custom_id for the rights.
+    "reaction_id": vol.All(cv.string, vol.Length(min=1, max=100), vol.Match(rf"^(?!{PREFIX})", msg="reserved prefix")),
+    # Buttons and menus stop working after this many seconds, or after the first click.
+    "expires": vol.All(vol.Coerce(int), vol.Range(min=10, max=30 * 86400)),
+    "once": cv.boolean,
 }
 
 
@@ -640,6 +744,9 @@ async def async_send_detail(
     mentions: list[str] | None = None,
     reactions: list[str] | None = None,
     pin: bool = False,
+    reaction_id: str | None = None,
+    expires: int | None = None,
+    once: bool = False,
 ) -> list[Sent]:
     """Send to channels, threads or users (DM). Returns where every message landed."""
     if layout and (buttons or select or embed or embeds):
@@ -734,6 +841,11 @@ async def async_send_detail(
                 translation_placeholders={"error": str(err)},
             ) from err
     _remember(client, [s.message_id for s in sent], buttons, select, poll=poll, layout=layout)
+    if (inputs := getattr(client, "inputs", None)) is not None and (reaction_id or expires or once):
+        for s in sent:
+            inputs.add(s.message_id, reaction_id=reaction_id, expires=expires, once=once)
+        if reaction_id and (known := getattr(client, "known", None)) is not None:
+            known.add([{"custom_id": reaction_id, "label": f"{text[:60]} (reactions)" if text else reaction_id}])
     return sent
 
 

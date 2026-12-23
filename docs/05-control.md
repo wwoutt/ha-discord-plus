@@ -28,13 +28,20 @@ Only fixed actions per kind of entity. Discord Plus never makes arbitrary servic
 | `light`, `switch`, `input_boolean`, `fan`, `automation` | `toggle`, `turn_on`, `turn_off` |
 | `scene`, `script` | `turn_on` |
 | `button`, `input_button` | `press` |
-| `media_player` | `media_play_pause`, `turn_on`, `turn_off` |
-| `cover` ⚠ (curtains, shutters, garage doors) | `open_cover`, `close_cover`, `stop_cover`, `toggle` |
+| `media_player` | `media_play_pause`, `turn_on`, `turn_off`, volume, next/previous, source |
+| `cover` ⚠ (curtains, shutters, garage doors) | `open_cover`, `close_cover`, `stop_cover`, `toggle`, position, tilt |
 | `lock` ⚠ (locks) | `lock`, `unlock` |
+| `climate`, `water_heater`, `humidifier`, `siren` | on/off, temperature up/down, HVAC mode, preset |
+| `vacuum`, `lawn_mower`, `timer`, `counter` | start, pause, stop, back to base, … |
+| `input_select`, `select`, `input_number`, `number` | next/previous/option, up/down |
+| `alarm_control_panel` ⚠, `valve` ⚠ | arm/disarm (code in a pop-up), open/close/stop |
+| `camera` ⚠ | `snapshot` (only you see the picture) |
 
-`status` (only show the state) is always possible as well.
+`status` (only show the state) is always possible as well. All actions per domain:
+[6. Reference](06-reference.md#control-actions) and
+[11. More to control](11-input-and-more-control.md#more-to-control).
 
-⚠ = **sensitive**, see below. Climate and alarm systems are left out on purpose.
+⚠ = **sensitive**, see below.
 
 Want to start something else from Discord? Make it a **script**; scripts can be controlled.
 
@@ -135,7 +142,8 @@ Tip: put the panel in its own channel and pin the message.
 2. It can take up to a minute before `/ha` shows up in Discord. Press Ctrl+R to refresh Discord
    if needed.
 
-Only `/ha` is created; your bot's other commands stay. Disabling removes only `/ha`.
+Only `/ha`, `/link` and the message menu "Send to Home Assistant" are created; your bot's other
+commands stay. Disabling removes only those.
 
 ### Using
 
@@ -143,7 +151,11 @@ Type `/ha` in a channel on your server:
 
 - **entity**: start typing; the suggestions only show what you may control (max. 25
   results, search by name or `entity_id`);
-- **action** (optional): for example *Toggle*, *On*, *Off*, *Press*, *Lock*. Leave it empty to get the **status**.
+- **action** (optional): the suggestions show only what the chosen entity can do, for example
+  *Toggle*, *Warmer*, *HVAC mode: heat*. Leave it empty to get the **status** (with a ⭐ button
+  for your favourites);
+- **area** (optional): only entities of that area. Without an entity you get a private control
+  panel of the area, or of your favourites. See [11. /ha](11-input-and-more-control.md#ha-areas-favourites-and-a-private-panel).
 
 Only you see the answer, for example "✅ 💡 Reading lamp: on".
 

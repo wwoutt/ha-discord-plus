@@ -4,6 +4,39 @@ All notable changes to Discord Plus. Versions follow [semantic versioning](https
 `MAJOR.MINOR.PATCH`, where a new feature raises MINOR and a fix raises PATCH. Every version here
 is published as a GitHub release, which is what HACS shows as the version number.
 
+## 1.15.0 - 2026-12-23
+
+### Added
+- **Event entity "Discord activity"**: every allowed input from Discord (button, menu, form,
+  control, poll vote, message, reaction, command) as an event entity.
+- **Direct messages to the bot** fire `discord_plus_message` (right `dm`).
+- **Assist by DM** (off by default): linked users with the right `assist` talk to the Home
+  Assistant voice assistant as their own HA user.
+- **Reactions as input**: `reaction_id` on a message; reactions fire `discord_plus_reaction`.
+- **`discord_plus.ask`**: send a question with buttons or a menu and get the first allowed answer
+  back as the response.
+- **Buttons that expire or work once** (`expires`, `once`) and a **cooldown** per button and user.
+- **Select menus of users, roles, channels** (`type`), and **forms with a menu or a file upload**.
+- **Own slash commands** (`discord_plus.set_commands`, event `discord_plus_command`, right
+  `cmd:<name>`) and the message menu **Send to Home Assistant** (right `send_to_ha`).
+- **More to control**: climate, water_heater, vacuum, lawn_mower, alarm_control_panel (code in a
+  pop-up), valve, humidifier, siren, timer, counter, input_select/select, input_number/number and
+  camera snapshots; light brightness and colour temperature, media volume/next/previous/source,
+  cover position and tilt. Value actions such as `hvac_mode=heat` only take values the entity offers.
+- **Richer status**: temperatures, position, brightness, what is playing, timer end, battery and
+  "changed … ago".
+- **`/ha`**: `area` option, a private control panel without an entity, favourites (⭐), and
+  action suggestions for the chosen entity.
+- **PIN** and **a second admin approves**, per link, for risky actions.
+- Chapter [11. More input, and more to control](docs/11-input-and-more-control.md).
+
+### Changed
+- The `action` option of `/ha` now uses suggestions instead of a fixed list (Discord allows at most
+  25 fixed choices). The `entity` option is optional.
+- Disarming an alarm and opening or closing a valve ask "are you sure?" first; alarms, valves and
+  cameras count as sensitive.
+- The bot asks Discord for the DM and reaction intents (not privileged: nothing to turn on).
+
 ## 1.14.0 - 2026-12-23
 
 ### Added

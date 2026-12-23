@@ -26,6 +26,8 @@ class Pending:
     message_id: str | None  # message of the original button (None for /ha)
     panel: Any = None  # control panel message to rebuild afterwards
     expires: float = 0.0
+    code: str | None = None  # alarm code from the pop-up (never stored)
+    file: Any = None  # (bytes, name) to send with the answer, e.g. a camera snapshot
 
 
 class Confirmations:

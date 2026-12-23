@@ -130,6 +130,18 @@
         "pin": {
           "name": "Pin",
           "description": "Pin the message in the channel."
+        },
+        "reaction_id": {
+          "name": "Reaction ID",
+          "description": "Reactions on this message fire discord_plus_reaction; rights as for a button with this custom_id."
+        },
+        "expires": {
+          "name": "Expires",
+          "description": "Seconds after which the buttons and menus stop working."
+        },
+        "once": {
+          "name": "Only once",
+          "description": "Buttons and menus work for the first allowed click only, then they are greyed out."
         }
       }
     },
@@ -254,6 +266,58 @@
           "description": "Also delete the message in Discord."
         }
       }
+    },
+    "ask": {
+      "name": "Ask",
+      "description": "Send a question with buttons or a menu and wait for the first allowed answer, which the action returns.",
+      "fields": {
+        "channel_id": {
+          "name": "Channel ID",
+          "description": "Discord channel ID. Or a person (person.sam): a private message to the Discord users linked to that person."
+        },
+        "message": {
+          "name": "Message",
+          "description": "Text (max 2000 chars)."
+        },
+        "buttons": {
+          "name": "Buttons",
+          "description": "List of buttons: label, custom_id, style (primary/secondary/success/danger) and emoji. A control button gets entity_id and action instead of custom_id. A button with form opens a pop-up form; the answers come in the event under fields."
+        },
+        "select": {
+          "name": "Select menu",
+          "description": "Drop-down menu under the message: custom_id, placeholder and up to 25 options. A choice fires discord_plus_klik with value and values."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Embed like the Discord integration."
+        },
+        "mentions": {
+          "name": "Mentions",
+          "description": "Who to ping: user IDs, person.sam, role:ID, everyone or here. Only these are pinged."
+        },
+        "silent": {
+          "name": "Silent",
+          "description": "Send without a push notification."
+        },
+        "timeout": {
+          "name": "Timeout",
+          "description": "Seconds to wait for an answer."
+        },
+        "disable_buttons": {
+          "name": "Disable buttons",
+          "description": "Grey out the buttons after the answer or the timeout."
+        }
+      }
+    },
+    "set_commands": {
+      "name": "Set commands",
+      "description": "Your own slash commands on every server of the bot; using one fires discord_plus_command. Replaces the earlier list.",
+      "fields": {
+        "commands": {
+          "name": "Commands",
+          "description": "List of commands: name, description and options (name, type, required, choices)."
+        }
+      }
     }
   },
   "exceptions": {
@@ -331,7 +395,47 @@
       "close_cover": "Close",
       "stop_cover": "Stop",
       "lock": "Lock",
-      "unlock": "Unlock"
+      "unlock": "Unlock",
+      "brightness_up": "Brighter",
+      "brightness_down": "Dimmer",
+      "color_warm": "Warm white",
+      "color_cold": "Cool white",
+      "volume_up": "Volume up",
+      "volume_down": "Volume down",
+      "volume_mute": "Mute",
+      "media_next_track": "Next",
+      "media_previous_track": "Previous",
+      "source": "Source",
+      "position_up": "Open more",
+      "position_down": "Close more",
+      "open_cover_tilt": "Tilt open",
+      "close_cover_tilt": "Tilt closed",
+      "temperature_up": "Warmer",
+      "temperature_down": "Cooler",
+      "hvac_mode": "HVAC mode",
+      "preset_mode": "Preset",
+      "start": "Start",
+      "pause": "Pause",
+      "stop": "Stop",
+      "return_to_base": "Return to dock",
+      "start_mowing": "Start mowing",
+      "dock": "Dock",
+      "alarm_arm_home": "Arm home",
+      "alarm_arm_away": "Arm away",
+      "alarm_arm_night": "Arm night",
+      "alarm_disarm": "Disarm",
+      "select_next": "Next option",
+      "select_previous": "Previous option",
+      "option": "Option",
+      "increment": "Up",
+      "decrement": "Down",
+      "open_valve": "Open",
+      "close_valve": "Close",
+      "stop_valve": "Stop",
+      "cancel": "Cancel",
+      "reset": "Reset",
+      "snapshot": "Snapshot",
+      "fav": "Favourite"
     },
     "states": {
       "on": "on",
@@ -350,15 +454,35 @@
       "idle": "idle",
       "standby": "standby",
       "unavailable": "unavailable",
-      "unknown": "unknown"
+      "unknown": "unknown",
+      "heat": "heat",
+      "cool": "cool",
+      "heat_cool": "heat/cool",
+      "auto": "auto",
+      "dry": "dry",
+      "fan_only": "fan only",
+      "cleaning": "cleaning",
+      "docked": "docked",
+      "returning": "returning",
+      "mowing": "mowing",
+      "error": "error",
+      "active": "active",
+      "armed_home": "armed home",
+      "armed_away": "armed away",
+      "armed_night": "armed night",
+      "disarmed": "disarmed",
+      "triggered": "triggered"
     },
     "slash": {
       "description": "Control Home Assistant",
       "option_entity": "entity",
-      "option_entity_description": "Which entity",
+      "option_entity_description": "Which entity (empty: a control panel)",
       "option_action": "action",
       "option_action_description": "What to do (default: status)",
-      "link_description": "Ask to be linked to your Home Assistant person"
+      "link_description": "Ask to be linked to your Home Assistant person",
+      "option_area": "area",
+      "option_area_description": "Only entities in this area",
+      "context_menu": "Send to Home Assistant"
     },
     "not_home": "🏠 Only possible while {person} is home.",
     "account_disabled": "⛔ The Home Assistant account of {person} is disabled, so this Discord account cannot do anything.",
@@ -375,7 +499,33 @@
     "link_full": "Too many open requests. Ask an admin.",
     "link_requested": "✅ Request sent. An admin will link you to your Home Assistant person.",
     "link_request_title": "Discord Plus: link request",
-    "link_request_message": "Discord user **{user}** (ID {id}) asked with /link to be linked to their Home Assistant person. Open the Discord Plus panel in the sidebar to link or reject."
+    "link_request_message": "Discord user **{user}** (ID {id}) asked with /link to be linked to their Home Assistant person. Open the Discord Plus panel in the sidebar to link or reject.",
+    "favorites_title": "Favourites",
+    "favorites_hint": "Tip: use /ha with an entity and press ⭐ to build your own panel.",
+    "nothing_to_control": "Nothing here that you may control.",
+    "favorite_add": "Add to favourites",
+    "favorite_remove": "Remove from favourites",
+    "favorite_added": "⭐ {name} added to your favourites.",
+    "favorite_removed": "{name} removed from your favourites.",
+    "favorites_full": "Your favourites are full (24). Remove one first.",
+    "code_title": "Code needed",
+    "pin_label": "Your PIN",
+    "code_label": "Alarm code",
+    "pin_wrong": "⛔ Wrong PIN.",
+    "pin_locked": "⛔ Too many wrong PINs. Try again in 5 minutes.",
+    "approval_question": "🔐 {user} asks: {action} **{name}**. Approve?",
+    "approve": "Approve",
+    "deny": "Deny",
+    "approved_by": "✅ Approved by {admin}.",
+    "denied_by": "⛔ Denied by {admin}.",
+    "approval_timeout": "⌛ No admin answered within 5 minutes.",
+    "approval_denied": "⛔ An admin ({admin}) denied this.",
+    "approval_none": "⚠️ No other admin could be asked to approve this.",
+    "approval_waiting": "⏳ Waiting for a second admin to approve…",
+    "no_snapshot": "no camera image",
+    "cooldown": "⏳ Wait {seconds} s before using this again.",
+    "already_answered": "This has already been answered.",
+    "sent_to_ha": "✅ Sent to Home Assistant."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -412,7 +562,7 @@
     "areas": "Areas",
     "domains": "Types",
     "labels": "Labels",
-    "sensitive": "Also sensitive domains (covers, locks) through domain, area or label",
+    "sensitive": "Also sensitive domains (covers, locks, valves, alarms, cameras) through domain, area or label",
     "sensitiveHelp": "Entities ticked one by one are always allowed, even sensitive ones.",
     "entities": "Single entities",
     "filter": "Search by name or entity_id…",
@@ -436,7 +586,7 @@
     "statusPublic": "Public Bot is on",
     "statusSlashOn": "/ha on",
     "statusSlashOff": "/ha off",
-    "statusSensitive": "Locks or covers allowed: {n}",
+    "statusSensitive": "Sensitive entities allowed: {n}",
     "tileButtons": "Known buttons",
     "tileEntities": "Entities roles and users may control",
     "badgeSensitive": "Locks/covers",
@@ -495,7 +645,19 @@
     "personRule": "HA person, {n} Discord account(s) linked",
     "testBlocked": "Unlocking and covers now: blocked ({reason})",
     "testUnlockOk": "Unlocking and covers now: allowed.",
-    "testPhone": "Needs confirmation on the phone."
+    "testPhone": "Needs confirmation on the phone.",
+    "inputDm": "Direct messages to the bot",
+    "inputAssist": "Talk to Assist (in a DM)",
+    "inputContext": "Message menu: Send to Home Assistant",
+    "approval": "A second admin approves",
+    "approvalHelp": "Risky actions wait until another admin approves them in Discord (5 minutes).",
+    "pin": "PIN",
+    "pinSet": "PIN set (type to change)",
+    "pinNone": "No PIN",
+    "pinRemove": "Remove PIN",
+    "pinHelp": "4 to 12 digits, asked in a pop-up before risky actions. Only a hash is stored. 3 wrong tries: locked for 5 minutes.",
+    "assistLabel": "Assist in direct messages",
+    "assistHelp": "Linked users who may 'Talk to Assist' can talk to the Home Assistant voice assistant by DM, as their own HA user. Off: a DM only fires an event."
   },
   "config_subentries": {
     "target": {
@@ -522,6 +684,25 @@
     "sensor": {
       "last_action": {
         "name": "Last Discord action {person}"
+      }
+    },
+    "event": {
+      "activity": {
+        "name": "Discord activity",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "button": "Button",
+              "select": "Menu choice",
+              "form": "Form",
+              "control": "Control",
+              "poll_vote": "Poll vote",
+              "message": "Message",
+              "reaction": "Reaction",
+              "command": "Command"
+            }
+          }
+        }
       }
     }
   }

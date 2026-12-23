@@ -11,6 +11,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import time
 from typing import Any
@@ -57,11 +58,13 @@ from .const import (
     ATTR_PIN,
     ATTR_REACTIONS,
     ATTR_SELECT,
+    ATTR_TIMEOUT,
     ATTR_TITLE,
     ATTR_URLS,
     ATTR_VERIFY_SSL,
     CONF_ALLOWED_USERS,
     CONF_API_TOKEN,
+    CONF_ASSIST,
     CONF_ENTITY_RULES,
     CONF_ENTRY,
     CONF_NOTIFY_NAME,
@@ -73,12 +76,14 @@ from .const import (
     EVENT_BUTTON,
     ISSUE_PUBLIC_BOT,
     SECURITY_URL,
+    SERVICE_ASK,
     SERVICE_DELETE,
     SERVICE_EDIT,
     SERVICE_PANEL,
     SERVICE_REMOVE_BOARD,
     SERVICE_SEND,
     SERVICE_SET_BOARD,
+    SERVICE_SET_COMMANDS,
 )
 from .confirm import Confirmations
 from .control import MAX_PANEL_ENTITIES, PANEL_MARK, build_panel, handle_control_click
@@ -90,6 +95,9 @@ from .entity_rights import (
     normalize_entity_rules,
 )
 from .known import KnownButtons
+from .commands import SET_COMMANDS_SCHEMA, OwnCommands, async_set_commands
+from .favorites import Favorites
+from .inputs import MessageInputs, answer_ask, async_ask, async_handle_dm, async_handle_reaction
 from .live import LiveMessages
 from .panel import async_register_panel, async_remove_panel
 from .people import (
@@ -98,6 +106,7 @@ from .people import (
     async_send_people,
     normalize_people,
     person_of,
+    resolve_mentions,
     resolve_targets,
     who,
 )
@@ -114,11 +123,16 @@ from .sender import (
     async_edit,
     async_send_detail,
     build_form,
+    is_raw_form,
     option_error,
+    send_raw_form,
 )
 from .slash import async_sync_command, handle_autocomplete, handle_command
 
-PLATFORMS = [Platform.NOTIFY, Platform.SENSOR]
+PLATFORMS = [Platform.EVENT, Platform.NOTIFY, Platform.SENSOR]
+# Not privileged: DMs to the bot (their text comes along), reactions in servers and DMs.
+INPUT_INTENTS = (1 << 12) | (1 << 10) | (1 << 13)
+ASK_TIMEOUT = vol.All(vol.Coerce(int), vol.Range(min=10, max=3600))
 _LOGGER = logging.getLogger(__name__)
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
@@ -146,6 +160,28 @@ SEND_SCHEMA = vol.All(vol.Schema(
         **{vol.Optional(key): schema for key, schema in SEND_OPTIONS.items()},
     }
 ), _has_content)
+
+def _has_answer(data: dict[str, Any]) -> dict[str, Any]:
+    if not data[ATTR_BUTTONS] and not data.get(ATTR_SELECT):
+        raise vol.Invalid("ask needs buttons or a select menu to answer with")
+    if any(b.get("url") or b.get("form") or b["custom_id"].startswith("dp:") for b in data[ATTR_BUTTONS]):
+        raise vol.Invalid("ask buttons cannot be link buttons, control buttons or open a form")
+    return data
+
+
+ASK_SCHEMA = vol.All(vol.Schema(
+    {
+        vol.Required(ATTR_CHANNEL_ID): cv.string,
+        vol.Required(ATTR_MESSAGE): vol.All(cv.string, vol.Length(min=1, max=2000)),
+        vol.Optional(ATTR_BUTTONS, default=[]): BUTTONS_SCHEMA,
+        vol.Optional(ATTR_SELECT): SELECT_SCHEMA,
+        vol.Optional(ATTR_EMBED): EMBED_SCHEMA,
+        vol.Optional(ATTR_TIMEOUT, default=300): ASK_TIMEOUT,
+        vol.Optional(ATTR_DISABLE_BUTTONS, default=True): cv.boolean,
+        vol.Optional("mentions"): SEND_OPTIONS["mentions"],
+        vol.Optional("silent"): SEND_OPTIONS["silent"],
+    }
+), _has_answer)
 
 EDIT_SCHEMA = vol.Schema(
     {
@@ -220,6 +256,47 @@ def _component_label(message: Any, custom_id: str, values: list[str]) -> tuple[s
     return custom_id, []
 
 
+def _resolved_names(data: dict[str, Any], ids: list[str]) -> list[str]:
+    """Names of chosen users, roles or channels, from the interaction itself."""
+    resolved = data.get("resolved") or {}
+    names = []
+    for item_id in ids:
+        for kind in ("users", "roles", "channels"):
+            if (item := (resolved.get(kind) or {}).get(item_id)) is not None:
+                names.append(str(item.get("global_name") or item.get("username") or item.get("name") or item_id))
+                break
+    return names
+
+
+def form_answers(data: dict[str, Any], form: dict[str, Any] | None) -> tuple[dict[str, str], list[dict[str, Any]]]:
+    """Answers of a sent form: text, chosen options (only real ones) and uploaded files."""
+    choices = {f["id"]: set(f.get("options") or []) for f in (form or {}).get("fields", [])}
+    attachments = (data.get("resolved") or {}).get("attachments") or {}
+    fields: dict[str, str] = {}
+    files: list[dict[str, Any]] = []
+    for row in data.get("components") or []:
+        # Old forms: action rows with text inputs; new forms: label parts with one component.
+        parts = row.get("components") or ([row["component"]] if row.get("component") else [])
+        for comp in parts:
+            field_id = str(comp.get("custom_id"))
+            if comp.get("type") == 19:  # file upload
+                urls = []
+                for att_id in comp.get("values") or []:
+                    if (att := attachments.get(str(att_id))) is not None:
+                        files.append(
+                            {"field": field_id, "name": att.get("filename"), "url": att.get("url"),
+                             "content_type": att.get("content_type"), "size": att.get("size")}
+                        )
+                        urls.append(str(att.get("url")))
+                fields[field_id] = ", ".join(urls)
+            elif "values" in comp:  # select menu
+                allowed = choices.get(field_id, set())
+                fields[field_id] = ", ".join(str(v) for v in comp["values"] if str(v) in allowed)
+            else:
+                fields[field_id] = str(comp.get("value") or "")
+    return fields, files
+
+
 def parse_user_ids(raw: str | list | None) -> set[int]:
     """Zet '123, 456' om naar {123, 456}."""
     if raw is None:
@@ -235,7 +312,7 @@ def core_discord_entries(hass: HomeAssistant) -> list[ConfigEntry]:
 def _intents() -> nextcord.Intents:
     """Guilds plus poll votes; none of these is privileged."""
     intents = nextcord.Intents(guilds=True)
-    intents.value |= POLL_INTENTS
+    intents.value |= POLL_INTENTS | INPUT_INTENTS
     return intents
 
 
@@ -255,6 +332,10 @@ class DiscordPlusClient(nextcord.Client):
     _guild_role_cache: dict[tuple[int, int], tuple[float, list[int]]] | None = None
     polls: Polls | None = None
     live: LiveMessages | None = None
+    favorites: Favorites | None = None
+    inputs: MessageInputs | None = None
+    commands: OwnCommands | None = None
+    assist_enabled: bool = False
     subentry_ids: set[str] = set()  # notify targets at setup; a change reloads the entry
 
     def __init__(self, hass: HomeAssistant, allowed: set[int]) -> None:
@@ -275,6 +356,8 @@ class DiscordPlusClient(nextcord.Client):
         self.hass = hass
         self.allowed = allowed
         self.confirmations = Confirmations()
+        self.approvals: dict[str, tuple[asyncio.Future, int]] = {}  # four-eyes: token -> (answer, requester)
+        self.pin_tries: dict[int, tuple[int, float]] = {}  # user ID -> (wrong PINs, last try)
         # /link requests: Discord user ID -> Discord name. Kept in memory until an admin links
         # or rejects them (gone after a restart; the user can ask again).
         self.link_requests: dict[str, str] = {}
@@ -292,8 +375,19 @@ class DiscordPlusClient(nextcord.Client):
         _LOGGER.info("Discord Plus connected as %s", self.user)
         await self.async_check_public()
         # Alleen aanzetten: uit gebeurt in _options_updated (dan bestaat het nog).
-        if self.slash_enabled:
+        if self.slash_enabled or (self.commands and (self.commands.commands or self.commands.owned)):
             await self.async_sync_slash()
+
+    async def on_message(self, message: nextcord.Message) -> None:
+        if self.inputs is not None and message.guild is None:
+            try:
+                await async_handle_dm(self, message)
+            except (nextcord.HTTPException, OSError) as err:
+                _LOGGER.debug("DM not handled: %s", err)
+
+    async def on_raw_reaction_add(self, payload: nextcord.RawReactionActionEvent) -> None:
+        if self.inputs is not None:
+            await async_handle_reaction(self, payload)
 
     async def async_check_public(self) -> None:
         """Repair warning while Public Bot is on: then anyone can add the bot to their own server."""
@@ -368,16 +462,36 @@ class DiscordPlusClient(nextcord.Client):
         # Member._roles: rol-ID's uit de interactie zelf (geen guild-cache/intent nodig).
         role_ids = [int(r) for r in getattr(user, "_roles", None) or []]
 
+        lang = self.lang_for(interaction)
+        message_id = interaction.message.id if interaction.message else None
+        if self.inputs is not None and (closed := self.inputs.closed(message_id)):
+            # expires / once: also for control buttons in that message
+            await interaction.response.send_message(self.i18n.text(lang, closed), ephemeral=True)
+            return
         if custom_id.startswith(PREFIX):
             await handle_control_click(self, interaction, user_id, role_ids, custom_id)
             return
         if not await self._allowed(interaction, custom_id, user_id, role_ids):
             return
 
+        wait = self.inputs.cooldown_left(
+            custom_id, user_id, self.known.cooldown(custom_id) if self.known else None
+        ) if self.inputs is not None else 0
+        if wait:
+            await interaction.response.send_message(self.i18n.text(lang, "cooldown", seconds=wait), ephemeral=True)
+            return
         values = [str(v) for v in data.get("values") or []]  # choices in a select menu
         if not values and (form := self.known.form(custom_id) if self.known else None):
             # Button with a form: the event follows when the form is sent.
-            await interaction.response.send_modal(build_form(custom_id, form))
+            if is_raw_form(form):
+                await send_raw_form(interaction, custom_id, form)
+            else:
+                await interaction.response.send_modal(build_form(custom_id, form))
+            return
+        if data.get("component_type") in (5, 6, 7, 8):  # users, roles or channels: IDs from Discord
+            values = [v for v in values if v.isdigit()]
+            label = ", ".join(_resolved_names(data, values)) or custom_id
+            await self._fire_and_confirm(interaction, custom_id, label, user_id, role_ids, values, {})
             return
         label, values = _component_label(interaction.message, custom_id, values)
         if label == custom_id and self.known and (known := self.known.label(custom_id)):
@@ -394,14 +508,10 @@ class DiscordPlusClient(nextcord.Client):
         # Checked again: rights may have changed while the form was open.
         if not await self._allowed(interaction, custom_id, user_id, role_ids):
             return
-        fields = {
-            str(comp.get("custom_id")): str(comp.get("value") or "")
-            for row in data.get("components") or []
-            for comp in row.get("components") or []
-        }
+        fields, files = form_answers(data, self.known.form(custom_id) if self.known else None)
         label = (self.known.label(custom_id) if self.known else None) or custom_id
         await self._fire_and_confirm(
-            interaction, custom_id, label, user_id, role_ids, list(fields.values()), fields
+            interaction, custom_id, label, user_id, role_ids, list(fields.values()), fields, files
         )
 
     async def _allowed(
@@ -437,23 +547,29 @@ class DiscordPlusClient(nextcord.Client):
         role_ids: list[int],
         values: list[str],
         fields: dict[str, str],
+        files: list[dict[str, Any]] | None = None,
     ) -> None:
-        self.hass.bus.async_fire(
-            EVENT_BUTTON,
-            {
-                "custom_id": custom_id,
-                "label": label,
-                "value": values[0] if values else None,
-                "values": values,
-                "fields": fields,
-                "user_id": str(user_id),
-                "user_name": str(interaction.user),
-                "person": who(self.hass, self.people, user_id, str(interaction.user)).person,
-                "roles": [str(r) for r in role_ids],
-                "channel_id": str(interaction.channel_id),
-                "message_id": str(interaction.message.id) if interaction.message else None,
-            },
-        )
+        event = {
+            "custom_id": custom_id,
+            "label": label,
+            "value": values[0] if values else None,
+            "values": values,
+            "fields": fields,
+            "user_id": str(user_id),
+            "user_name": str(interaction.user),
+            "person": who(self.hass, self.people, user_id, str(interaction.user)).person,
+            "roles": [str(r) for r in role_ids],
+            "channel_id": str(interaction.channel_id),
+            "message_id": str(interaction.message.id) if interaction.message else None,
+        }
+        if files:
+            event["files"] = files
+        self.hass.bus.async_fire(EVENT_BUTTON, event)
+        if self.inputs is not None:
+            answer_ask(self, event)
+            if self.inputs.clicked(event["message_id"]) and interaction.message is not None:
+                # "once": grey out the buttons, so everyone sees it is answered.
+                self.hass.async_create_task(self._disable(event["channel_id"], event["message_id"]))
         try:
             await interaction.response.send_message(
                 self.i18n.text(self.lang_for(interaction), "received", label=label),
@@ -461,6 +577,12 @@ class DiscordPlusClient(nextcord.Client):
             )
         except nextcord.HTTPException as err:
             _LOGGER.debug("Could not confirm the click: %s", err)
+
+    async def _disable(self, channel_id: str, message_id: str) -> None:
+        try:
+            await async_edit(self.hass, self, channel_id, message_id, disable_buttons=True)
+        except HomeAssistantError as err:
+            _LOGGER.debug("Buttons not greyed out: %s", err)
 
     async def async_user_names(self, ids: list[str]) -> dict[str, str | None]:
         """Discord-namen bij gebruikers-ID's (REST, gecachet), zodat het paneel namen toont."""
@@ -562,6 +684,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     entry.runtime_data = client
     client.live = LiveMessages(hass, client)
     await client.live.async_load()
+    client.favorites = Favorites(hass)
+    await client.favorites.async_load()
+    client.inputs = MessageInputs(hass)
+    await client.inputs.async_load()
+    client.commands = OwnCommands(hass)
+    await client.commands.async_load()
 
     async def _close(*_: Any) -> None:
         client.live.async_stop()
@@ -627,6 +755,7 @@ def _apply_options(client: DiscordPlusClient, entry: ConfigEntry) -> None:
     client.entity_rules = normalize_entity_rules(entry.options.get(CONF_ENTITY_RULES))
     client.slash_enabled = bool(entry.options.get(CONF_SLASH, False))
     client.people = normalize_people(entry.options.get(CONF_PEOPLE))
+    client.assist_enabled = bool(entry.options.get(CONF_ASSIST, False))
 
 
 async def _options_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
@@ -665,6 +794,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         hass.services.async_remove(DOMAIN, SERVICE_DELETE)
         hass.services.async_remove(DOMAIN, SERVICE_SET_BOARD)
         hass.services.async_remove(DOMAIN, SERVICE_REMOVE_BOARD)
+        hass.services.async_remove(DOMAIN, SERVICE_ASK)
+        hass.services.async_remove(DOMAIN, SERVICE_SET_COMMANDS)
     return True
 
 
@@ -775,3 +906,34 @@ def _register_services(hass: HomeAssistant) -> None:
         _client(hass).live.remove_board(call.data[ATTR_BOARD_ID], call.data[ATTR_DELETE_MESSAGE])
 
     hass.services.async_register(DOMAIN, SERVICE_REMOVE_BOARD, _remove_board, schema=REMOVE_BOARD_SCHEMA)
+
+    async def _ask(call: ServiceCall) -> ServiceResponse:
+        """Send a question with buttons or a menu and wait for the first allowed answer."""
+        client = _client(hass)
+        data = call.data
+        sent = await async_send_detail(
+            hass,
+            client,
+            resolve_targets(client.people, [data[ATTR_CHANNEL_ID]]),
+            data[ATTR_MESSAGE],
+            embed=data.get(ATTR_EMBED),
+            buttons=data[ATTR_BUTTONS],
+            select=data.get(ATTR_SELECT),
+            mentions=resolve_mentions(people=client.people, mentions=data["mentions"]) if data.get("mentions") else None,
+            silent=data.get("silent", False),
+        )
+        if not sent:
+            raise option_error(ATTR_CHANNEL_ID, "not found")
+        answer = await async_ask(client, sent[0].message_id, data[ATTR_TIMEOUT])
+        if data[ATTR_DISABLE_BUTTONS]:
+            await client._disable(sent[0].channel_id, sent[0].message_id)  # noqa: SLF001
+        return {**answer, "message_id": sent[0].message_id, "channel_id": sent[0].channel_id}
+
+    hass.services.async_register(
+        DOMAIN, SERVICE_ASK, _ask, schema=ASK_SCHEMA, supports_response=SupportsResponse.ONLY
+    )
+
+    async def _set_commands(call: ServiceCall) -> None:
+        await async_set_commands(_client(hass), call.data["commands"])
+
+    hass.services.async_register(DOMAIN, SERVICE_SET_COMMANDS, _set_commands, schema=SET_COMMANDS_SCHEMA)

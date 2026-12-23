@@ -72,6 +72,19 @@ Restart HA afterwards. Turn it back off later: debug logging is noisy.
 | A control panel does not follow changes | Only the 50 newest panels follow; others update on 🔄. `live: false` turns it off on purpose. |
 | A status board does not change | It renders at most every 10 seconds and only when its entities change. A template error is in the log. |
 
+## DMs, reactions, commands and ask
+
+| Problem | Solution |
+|---|---|
+| A DM to the bot does nothing | The sender needs the right `dm` (panel → Buttons in messages → "Direct messages to the bot"). Admins always have it. DMs from people without rights are ignored without a reply. |
+| Assist does not answer in a DM | Switch on **Assist in direct messages**, link the Discord user to a person **with an HA user**, and give the right `assist`. |
+| A reaction gives no event | Only messages sent with `reaction_id` count (the 500 newest), and only for people with rights for that `reaction_id`. |
+| An own command does not show up | Same as `/ha`: the bot needs the `applications.commands` scope. New server? Reload Discord Plus. Check the log for "Cannot set up /ha". |
+| An own command says "No access" | Give the right `cmd:<name>` (it shows as `/name` in the panel). |
+| `ask` returns `answered: false` | Nobody with rights clicked before the timeout. Clicks of people without rights do not count. |
+| "The PIN is locked" | After 3 wrong PINs, wait 5 minutes. An admin can set a new PIN in the panel. |
+| "No other admin could be asked" | A second admin is needed: someone else in the admin list who allows DMs from the bot. |
+
 ## Links and phones
 
 | Problem | Solution |

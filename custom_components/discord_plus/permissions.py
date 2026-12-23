@@ -10,7 +10,7 @@ from collections.abc import Iterable, Mapping
 from fnmatch import fnmatchcase
 from typing import Any
 
-from .const import CONF_ALLOWED_USERS, CONF_ENTITY_RULES, CONF_PEOPLE, CONF_ROLE_RULES, CONF_SLASH
+from .const import CONF_ALLOWED_USERS, CONF_ASSIST, CONF_ENTITY_RULES, CONF_PEOPLE, CONF_ROLE_RULES, CONF_SLASH
 from .entity_rights import applicable_rules, normalize_entity_rules, rule_key_ok
 from .people import normalize_people
 
@@ -61,6 +61,7 @@ def build_options(
     entity_rules: Any = None,
     slash: bool | None = None,
     people: Any = None,
+    assist: bool | None = None,
 ) -> dict[str, Any]:
     """Nieuwe entry-opties; wat niet meegegeven is (None) en andere opties blijven staan."""
     ids = [a.strip() for a in admins if str(a).strip().isdigit()]
@@ -77,4 +78,6 @@ def build_options(
         out[CONF_SLASH] = bool(slash)
     if people is not None:
         out[CONF_PEOPLE] = normalize_people(people)
+    if assist is not None:
+        out[CONF_ASSIST] = bool(assist)
     return out

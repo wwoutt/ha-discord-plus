@@ -130,6 +130,18 @@
         "pin": {
           "name": "Kiinnitä",
           "description": "Kiinnitä viesti kanavalle."
+        },
+        "reaction_id": {
+          "name": "Reaktiotunnus",
+          "description": "Reaktiot tähän viestiin laukaisevat discord_plus_reaction; oikeudet kuin painikkeella, jolla on tämä custom_id."
+        },
+        "expires": {
+          "name": "Vanhenee",
+          "description": "Sekunnit, joiden jälkeen painikkeet ja valikot lakkaavat toimimasta."
+        },
+        "once": {
+          "name": "Vain kerran",
+          "description": "Painikkeet ja valikot toimivat vain ensimmäiselle sallitulle napsautukselle ja harmaantuvat sitten."
         }
       }
     },
@@ -254,6 +266,58 @@
           "description": "Poista viesti myös Discordista."
         }
       }
+    },
+    "ask": {
+      "name": "Kysy",
+      "description": "Lähetä kysymys painikkeilla tai valikolla ja odota ensimmäistä sallittua vastausta, jonka toiminto palauttaa.",
+      "fields": {
+        "channel_id": {
+          "name": "Kanavan tunnus",
+          "description": "Discord-kanavan ID. Tai henkilö (person.sam): yksityisviesti henkilöön linkitetyille Discord-käyttäjille."
+        },
+        "message": {
+          "name": "Viesti",
+          "description": "Teksti (enintään 2000 merkkiä)."
+        },
+        "buttons": {
+          "name": "Painikkeet",
+          "description": "Painikeluettelo: label, custom_id, style (primary/secondary/success/danger) ja emoji. Ohjauspainike saa entity_id:n ja actionin custom_id:n sijaan. Painike, jossa on form, avaa ponnahduslomakkeen; vastaukset tulevat tapahtumaan kohtaan fields."
+        },
+        "select": {
+          "name": "Valintavalikko",
+          "description": "Pudotusvalikko viestin alla: custom_id, placeholder ja enintään 25 vaihtoehtoa. Valinta laukaisee discord_plus_klik-tapahtuman, jossa on value ja values."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Embed kuten Discord-integraatiossa."
+        },
+        "mentions": {
+          "name": "Maininnat",
+          "description": "Ketä pingataan: käyttäjätunnukset, person.sam, role:ID, everyone tai here. Vain näitä pingataan."
+        },
+        "silent": {
+          "name": "Äänetön",
+          "description": "Lähetä ilman push-ilmoitusta."
+        },
+        "timeout": {
+          "name": "Aikaraja",
+          "description": "Sekunnit, jotka odotetaan vastausta."
+        },
+        "disable_buttons": {
+          "name": "Poista painikkeet käytöstä",
+          "description": "Harmaanna painikkeet vastauksen tai aikarajan jälkeen."
+        }
+      }
+    },
+    "set_commands": {
+      "name": "Aseta komennot",
+      "description": "Omat kauttaviivakomennot jokaisella botin palvelimella; käyttö laukaisee discord_plus_command. Korvaa edellisen luettelon.",
+      "fields": {
+        "commands": {
+          "name": "Komennot",
+          "description": "Komentoluettelo: nimi, kuvaus ja asetukset (nimi, tyyppi, pakollinen, vaihtoehdot)."
+        }
+      }
     }
   },
   "exceptions": {
@@ -331,7 +395,47 @@
       "close_cover": "Sulje",
       "stop_cover": "Pysäytä",
       "lock": "Lukitse",
-      "unlock": "Avaa lukitus"
+      "unlock": "Avaa lukitus",
+      "brightness_up": "Kirkkaammaksi",
+      "brightness_down": "Himmeämmäksi",
+      "color_warm": "Lämmin valkoinen",
+      "color_cold": "Kylmä valkoinen",
+      "volume_up": "Äänenvoimakkuus ylös",
+      "volume_down": "Äänenvoimakkuus alas",
+      "volume_mute": "Mykistä",
+      "media_next_track": "Seuraava",
+      "media_previous_track": "Edellinen",
+      "source": "Lähde",
+      "position_up": "Avaa lisää",
+      "position_down": "Sulje lisää",
+      "open_cover_tilt": "Kallista auki",
+      "close_cover_tilt": "Kallista kiinni",
+      "temperature_up": "Lämpimämmäksi",
+      "temperature_down": "Viileämmäksi",
+      "hvac_mode": "HVAC-tila",
+      "preset_mode": "Esiasetus",
+      "start": "Käynnistä",
+      "pause": "Tauko",
+      "stop": "Pysäytä",
+      "return_to_base": "Palaa telakkaan",
+      "start_mowing": "Aloita leikkuu",
+      "dock": "Telakoi",
+      "alarm_arm_home": "Viritä kotona",
+      "alarm_arm_away": "Viritä poissa",
+      "alarm_arm_night": "Viritä yö",
+      "alarm_disarm": "Pura viritys",
+      "select_next": "Seuraava vaihtoehto",
+      "select_previous": "Edellinen vaihtoehto",
+      "option": "Vaihtoehto",
+      "increment": "Ylös",
+      "decrement": "Alas",
+      "open_valve": "Avaa",
+      "close_valve": "Sulje",
+      "stop_valve": "Pysäytä",
+      "cancel": "Peruuta",
+      "reset": "Nollaa",
+      "snapshot": "Tilannekuva",
+      "fav": "Suosikki"
     },
     "states": {
       "on": "päällä",
@@ -350,15 +454,35 @@
       "idle": "joutilas",
       "standby": "valmiustila",
       "unavailable": "ei käytettävissä",
-      "unknown": "tuntematon"
+      "unknown": "tuntematon",
+      "heat": "lämmitys",
+      "cool": "jäähdytys",
+      "heat_cool": "lämmitys/jäähdytys",
+      "auto": "auto",
+      "dry": "kuivaus",
+      "fan_only": "vain puhallin",
+      "cleaning": "siivoaa",
+      "docked": "telakassa",
+      "returning": "palaamassa",
+      "mowing": "leikkaa",
+      "error": "virhe",
+      "active": "aktiivinen",
+      "armed_home": "viritetty kotona",
+      "armed_away": "viritetty poissa",
+      "armed_night": "viritetty yö",
+      "disarmed": "viritys purettu",
+      "triggered": "lauennut"
     },
     "slash": {
       "description": "Ohjaa Home Assistantia",
       "option_entity": "entiteetti",
-      "option_entity_description": "Mikä entiteetti",
+      "option_entity_description": "Mikä entiteetti (tyhjä: ohjauspaneeli)",
       "option_action": "toiminto",
       "option_action_description": "Mitä tehdään (oletus: tila)",
-      "link_description": "Pyydä linkitystä henkilöösi Home Assistantissa"
+      "link_description": "Pyydä linkitystä henkilöösi Home Assistantissa",
+      "option_area": "alue",
+      "option_area_description": "Vain tämän alueen entiteetit",
+      "context_menu": "Lähetä Home Assistantiin"
     },
     "not_home": "🏠 Mahdollista vain, kun {person} on kotona.",
     "account_disabled": "⛔ Henkilön {person} Home Assistant -tili on poistettu käytöstä, joten tämä Discord-tili ei voi tehdä mitään.",
@@ -375,7 +499,33 @@
     "link_full": "Liian monta avointa pyyntöä. Kysy ylläpitäjältä.",
     "link_requested": "✅ Pyyntö lähetetty. Ylläpitäjä linkittää sinut henkilöösi Home Assistantissa.",
     "link_request_title": "Discord Plus: linkityspyyntö",
-    "link_request_message": "Discord-käyttäjä **{user}** (ID {id}) pyysi /link-komennolla linkitystä henkilöönsä Home Assistantissa. Avaa sivupalkin Discord Plus -paneeli linkittääksesi tai hylätäksesi."
+    "link_request_message": "Discord-käyttäjä **{user}** (ID {id}) pyysi /link-komennolla linkitystä henkilöönsä Home Assistantissa. Avaa sivupalkin Discord Plus -paneeli linkittääksesi tai hylätäksesi.",
+    "favorites_title": "Suosikit",
+    "favorites_hint": "Vinkki: käytä /ha entiteetin kanssa ja paina ⭐ tehdäksesi oman paneelin.",
+    "nothing_to_control": "Täällä ei ole mitään, mitä saat ohjata.",
+    "favorite_add": "Lisää suosikkeihin",
+    "favorite_remove": "Poista suosikeista",
+    "favorite_added": "⭐ {name} lisätty suosikkeihisi.",
+    "favorite_removed": "{name} poistettu suosikeistasi.",
+    "favorites_full": "Suosikkisi ovat täynnä (24). Poista ensin yksi.",
+    "code_title": "Koodi tarvitaan",
+    "pin_label": "PIN-koodisi",
+    "code_label": "Hälytyskoodi",
+    "pin_wrong": "⛔ Väärä PIN.",
+    "pin_locked": "⛔ Liian monta väärää PIN-koodia. Yritä uudelleen 5 minuutin päästä.",
+    "approval_question": "🔐 {user} pyytää: {action} **{name}**. Hyväksytäänkö?",
+    "approve": "Hyväksy",
+    "deny": "Hylkää",
+    "approved_by": "✅ Hyväksynyt {admin}.",
+    "denied_by": "⛔ Hylännyt {admin}.",
+    "approval_timeout": "⌛ Kukaan ylläpitäjä ei vastannut 5 minuutissa.",
+    "approval_denied": "⛔ Ylläpitäjä ({admin}) hylkäsi tämän.",
+    "approval_none": "⚠️ Hyväksyntää ei voitu pyytää muilta ylläpitäjiltä.",
+    "approval_waiting": "⏳ Odotetaan toisen ylläpitäjän hyväksyntää…",
+    "no_snapshot": "ei kamerakuvaa",
+    "cooldown": "⏳ Odota {seconds} s ennen kuin käytät tätä uudelleen.",
+    "already_answered": "Tähän on jo vastattu.",
+    "sent_to_ha": "✅ Lähetetty Home Assistantiin."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -412,7 +562,7 @@
     "areas": "Alueet",
     "domains": "Tyypit",
     "labels": "Tunnisteet",
-    "sensitive": "Myös arkaluonteiset toimialueet (kaihtimet, lukot) toimialueen, alueen tai tunnisteen kautta",
+    "sensitive": "Myös arkaluonteiset toimialueet (verhot, lukot, venttiilit, hälytykset, kamerat) toimialueen, alueen tai tunnisteen kautta",
     "sensitiveHelp": "Yksitellen valitut entiteetit ovat aina sallittuja, myös arkaluonteiset.",
     "entities": "Yksittäiset entiteetit",
     "filter": "Hae nimellä tai entity_id:llä…",
@@ -436,7 +586,7 @@
     "statusPublic": "Public Bot on päällä",
     "statusSlashOn": "/ha päällä",
     "statusSlashOff": "/ha pois",
-    "statusSensitive": "Lukot tai verhot sallittu: {n}",
+    "statusSensitive": "Arkaluonteisia entiteettejä sallittu: {n}",
     "tileButtons": "Tunnetut painikkeet",
     "tileEntities": "Kohteet, joita roolit ja käyttäjät saavat ohjata",
     "badgeSensitive": "Lukot/verhot",
@@ -495,7 +645,19 @@
     "personRule": "HA-henkilö, {n} Discord-tiliä linkitetty",
     "testBlocked": "Avaaminen ja verhot nyt: estetty ({reason})",
     "testUnlockOk": "Avaaminen ja verhot nyt: sallittu.",
-    "testPhone": "Vaatii vahvistuksen puhelimessa."
+    "testPhone": "Vaatii vahvistuksen puhelimessa.",
+    "inputDm": "Yksityisviestit botille",
+    "inputAssist": "Puhu Assistille (yksityisviestissä)",
+    "inputContext": "Viestivalikko: Lähetä Home Assistantiin",
+    "approval": "Toinen ylläpitäjä hyväksyy",
+    "approvalHelp": "Riskialttiit toiminnot odottavat, kunnes toinen ylläpitäjä hyväksyy ne Discordissa (5 minuuttia).",
+    "pin": "PIN",
+    "pinSet": "PIN asetettu (kirjoita muuttaaksesi)",
+    "pinNone": "Ei PIN-koodia",
+    "pinRemove": "Poista PIN",
+    "pinHelp": "4–12 numeroa, kysytään ponnahdusikkunassa ennen riskialttiita toimintoja. Vain tiiviste tallennetaan. 3 virhettä: lukittu 5 minuutiksi.",
+    "assistLabel": "Assist yksityisviesteissä",
+    "assistHelp": "Linkitetyt käyttäjät, joille 'Puhu Assistille' on sallittu, puhuvat Home Assistantin puheavustajalle yksityisviestillä omana HA-käyttäjänään. Pois: yksityisviesti laukaisee vain tapahtuman."
   },
   "config_subentries": {
     "target": {
@@ -522,6 +684,25 @@
     "sensor": {
       "last_action": {
         "name": "Viimeisin Discord-toiminto {person}"
+      }
+    },
+    "event": {
+      "activity": {
+        "name": "Discord-toiminta",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "button": "Painike",
+              "select": "Valikkovalinta",
+              "form": "Lomake",
+              "control": "Ohjaus",
+              "poll_vote": "Äänestysääni",
+              "message": "Viesti",
+              "reaction": "Reaktio",
+              "command": "Komento"
+            }
+          }
+        }
       }
     }
   }

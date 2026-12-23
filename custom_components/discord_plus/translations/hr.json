@@ -130,6 +130,18 @@
         "pin": {
           "name": "Prikvači",
           "description": "Prikvači poruku u kanalu."
+        },
+        "reaction_id": {
+          "name": "ID reakcije",
+          "description": "Reakcije na ovu poruku pokreću discord_plus_reaction; prava kao za gumb s ovim custom_id."
+        },
+        "expires": {
+          "name": "Istječe",
+          "description": "Sekunde nakon kojih gumbi i izbornici prestaju raditi."
+        },
+        "once": {
+          "name": "Samo jednom",
+          "description": "Gumbi i izbornici vrijede samo za prvi dopušteni klik, zatim postaju sivi."
         }
       }
     },
@@ -254,6 +266,58 @@
           "description": "Izbriši poruku i u Discordu."
         }
       }
+    },
+    "ask": {
+      "name": "Pitaj",
+      "description": "Šalje pitanje s gumbima ili izbornikom i čeka prvi dopušteni odgovor, koji radnja vraća.",
+      "fields": {
+        "channel_id": {
+          "name": "ID kanala",
+          "description": "ID Discord kanala. Ili osoba (person.sam): privatna poruka Discord korisnicima povezanima s tom osobom."
+        },
+        "message": {
+          "name": "Poruka",
+          "description": "Tekst (najviše 2000 znakova)."
+        },
+        "buttons": {
+          "name": "Gumbi",
+          "description": "Popis gumba: label, custom_id, style (primary/secondary/success/danger) i emoji. Gumb za upravljanje dobiva entity_id i action umjesto custom_id. Gumb s form otvara skočni obrazac; odgovori stižu u događaju pod fields."
+        },
+        "select": {
+          "name": "Izbornik odabira",
+          "description": "Padajući izbornik ispod poruke: custom_id, placeholder i do 25 opcija. Odabir pokreće discord_plus_klik s value i values."
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "Embed kao u Discord integraciji."
+        },
+        "mentions": {
+          "name": "Spominjanja",
+          "description": "Koga obavijestiti: ID-ovi korisnika, person.sam, role:ID, everyone ili here. Samo oni dobivaju obavijest."
+        },
+        "silent": {
+          "name": "Tiho",
+          "description": "Pošalji bez push obavijesti."
+        },
+        "timeout": {
+          "name": "Vremensko ograničenje",
+          "description": "Sekunde čekanja na odgovor."
+        },
+        "disable_buttons": {
+          "name": "Onemogući gumbe",
+          "description": "Zasivi gumbe nakon odgovora ili isteka vremena."
+        }
+      }
+    },
+    "set_commands": {
+      "name": "Postavi naredbe",
+      "description": "Vlastite kosa crta naredbe na svakom poslužitelju bota; upotreba pokreće discord_plus_command. Zamjenjuje prethodni popis.",
+      "fields": {
+        "commands": {
+          "name": "Naredbe",
+          "description": "Popis naredbi: naziv, opis i opcije (naziv, vrsta, obavezno, izbori)."
+        }
+      }
     }
   },
   "exceptions": {
@@ -331,7 +395,47 @@
       "close_cover": "Zatvori",
       "stop_cover": "Zaustavi",
       "lock": "Zaključaj",
-      "unlock": "Otključaj"
+      "unlock": "Otključaj",
+      "brightness_up": "Svjetlije",
+      "brightness_down": "Tamnije",
+      "color_warm": "Toplo bijela",
+      "color_cold": "Hladno bijela",
+      "volume_up": "Glasnije",
+      "volume_down": "Tiše",
+      "volume_mute": "Utišaj",
+      "media_next_track": "Sljedeće",
+      "media_previous_track": "Prethodno",
+      "source": "Izvor",
+      "position_up": "Otvori više",
+      "position_down": "Zatvori više",
+      "open_cover_tilt": "Nagib otvoren",
+      "close_cover_tilt": "Nagib zatvoren",
+      "temperature_up": "Toplije",
+      "temperature_down": "Hladnije",
+      "hvac_mode": "HVAC način",
+      "preset_mode": "Predložak",
+      "start": "Pokreni",
+      "pause": "Pauza",
+      "stop": "Zaustavi",
+      "return_to_base": "Natrag na stanicu",
+      "start_mowing": "Započni košnju",
+      "dock": "Stanica",
+      "alarm_arm_home": "Naoružaj doma",
+      "alarm_arm_away": "Naoružaj odsutno",
+      "alarm_arm_night": "Naoružaj noću",
+      "alarm_disarm": "Razoružaj",
+      "select_next": "Sljedeća opcija",
+      "select_previous": "Prethodna opcija",
+      "option": "Opcija",
+      "increment": "Gore",
+      "decrement": "Dolje",
+      "open_valve": "Otvori",
+      "close_valve": "Zatvori",
+      "stop_valve": "Zaustavi",
+      "cancel": "Odustani",
+      "reset": "Poništi",
+      "snapshot": "Snimka",
+      "fav": "Omiljeno"
     },
     "states": {
       "on": "uključeno",
@@ -350,15 +454,35 @@
       "idle": "neaktivno",
       "standby": "pripravnost",
       "unavailable": "nedostupno",
-      "unknown": "nepoznato"
+      "unknown": "nepoznato",
+      "heat": "grijanje",
+      "cool": "hlađenje",
+      "heat_cool": "grijanje/hlađenje",
+      "auto": "auto",
+      "dry": "odvlaživanje",
+      "fan_only": "samo ventilator",
+      "cleaning": "čisti",
+      "docked": "na stanici",
+      "returning": "vraća se",
+      "mowing": "kosi",
+      "error": "greška",
+      "active": "aktivno",
+      "armed_home": "naoružano doma",
+      "armed_away": "naoružano odsutno",
+      "armed_night": "naoružano noću",
+      "disarmed": "razoružano",
+      "triggered": "aktiviran alarm"
     },
     "slash": {
       "description": "Upravljaj Home Assistantom",
       "option_entity": "entitet",
-      "option_entity_description": "Koji entitet",
+      "option_entity_description": "Koji entitet (prazno: upravljačka ploča)",
       "option_action": "radnja",
       "option_action_description": "Što učiniti (zadano: stanje)",
-      "link_description": "Zatražite povezivanje sa svojom osobom u Home Assistantu"
+      "link_description": "Zatražite povezivanje sa svojom osobom u Home Assistantu",
+      "option_area": "područje",
+      "option_area_description": "Samo entiteti u ovom području",
+      "context_menu": "Pošalji u Home Assistant"
     },
     "not_home": "🏠 Moguće samo kad je {person} kod kuće.",
     "account_disabled": "⛔ Home Assistant račun osobe {person} je onemogućen, pa ovaj Discord račun ne može ništa učiniti.",
@@ -375,7 +499,33 @@
     "link_full": "Previše otvorenih zahtjeva. Pitajte administratora.",
     "link_requested": "✅ Zahtjev poslan. Administrator će vas povezati s vašom osobom u Home Assistantu.",
     "link_request_title": "Discord Plus: zahtjev za povezivanje",
-    "link_request_message": "Discord korisnik **{user}** (ID {id}) zatražio je putem /link povezivanje sa svojom osobom u Home Assistantu. Otvorite Discord Plus ploču u bočnoj traci za povezivanje ili odbijanje."
+    "link_request_message": "Discord korisnik **{user}** (ID {id}) zatražio je putem /link povezivanje sa svojom osobom u Home Assistantu. Otvorite Discord Plus ploču u bočnoj traci za povezivanje ili odbijanje.",
+    "favorites_title": "Omiljeno",
+    "favorites_hint": "Savjet: koristi /ha s entitetom i pritisni ⭐ za vlastitu ploču.",
+    "nothing_to_control": "Ovdje nema ničega čime smiješ upravljati.",
+    "favorite_add": "Dodaj u omiljeno",
+    "favorite_remove": "Ukloni iz omiljenog",
+    "favorite_added": "⭐ {name} dodano u omiljeno.",
+    "favorite_removed": "{name} uklonjeno iz omiljenog.",
+    "favorites_full": "Omiljeno je puno (24). Najprije ukloni jedan.",
+    "code_title": "Potreban kod",
+    "pin_label": "Tvoj PIN",
+    "code_label": "Kod alarma",
+    "pin_wrong": "⛔ Pogrešan PIN.",
+    "pin_locked": "⛔ Previše pogrešnih PIN-ova. Pokušaj ponovno za 5 minuta.",
+    "approval_question": "🔐 {user} traži: {action} **{name}**. Odobriti?",
+    "approve": "Odobri",
+    "deny": "Odbij",
+    "approved_by": "✅ Odobrio/la {admin}.",
+    "denied_by": "⛔ Odbio/la {admin}.",
+    "approval_timeout": "⌛ Nijedan administrator nije odgovorio u 5 minuta.",
+    "approval_denied": "⛔ Administrator ({admin}) je to odbio.",
+    "approval_none": "⚠️ Nije bilo moguće zatražiti odobrenje od drugog administratora.",
+    "approval_waiting": "⏳ Čeka se odobrenje drugog administratora…",
+    "no_snapshot": "nema slike s kamere",
+    "cooldown": "⏳ Pričekaj {seconds} s prije ponovne upotrebe.",
+    "already_answered": "Na ovo je već odgovoreno.",
+    "sent_to_ha": "✅ Poslano u Home Assistant."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -412,7 +562,7 @@
     "areas": "Područja",
     "domains": "Vrste",
     "labels": "Oznake",
-    "sensitive": "I osjetljive domene (rolete, brave) putem domene, područja ili oznake",
+    "sensitive": "I osjetljive domene (rolete, brave, ventili, alarmi, kamere) preko domene, područja ili oznake",
     "sensitiveHelp": "Entiteti označeni pojedinačno uvijek su dopušteni, čak i osjetljivi.",
     "entities": "Pojedinačni entiteti",
     "filter": "Pretraži po nazivu ili entity_id…",
@@ -436,7 +586,7 @@
     "statusPublic": "Public Bot je uključen",
     "statusSlashOn": "/ha uključen",
     "statusSlashOff": "/ha isključen",
-    "statusSensitive": "Dopuštene brave ili rolete: {n}",
+    "statusSensitive": "Dopušteni osjetljivi entiteti: {n}",
     "tileButtons": "Poznati gumbi",
     "tileEntities": "Entiteti kojima uloge i korisnici smiju upravljati",
     "badgeSensitive": "Brave/rolete",
@@ -495,7 +645,19 @@
     "personRule": "HA osoba, povezano Discord računa: {n}",
     "testBlocked": "Otključavanje i rolete sada: blokirano ({reason})",
     "testUnlockOk": "Otključavanje i rolete sada: dopušteno.",
-    "testPhone": "Traži potvrdu na telefonu."
+    "testPhone": "Traži potvrdu na telefonu.",
+    "inputDm": "Izravne poruke botu",
+    "inputAssist": "Razgovor s Assistom (u DM-u)",
+    "inputContext": "Izbornik poruke: Pošalji u Home Assistant",
+    "approval": "Drugi administrator odobrava",
+    "approvalHelp": "Rizične radnje čekaju da ih drugi administrator odobri u Discordu (5 minuta).",
+    "pin": "PIN",
+    "pinSet": "PIN postavljen (upiši za promjenu)",
+    "pinNone": "Bez PIN-a",
+    "pinRemove": "Ukloni PIN",
+    "pinHelp": "4 do 12 znamenki, traži se u skočnom prozoru prije rizičnih radnji. Sprema se samo hash. 3 pogreške: zaključano 5 minuta.",
+    "assistLabel": "Assist u izravnim porukama",
+    "assistHelp": "Povezani korisnici kojima je dopušten 'Razgovor s Assistom' razgovaraju putem DM-a s glasovnim asistentom Home Assistanta kao vlastiti HA korisnik. Isključeno: DM samo pokreće događaj."
   },
   "config_subentries": {
     "target": {
@@ -522,6 +684,25 @@
     "sensor": {
       "last_action": {
         "name": "Zadnja Discord radnja {person}"
+      }
+    },
+    "event": {
+      "activity": {
+        "name": "Discord aktivnost",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "button": "Gumb",
+              "select": "Izbor iz izbornika",
+              "form": "Obrazac",
+              "control": "Upravljanje",
+              "poll_vote": "Glas u anketi",
+              "message": "Poruka",
+              "reaction": "Reakcija",
+              "command": "Naredba"
+            }
+          }
+        }
       }
     }
   }

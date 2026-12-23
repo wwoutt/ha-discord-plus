@@ -130,6 +130,18 @@
         "pin": {
           "name": "置顶",
           "description": "在频道中置顶该消息。"
+        },
+        "reaction_id": {
+          "name": "反应 ID",
+          "description": "对此消息的反应会触发 discord_plus_reaction；权限与具有此 custom_id 的按钮相同。"
+        },
+        "expires": {
+          "name": "过期",
+          "description": "按钮和菜单停止工作前的秒数。"
+        },
+        "once": {
+          "name": "仅一次",
+          "description": "按钮和菜单仅对第一次允许的点击有效，之后变灰。"
         }
       }
     },
@@ -254,6 +266,58 @@
           "description": "同时删除 Discord 中的消息。"
         }
       }
+    },
+    "ask": {
+      "name": "询问",
+      "description": "发送带按钮或菜单的问题，并等待第一个允许的回答，由动作返回。",
+      "fields": {
+        "channel_id": {
+          "name": "频道 ID",
+          "description": "Discord 频道 ID。或一个人员（person.sam）：私信给关联到该人员的 Discord 用户。"
+        },
+        "message": {
+          "name": "消息",
+          "description": "文本（最多 2000 个字符）。"
+        },
+        "buttons": {
+          "name": "按钮",
+          "description": "按钮列表：label、custom_id、style（primary/secondary/success/danger）和 emoji。控制按钮使用 entity_id 和 action 代替 custom_id。 带 form 的按钮会打开弹出表单；答案在事件的 fields 中。"
+        },
+        "select": {
+          "name": "选择菜单",
+          "description": "消息下方的下拉菜单：custom_id、placeholder 和最多 25 个选项。做出选择会触发带 value 和 values 的 discord_plus_klik 事件。"
+        },
+        "embed": {
+          "name": "Embed",
+          "description": "与 Discord 集成相同的 embed。"
+        },
+        "mentions": {
+          "name": "提及",
+          "description": "要通知谁：用户 ID、person.sam、role:ID、everyone 或 here。只通知这些对象。"
+        },
+        "silent": {
+          "name": "静默",
+          "description": "发送时不推送通知。"
+        },
+        "timeout": {
+          "name": "超时",
+          "description": "等待回答的秒数。"
+        },
+        "disable_buttons": {
+          "name": "停用按钮",
+          "description": "在回答或超时后使按钮变灰。"
+        }
+      }
+    },
+    "set_commands": {
+      "name": "设置命令",
+      "description": "在机器人的每个服务器上注册你自己的斜杠命令；使用时触发 discord_plus_command。替换之前的列表。",
+      "fields": {
+        "commands": {
+          "name": "命令",
+          "description": "命令列表：名称、描述和选项（名称、类型、必填、选项值）。"
+        }
+      }
     }
   },
   "exceptions": {
@@ -331,7 +395,47 @@
       "close_cover": "关闭",
       "stop_cover": "停止",
       "lock": "上锁",
-      "unlock": "解锁"
+      "unlock": "解锁",
+      "brightness_up": "调亮",
+      "brightness_down": "调暗",
+      "color_warm": "暖白",
+      "color_cold": "冷白",
+      "volume_up": "调高音量",
+      "volume_down": "调低音量",
+      "volume_mute": "静音",
+      "media_next_track": "下一首",
+      "media_previous_track": "上一首",
+      "source": "来源",
+      "position_up": "再开一些",
+      "position_down": "再关一些",
+      "open_cover_tilt": "倾斜打开",
+      "close_cover_tilt": "倾斜关闭",
+      "temperature_up": "调暖",
+      "temperature_down": "调凉",
+      "hvac_mode": "HVAC 模式",
+      "preset_mode": "预设",
+      "start": "开始",
+      "pause": "暂停",
+      "stop": "停止",
+      "return_to_base": "返回基座",
+      "start_mowing": "开始割草",
+      "dock": "基座",
+      "alarm_arm_home": "在家布防",
+      "alarm_arm_away": "离家布防",
+      "alarm_arm_night": "夜间布防",
+      "alarm_disarm": "撤防",
+      "select_next": "下一个选项",
+      "select_previous": "上一个选项",
+      "option": "选项",
+      "increment": "增加",
+      "decrement": "减少",
+      "open_valve": "打开",
+      "close_valve": "关闭",
+      "stop_valve": "停止",
+      "cancel": "取消",
+      "reset": "重置",
+      "snapshot": "快照",
+      "fav": "收藏"
     },
     "states": {
       "on": "开",
@@ -350,15 +454,35 @@
       "idle": "空闲",
       "standby": "待机",
       "unavailable": "不可用",
-      "unknown": "未知"
+      "unknown": "未知",
+      "heat": "制热",
+      "cool": "制冷",
+      "heat_cool": "制热/制冷",
+      "auto": "自动",
+      "dry": "除湿",
+      "fan_only": "仅送风",
+      "cleaning": "清扫中",
+      "docked": "在基座",
+      "returning": "返回中",
+      "mowing": "割草中",
+      "error": "错误",
+      "active": "运行中",
+      "armed_home": "在家布防",
+      "armed_away": "离家布防",
+      "armed_night": "夜间布防",
+      "disarmed": "已撤防",
+      "triggered": "已触发"
     },
     "slash": {
       "description": "控制 Home Assistant",
       "option_entity": "实体",
-      "option_entity_description": "哪个实体",
+      "option_entity_description": "哪个实体（留空：控制面板）",
       "option_action": "操作",
       "option_action_description": "要做什么（默认：状态）",
-      "link_description": "请求关联到你在 Home Assistant 中的人员"
+      "link_description": "请求关联到你在 Home Assistant 中的人员",
+      "option_area": "区域",
+      "option_area_description": "仅限此区域内的实体",
+      "context_menu": "发送到 Home Assistant"
     },
     "not_home": "🏠 仅在 {person} 在家时可用。",
     "account_disabled": "⛔ {person} 的 Home Assistant 账户已停用，因此此 Discord 账户无法执行任何操作。",
@@ -375,7 +499,33 @@
     "link_full": "待处理的请求过多。请联系管理员。",
     "link_requested": "✅ 请求已发送。管理员会将你关联到你在 Home Assistant 中的人员。",
     "link_request_title": "Discord Plus：关联请求",
-    "link_request_message": "Discord 用户 **{user}**（ID {id}）通过 /link 请求关联到其在 Home Assistant 中的人员。请打开侧边栏中的 Discord Plus 面板进行关联或拒绝。"
+    "link_request_message": "Discord 用户 **{user}**（ID {id}）通过 /link 请求关联到其在 Home Assistant 中的人员。请打开侧边栏中的 Discord Plus 面板进行关联或拒绝。",
+    "favorites_title": "收藏",
+    "favorites_hint": "提示：对实体使用 /ha 并按 ⭐ 来建立你自己的面板。",
+    "nothing_to_control": "这里没有你可以控制的内容。",
+    "favorite_add": "加入收藏",
+    "favorite_remove": "从收藏移除",
+    "favorite_added": "⭐ 已将 {name} 加入收藏。",
+    "favorite_removed": "已将 {name} 从收藏移除。",
+    "favorites_full": "收藏已满（24）。请先移除一个。",
+    "code_title": "需要代码",
+    "pin_label": "你的 PIN",
+    "code_label": "报警代码",
+    "pin_wrong": "⛔ PIN 错误。",
+    "pin_locked": "⛔ PIN 错误次数过多。请在 5 分钟后重试。",
+    "approval_question": "🔐 {user} 请求：{action} **{name}**。批准吗？",
+    "approve": "批准",
+    "deny": "拒绝",
+    "approved_by": "✅ 已由 {admin} 批准。",
+    "denied_by": "⛔ 已被 {admin} 拒绝。",
+    "approval_timeout": "⌛ 5 分钟内没有管理员回复。",
+    "approval_denied": "⛔ 管理员（{admin}）拒绝了此请求。",
+    "approval_none": "⚠️ 无法请求其他管理员批准。",
+    "approval_waiting": "⏳ 正在等待第二位管理员批准…",
+    "no_snapshot": "没有摄像头画面",
+    "cooldown": "⏳ 请等待 {seconds} 秒后再使用。",
+    "already_answered": "此问题已有回答。",
+    "sent_to_ha": "✅ 已发送到 Home Assistant。"
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -412,7 +562,7 @@
     "areas": "区域",
     "domains": "类型",
     "labels": "标签",
-    "sensitive": "通过域、区域或标签也包括敏感域（窗帘、门锁）",
+    "sensitive": "也包括敏感域（窗帘、门锁、阀门、报警、摄像头），通过域、区域或标签",
     "sensitiveHelp": "单独勾选的实体始终允许，即使是敏感实体。",
     "entities": "单个实体",
     "filter": "按名称或 entity_id 搜索…",
@@ -436,7 +586,7 @@
     "statusPublic": "Public Bot 已开启",
     "statusSlashOn": "/ha 已开启",
     "statusSlashOff": "/ha 已关闭",
-    "statusSensitive": "允许门锁或窗帘：{n}",
+    "statusSensitive": "允许的敏感实体：{n}",
     "tileButtons": "已知按钮",
     "tileEntities": "身份组和用户可控制的实体",
     "badgeSensitive": "门锁/窗帘",
@@ -495,7 +645,19 @@
     "personRule": "HA 人员，已关联 {n} 个 Discord 账户",
     "testBlocked": "当前解锁和窗帘：已阻止（{reason}）",
     "testUnlockOk": "当前解锁和窗帘：允许。",
-    "testPhone": "需要在手机上确认。"
+    "testPhone": "需要在手机上确认。",
+    "inputDm": "发给机器人的私信",
+    "inputAssist": "与 Assist 对话（私信）",
+    "inputContext": "消息菜单：发送到 Home Assistant",
+    "approval": "第二位管理员批准",
+    "approvalHelp": "高风险操作需等待另一位管理员在 Discord 中批准（5 分钟）。",
+    "pin": "PIN",
+    "pinSet": "已设置 PIN（输入以更改）",
+    "pinNone": "无 PIN",
+    "pinRemove": "移除 PIN",
+    "pinHelp": "4 到 12 位数字，在高风险操作前通过弹窗询问。只保存哈希值。错误 3 次：锁定 5 分钟。",
+    "assistLabel": "私信中的 Assist",
+    "assistHelp": "获准“与 Assist 对话”的已关联用户可以通过私信以自己的 HA 用户身份与 Home Assistant 语音助手对话。关闭时：私信只触发事件。"
   },
   "config_subentries": {
     "target": {
@@ -522,6 +684,25 @@
     "sensor": {
       "last_action": {
         "name": "最近一次 Discord 操作 {person}"
+      }
+    },
+    "event": {
+      "activity": {
+        "name": "Discord 活动",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "button": "按钮",
+              "select": "菜单选择",
+              "form": "表单",
+              "control": "控制",
+              "poll_vote": "投票",
+              "message": "消息",
+              "reaction": "反应",
+              "command": "命令"
+            }
+          }
+        }
       }
     }
   }
