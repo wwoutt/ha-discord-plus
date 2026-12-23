@@ -4,6 +4,14 @@ All notable changes to Discord Plus. Versions follow [semantic versioning](https
 `MAJOR.MINOR.PATCH`, where a new feature raises MINOR and a fix raises PATCH. Every version here
 is published as a GitHub release, which is what HACS shows as the version number.
 
+## 1.12.1 - 2026-12-23
+
+### Fixed
+- Home Assistant no longer logs `Guilds intent seems to be disabled. This may cause state related
+  issues.` at every start. The bot now asks Discord for the Guilds intent, which is not a
+  privileged intent: there is nothing to turn on in the Developer Portal. Channels are now cached,
+  so sending a message no longer needs an extra lookup of the channel first.
+
 ## 1.12.0 - 2026-12-08
 
 ### Added

@@ -191,7 +191,10 @@ class DiscordPlusClient(nextcord.Client):
     def __init__(self, hass: HomeAssistant, allowed: set[int]) -> None:
         nextcord.VoiceClient.warn_nacl = False
         super().__init__(
-            intents=nextcord.Intents.none(),
+            # Guilds is not a privileged intent (nothing to turn on in the Developer Portal).
+            # Without it nextcord logs "Guilds intent seems to be disabled" and keeps no
+            # channel cache, so every send needed an extra fetch_channel call.
+            intents=nextcord.Intents(guilds=True),
             lazy_load_commands=False,
             rollout_associate_known=False,
             rollout_delete_unknown=False,
