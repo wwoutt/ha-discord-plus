@@ -222,8 +222,8 @@ action:
   `end_poll: true` closes its [poll](10-polls-layouts-boards.md#polls).
 - `delete_message` deletes the message.
 - `delete_after: 600` in `send_message` (or in `data` of notify) deletes the message by itself after
-  10 minutes. Good for "someone is at the door". This timer is forgotten when Home Assistant
-  restarts; the message then stays.
+  10 minutes. Good for "someone is at the door". It survives a restart of Home Assistant: a
+  message that should have gone while HA was down is deleted right after it is back.
 
 ## More options for a message
 

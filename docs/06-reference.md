@@ -1,5 +1,24 @@
 # 6. Reference
 
+Every action, field, event, entity, right, setting and limit of Discord Plus. For an overview of
+what is built in, see [0. Everything Discord Plus can do](00-overview.md).
+
+## Contents
+
+- Actions: [`notify.<name>`](#notifyname), [notify targets](#notifysend_message-with-a-notify-target),
+  [`send_message`](#discord_plussend_message), [`edit_message`](#discord_plusedit_message),
+  [`delete_message`](#discord_plusdelete_message), [`send_control_panel`](#discord_plussend_control_panel),
+  [`set_status_board`](#discord_plusset_status_board), [`remove_status_board`](#discord_plusremove_status_board),
+  [`ask`](#discord_plusask), [`set_commands`](#discord_plusset_commands), [`set_status`](#discord_plusset_status),
+  [`send_summary`](#discord_plussend_summary)
+- Parts: [Button](#button), [Select menu](#select-menu), [Form](#form)
+- Events: [`discord_plus_klik`](#event-discord_plus_klik), [`discord_plus_poll_vote`](#event-discord_plus_poll_vote),
+  [`discord_plus_message`](#event-discord_plus_message), [`discord_plus_reaction`](#event-discord_plus_reaction),
+  [`discord_plus_command`](#event-discord_plus_command), [`discord_plus_denied`](#event-discord_plus_denied)
+- [Rights IDs](#rights-ids), [Control actions](#control-actions), [Settings](#settings),
+  [Entities](#entities), [Device triggers](#device-triggers), [Repairs](#repairs),
+  [Diagnostics](#diagnostics), [Limits](#limits), [What the bot needs from Discord](#what-the-bot-needs-from-discord)
+
 ## Actions
 
 ### `notify.<name>`
@@ -37,14 +56,14 @@ Only text and title; use `discord_plus.send_message` for buttons, images and emb
 | Field | Required | Type | Explanation |
 |---|---|---|---|
 | `channel_id` | yes | text or list | Channel or user ID(s), or `person.x` for the linked Discord users |
-| `message` | yes | text | Max. 2000 characters |
+| `message` | yes* | text | Max. 2000 characters. *May be empty with an embed, layout, poll or attachment |
 | `buttons` | no | list | See [Button](#button) |
-| `images` | no | list | As above |
+| `images` | no | list | As above; also `media-source://media_source/local/…` ("My media") |
 | `urls` | no | list | As above |
 | `verify_ssl` | no | yes/no | Default yes |
 | `embed` | no | object | As above |
 | `select` | no | object | See [Select menu](#select-menu) |
-| `delete_after` | no | number | Delete the message after this many seconds (1 to 604800). Forgotten when Home Assistant restarts. |
+| `delete_after` | no | number | Delete the message after this many seconds (1 to 604800). Kept over a restart of Home Assistant. |
 | `embeds` | no | list | Up to 10 embeds (together with `embed`) |
 | `camera` | no | list | Camera entities: a snapshot of each is attached |
 | `chart` | no | object | `entities` (1 to 5), `hours` (default 24), `title`: a line chart is attached |
@@ -145,6 +164,25 @@ Response: `answered`, and when answered the [click event](#event-discord_plus_kl
 | `commands` | yes | list | Up to 20: `name` (1 to 32 lower case letters, digits, `-`, `_`; not `ha` or `link`), `description`, `options` (up to 10: `name`, `description`, `type` = `string`/`integer`/`number`/`boolean`/`user`/`channel`/`role`, `required`, `choices`) |
 
 Replaces the earlier list. See [Your own slash commands](11-input-and-more-control.md#your-own-slash-commands).
+
+### `discord_plus.set_status`
+
+What the bot shows under its name. Kept over a restart. See [Bot status](12-safety-ha-and-panel.md#bot-status).
+
+| Field | Explanation |
+|---|---|
+| `text` | Status text (max. 128); empty removes it |
+| `type` | `custom` (default), `playing`, `listening`, `watching`, `competing` |
+| `status` | `online` (default), `idle`, `dnd`, `invisible` |
+
+### `discord_plus.send_summary`
+
+Summary of the activity log. See [Daily summary](12-safety-ha-and-panel.md#daily-summary).
+
+| Field | Explanation |
+|---|---|
+| `hours` | Period, 1 to 168 (default 24) |
+| `send` | DM to the admins (default yes); the text is also returned as response (`text`, `count`) |
 
 ### Button
 
@@ -267,20 +305,24 @@ Rights: `cmd:<name>`.
 | `what` | What was tried (`custom_id`, `action entity_id`, `/ha entity_id`, `dm`, `cmd:<name>`, `reaction_id`) |
 | `user_id`, `user_name`, `channel_id` | Who and where |
 
-### `discord_plus.set_status`
+## Rights IDs
 
-| Field | Explanation |
+What you can allow per role, user or person in the panel (Rights → a role → Buttons in messages).
+Admins may always do everything.
+
+| Rights ID | Allows |
 |---|---|
-| `text` | Status text (max. 128); empty removes it |
-| `type` | `custom` (default), `playing`, `listening`, `watching`, `competing` |
-| `status` | `online` (default), `idle`, `dnd`, `invisible` |
+| a `custom_id` (`pb_open`), or a pattern (`pb_*`, `*`) | Buttons, select menus and forms with that `custom_id`; answers to `discord_plus.ask` |
+| the `custom_id` of a poll | Votes in that poll |
+| the `reaction_id` of a message | Emoji reactions on that message |
+| `dm` | Direct messages to the bot |
+| `assist` | Talking to Assist in a DM (also needs `dm`, a linked person with an HA user and Assist switched on) |
+| `send_to_ha` | The message menu Apps → Send to Home Assistant |
+| `cmd:<name>` | Your own slash command `/<name>` |
 
-### `discord_plus.send_summary`
-
-| Field | Explanation |
-|---|---|
-| `hours` | Period, 1 to 168 (default 24) |
-| `send` | DM to the admins (default yes); the text is also returned as response (`text`, `count`) |
+Entities are allowed separately (Rights → a role → Control entities): single entities, areas,
+types (domains) and labels, plus "sensitive" for covers, locks, valves, alarms and cameras.
+`/link` needs no rights: it only asks an admin.
 
 ## Control actions
 
@@ -343,7 +385,9 @@ in time". The action may still complete.
 
 Only one Discord Plus (one bot) can be set up at a time; one bot can be on many servers.
 
-## Sensors
+## Entities
+
+Entity IDs depend on when you installed (see the note in [0](00-overview.md#10-entities-devices-and-device-triggers)); the IDs below are examples.
 
 | Entity | State | Attributes |
 |---|---|---|
@@ -354,6 +398,29 @@ Only one Discord Plus (one bot) can be set up at a time; one bot can be on many 
 | `calendar.discord_plus_discord_events` | Scheduled events of the servers | |
 | `event.discord_activity` | Last allowed input from Discord; `event_type`: button, select, form, control, poll_vote, message, reaction, command | The data of that event; `content`, `fields`, `files`, `attachments` and `options` are not kept in the history |
 | `sensor.last_discord_action_<person>` | Time of the last allowed click or action from Discord by a Discord account linked to that person | `person`, `entity_id`, `action`, `label`, `user_name`, `channel_id` |
+
+## Device triggers
+
+Automation editor → **Device** → Discord Plus (the bot device):
+
+| Trigger | Bus event | Optional filter (field `custom_id`) |
+|---|---|---|
+| Button, menu or form used | `discord_plus_klik` | `custom_id` |
+| Poll vote | `discord_plus_poll_vote` | `custom_id` of the poll |
+| Direct message to the bot | `discord_plus_message` | |
+| Reaction | `discord_plus_reaction` | `reaction_id` |
+| Own command used | `discord_plus_command` | command name |
+| Attempt refused | `discord_plus_denied` | |
+
+## Repairs
+
+Settings → Repairs can show:
+
+| Repair | Means | Fix |
+|---|---|---|
+| Public Bot is on | Anyone can add your bot to their server | Developer Portal → Installation → Install Link: None; Bot → Public Bot off |
+| Cannot set up slash commands | The bot was invited without `applications.commands` | Invite it again with `bot` and `applications.commands`, then reload |
+| Discord status of people needs intents | Discord refused the presence intents; the option was switched off | Developer Portal → Bot → Presence Intent and Server Members Intent on, then switch the option on again |
 
 ## Diagnostics
 
@@ -369,15 +436,31 @@ issue. It holds counts and settings only: no bot token, no Discord IDs, no names
 | Buttons per message | 25 (5 rows of 5) |
 | Button label | 80 characters |
 | `custom_id` | 100 characters (for control buttons `dp:<action>:` counts too) |
+| Embeds per message | 10 |
+| Select menu options | 25 |
+| Form fields | 5 (file fields up to 10 files) |
+| Reactions added by the bot | 20 |
+| Mentions | 25 |
 | Entities per control panel | 24 |
+| Live control panels / status boards | 50 / 20 |
+| Own slash commands | 20, each up to 10 options |
 | Results in the `/ha` suggestions | 25 |
+| `/ha` favourites per person | 24 |
+| Open `/link` requests | 20 |
+| Channels per limit | 25 |
+| Known buttons in the panel | The newest 100 (forms and cooldowns of older buttons are forgotten) |
+| Messages with `expires`, `once`, `show_choice` or `reaction_id` | The newest 500 |
+| Rate limit | 20 clicks, commands, DMs and reactions per 30 s per person |
+| PIN | 4 to 12 digits; 3 wrong tries lock it for 5 minutes |
+| Time to answer | "Are you sure?" 60 s, phone 60 s, second admin 5 minutes, `ask` 10 s to 1 hour |
+| HA action timeout | 15 s |
 
 ## What the bot needs from Discord
 
 | | Needed for |
 |---|---|
 | Scope `bot` | Everything |
-| Scope `applications.commands` | `/ha` |
+| Scope `applications.commands` | `/ha`, `/link`, the message menu and your own commands |
 | View Channels, Send Messages | Messages |
 | Embed Links | Embeds |
 | Attach Files | `images`, `urls`, `camera`, `chart`, `tts` |

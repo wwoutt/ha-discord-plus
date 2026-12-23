@@ -21,7 +21,8 @@ Time: about 15 minutes.
    - Click **Reset Token**, confirm, and **copy the token**. You only see it once. Keep it
      somewhere safe for a moment; you need it in step 4.
    - Under **Privileged Gateway Intents** you do **not** need to enable anything. Discord Plus
-     does not need them.
+     does not need them. Only the optional "Discord status of linked people" needs **Presence
+     Intent** and **Server Members Intent** ([12](12-safety-ha-and-panel.md#discord-status-of-people)).
    - Turn **Public Bot** off, so only you can add the bot to a server. Discord only allows that
      once **Installation → Install Link** is set to **None**. While Public Bot is on, Home Assistant
      shows a warning under **Settings → Repairs** ([why](../SECURITY.md#public-bot)).
