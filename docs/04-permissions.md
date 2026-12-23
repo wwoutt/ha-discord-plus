@@ -57,7 +57,8 @@ are HA administrators. Only the IDs in this list count.
    scenes**, **Media players**, **Everything except locks and covers** (all supported types
    except the sensitive ones) or **All buttons**. It only adds; untick what you don't want.
 2. Under **Buttons in messages**, tick the buttons that role may press. These are all buttons
-   Discord Plus has ever sent; a new button only shows up after it has been sent once.
+   Discord Plus has ever sent; a new button only shows up after it has been sent once. Select
+   menus, buttons in a layout and polls show up here too (a poll with its question as label).
 3. Or tick **All buttons, including future ones**.
 4. Or open **Advanced: allow by pattern** to allow a group at once:
    - `laundry_*` = all buttons starting with `laundry_` (also future ones);

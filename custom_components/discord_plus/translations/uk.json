@@ -82,6 +82,54 @@
         "delete_after": {
           "name": "Видалити через",
           "description": "Видалити повідомлення через стільки секунд (забувається після перезапуску Home Assistant)."
+        },
+        "embeds": {
+          "name": "Вставки",
+          "description": "До 10 вставок в одному повідомленні (разом з embed). timestamp: true показує час надсилання."
+        },
+        "camera": {
+          "name": "Знімки камер",
+          "description": "Додати знімок з цих камер."
+        },
+        "chart": {
+          "name": "Графік",
+          "description": "Додати лінійний графік історії: entities (до 5), hours і title."
+        },
+        "tts": {
+          "name": "Озвучений текст",
+          "description": "Додати озвучений текст як аудіофайл: message, engine (об'єкт tts) і language."
+        },
+        "poll": {
+          "name": "Опитування",
+          "description": "Опитування Discord: custom_id, question, answers (до 10), duration у годинах і multiple. Голос викликає подію discord_plus_poll_vote."
+        },
+        "layout": {
+          "name": "Макет",
+          "description": "Текстові блоки, роздільники, зображення, розділи, контейнери, кнопки й меню (новий макет Discord). Замінює embed, buttons і select."
+        },
+        "silent": {
+          "name": "Без звуку",
+          "description": "Надіслати без push-сповіщення."
+        },
+        "reply_to": {
+          "name": "Відповідь на",
+          "description": "ID повідомлення, на яке відповідаєте."
+        },
+        "thread_name": {
+          "name": "Назва гілки",
+          "description": "Створити гілку з цією назвою біля повідомлення. Гілка має той самий ID, що й повідомлення."
+        },
+        "mentions": {
+          "name": "Згадки",
+          "description": "Кого згадати: ID користувачів, person.sam, role:ID, everyone або here. Сповіщення отримають лише вони."
+        },
+        "reactions": {
+          "name": "Реакції",
+          "description": "Емодзі, які бот ставить під повідомленням."
+        },
+        "pin": {
+          "name": "Закріпити",
+          "description": "Закріпити повідомлення в каналі."
         }
       }
     },
@@ -100,6 +148,10 @@
         "title": {
           "name": "Заголовок",
           "description": "Заголовок панелі."
+        },
+        "live": {
+          "name": "Наживо",
+          "description": "Оновлювати панель, коли змінюються її об'єкти."
         }
       }
     },
@@ -134,6 +186,26 @@
         "disable_buttons": {
           "name": "Вимкнути кнопки",
           "description": "Робить кнопки й меню сірими, щоб на них більше не можна було натиснути."
+        },
+        "append": {
+          "name": "Дописати",
+          "description": "Текст, що додається під поточним текстом."
+        },
+        "layout": {
+          "name": "Макет",
+          "description": "Новий макет для повідомлення, надісланого з макетом."
+        },
+        "pin": {
+          "name": "Закріпити",
+          "description": "Увімк.: закріпити повідомлення. Вимк.: відкріпити."
+        },
+        "reactions": {
+          "name": "Реакції",
+          "description": "Емодзі, які бот ставить під повідомленням."
+        },
+        "end_poll": {
+          "name": "Завершити опитування",
+          "description": "Закрити опитування цього повідомлення зараз."
         }
       }
     },
@@ -148,6 +220,38 @@
         "message_id": {
           "name": "ID повідомлення",
           "description": "ID повідомлення, наприклад з події discord_plus_klik."
+        }
+      }
+    },
+    "set_status_board": {
+      "name": "Задати табло стану",
+      "description": "Одне повідомлення Discord, яке Home Assistant оновлює за шаблоном. Викличте знову з тим самим ID, щоб змінити.",
+      "fields": {
+        "board_id": {
+          "name": "ID табло",
+          "description": "Ваша назва для цього табло."
+        },
+        "channel_id": {
+          "name": "ID каналу",
+          "description": "ID каналу Discord або користувача."
+        },
+        "message": {
+          "name": "Шаблон",
+          "description": "Текст із шаблоном; не більше 2000 символів після заповнення."
+        }
+      }
+    },
+    "remove_status_board": {
+      "name": "Видалити табло стану",
+      "description": "Зупинити табло стану.",
+      "fields": {
+        "board_id": {
+          "name": "ID табло",
+          "description": "Назва табло."
+        },
+        "delete_message": {
+          "name": "Видалити повідомлення",
+          "description": "Видалити повідомлення і в Discord."
         }
       }
     }
@@ -179,6 +283,15 @@
     },
     "no_linked_user": {
       "message": "З {person} не пов'язано жодного користувача Discord"
+    },
+    "invalid_option": {
+      "message": "Недійсний {option}: {error}"
+    },
+    "tts_failed": {
+      "message": "Не вдалося створити озвучений текст: {error}"
+    },
+    "chart_failed": {
+      "message": "Не вдалося створити графік: {error}"
     }
   },
   "issues": {

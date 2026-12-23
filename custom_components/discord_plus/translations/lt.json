@@ -82,6 +82,54 @@
         "delete_after": {
           "name": "Ištrinti po",
           "description": "Ištrinti žinutę po tiek sekundžių (pamirštama, kai Home Assistant paleidžiamas iš naujo)."
+        },
+        "embeds": {
+          "name": "Įterpiniai",
+          "description": "Iki 10 įterpinių vienoje žinutėje (kartu su embed). timestamp: true rodo siuntimo laiką."
+        },
+        "camera": {
+          "name": "Kamerų vaizdai",
+          "description": "Pridėti šių kamerų momentinę nuotrauką."
+        },
+        "chart": {
+          "name": "Diagrama",
+          "description": "Pridėti istorijos linijinę diagramą: entities (iki 5), hours ir title."
+        },
+        "tts": {
+          "name": "Įgarsintas tekstas",
+          "description": "Pridėti įgarsintą tekstą kaip garso failą: message, engine (tts objektas) ir language."
+        },
+        "poll": {
+          "name": "Apklausa",
+          "description": "Discord apklausa: custom_id, question, answers (iki 10), duration valandomis ir multiple. Balsas sukelia įvykį discord_plus_poll_vote."
+        },
+        "layout": {
+          "name": "Išdėstymas",
+          "description": "Teksto blokai, skirtukai, paveikslėliai, skyriai, konteineriai, mygtukai ir meniu (naujesnis Discord išdėstymas). Pakeičia embed, buttons ir select."
+        },
+        "silent": {
+          "name": "Tyliai",
+          "description": "Siųsti be pranešimo."
+        },
+        "reply_to": {
+          "name": "Atsakyti į",
+          "description": "Žinutės, į kurią atsakoma, ID."
+        },
+        "thread_name": {
+          "name": "Gijos pavadinimas",
+          "description": "Pradėti giją šiuo pavadinimu prie žinutės. Gija turi tokį patį ID kaip žinutė."
+        },
+        "mentions": {
+          "name": "Paminėjimai",
+          "description": "Ką paminėti: naudotojų ID, person.sam, role:ID, everyone arba here. Pranešimą gauna tik jie."
+        },
+        "reactions": {
+          "name": "Reakcijos",
+          "description": "Jaustukai, kuriuos botas prideda po žinute."
+        },
+        "pin": {
+          "name": "Prisegti",
+          "description": "Prisegti žinutę kanale."
         }
       }
     },
@@ -100,6 +148,10 @@
         "title": {
           "name": "Pavadinimas",
           "description": "Skydelio antraštė."
+        },
+        "live": {
+          "name": "Gyvai",
+          "description": "Atnaujinti skydelį, kai keičiasi jo objektai."
         }
       }
     },
@@ -134,6 +186,26 @@
         "disable_buttons": {
           "name": "Išjungti mygtukus",
           "description": "Padaro mygtukus ir meniu pilkus, kad niekas jų nebegalėtų paspausti."
+        },
+        "append": {
+          "name": "Pridėti",
+          "description": "Tekstas, pridedamas po esamu tekstu."
+        },
+        "layout": {
+          "name": "Išdėstymas",
+          "description": "Naujas išdėstymas žinutei, išsiųstai su išdėstymu."
+        },
+        "pin": {
+          "name": "Prisegti",
+          "description": "Įjungta: prisegti žinutę. Išjungta: atsegti."
+        },
+        "reactions": {
+          "name": "Reakcijos",
+          "description": "Jaustukai, kuriuos botas prideda po žinute."
+        },
+        "end_poll": {
+          "name": "Baigti apklausą",
+          "description": "Uždaryti šios žinutės apklausą dabar."
         }
       }
     },
@@ -148,6 +220,38 @@
         "message_id": {
           "name": "Žinutės ID",
           "description": "Žinutės ID, pavyzdžiui, iš įvykio discord_plus_klik."
+        }
+      }
+    },
+    "set_status_board": {
+      "name": "Nustatyti būsenos lentą",
+      "description": "Viena Discord žinutė, kurią Home Assistant atnaujina pagal šabloną. Iškvieskite vėl su tuo pačiu ID, kad pakeistumėte.",
+      "fields": {
+        "board_id": {
+          "name": "Lentos ID",
+          "description": "Jūsų pavadinimas šiai lentai."
+        },
+        "channel_id": {
+          "name": "Kanalo ID",
+          "description": "Discord kanalo arba naudotojo ID."
+        },
+        "message": {
+          "name": "Šablonas",
+          "description": "Tekstas su šablonu; ne daugiau kaip 2000 simbolių po užpildymo."
+        }
+      }
+    },
+    "remove_status_board": {
+      "name": "Pašalinti būsenos lentą",
+      "description": "Sustabdyti būsenos lentą.",
+      "fields": {
+        "board_id": {
+          "name": "Lentos ID",
+          "description": "Lentos pavadinimas."
+        },
+        "delete_message": {
+          "name": "Ištrinti žinutę",
+          "description": "Ištrinti žinutę ir Discord."
         }
       }
     }
@@ -179,6 +283,15 @@
     },
     "no_linked_user": {
       "message": "Su {person} nesusietas joks Discord naudotojas"
+    },
+    "invalid_option": {
+      "message": "Netinkamas {option}: {error}"
+    },
+    "tts_failed": {
+      "message": "Nepavyko sukurti įgarsinto teksto: {error}"
+    },
+    "chart_failed": {
+      "message": "Nepavyko sukurti diagramos: {error}"
     }
   },
   "issues": {

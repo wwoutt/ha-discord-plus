@@ -82,6 +82,54 @@
         "delete_after": {
           "name": "Usuń po",
           "description": "Usuń wiadomość po tylu sekundach (zapominane po restarcie Home Assistant)."
+        },
+        "embeds": {
+          "name": "Embedy",
+          "description": "Do 10 embedów w jednej wiadomości (razem z embed). timestamp: true pokazuje czas wysłania."
+        },
+        "camera": {
+          "name": "Obrazy z kamer",
+          "description": "Dołącz zrzut z tych kamer."
+        },
+        "chart": {
+          "name": "Wykres",
+          "description": "Dołącz wykres liniowy historii: entities (do 5), hours i title."
+        },
+        "tts": {
+          "name": "Tekst mówiony",
+          "description": "Dołącz tekst mówiony jako plik audio: message, engine (encja tts) i language."
+        },
+        "poll": {
+          "name": "Ankieta",
+          "description": "Ankieta Discord: custom_id, question, answers (do 10), duration w godzinach i multiple. Głos wywołuje zdarzenie discord_plus_poll_vote."
+        },
+        "layout": {
+          "name": "Układ",
+          "description": "Bloki tekstu, separatory, obrazy, sekcje, kontenery, przyciski i menu (nowszy układ Discorda). Zastępuje embed, buttons i select."
+        },
+        "silent": {
+          "name": "Cicho",
+          "description": "Wyślij bez powiadomienia push."
+        },
+        "reply_to": {
+          "name": "Odpowiedz na",
+          "description": "ID wiadomości, na którą odpowiadasz."
+        },
+        "thread_name": {
+          "name": "Nazwa wątku",
+          "description": "Rozpocznij wątek o tej nazwie przy wiadomości. Wątek ma to samo ID co wiadomość."
+        },
+        "mentions": {
+          "name": "Wzmianki",
+          "description": "Kogo oznaczyć: ID użytkowników, person.sam, role:ID, everyone lub here. Tylko oni dostaną powiadomienie."
+        },
+        "reactions": {
+          "name": "Reakcje",
+          "description": "Emoji, które bot doda pod wiadomością."
+        },
+        "pin": {
+          "name": "Przypnij",
+          "description": "Przypnij wiadomość na kanale."
         }
       }
     },
@@ -100,6 +148,10 @@
         "title": {
           "name": "Tytuł",
           "description": "Nagłówek panelu."
+        },
+        "live": {
+          "name": "Na żywo",
+          "description": "Aktualizuj panel, gdy zmieniają się jego encje."
         }
       }
     },
@@ -134,6 +186,26 @@
         "disable_buttons": {
           "name": "Wyłącz przyciski",
           "description": "Wyszarza przyciski i menu, żeby nikt nie mógł ich już kliknąć."
+        },
+        "append": {
+          "name": "Dopisz",
+          "description": "Tekst dodany pod obecnym tekstem."
+        },
+        "layout": {
+          "name": "Układ",
+          "description": "Nowy układ dla wiadomości wysłanej z układem."
+        },
+        "pin": {
+          "name": "Przypnij",
+          "description": "Włączone: przypnij wiadomość. Wyłączone: odepnij."
+        },
+        "reactions": {
+          "name": "Reakcje",
+          "description": "Emoji, które bot doda pod wiadomością."
+        },
+        "end_poll": {
+          "name": "Zakończ ankietę",
+          "description": "Zamknij teraz ankietę tej wiadomości."
         }
       }
     },
@@ -148,6 +220,38 @@
         "message_id": {
           "name": "ID wiadomości",
           "description": "ID wiadomości, na przykład ze zdarzenia discord_plus_klik."
+        }
+      }
+    },
+    "set_status_board": {
+      "name": "Ustaw tablicę stanu",
+      "description": "Jedna wiadomość Discord, którą Home Assistant aktualizuje szablonem. Wywołaj ponownie z tym samym ID, aby ją zmienić.",
+      "fields": {
+        "board_id": {
+          "name": "ID tablicy",
+          "description": "Twoja własna nazwa tej tablicy."
+        },
+        "channel_id": {
+          "name": "ID kanału",
+          "description": "ID kanału Discord lub użytkownika."
+        },
+        "message": {
+          "name": "Szablon",
+          "description": "Tekst z szablonem; najwyżej 2000 znaków po wypełnieniu."
+        }
+      }
+    },
+    "remove_status_board": {
+      "name": "Usuń tablicę stanu",
+      "description": "Zatrzymaj tablicę stanu.",
+      "fields": {
+        "board_id": {
+          "name": "ID tablicy",
+          "description": "Nazwa tablicy."
+        },
+        "delete_message": {
+          "name": "Usuń wiadomość",
+          "description": "Usuń też wiadomość w Discordzie."
         }
       }
     }
@@ -179,6 +283,15 @@
     },
     "no_linked_user": {
       "message": "Żaden użytkownik Discord nie jest powiązany z {person}"
+    },
+    "invalid_option": {
+      "message": "Nieprawidłowe {option}: {error}"
+    },
+    "tts_failed": {
+      "message": "Nie udało się utworzyć tekstu mówionego: {error}"
+    },
+    "chart_failed": {
+      "message": "Nie udało się utworzyć wykresu: {error}"
     }
   },
   "issues": {

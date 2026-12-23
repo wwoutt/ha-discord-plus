@@ -82,6 +82,54 @@
         "delete_after": {
           "name": "इतने बाद हटाएँ",
           "description": "इतने सेकंड बाद संदेश हटाएँ (Home Assistant रीस्टार्ट होने पर भूल जाता है)।"
+        },
+        "embeds": {
+          "name": "एम्बेड",
+          "description": "एक संदेश में 10 तक एम्बेड (embed के साथ)। timestamp: true भेजने का समय दिखाता है।"
+        },
+        "camera": {
+          "name": "कैमरा चित्र",
+          "description": "इन कैमरों का स्नैपशॉट जोड़ें।"
+        },
+        "chart": {
+          "name": "चार्ट",
+          "description": "इतिहास का लाइन चार्ट जोड़ें: entities (5 तक), hours और title।"
+        },
+        "tts": {
+          "name": "बोला गया पाठ",
+          "description": "बोले गए पाठ को ऑडियो फ़ाइल के रूप में जोड़ें: message, engine (एक tts इकाई) और language।"
+        },
+        "poll": {
+          "name": "पोल",
+          "description": "Discord पोल: custom_id, question, answers (10 तक), घंटों में duration और multiple। एक वोट discord_plus_poll_vote इवेंट चलाता है।"
+        },
+        "layout": {
+          "name": "लेआउट",
+          "description": "टेक्स्ट ब्लॉक, विभाजक, चित्र, अनुभाग, कंटेनर, बटन और मेनू (Discord का नया लेआउट)। embed, buttons और select की जगह लेता है।"
+        },
+        "silent": {
+          "name": "चुपचाप",
+          "description": "पुश सूचना के बिना भेजें।"
+        },
+        "reply_to": {
+          "name": "जवाब दें",
+          "description": "जिस संदेश का जवाब देना है उसकी ID।"
+        },
+        "thread_name": {
+          "name": "थ्रेड का नाम",
+          "description": "संदेश पर इस नाम से थ्रेड शुरू करें। थ्रेड की ID संदेश जैसी ही होती है।"
+        },
+        "mentions": {
+          "name": "उल्लेख",
+          "description": "किसे पिंग करें: उपयोगकर्ता ID, person.sam, role:ID, everyone या here। केवल इन्हें पिंग किया जाता है।"
+        },
+        "reactions": {
+          "name": "प्रतिक्रियाएँ",
+          "description": "इमोजी जो बॉट संदेश के नीचे जोड़ता है।"
+        },
+        "pin": {
+          "name": "पिन करें",
+          "description": "चैनल में संदेश पिन करें।"
         }
       }
     },
@@ -100,6 +148,10 @@
         "title": {
           "name": "शीर्षक",
           "description": "पैनल का शीर्षक।"
+        },
+        "live": {
+          "name": "लाइव",
+          "description": "इकाइयाँ बदलने पर पैनल अपडेट रखें।"
         }
       }
     },
@@ -134,6 +186,26 @@
         "disable_buttons": {
           "name": "बटन बंद करें",
           "description": "बटन और मेनू को धूसर कर देता है, ताकि कोई उन्हें फिर से न दबा सके।"
+        },
+        "append": {
+          "name": "जोड़ें",
+          "description": "वर्तमान पाठ के नीचे जोड़ा गया पाठ।"
+        },
+        "layout": {
+          "name": "लेआउट",
+          "description": "लेआउट के साथ भेजे गए संदेश के लिए नया लेआउट।"
+        },
+        "pin": {
+          "name": "पिन करें",
+          "description": "चालू: संदेश पिन करें। बंद: पिन हटाएँ।"
+        },
+        "reactions": {
+          "name": "प्रतिक्रियाएँ",
+          "description": "इमोजी जो बॉट संदेश के नीचे जोड़ता है।"
+        },
+        "end_poll": {
+          "name": "पोल समाप्त करें",
+          "description": "इस संदेश का पोल अभी बंद करें।"
         }
       }
     },
@@ -148,6 +220,38 @@
         "message_id": {
           "name": "संदेश ID",
           "description": "संदेश की ID, उदाहरण के लिए discord_plus_klik इवेंट से।"
+        }
+      }
+    },
+    "set_status_board": {
+      "name": "स्थिति बोर्ड सेट करें",
+      "description": "एक Discord संदेश जिसे Home Assistant टेम्पलेट से अपडेट रखता है। बदलने के लिए उसी ID से फिर कॉल करें।",
+      "fields": {
+        "board_id": {
+          "name": "बोर्ड ID",
+          "description": "इस बोर्ड के लिए आपका अपना नाम।"
+        },
+        "channel_id": {
+          "name": "चैनल ID",
+          "description": "Discord चैनल ID या उपयोगकर्ता ID।"
+        },
+        "message": {
+          "name": "टेम्पलेट",
+          "description": "टेम्पलेट वाला पाठ; भरने के बाद अधिकतम 2000 अक्षर।"
+        }
+      }
+    },
+    "remove_status_board": {
+      "name": "स्थिति बोर्ड हटाएँ",
+      "description": "स्थिति बोर्ड रोकें।",
+      "fields": {
+        "board_id": {
+          "name": "बोर्ड ID",
+          "description": "बोर्ड का नाम।"
+        },
+        "delete_message": {
+          "name": "संदेश हटाएँ",
+          "description": "Discord में भी संदेश हटाएँ।"
         }
       }
     }
@@ -179,6 +283,15 @@
     },
     "no_linked_user": {
       "message": "{person} से कोई Discord उपयोगकर्ता जुड़ा नहीं है"
+    },
+    "invalid_option": {
+      "message": "अमान्य {option}: {error}"
+    },
+    "tts_failed": {
+      "message": "बोला गया पाठ नहीं बन सका: {error}"
+    },
+    "chart_failed": {
+      "message": "चार्ट नहीं बन सका: {error}"
     }
   },
   "issues": {

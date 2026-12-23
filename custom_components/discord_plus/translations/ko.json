@@ -82,6 +82,54 @@
         "delete_after": {
           "name": "삭제 시간",
           "description": "이 시간(초)이 지나면 메시지를 삭제합니다 (Home Assistant를 재시작하면 잊습니다)."
+        },
+        "embeds": {
+          "name": "임베드",
+          "description": "한 메시지에 최대 10개의 임베드(embed 포함). timestamp: true 는 보낸 시간을 표시합니다."
+        },
+        "camera": {
+          "name": "카메라 이미지",
+          "description": "이 카메라들의 스냅샷을 첨부합니다."
+        },
+        "chart": {
+          "name": "차트",
+          "description": "기록의 선 차트를 첨부합니다: entities(최대 5개), hours, title."
+        },
+        "tts": {
+          "name": "음성 텍스트",
+          "description": "읽은 텍스트를 오디오 파일로 첨부합니다: message, engine(tts 엔티티), language."
+        },
+        "poll": {
+          "name": "투표",
+          "description": "Discord 투표: custom_id, question, answers(최대 10개), 시간 단위 duration, multiple. 투표하면 discord_plus_poll_vote 이벤트가 발생합니다."
+        },
+        "layout": {
+          "name": "레이아웃",
+          "description": "텍스트 블록, 구분선, 이미지, 섹션, 컨테이너, 버튼, 메뉴(Discord의 새 레이아웃). embed, buttons, select를 대신합니다."
+        },
+        "silent": {
+          "name": "무음",
+          "description": "푸시 알림 없이 보냅니다."
+        },
+        "reply_to": {
+          "name": "답장 대상",
+          "description": "답장할 메시지의 ID."
+        },
+        "thread_name": {
+          "name": "스레드 이름",
+          "description": "이 이름으로 메시지에 스레드를 시작합니다. 스레드 ID는 메시지 ID와 같습니다."
+        },
+        "mentions": {
+          "name": "멘션",
+          "description": "알릴 대상: 사용자 ID, person.sam, role:ID, everyone 또는 here. 이 대상만 알림을 받습니다."
+        },
+        "reactions": {
+          "name": "반응",
+          "description": "봇이 메시지 아래에 추가하는 이모지."
+        },
+        "pin": {
+          "name": "고정",
+          "description": "채널에 메시지를 고정합니다."
         }
       }
     },
@@ -100,6 +148,10 @@
         "title": {
           "name": "제목",
           "description": "패널의 제목."
+        },
+        "live": {
+          "name": "실시간",
+          "description": "엔티티가 바뀌면 패널을 최신으로 유지합니다."
         }
       }
     },
@@ -134,6 +186,26 @@
         "disable_buttons": {
           "name": "버튼 비활성화",
           "description": "버튼과 메뉴를 회색으로 만들어 아무도 다시 누를 수 없게 합니다."
+        },
+        "append": {
+          "name": "덧붙이기",
+          "description": "현재 텍스트 아래에 추가할 텍스트."
+        },
+        "layout": {
+          "name": "레이아웃",
+          "description": "레이아웃으로 보낸 메시지의 새 레이아웃."
+        },
+        "pin": {
+          "name": "고정",
+          "description": "켜기: 메시지 고정. 끄기: 고정 해제."
+        },
+        "reactions": {
+          "name": "반응",
+          "description": "봇이 메시지 아래에 추가하는 이모지."
+        },
+        "end_poll": {
+          "name": "투표 종료",
+          "description": "이 메시지의 투표를 지금 마감합니다."
         }
       }
     },
@@ -148,6 +220,38 @@
         "message_id": {
           "name": "메시지 ID",
           "description": "메시지 ID. 예: discord_plus_klik 이벤트에서."
+        }
+      }
+    },
+    "set_status_board": {
+      "name": "상태 보드 설정",
+      "description": "Home Assistant가 템플릿으로 최신 상태를 유지하는 Discord 메시지 하나. 같은 보드 ID로 다시 호출하면 변경됩니다.",
+      "fields": {
+        "board_id": {
+          "name": "보드 ID",
+          "description": "이 보드에 붙일 이름."
+        },
+        "channel_id": {
+          "name": "채널 ID",
+          "description": "Discord 채널 ID 또는 사용자 ID."
+        },
+        "message": {
+          "name": "템플릿",
+          "description": "템플릿이 들어간 텍스트. 처리 후 최대 2000자."
+        }
+      }
+    },
+    "remove_status_board": {
+      "name": "상태 보드 제거",
+      "description": "상태 보드를 중지합니다.",
+      "fields": {
+        "board_id": {
+          "name": "보드 ID",
+          "description": "보드 이름."
+        },
+        "delete_message": {
+          "name": "메시지 삭제",
+          "description": "Discord의 메시지도 삭제합니다."
         }
       }
     }
@@ -179,6 +283,15 @@
     },
     "no_linked_user": {
       "message": "{person}에 연결된 Discord 사용자가 없습니다"
+    },
+    "invalid_option": {
+      "message": "잘못된 {option}: {error}"
+    },
+    "tts_failed": {
+      "message": "음성 텍스트를 만들 수 없습니다: {error}"
+    },
+    "chart_failed": {
+      "message": "차트를 만들 수 없습니다: {error}"
     }
   },
   "issues": {

@@ -1,8 +1,9 @@
-"""Gedeelde verzendlogica: tekst, afbeeldingen, URL-bijlagen, embeds en knoppen."""
+"""Gedeelde verzendlogica: tekst, bijlagen, embeds, knoppen, menu's, polls en layouts."""
 
 from __future__ import annotations
 
 import asyncio
+from dataclasses import dataclass
 import io
 import logging
 import os
@@ -10,6 +11,7 @@ from typing import Any
 
 import aiohttp
 import nextcord
+from nextcord.http import Route
 from nextcord.ui.view import _component_to_item
 import voluptuous as vol
 from yarl import URL
@@ -18,10 +20,21 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 import homeassistant.helpers.config_validation as cv
-from homeassistant.util import slugify
+from homeassistant.util import dt as dt_util, slugify
 
 from .const import DOMAIN, MAX_DOWNLOAD_BYTES, MAX_MESSAGE
 from .entity_rights import PREFIX, control_id
+from .layout import (
+    FLAG_LAYOUT,
+    FLAG_SILENT,
+    POLL_SCHEMA,
+    disable_components,
+    layout_items,
+    layout_payload,
+    layout_schema,
+    poll_payload,
+)
+from .media import CHART_SCHEMA, MEDIA_PREFIX, TTS_SCHEMA, camera_images, chart_image, media_path, tts_audio
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -31,9 +44,26 @@ STYLES = {
     "success": nextcord.ButtonStyle.success,
     "danger": nextcord.ButtonStyle.danger,
 }
+MAX_ROWS = 5
+MAX_REACTIONS = 20
+MAX_MENTIONS = 25
+
+
+def _url(value: Any) -> str:
+    url = cv.string(value).strip()
+    if not url.startswith(("https://", "http://", "discord://")):
+        raise vol.Invalid("A link button needs a web address (https://...)")
+    return url
 
 def _entity_button(button: dict[str, Any]) -> dict[str, Any]:
-    """Bedieningsknop: ``entity_id`` + ``action`` wordt custom_id ``dp:<actie>:<entity_id>``."""
+    """Bedieningsknop: ``entity_id`` + ``action`` wordt custom_id ``dp:<actie>:<entity_id>``.
+
+    A link button (``url``) opens a website: no custom_id, no event, no rights needed.
+    """
+    if "url" in button:
+        if any(k in button for k in ("custom_id", "entity_id", "action", "form")):
+            raise vol.Invalid("A link button (url) has no custom_id, entity_id, action or form")
+        return button
     has_entity = "entity_id" in button or "action" in button
     if has_entity == ("custom_id" in button):
         raise vol.Invalid("Give either custom_id, or entity_id with action")
@@ -97,6 +127,8 @@ BUTTON_SCHEMA = vol.All(
         {
             vol.Required("label"): vol.All(cv.string, vol.Length(min=1, max=80)),
             vol.Optional("custom_id"): vol.All(cv.string, vol.Length(min=1, max=100)),
+            vol.Optional("url"): _url,
+            vol.Optional("row"): vol.All(vol.Coerce(int), vol.Range(min=0, max=MAX_ROWS - 1)),
             vol.Optional("entity_id"): cv.entity_id,
             vol.Optional("action"): cv.string,
             vol.Optional("style", default="secondary"): vol.In(list(STYLES)),
@@ -160,16 +192,29 @@ SELECT_SCHEMA = vol.All(
     _select_check,
 )
 DELETE_AFTER = vol.All(vol.Coerce(float), vol.Range(min=1, max=7 * 24 * 3600))
+LAYOUT_SCHEMA = layout_schema(BUTTON_SCHEMA, BUTTONS_SCHEMA, SELECT_SCHEMA)
 MAX_BUTTONS_WITH_SELECT = 20  # a select menu takes one of the 5 rows
 
 
+def button_rows(buttons: list[dict[str, Any]]) -> list[int]:
+    """Row of every button: its own ``row``, else 5 per row in the order given."""
+    return [btn["row"] if "row" in btn else i // 5 for i, btn in enumerate(buttons)]
+
+
 def check_layout(buttons: list | None, select: dict | None) -> None:
-    """Discord has 5 rows: a select menu leaves room for 20 buttons."""
-    if select and len(buttons or []) > MAX_BUTTONS_WITH_SELECT:
+    """Discord has 5 rows of at most 5 buttons; a select menu takes a row of its own."""
+    buttons = buttons or []
+    rows = button_rows(buttons)
+    error = None
+    if any(rows.count(r) > 5 for r in set(rows)):
+        error = "at most 5 buttons per row"
+    elif select and (len(buttons) > MAX_BUTTONS_WITH_SELECT or max(rows, default=-1) >= MAX_ROWS - 1):
+        error = f"at most {MAX_BUTTONS_WITH_SELECT} buttons (rows 0 to 3) with a select menu"
+    if error:
         raise HomeAssistantError(
             translation_domain=DOMAIN,
-            translation_key="invalid_select",
-            translation_placeholders={"error": f"at most {MAX_BUTTONS_WITH_SELECT} buttons with a select menu"},
+            translation_key="invalid_select" if select else "invalid_buttons",
+            translation_placeholders={"error": error},
         )
 
 
@@ -178,6 +223,18 @@ def _color(value: Any) -> int:
     if isinstance(value, str) and value.strip().startswith("#"):
         return int(value.strip()[1:], 16)
     return int(value)
+
+
+def _timestamp(value: Any) -> str:
+    """``true`` or ``now``: the moment of sending; else a date and time (HA time zone if none)."""
+    if value is True or str(value).strip().lower() == "now":
+        return "now"
+    parsed = dt_util.parse_datetime(str(value))
+    if parsed is None:
+        raise vol.Invalid("timestamp is true, now, or a date and time such as 2026-12-24 18:00")
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=dt_util.get_default_time_zone())
+    return dt_util.as_utc(parsed).isoformat()
 
 
 _URL_PART = vol.Schema({vol.Required("url"): cv.string})
@@ -209,9 +266,11 @@ EMBED_SCHEMA = vol.Schema(
         ),
         vol.Optional("thumbnail"): _URL_PART,
         vol.Optional("image"): _URL_PART,
+        vol.Optional("timestamp"): _timestamp,
     },
     extra=vol.ALLOW_EXTRA,
 )
+EMBEDS_SCHEMA = vol.All(cv.ensure_list, [EMBED_SCHEMA], vol.Length(min=1, max=10))
 
 
 def build_embed(embedding: dict[str, Any] | None) -> list[nextcord.Embed]:
@@ -224,6 +283,8 @@ def build_embed(embedding: dict[str, Any] | None) -> list[nextcord.Embed]:
         color=embedding.get("color"),
         url=embedding.get("url"),
     )
+    if stamp := embedding.get("timestamp"):
+        embed.timestamp = dt_util.utcnow() if stamp == "now" else dt_util.parse_datetime(stamp)
     for field in embedding.get("fields") or []:
         embed.add_field(**field)
     if "footer" in embedding:
@@ -244,17 +305,20 @@ def build_view(
     if not buttons and not select:
         return None
     buttons = buttons or []
+    rows = button_rows(buttons)
     view = nextcord.ui.View(timeout=None, prevent_update=False)
-    for i, btn in enumerate(buttons):
-        view.add_item(
-            nextcord.ui.Button(
+    for btn, row in zip(buttons, rows):
+        if btn.get("url"):
+            item = nextcord.ui.Button(label=btn["label"], url=btn["url"], emoji=btn.get("emoji"), row=row)
+        else:
+            item = nextcord.ui.Button(
                 label=btn["label"],
                 custom_id=btn["custom_id"],
                 style=STYLES[btn.get("style", "secondary")],
                 emoji=btn.get("emoji"),
-                row=i // 5,
+                row=row,
             )
-        )
+        view.add_item(item)
     if select:
         view.add_item(
             nextcord.ui.StringSelect(
@@ -272,7 +336,7 @@ def build_view(
                     )
                     for o in select["options"]
                 ],
-                row=(len(buttons) + 4) // 5,
+                row=max(rows, default=-1) + 1,
             )
         )
     return view
@@ -314,6 +378,13 @@ async def _read_images(hass: HomeAssistant, paths: list[str]) -> list[tuple[byte
     def _read() -> list[tuple[bytes, str]]:
         out = []
         for path in paths:
+            if path.startswith(MEDIA_PREFIX):  # "My media" of Home Assistant itself
+                if (full := media_path(hass, path)) is None or not os.path.isfile(full):
+                    _LOGGER.warning("Not a file in My media: %s", path)
+                    continue
+                with open(full, "rb") as fh:
+                    out.append((fh.read(), os.path.basename(full)))
+                continue
             if not hass.config.is_allowed_path(path):
                 _LOGGER.warning("Path not allowed: %s", path)
                 continue
@@ -374,7 +445,177 @@ async def _download(
         return None
 
 
-async def async_send(
+# Extra options of send_message and notify (data:), each checked on its own.
+SEND_OPTIONS: dict[str, Any] = {
+    "embeds": EMBEDS_SCHEMA,
+    "camera": cv.entities_domain("camera"),
+    "chart": CHART_SCHEMA,
+    "tts": TTS_SCHEMA,
+    "poll": POLL_SCHEMA,
+    "layout": LAYOUT_SCHEMA,
+    "silent": cv.boolean,
+    "reply_to": vol.All(cv.string, vol.Match(r"^\d{17,20}$")),
+    "thread_name": vol.All(cv.string, vol.Length(min=1, max=100)),
+    "mentions": vol.All(cv.ensure_list, [cv.string], vol.Length(max=MAX_MENTIONS)),
+    "reactions": vol.All(cv.ensure_list, [cv.string], vol.Length(min=1, max=MAX_REACTIONS)),
+    "pin": cv.boolean,
+}
+
+
+def option_error(option: str, error: Any) -> HomeAssistantError:
+    return HomeAssistantError(
+        translation_domain=DOMAIN,
+        translation_key="invalid_option",
+        translation_placeholders={"option": option, "error": str(error)},
+    )
+
+
+@dataclass(frozen=True)
+class Sent:
+    """Where a message landed (a DM has a channel of its own)."""
+
+    channel_id: str
+    message_id: str
+
+
+# One lock per channel: messages to the same channel arrive in the order they were sent.
+# nextcord itself waits when Discord says "slow down" (rate limits).
+_LOCKS: dict[int, asyncio.Lock] = {}
+
+
+def _lock(channel_id: int) -> asyncio.Lock:
+    if (lock := _LOCKS.get(channel_id)) is None:
+        lock = _LOCKS[channel_id] = asyncio.Lock()
+    return lock
+
+
+def mention_parts(mentions: list[str] | None) -> tuple[str, nextcord.AllowedMentions | None]:
+    """Text in front of the message and who may be pinged: only those mentioned here.
+
+    ``123…`` or ``<@123…>`` is a user, ``role:123…`` or ``<@&123…>`` a role, ``everyone`` and
+    ``here`` ping the whole channel. Without ``mentions`` nothing changes (Discord's default).
+    """
+    if not mentions:
+        return "", None
+    users: list[int] = []
+    roles: list[int] = []
+    words: list[str] = []
+    everyone = False
+    for raw in mentions:
+        item = str(raw).strip()
+        bare = item.strip("<>@!")
+        if item.lstrip("@") in ("everyone", "here"):
+            everyone = True
+            words.append("@" + item.lstrip("@"))
+        elif item.startswith(("role:", "<@&")):
+            role = item.removeprefix("role:").strip("<>@&")
+            if not role.isdigit():
+                raise option_error("mentions", f"not a role ID: {item}")
+            roles.append(int(role))
+            words.append(f"<@&{role}>")
+        elif bare.isdigit():
+            users.append(int(bare))
+            words.append(f"<@{bare}>")
+        else:
+            raise option_error("mentions", f"not a user ID, role:ID, everyone or here: {item}")
+    allowed = nextcord.AllowedMentions(
+        everyone=everyone,
+        users=[nextcord.Object(u) for u in users],
+        roles=[nextcord.Object(r) for r in roles],
+        replied_user=False,
+    )
+    return " ".join(dict.fromkeys(words)) + " ", allowed
+
+
+async def _channel(client: nextcord.Client, target_id: int) -> Any:
+    """Channel, thread or user (as their DM channel); None if Discord does not know it."""
+    channel = client.get_channel(target_id)
+    if channel is None:
+        try:
+            channel = await client.fetch_channel(target_id)
+        except nextcord.NotFound:
+            try:
+                channel = await client.fetch_user(target_id)
+            except nextcord.NotFound:
+                return None
+    if isinstance(channel, nextcord.User):
+        channel = channel.dm_channel or await channel.create_dm()
+    return channel
+
+
+async def _raw_send(
+    client: nextcord.Client, channel: Any, payload: dict[str, Any], files: list[nextcord.File]
+) -> nextcord.Message:
+    """Send JSON that nextcord cannot build itself (polls, layouts)."""
+    route = Route("POST", "/channels/{channel_id}/messages", channel_id=channel.id)
+    try:
+        if files:
+            payload["attachments"] = [{"id": i, "filename": f.filename} for i, f in enumerate(files)]
+            form = [
+                {"name": f"files[{i}]", "value": f.fp, "filename": f.filename,
+                 "content_type": "application/octet-stream"}
+                for i, f in enumerate(files)
+            ]
+            form.append({"name": "payload_json", "value": nextcord.utils.to_json(payload)})
+            data = await client.http.request(route, form=form, files=files)
+        else:
+            data = await client.http.request(route, json=payload)
+    finally:
+        for f in files:
+            f.close()
+    return client._connection.create_message(channel=channel, data=data)
+
+
+async def _extras(msg: nextcord.Message, thread_name: str | None, reactions: list[str], pin: bool) -> None:
+    """Thread, reactions and pin after sending. A missing Discord permission is logged, not fatal."""
+    for what, action in (
+        ("thread", (lambda: msg.create_thread(name=thread_name)) if thread_name else None),
+        *(("reaction", (lambda e=e: msg.add_reaction(e))) for e in reactions),
+        ("pin", msg.pin if pin else None),
+    ):
+        if action is None:
+            continue
+        try:
+            await asyncio.wait_for(action(), timeout=30)
+        except (nextcord.HTTPException, asyncio.TimeoutError, OSError, AttributeError, TypeError) as err:
+            _LOGGER.warning("Could not add the %s to message %s: %s", what, msg.id, err)
+
+
+async def async_attachments(
+    hass: HomeAssistant,
+    *,
+    images: list[str] | None = None,
+    urls: list[str] | None = None,
+    verify_ssl: bool = True,
+    camera: list[str] | None = None,
+    chart: dict[str, Any] | None = None,
+    tts: dict[str, Any] | None = None,
+) -> list[tuple[bytes, str]]:
+    attachments = await _read_images(hass, images or [])
+    for url in urls or []:
+        if (item := await _download(hass, url, verify_ssl)) is not None:
+            attachments.append(item)
+    if camera:
+        attachments += await camera_images(hass, camera)
+    if chart:
+        attachments.append(await chart_image(hass, chart))
+    if tts:
+        attachments.append(await tts_audio(hass, tts))
+    seen: dict[str, int] = {}
+    out = []
+    for data, name in attachments:  # Discord needs a different name for every file
+        stem, ext = os.path.splitext(name)
+        seen[name] = seen.get(name, 0) + 1
+        out.append((data, name if seen[name] == 1 else f"{stem}_{seen[name]}{ext}"))
+    return out
+
+
+async def async_send(hass: HomeAssistant, client: nextcord.Client, targets: list[str | int], message: str, **kwargs: Any) -> list[str]:
+    """Verstuur naar kanalen (of gebruikers via DM). Geeft de bericht-ID's terug."""
+    return [s.message_id for s in await async_send_detail(hass, client, targets, message, **kwargs)]
+
+
+async def async_send_detail(
     hass: HomeAssistant,
     client: nextcord.Client,
     targets: list[str | int],
@@ -384,19 +625,47 @@ async def async_send(
     urls: list[str] | None = None,
     verify_ssl: bool = True,
     embed: dict[str, Any] | None = None,
+    embeds: list[dict[str, Any]] | None = None,
     buttons: list[dict[str, Any]] | None = None,
     select: dict[str, Any] | None = None,
     delete_after: float | None = None,
-) -> list[str]:
-    """Verstuur naar kanalen (of gebruikers via DM). Geeft de bericht-ID's terug."""
-    check_layout(buttons, select)
-    attachments = await _read_images(hass, images or [])
-    for url in urls or []:
-        if (item := await _download(hass, url, verify_ssl)) is not None:
-            attachments.append(item)
-    embeds = build_embed(embed)
+    camera: list[str] | None = None,
+    chart: dict[str, Any] | None = None,
+    tts: dict[str, Any] | None = None,
+    poll: dict[str, Any] | None = None,
+    layout: list[dict[str, Any]] | None = None,
+    silent: bool = False,
+    reply_to: str | None = None,
+    thread_name: str | None = None,
+    mentions: list[str] | None = None,
+    reactions: list[str] | None = None,
+    pin: bool = False,
+) -> list[Sent]:
+    """Send to channels, threads or users (DM). Returns where every message landed."""
+    if layout and (buttons or select or embed or embeds):
+        raise option_error("layout", "put text, buttons and menus in the layout instead of message, embed, buttons or select")
+    if layout and poll:
+        raise option_error("poll", "a poll cannot be sent with a layout")
+    if not layout:
+        check_layout(buttons, select)
+    all_embeds = build_embed(embed) + [e for one in embeds or [] for e in build_embed(one)]
+    if len(all_embeds) > 10:
+        raise option_error("embeds", "at most 10 embeds per message")
+    prefix, allowed = mention_parts(mentions)
+    text = (prefix + (message or "")).strip()
+    attachments = await async_attachments(
+        hass, images=images, urls=urls, verify_ssl=verify_ssl, camera=camera, chart=chart, tts=tts
+    )
+    components = None
+    if layout:
+        blocks = ([{"text": text[:4000]}] if text else []) + layout
+        try:
+            components = layout_payload(blocks, [name for _, name in attachments])
+        except vol.Invalid as err:
+            raise option_error("layout", err) from err
+    flags = FLAG_SILENT if silent else 0
 
-    sent: list[str] = []
+    sent: list[Sent] = []
     for target in targets:
         try:
             target_id = int(str(target).strip())
@@ -405,44 +674,93 @@ async def async_send(
             continue
         files = [nextcord.File(io.BytesIO(data), filename=name) for data, name in attachments]
         try:
-            channel = client.get_channel(target_id)
+            channel = await _channel(client, target_id)
             if channel is None:
-                try:
-                    channel = await client.fetch_channel(target_id)
-                except nextcord.NotFound:
-                    try:
-                        channel = await client.fetch_user(target_id)
-                    except nextcord.NotFound:
-                        _LOGGER.warning("Channel/user not found: %s", target_id)
-                        continue
-            msg = await asyncio.wait_for(
-                channel.send(
-                    content=(message or "")[:MAX_MESSAGE] or None,
-                    files=files or None,
-                    embeds=embeds or None,
-                    view=build_view(buttons, select),
-                    delete_after=delete_after or None,
-                ),
-                timeout=30,
+                _LOGGER.warning("Channel/user not found: %s", target_id)
+                continue
+            channel_id = getattr(channel, "id", target_id)
+            reference = (
+                nextcord.MessageReference(
+                    message_id=int(reply_to), channel_id=channel_id, fail_if_not_exists=False
+                )
+                if reply_to
+                else None
             )
-            sent.append(str(msg.id))
+            async with _lock(channel_id):
+                if poll or layout:
+                    payload: dict[str, Any] = {"flags": flags | (FLAG_LAYOUT if layout else 0)}
+                    if layout:
+                        payload["components"] = components
+                    else:
+                        payload["poll"] = poll_payload(poll)
+                        if text:
+                            payload["content"] = text[:MAX_MESSAGE]
+                        if all_embeds:
+                            payload["embeds"] = [e.to_dict() for e in all_embeds]
+                        if view := build_view(buttons, select):
+                            payload["components"] = view.to_components()
+                    if allowed:
+                        payload["allowed_mentions"] = allowed.to_dict()
+                    if reference:
+                        payload["message_reference"] = reference.to_message_reference_dict()
+                    msg = await asyncio.wait_for(_raw_send(client, channel, payload, files), timeout=30)
+                    if delete_after:
+                        await msg.delete(delay=delete_after)
+                else:
+                    kwargs: dict[str, Any] = {}
+                    if allowed:
+                        kwargs["allowed_mentions"] = allowed
+                    if reference:
+                        kwargs["reference"] = reference
+                    if silent:
+                        kwargs["flags"] = nextcord.MessageFlags(suppress_notifications=True)
+                    msg = await asyncio.wait_for(
+                        channel.send(
+                            content=text[:MAX_MESSAGE] or None,
+                            files=files or None,
+                            embeds=all_embeds or None,
+                            view=build_view(buttons, select),
+                            delete_after=delete_after or None,
+                            **kwargs,
+                        ),
+                        timeout=30,
+                    )
+                await _extras(msg, thread_name, list(reactions or []), pin)
+            sent.append(Sent(str(getattr(getattr(msg, "channel", None), "id", channel_id)), str(msg.id)))
         except (nextcord.HTTPException, asyncio.TimeoutError, OSError) as err:
             raise HomeAssistantError(
                 translation_domain=DOMAIN,
                 translation_key="send_failed",
                 translation_placeholders={"error": str(err)},
             ) from err
-    _remember(client, sent, buttons, select)
+    _remember(client, [s.message_id for s in sent], buttons, select, poll=poll, layout=layout)
     return sent
 
 
-def _remember(client: nextcord.Client, sent: Any, buttons: list | None, select: dict | None) -> None:
+def _remember(
+    client: nextcord.Client,
+    sent: Any,
+    buttons: list | None,
+    select: dict | None,
+    *,
+    poll: dict | None = None,
+    layout: list | None = None,
+) -> None:
     """Sent buttons and menus go to the rights panel (and forms are kept for their clicks)."""
-    if not sent or (known := getattr(client, "known", None)) is None:
+    if not sent:
         return
-    items = list(buttons or [])
+    if poll and (polls := getattr(client, "polls", None)) is not None:
+        for message_id in sent:
+            polls.add(str(message_id), poll)
+    if (known := getattr(client, "known", None)) is None:
+        return
+    items = [b for b in buttons or [] if b.get("custom_id")]
     if select:
         items.append({"custom_id": select["custom_id"], "label": select.get("placeholder") or select["custom_id"]})
+    if poll:
+        items.append({"custom_id": poll["custom_id"], "label": poll["question"]})
+    if layout:
+        items += layout_items(layout)
     if items:
         known.add(items)
 
@@ -464,6 +782,10 @@ def _edit_error(err: Exception) -> HomeAssistantError:
     )
 
 
+def is_layout(msg: nextcord.Message) -> bool:
+    return bool(getattr(getattr(msg, "flags", None), "value", 0) & FLAG_LAYOUT)
+
+
 async def async_edit(
     hass: HomeAssistant,
     client: nextcord.Client,
@@ -475,26 +797,59 @@ async def async_edit(
     buttons: list[dict[str, Any]] | None = None,
     select: dict[str, Any] | None = None,
     disable_buttons: bool = False,
+    append: str | None = None,
+    layout: list[dict[str, Any]] | None = None,
+    pin: bool | None = None,
+    reactions: list[str] | None = None,
+    end_poll: bool = False,
 ) -> None:
     """Change a message of the bot. ``None`` keeps that part; an empty list or ``{}`` removes it."""
     msg = await _fetch_message(client, channel_id, message_id)
+    if append:
+        base = msg.content if message is None else message
+        message = f"{base}\n{append}" if base else append
     kwargs: dict[str, Any] = {}
+    raw: dict[str, Any] = {}
     if message is not None:
         kwargs["content"] = message[:MAX_MESSAGE] or None
     if embed is not None:
         kwargs["embeds"] = build_embed(embed)
-    if disable_buttons:
+    if layout:
+        if kwargs:
+            raise option_error("layout", "put the text in the layout instead of message or embed")
+        files = [a.filename for a in getattr(msg, "attachments", None) or []]
+        try:
+            raw = {"components": layout_payload(layout, files), "flags": FLAG_LAYOUT}
+        except vol.Invalid as err:
+            raise option_error("layout", err) from err
+    elif disable_buttons and is_layout(msg):
+        current = await client.http.get_message(msg.channel.id, msg.id)
+        raw = {"components": disable_components(current.get("components") or [])}
+    elif disable_buttons:
         kwargs["view"] = disabled_view(msg)
     elif buttons is not None or select is not None:
         check_layout(buttons, select)
         kwargs["view"] = build_view(buttons, select)
-    if not kwargs:
-        return
     try:
-        await asyncio.wait_for(msg.edit(**kwargs), timeout=30)
+        if raw:
+            await asyncio.wait_for(client.http.edit_message(msg.channel.id, msg.id, **raw), timeout=30)
+        elif kwargs:
+            await asyncio.wait_for(msg.edit(**kwargs), timeout=30)
+        if end_poll:
+            route = Route(
+                "POST", "/channels/{channel_id}/polls/{message_id}/expire",
+                channel_id=msg.channel.id, message_id=msg.id,
+            )
+            await asyncio.wait_for(client.http.request(route), timeout=30)
+        if pin is not None:
+            await asyncio.wait_for(msg.pin() if pin else msg.unpin(), timeout=30)
+        for emoji in reactions or []:
+            await asyncio.wait_for(msg.add_reaction(emoji), timeout=30)
     except (nextcord.HTTPException, asyncio.TimeoutError, OSError) as err:
         raise _edit_error(err) from err
-    if not disable_buttons:
+    if layout:
+        _remember(client, [msg.id], None, None, layout=layout)
+    elif not disable_buttons:
         _remember(client, [msg.id], buttons, select)
 
 

@@ -82,6 +82,54 @@
         "delete_after": {
           "name": "Poista kuluttua",
           "description": "Poista viesti näin monen sekunnin kuluttua (unohtuu, kun Home Assistant käynnistyy uudelleen)."
+        },
+        "embeds": {
+          "name": "Upotukset",
+          "description": "Enintään 10 upotusta yhdessä viestissä (yhdessä embedin kanssa). timestamp: true näyttää lähetysajan."
+        },
+        "camera": {
+          "name": "Kamerakuvat",
+          "description": "Liitä tilannekuva näistä kameroista."
+        },
+        "chart": {
+          "name": "Kaavio",
+          "description": "Liitä historian viivakaavio: entities (enintään 5), hours ja title."
+        },
+        "tts": {
+          "name": "Puhuttu teksti",
+          "description": "Liitä puhuttu teksti äänitiedostona: message, engine (tts-entiteetti) ja language."
+        },
+        "poll": {
+          "name": "Kysely",
+          "description": "Discord-kysely: custom_id, question, answers (enintään 10), duration tunteina ja multiple. Ääni laukaisee tapahtuman discord_plus_poll_vote."
+        },
+        "layout": {
+          "name": "Asettelu",
+          "description": "Tekstilohkot, erottimet, kuvat, osiot, säiliöt, painikkeet ja valikot (Discordin uudempi asettelu). Korvaa embedin, buttonsin ja selectin."
+        },
+        "silent": {
+          "name": "Äänetön",
+          "description": "Lähetä ilman push-ilmoitusta."
+        },
+        "reply_to": {
+          "name": "Vastaa viestiin",
+          "description": "Sen viestin tunnus, johon vastataan."
+        },
+        "thread_name": {
+          "name": "Ketjun nimi",
+          "description": "Aloita viestiin ketju tällä nimellä. Ketjulla on sama tunnus kuin viestillä."
+        },
+        "mentions": {
+          "name": "Maininnat",
+          "description": "Ketä pingataan: käyttäjätunnukset, person.sam, role:ID, everyone tai here. Vain näitä pingataan."
+        },
+        "reactions": {
+          "name": "Reaktiot",
+          "description": "Emojit, jotka botti lisää viestin alle."
+        },
+        "pin": {
+          "name": "Kiinnitä",
+          "description": "Kiinnitä viesti kanavalle."
         }
       }
     },
@@ -100,6 +148,10 @@
         "title": {
           "name": "Otsikko",
           "description": "Paneelin otsikko."
+        },
+        "live": {
+          "name": "Live",
+          "description": "Pidä paneeli ajan tasalla, kun sen entiteetit muuttuvat."
         }
       }
     },
@@ -134,6 +186,26 @@
         "disable_buttons": {
           "name": "Poista painikkeet käytöstä",
           "description": "Harmaannuttaa painikkeet ja valikon, jotta kukaan ei voi enää napsauttaa niitä."
+        },
+        "append": {
+          "name": "Lisää loppuun",
+          "description": "Teksti, joka lisätään nykyisen tekstin alle."
+        },
+        "layout": {
+          "name": "Asettelu",
+          "description": "Uusi asettelu viestille, joka lähetettiin asettelulla."
+        },
+        "pin": {
+          "name": "Kiinnitä",
+          "description": "Päällä: kiinnitä viesti. Pois: irrota se."
+        },
+        "reactions": {
+          "name": "Reaktiot",
+          "description": "Emojit, jotka botti lisää viestin alle."
+        },
+        "end_poll": {
+          "name": "Päätä kysely",
+          "description": "Sulje tämän viestin kysely nyt."
         }
       }
     },
@@ -148,6 +220,38 @@
         "message_id": {
           "name": "Viestin tunnus",
           "description": "Viestin tunnus, esimerkiksi tapahtumasta discord_plus_klik."
+        }
+      }
+    },
+    "set_status_board": {
+      "name": "Aseta tilataulu",
+      "description": "Yksi Discord-viesti, jota Home Assistant pitää ajan tasalla mallipohjalla. Kutsu uudelleen samalla taulun tunnuksella muuttaaksesi sitä.",
+      "fields": {
+        "board_id": {
+          "name": "Taulun tunnus",
+          "description": "Oma nimesi tälle taululle."
+        },
+        "channel_id": {
+          "name": "Kanavan tunnus",
+          "description": "Discord-kanavan tai käyttäjän tunnus."
+        },
+        "message": {
+          "name": "Mallipohja",
+          "description": "Teksti mallipohjalla; enintään 2000 merkkiä täytön jälkeen."
+        }
+      }
+    },
+    "remove_status_board": {
+      "name": "Poista tilataulu",
+      "description": "Lopeta tilataulu.",
+      "fields": {
+        "board_id": {
+          "name": "Taulun tunnus",
+          "description": "Taulun nimi."
+        },
+        "delete_message": {
+          "name": "Poista viesti",
+          "description": "Poista viesti myös Discordista."
         }
       }
     }
@@ -179,6 +283,15 @@
     },
     "no_linked_user": {
       "message": "Henkilöön {person} ei ole linkitetty Discord-käyttäjää"
+    },
+    "invalid_option": {
+      "message": "Virheellinen {option}: {error}"
+    },
+    "tts_failed": {
+      "message": "Puhuttua tekstiä ei voitu luoda: {error}"
+    },
+    "chart_failed": {
+      "message": "Kaaviota ei voitu luoda: {error}"
     }
   },
   "issues": {

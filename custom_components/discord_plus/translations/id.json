@@ -82,6 +82,54 @@
         "delete_after": {
           "name": "Hapus setelah",
           "description": "Hapus pesan setelah sekian detik (terlupakan saat Home Assistant dimulai ulang)."
+        },
+        "embeds": {
+          "name": "Embed",
+          "description": "Hingga 10 embed dalam satu pesan (bersama embed). timestamp: true menampilkan waktu kirim."
+        },
+        "camera": {
+          "name": "Gambar kamera",
+          "description": "Lampirkan cuplikan dari kamera ini."
+        },
+        "chart": {
+          "name": "Grafik",
+          "description": "Lampirkan grafik garis riwayat: entities (hingga 5), hours dan title."
+        },
+        "tts": {
+          "name": "Teks lisan",
+          "description": "Lampirkan teks lisan sebagai berkas audio: message, engine (entitas tts) dan language."
+        },
+        "poll": {
+          "name": "Polling",
+          "description": "Polling Discord: custom_id, question, answers (hingga 10), duration dalam jam dan multiple. Satu suara memicu event discord_plus_poll_vote."
+        },
+        "layout": {
+          "name": "Tata letak",
+          "description": "Blok teks, pemisah, gambar, bagian, wadah, tombol, dan menu (tata letak baru Discord). Menggantikan embed, buttons, dan select."
+        },
+        "silent": {
+          "name": "Senyap",
+          "description": "Kirim tanpa notifikasi push."
+        },
+        "reply_to": {
+          "name": "Balas ke",
+          "description": "ID pesan yang dibalas."
+        },
+        "thread_name": {
+          "name": "Nama utas",
+          "description": "Mulai utas dengan nama ini pada pesan. Utas memiliki ID yang sama dengan pesan."
+        },
+        "mentions": {
+          "name": "Sebutan",
+          "description": "Siapa yang di-ping: ID pengguna, person.sam, role:ID, everyone atau here. Hanya mereka yang di-ping."
+        },
+        "reactions": {
+          "name": "Reaksi",
+          "description": "Emoji yang ditambahkan bot di bawah pesan."
+        },
+        "pin": {
+          "name": "Sematkan",
+          "description": "Sematkan pesan di kanal."
         }
       }
     },
@@ -100,6 +148,10 @@
         "title": {
           "name": "Judul",
           "description": "Judul panel."
+        },
+        "live": {
+          "name": "Langsung",
+          "description": "Perbarui panel saat entitasnya berubah."
         }
       }
     },
@@ -134,6 +186,26 @@
         "disable_buttons": {
           "name": "Nonaktifkan tombol",
           "description": "Membuat tombol dan menu berwarna abu-abu, sehingga tidak ada yang bisa mengekliknya lagi."
+        },
+        "append": {
+          "name": "Tambahkan",
+          "description": "Teks yang ditambahkan di bawah teks saat ini."
+        },
+        "layout": {
+          "name": "Tata letak",
+          "description": "Tata letak baru, untuk pesan yang dikirim dengan tata letak."
+        },
+        "pin": {
+          "name": "Sematkan",
+          "description": "Aktif: sematkan pesan. Nonaktif: lepas sematan."
+        },
+        "reactions": {
+          "name": "Reaksi",
+          "description": "Emoji yang ditambahkan bot di bawah pesan."
+        },
+        "end_poll": {
+          "name": "Akhiri polling",
+          "description": "Tutup polling pesan ini sekarang."
         }
       }
     },
@@ -148,6 +220,38 @@
         "message_id": {
           "name": "ID pesan",
           "description": "ID pesan, misalnya dari peristiwa discord_plus_klik."
+        }
+      }
+    },
+    "set_status_board": {
+      "name": "Atur papan status",
+      "description": "Satu pesan Discord yang diperbarui Home Assistant dengan templat. Panggil lagi dengan ID yang sama untuk mengubahnya.",
+      "fields": {
+        "board_id": {
+          "name": "ID papan",
+          "description": "Nama Anda sendiri untuk papan ini."
+        },
+        "channel_id": {
+          "name": "ID kanal",
+          "description": "ID kanal Discord atau ID pengguna."
+        },
+        "message": {
+          "name": "Templat",
+          "description": "Teks dengan templat; paling banyak 2000 karakter setelah diproses."
+        }
+      }
+    },
+    "remove_status_board": {
+      "name": "Hapus papan status",
+      "description": "Hentikan papan status.",
+      "fields": {
+        "board_id": {
+          "name": "ID papan",
+          "description": "Nama papan."
+        },
+        "delete_message": {
+          "name": "Hapus pesan",
+          "description": "Hapus juga pesan di Discord."
         }
       }
     }
@@ -179,6 +283,15 @@
     },
     "no_linked_user": {
       "message": "Tidak ada pengguna Discord yang ditautkan ke {person}"
+    },
+    "invalid_option": {
+      "message": "{option} tidak valid: {error}"
+    },
+    "tts_failed": {
+      "message": "Gagal membuat teks lisan: {error}"
+    },
+    "chart_failed": {
+      "message": "Gagal membuat grafik: {error}"
     }
   },
   "issues": {

@@ -82,6 +82,54 @@
         "delete_after": {
           "name": "Izbriši nakon",
           "description": "Izbriši poruku nakon toliko sekundi (zaboravlja se pri ponovnom pokretanju Home Assistanta)."
+        },
+        "embeds": {
+          "name": "Embedovi",
+          "description": "Do 10 embedova u jednoj poruci (zajedno s embed). timestamp: true prikazuje vrijeme slanja."
+        },
+        "camera": {
+          "name": "Slike kamera",
+          "description": "Priloži snimku s ovih kamera."
+        },
+        "chart": {
+          "name": "Grafikon",
+          "description": "Priloži linijski grafikon povijesti: entities (do 5), hours i title."
+        },
+        "tts": {
+          "name": "Izgovoreni tekst",
+          "description": "Priloži izgovoreni tekst kao audio datoteku: message, engine (tts entitet) i language."
+        },
+        "poll": {
+          "name": "Anketa",
+          "description": "Discord anketa: custom_id, question, answers (do 10), duration u satima i multiple. Glas pokreće događaj discord_plus_poll_vote."
+        },
+        "layout": {
+          "name": "Raspored",
+          "description": "Tekstni blokovi, razdjelnici, slike, odjeljci, spremnici, gumbi i izbornici (noviji raspored Discorda). Zamjenjuje embed, buttons i select."
+        },
+        "silent": {
+          "name": "Tiho",
+          "description": "Pošalji bez push obavijesti."
+        },
+        "reply_to": {
+          "name": "Odgovor na",
+          "description": "ID poruke na koju se odgovara."
+        },
+        "thread_name": {
+          "name": "Naziv niti",
+          "description": "Pokreni nit s ovim nazivom na poruci. Nit ima isti ID kao poruka."
+        },
+        "mentions": {
+          "name": "Spominjanja",
+          "description": "Koga obavijestiti: ID-ovi korisnika, person.sam, role:ID, everyone ili here. Samo oni dobivaju obavijest."
+        },
+        "reactions": {
+          "name": "Reakcije",
+          "description": "Emoji koje bot dodaje ispod poruke."
+        },
+        "pin": {
+          "name": "Prikvači",
+          "description": "Prikvači poruku u kanalu."
         }
       }
     },
@@ -100,6 +148,10 @@
         "title": {
           "name": "Naslov",
           "description": "Naslov ploče."
+        },
+        "live": {
+          "name": "Uživo",
+          "description": "Ažuriraj ploču kada se njezini entiteti promijene."
         }
       }
     },
@@ -134,6 +186,26 @@
         "disable_buttons": {
           "name": "Onemogući gumbe",
           "description": "Zasivljuje gumbe i izbornik kako ih nitko više ne bi mogao kliknuti."
+        },
+        "append": {
+          "name": "Dodaj",
+          "description": "Tekst dodan ispod trenutačnog teksta."
+        },
+        "layout": {
+          "name": "Raspored",
+          "description": "Novi raspored za poruku poslanu s rasporedom."
+        },
+        "pin": {
+          "name": "Prikvači",
+          "description": "Uključeno: prikvači poruku. Isključeno: otkvači."
+        },
+        "reactions": {
+          "name": "Reakcije",
+          "description": "Emoji koje bot dodaje ispod poruke."
+        },
+        "end_poll": {
+          "name": "Završi anketu",
+          "description": "Zatvori anketu ove poruke odmah."
         }
       }
     },
@@ -148,6 +220,38 @@
         "message_id": {
           "name": "ID poruke",
           "description": "ID poruke, na primjer iz događaja discord_plus_klik."
+        }
+      }
+    },
+    "set_status_board": {
+      "name": "Postavi ploču stanja",
+      "description": "Jedna Discord poruka koju Home Assistant ažurira predloškom. Pozovi ponovno s istim ID-om za promjenu.",
+      "fields": {
+        "board_id": {
+          "name": "ID ploče",
+          "description": "Tvoj naziv za ovu ploču."
+        },
+        "channel_id": {
+          "name": "ID kanala",
+          "description": "ID Discord kanala ili korisnika."
+        },
+        "message": {
+          "name": "Predložak",
+          "description": "Tekst s predloškom; najviše 2000 znakova nakon popunjavanja."
+        }
+      }
+    },
+    "remove_status_board": {
+      "name": "Ukloni ploču stanja",
+      "description": "Zaustavi ploču stanja.",
+      "fields": {
+        "board_id": {
+          "name": "ID ploče",
+          "description": "Naziv ploče."
+        },
+        "delete_message": {
+          "name": "Izbriši poruku",
+          "description": "Izbriši poruku i u Discordu."
         }
       }
     }
@@ -179,6 +283,15 @@
     },
     "no_linked_user": {
       "message": "Nijedan Discord korisnik nije povezan s {person}"
+    },
+    "invalid_option": {
+      "message": "Nevaljano {option}: {error}"
+    },
+    "tts_failed": {
+      "message": "Izgovoreni tekst nije moguće izraditi: {error}"
+    },
+    "chart_failed": {
+      "message": "Grafikon nije moguće izraditi: {error}"
     }
   },
   "issues": {

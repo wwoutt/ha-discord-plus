@@ -82,6 +82,54 @@
         "delete_after": {
           "name": "Löschen nach",
           "description": "Die Nachricht nach so vielen Sekunden löschen (geht bei einem Neustart von Home Assistant verloren)."
+        },
+        "embeds": {
+          "name": "Embeds",
+          "description": "Bis zu 10 Embeds in einer Nachricht (zusammen mit embed). timestamp: true zeigt die Sendezeit."
+        },
+        "camera": {
+          "name": "Kamerabilder",
+          "description": "Ein Standbild dieser Kameras anhängen."
+        },
+        "chart": {
+          "name": "Diagramm",
+          "description": "Ein Liniendiagramm des Verlaufs anhängen: entities (bis zu 5), hours und title."
+        },
+        "tts": {
+          "name": "Gesprochener Text",
+          "description": "Gesprochenen Text als Audiodatei anhängen: message, engine (eine tts-Entität) und language."
+        },
+        "poll": {
+          "name": "Umfrage",
+          "description": "Eine Discord-Umfrage: custom_id, question, answers (bis zu 10), duration in Stunden und multiple. Eine Stimme löst das Event discord_plus_poll_vote aus."
+        },
+        "layout": {
+          "name": "Layout",
+          "description": "Textblöcke, Trennlinien, Bilder, Abschnitte, Container, Schaltflächen und Menüs (Discords neueres Layout). Ersetzt embed, buttons und select."
+        },
+        "silent": {
+          "name": "Lautlos",
+          "description": "Ohne Push-Benachrichtigung senden."
+        },
+        "reply_to": {
+          "name": "Antworten auf",
+          "description": "ID der Nachricht, auf die geantwortet wird."
+        },
+        "thread_name": {
+          "name": "Thread-Name",
+          "description": "Einen Thread mit diesem Namen an der Nachricht starten. Der Thread hat dieselbe ID wie die Nachricht."
+        },
+        "mentions": {
+          "name": "Erwähnungen",
+          "description": "Wen anpingen: Benutzer-IDs, person.sam, role:ID, everyone oder here. Nur diese werden angepingt."
+        },
+        "reactions": {
+          "name": "Reaktionen",
+          "description": "Emoji, die der Bot unter die Nachricht setzt."
+        },
+        "pin": {
+          "name": "Anheften",
+          "description": "Die Nachricht im Kanal anheften."
         }
       }
     },
@@ -100,6 +148,10 @@
         "title": {
           "name": "Titel",
           "description": "Überschrift des Bedienfelds."
+        },
+        "live": {
+          "name": "Live",
+          "description": "Das Panel aktuell halten, wenn sich seine Entitäten ändern."
         }
       }
     },
@@ -134,6 +186,26 @@
         "disable_buttons": {
           "name": "Buttons deaktivieren",
           "description": "Buttons und Menü ausgrauen, damit niemand mehr darauf klicken kann."
+        },
+        "append": {
+          "name": "Anhängen",
+          "description": "Text, der unter den aktuellen Text gesetzt wird."
+        },
+        "layout": {
+          "name": "Layout",
+          "description": "Neues Layout, für eine Nachricht, die mit einem Layout gesendet wurde."
+        },
+        "pin": {
+          "name": "Anheften",
+          "description": "An: Nachricht anheften. Aus: lösen."
+        },
+        "reactions": {
+          "name": "Reaktionen",
+          "description": "Emoji, die der Bot unter die Nachricht setzt."
+        },
+        "end_poll": {
+          "name": "Umfrage beenden",
+          "description": "Die Umfrage dieser Nachricht jetzt schließen."
         }
       }
     },
@@ -148,6 +220,38 @@
         "message_id": {
           "name": "Nachrichten-ID",
           "description": "ID der Nachricht, zum Beispiel aus dem Event discord_plus_klik."
+        }
+      }
+    },
+    "set_status_board": {
+      "name": "Statusanzeige setzen",
+      "description": "Eine Discord-Nachricht, die Home Assistant mit einer Vorlage aktuell hält. Mit derselben Board-ID erneut aufrufen, um sie zu ändern.",
+      "fields": {
+        "board_id": {
+          "name": "Board-ID",
+          "description": "Dein eigener Name für diese Anzeige."
+        },
+        "channel_id": {
+          "name": "Kanal-ID",
+          "description": "Discord-Kanal-ID oder Benutzer-ID."
+        },
+        "message": {
+          "name": "Vorlage",
+          "description": "Text mit einer Vorlage; höchstens 2000 Zeichen nach dem Rendern."
+        }
+      }
+    },
+    "remove_status_board": {
+      "name": "Statusanzeige entfernen",
+      "description": "Eine Statusanzeige beenden.",
+      "fields": {
+        "board_id": {
+          "name": "Board-ID",
+          "description": "Name der Anzeige."
+        },
+        "delete_message": {
+          "name": "Nachricht löschen",
+          "description": "Die Nachricht auch in Discord löschen."
         }
       }
     }
@@ -179,6 +283,15 @@
     },
     "no_linked_user": {
       "message": "Mit {person} ist kein Discord-Benutzer verknüpft"
+    },
+    "invalid_option": {
+      "message": "Ungültig: {option}: {error}"
+    },
+    "tts_failed": {
+      "message": "Gesprochener Text konnte nicht erstellt werden: {error}"
+    },
+    "chart_failed": {
+      "message": "Diagramm konnte nicht erstellt werden: {error}"
     }
   },
   "issues": {

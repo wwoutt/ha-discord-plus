@@ -82,6 +82,54 @@
         "delete_after": {
           "name": "Elimina dopo",
           "description": "Elimina il messaggio dopo questi secondi (dimenticato al riavvio di Home Assistant)."
+        },
+        "embeds": {
+          "name": "Embed",
+          "description": "Fino a 10 embed in un messaggio (insieme a embed). timestamp: true mostra l'ora di invio."
+        },
+        "camera": {
+          "name": "Immagini delle telecamere",
+          "description": "Allega un'istantanea di queste telecamere."
+        },
+        "chart": {
+          "name": "Grafico",
+          "description": "Allega un grafico a linee della cronologia: entities (fino a 5), hours e title."
+        },
+        "tts": {
+          "name": "Testo parlato",
+          "description": "Allega testo parlato come file audio: message, engine (un'entità tts) e language."
+        },
+        "poll": {
+          "name": "Sondaggio",
+          "description": "Un sondaggio Discord: custom_id, question, answers (fino a 10), duration in ore e multiple. Un voto genera l'evento discord_plus_poll_vote."
+        },
+        "layout": {
+          "name": "Layout",
+          "description": "Blocchi di testo, separatori, immagini, sezioni, contenitori, pulsanti e menu (il nuovo layout di Discord). Sostituisce embed, buttons e select."
+        },
+        "silent": {
+          "name": "Silenzioso",
+          "description": "Invia senza notifica push."
+        },
+        "reply_to": {
+          "name": "Rispondi a",
+          "description": "ID del messaggio a cui rispondere."
+        },
+        "thread_name": {
+          "name": "Nome del thread",
+          "description": "Avvia un thread con questo nome sul messaggio. Il thread ha lo stesso ID del messaggio."
+        },
+        "mentions": {
+          "name": "Menzioni",
+          "description": "Chi avvisare: ID utente, person.sam, role:ID, everyone o here. Solo questi vengono avvisati."
+        },
+        "reactions": {
+          "name": "Reazioni",
+          "description": "Emoji che il bot aggiunge sotto il messaggio."
+        },
+        "pin": {
+          "name": "Fissa",
+          "description": "Fissa il messaggio nel canale."
         }
       }
     },
@@ -100,6 +148,10 @@
         "title": {
           "name": "Titolo",
           "description": "Intestazione del pannello."
+        },
+        "live": {
+          "name": "In tempo reale",
+          "description": "Mantieni il pannello aggiornato quando le sue entità cambiano."
         }
       }
     },
@@ -134,6 +186,26 @@
         "disable_buttons": {
           "name": "Disattiva pulsanti",
           "description": "Rende grigi i pulsanti e il menu, così nessuno può più cliccarli."
+        },
+        "append": {
+          "name": "Aggiungi",
+          "description": "Testo aggiunto sotto il testo attuale."
+        },
+        "layout": {
+          "name": "Layout",
+          "description": "Nuovo layout, per un messaggio inviato con un layout."
+        },
+        "pin": {
+          "name": "Fissa",
+          "description": "Attivo: fissa il messaggio. Disattivo: sblocca."
+        },
+        "reactions": {
+          "name": "Reazioni",
+          "description": "Emoji che il bot aggiunge sotto il messaggio."
+        },
+        "end_poll": {
+          "name": "Chiudi sondaggio",
+          "description": "Chiudi ora il sondaggio di questo messaggio."
         }
       }
     },
@@ -148,6 +220,38 @@
         "message_id": {
           "name": "ID messaggio",
           "description": "ID del messaggio, per esempio dall'evento discord_plus_klik."
+        }
+      }
+    },
+    "set_status_board": {
+      "name": "Imposta pannello di stato",
+      "description": "Un messaggio Discord che Home Assistant tiene aggiornato con un modello. Richiamalo con lo stesso ID per modificarlo.",
+      "fields": {
+        "board_id": {
+          "name": "ID pannello",
+          "description": "Il tuo nome per questo pannello."
+        },
+        "channel_id": {
+          "name": "ID canale",
+          "description": "ID del canale Discord o dell'utente."
+        },
+        "message": {
+          "name": "Modello",
+          "description": "Testo con un modello; al massimo 2000 caratteri dopo l'elaborazione."
+        }
+      }
+    },
+    "remove_status_board": {
+      "name": "Rimuovi pannello di stato",
+      "description": "Ferma un pannello di stato.",
+      "fields": {
+        "board_id": {
+          "name": "ID pannello",
+          "description": "Nome del pannello."
+        },
+        "delete_message": {
+          "name": "Elimina messaggio",
+          "description": "Elimina anche il messaggio su Discord."
         }
       }
     }
@@ -179,6 +283,15 @@
     },
     "no_linked_user": {
       "message": "Nessun utente Discord è collegato a {person}"
+    },
+    "invalid_option": {
+      "message": "{option} non valido: {error}"
+    },
+    "tts_failed": {
+      "message": "Impossibile creare il testo parlato: {error}"
+    },
+    "chart_failed": {
+      "message": "Impossibile creare il grafico: {error}"
     }
   },
   "issues": {

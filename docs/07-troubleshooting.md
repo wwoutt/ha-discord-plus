@@ -59,6 +59,19 @@ Restart HA afterwards. Turn it back off later: debug logging is noisy.
 | `/link` does not show up | It comes and goes together with `/ha`: turn on `/ha` in the panel. |
 | A `/link` request is gone | Requests are kept until Home Assistant restarts. Ask the person to type `/link` again. |
 
+## Polls, layouts, threads and boards
+
+| Problem | Solution |
+|---|---|
+| A vote gives no event | Only people with permission for the poll's `custom_id` count. Check the log for "poll vote ignored", and check the `custom_id` in the panel (the poll's question shows as its label). |
+| "Could not add the thread/reaction/pin" in the log | The bot lacks that permission in the channel (see [What the bot needs](06-reference.md#what-the-bot-needs-from-discord)). The message itself was sent. |
+| "Invalid layout: No attachment named …" | An `images` or `thumbnail` name must be the file name of an attachment of the same message, or a web address. |
+| "Invalid layout: … at most 40 parts" | Every block, button, row and text counts. Split it over two messages. |
+| "Could not make the chart" | The recorder must run and the entities must have number states in that period. |
+| "Could not make the spoken text" | Check the `engine` (a `tts.*` entity) and `language`. |
+| A control panel does not follow changes | Only the 50 newest panels follow; others update on 🔄. `live: false` turns it off on purpose. |
+| A status board does not change | It renders at most every 10 seconds and only when its entities change. A template error is in the log. |
+
 ## Links and phones
 
 | Problem | Solution |

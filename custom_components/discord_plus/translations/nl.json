@@ -82,6 +82,54 @@
         "delete_after": {
           "name": "Verwijderen na",
           "description": "Verwijder het bericht na zoveel seconden (vergeten als Home Assistant herstart)."
+        },
+        "embeds": {
+          "name": "Embeds",
+          "description": "Tot 10 embeds in één bericht (samen met embed). timestamp: true toont het verzendtijdstip."
+        },
+        "camera": {
+          "name": "Camerabeelden",
+          "description": "Voeg een momentopname van deze camera's toe."
+        },
+        "chart": {
+          "name": "Grafiek",
+          "description": "Voeg een lijngrafiek van de geschiedenis toe: entities (tot 5), hours en title."
+        },
+        "tts": {
+          "name": "Gesproken tekst",
+          "description": "Voeg gesproken tekst toe als audiobestand: message, engine (een tts-entiteit) en language."
+        },
+        "poll": {
+          "name": "Poll",
+          "description": "Een Discord-poll: custom_id, question, answers (tot 10), duration in uren en multiple. Een stem geeft het event discord_plus_poll_vote."
+        },
+        "layout": {
+          "name": "Opmaak",
+          "description": "Tekstblokken, scheidingslijnen, afbeeldingen, secties, containers, knoppen en menu's (de nieuwere opmaak van Discord). Vervangt embed, buttons en select."
+        },
+        "silent": {
+          "name": "Stil",
+          "description": "Versturen zonder pushmelding."
+        },
+        "reply_to": {
+          "name": "Antwoord op",
+          "description": "ID van het bericht waarop je antwoordt."
+        },
+        "thread_name": {
+          "name": "Threadnaam",
+          "description": "Start een thread met deze naam op het bericht. De thread heeft hetzelfde ID als het bericht."
+        },
+        "mentions": {
+          "name": "Vermeldingen",
+          "description": "Wie een ping krijgt: gebruikers-ID's, person.sam, role:ID, everyone of here. Alleen deze krijgen een ping."
+        },
+        "reactions": {
+          "name": "Reacties",
+          "description": "Emoji die de bot onder het bericht zet."
+        },
+        "pin": {
+          "name": "Vastpinnen",
+          "description": "Pin het bericht vast in het kanaal."
         }
       }
     },
@@ -100,6 +148,10 @@
         "title": {
           "name": "Titel",
           "description": "Kop van het paneel."
+        },
+        "live": {
+          "name": "Live",
+          "description": "Houd het paneel bij als de entiteiten veranderen."
         }
       }
     },
@@ -134,6 +186,26 @@
         "disable_buttons": {
           "name": "Knoppen uitschakelen",
           "description": "Maak de knoppen en het menu grijs, zodat niemand er nog op kan klikken."
+        },
+        "append": {
+          "name": "Toevoegen",
+          "description": "Tekst die onder de huidige tekst komt."
+        },
+        "layout": {
+          "name": "Opmaak",
+          "description": "Nieuwe opmaak, voor een bericht dat met opmaak is verstuurd."
+        },
+        "pin": {
+          "name": "Vastpinnen",
+          "description": "Aan: bericht vastpinnen. Uit: losmaken."
+        },
+        "reactions": {
+          "name": "Reacties",
+          "description": "Emoji die de bot onder het bericht zet."
+        },
+        "end_poll": {
+          "name": "Poll beëindigen",
+          "description": "Sluit de poll van dit bericht nu."
         }
       }
     },
@@ -148,6 +220,38 @@
         "message_id": {
           "name": "Bericht-ID",
           "description": "ID van het bericht, bijvoorbeeld uit het event discord_plus_klik."
+        }
+      }
+    },
+    "set_status_board": {
+      "name": "Statusbord instellen",
+      "description": "Eén Discord-bericht dat Home Assistant bijhoudt met een template. Roep het opnieuw aan met hetzelfde bord-ID om het bord te wijzigen.",
+      "fields": {
+        "board_id": {
+          "name": "Bord-ID",
+          "description": "Je eigen naam voor dit bord."
+        },
+        "channel_id": {
+          "name": "Kanaal-ID",
+          "description": "Discord-kanaal-ID of gebruikers-ID."
+        },
+        "message": {
+          "name": "Template",
+          "description": "Tekst met een template; maximaal 2000 tekens na het invullen."
+        }
+      }
+    },
+    "remove_status_board": {
+      "name": "Statusbord verwijderen",
+      "description": "Stop een statusbord.",
+      "fields": {
+        "board_id": {
+          "name": "Bord-ID",
+          "description": "Naam van het bord."
+        },
+        "delete_message": {
+          "name": "Bericht verwijderen",
+          "description": "Verwijder ook het bericht in Discord."
         }
       }
     }
@@ -179,6 +283,15 @@
     },
     "no_linked_user": {
       "message": "Er is geen Discord-gebruiker gekoppeld aan {person}"
+    },
+    "invalid_option": {
+      "message": "Ongeldig {option}: {error}"
+    },
+    "tts_failed": {
+      "message": "Gesproken tekst maken mislukt: {error}"
+    },
+    "chart_failed": {
+      "message": "Grafiek maken mislukt: {error}"
     }
   },
   "issues": {

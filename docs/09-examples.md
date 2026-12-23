@@ -87,6 +87,14 @@ Actions** (switch to YAML mode).
   55. [Tell the others who opened the door](#55-tell-the-others-who-opened-the-door)
   56. [Warn when someone without a link opens the door](#56-warn-when-someone-without-a-link-opens-the-door)
   57. [A notify entity for the family channel](#57-a-notify-entity-for-the-family-channel)
+- [Part 8: more message parts](#part-8-more-message-parts)
+  58. [Doorbell with snapshot, in a thread](#58-doorbell-with-snapshot-in-a-thread)
+  59. [Temperature chart every morning](#59-temperature-chart-every-morning)
+  60. [A spoken message](#60-a-spoken-message)
+  61. [A dinner poll](#61-a-dinner-poll)
+  62. [A status board for the house](#62-a-status-board-for-the-house)
+  63. [A layout with a coloured box](#63-a-layout-with-a-coloured-box)
+  64. [Reply to the question and add a tick](#64-reply-to-the-question-and-add-a-tick)
 - [Limits and what is not possible](#limits-and-what-is-not-possible)
 
 ---
@@ -1880,29 +1888,140 @@ data:
   message: Food is ready 🍝
 ```
 
+## Part 8: more message parts
+
+### 58. Doorbell with snapshot, in a thread
+
+```yaml
+action: discord_plus.send_message
+data:
+  channel_id: "123456789012345678"
+  message: "🔔 Someone is at the door"
+  camera: [camera.front_door]
+  thread_name: "Doorbell {{ now().strftime('%H:%M') }}"
+  buttons:
+    - {label: Open, entity_id: lock.front_door, action: unlock, style: danger}
+    - {label: Camera, url: "https://my.home/lovelace/cameras"}
+```
+
+### 59. Temperature chart every morning
+
+```yaml
+triggers:
+  - trigger: time
+    at: "07:00:00"
+actions:
+  - action: discord_plus.send_message
+    data:
+      channel_id: "123456789012345678"
+      message: "Good morning ☀️"
+      silent: true
+      chart:
+        entities: [sensor.living_room_temperature, sensor.outside_temperature]
+        hours: 24
+        title: Last 24 hours
+```
+
+### 60. A spoken message
+
+```yaml
+action: discord_plus.send_message
+data:
+  channel_id: person.sam
+  message: "Voice message from the house"
+  tts:
+    message: "Sam, the washing machine is done."
+```
+
+### 61. A dinner poll
+
+```yaml
+action: discord_plus.send_message
+data:
+  channel_id: "123456789012345678"
+  mentions: [everyone]
+  poll:
+    custom_id: dinner
+    question: What is for dinner tonight?
+    answers: [Pizza, Pasta, Soup]
+    duration: 4
+```
+
+React to votes with the event `discord_plus_poll_vote` (see
+[10. Polls](10-polls-layouts-boards.md#polls)).
+
+### 62. A status board for the house
+
+```yaml
+action: discord_plus.set_status_board
+data:
+  board_id: house
+  channel_id: "123456789012345678"
+  message: |
+    **🏠 House**
+    🌡️ {{ states('sensor.living_room_temperature') }} °C inside
+    🚪 Front door {{ 'locked 🔒' if is_state('lock.front_door', 'locked') else 'open 🔓' }}
+```
+
+### 63. A layout with a coloured box
+
+```yaml
+action: discord_plus.send_message
+data:
+  channel_id: "123456789012345678"
+  layout:
+    - container:
+        color: "#57F287"
+        blocks:
+          - text: "## 🧺 Laundry is done"
+          - section:
+              text: "Who takes it out?"
+              button: {label: "I do", custom_id: laundry_take, style: success}
+```
+
+### 64. Reply to the question and add a tick
+
+```yaml
+triggers:
+  - trigger: event
+    event_type: discord_plus_klik
+    event_data:
+      custom_id: laundry_take
+actions:
+  - action: discord_plus.edit_message
+    data:
+      channel_id: "{{ trigger.event.data.channel_id }}"
+      message_id: "{{ trigger.event.data.message_id }}"
+      disable_buttons: true
+      reactions: ["✅"]
+  - action: discord_plus.send_message
+    data:
+      channel_id: "{{ trigger.event.data.channel_id }}"
+      reply_to: "{{ trigger.event.data.message_id }}"
+      message: "{{ trigger.event.data.user_name }} takes the laundry 👍"
+```
+
 ## Limits and what is not possible
 
 | Limit | Value |
 |---|---|
 | Text per message | 2000 characters (longer is cut off) |
-| Buttons per message | 25, placed 5 per row in the order you give them |
+| Buttons per message | 25, 5 per row (in order, or with `row`) |
 | Button text (`label`) | 80 characters |
 | `custom_id` | 100 characters, must not start with `dp:` |
 | Download via `urls` | 8 MB per file |
 | Attachments per message | 10 (Discord's limit) |
-| Embeds per message | 1 |
+| Embeds per message | 10 |
+| Poll answers | 10, of 55 characters; up to 32 days |
+| Layout | 40 parts, 4000 characters of text |
 | Entities per control panel | 24 |
 | Select menus per message | 1, with up to 25 options (then at most 20 buttons) |
 | Form fields | 5 per form; title and labels 45 characters |
 
 Not possible (yet) with Discord Plus:
 
-- **Link buttons** (a button that opens a website). Use a link in the text instead:
-  `[Open dashboard](https://…)`.
-- **Choosing rows yourself**: rows always fill up with 5 buttons.
-- **Reactions** (emoji under a message) as input.
-- **A timestamp in the embed footer**: put `<t:…>` in the description instead (see
-  [example 5](#5-times-that-show-in-everyones-own-time-zone)).
+- **Reactions** (emoji under a message) as input. The bot can add reactions, but clicks on them
+  do not reach Home Assistant; use buttons or a poll.
 
 Have an idea or an example that should be here? Open an
 [issue](https://github.com/wwoutt/ha-discord-plus/issues).

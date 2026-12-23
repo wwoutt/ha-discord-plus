@@ -82,6 +82,54 @@
         "delete_after": {
           "name": "多久後刪除",
           "description": "在指定秒數後刪除訊息（Home Assistant 重新啟動後會遺忘）。"
+        },
+        "embeds": {
+          "name": "嵌入",
+          "description": "一則訊息最多 10 個嵌入（與 embed 一起）。timestamp: true 顯示傳送時間。"
+        },
+        "camera": {
+          "name": "攝影機畫面",
+          "description": "附加這些攝影機的快照。"
+        },
+        "chart": {
+          "name": "圖表",
+          "description": "附加歷史折線圖：entities（最多 5 個）、hours 和 title。"
+        },
+        "tts": {
+          "name": "語音文字",
+          "description": "將朗讀的文字作為音訊檔附加：message、engine（tts 實體）和 language。"
+        },
+        "poll": {
+          "name": "投票",
+          "description": "Discord 投票：custom_id、question、answers（最多 10 個）、以小時計的 duration 和 multiple。投票會觸發 discord_plus_poll_vote 事件。"
+        },
+        "layout": {
+          "name": "版面",
+          "description": "文字區塊、分隔線、圖片、區段、容器、按鈕和選單（Discord 的新版面）。取代 embed、buttons 和 select。"
+        },
+        "silent": {
+          "name": "靜音",
+          "description": "傳送時不推播通知。"
+        },
+        "reply_to": {
+          "name": "回覆",
+          "description": "要回覆的訊息 ID。"
+        },
+        "thread_name": {
+          "name": "討論串名稱",
+          "description": "以此名稱在訊息上建立討論串。討論串 ID 與訊息相同。"
+        },
+        "mentions": {
+          "name": "提及",
+          "description": "要通知誰：使用者 ID、person.sam、role:ID、everyone 或 here。只通知這些對象。"
+        },
+        "reactions": {
+          "name": "反應",
+          "description": "機器人在訊息下方加上的表情符號。"
+        },
+        "pin": {
+          "name": "釘選",
+          "description": "在頻道中釘選此訊息。"
         }
       }
     },
@@ -100,6 +148,10 @@
         "title": {
           "name": "標題",
           "description": "面板的標題。"
+        },
+        "live": {
+          "name": "即時",
+          "description": "實體變更時保持面板最新。"
         }
       }
     },
@@ -134,6 +186,26 @@
         "disable_buttons": {
           "name": "停用按鈕",
           "description": "將按鈕和選單變成灰色，任何人都無法再點選。"
+        },
+        "append": {
+          "name": "附加",
+          "description": "加在目前文字下方的文字。"
+        },
+        "layout": {
+          "name": "版面",
+          "description": "用於以版面傳送之訊息的新版面。"
+        },
+        "pin": {
+          "name": "釘選",
+          "description": "開：釘選訊息。關：取消釘選。"
+        },
+        "reactions": {
+          "name": "反應",
+          "description": "機器人在訊息下方加上的表情符號。"
+        },
+        "end_poll": {
+          "name": "結束投票",
+          "description": "立即結束此訊息的投票。"
         }
       }
     },
@@ -148,6 +220,38 @@
         "message_id": {
           "name": "訊息 ID",
           "description": "訊息的 ID，例如來自 discord_plus_klik 事件。"
+        }
+      }
+    },
+    "set_status_board": {
+      "name": "設定狀態看板",
+      "description": "一則由 Home Assistant 以範本保持更新的 Discord 訊息。用相同看板 ID 再次呼叫即可修改。",
+      "fields": {
+        "board_id": {
+          "name": "看板 ID",
+          "description": "你為此看板取的名稱。"
+        },
+        "channel_id": {
+          "name": "頻道 ID",
+          "description": "Discord 頻道 ID 或使用者 ID。"
+        },
+        "message": {
+          "name": "範本",
+          "description": "含範本的文字；轉譯後最多 2000 個字元。"
+        }
+      }
+    },
+    "remove_status_board": {
+      "name": "移除狀態看板",
+      "description": "停止狀態看板。",
+      "fields": {
+        "board_id": {
+          "name": "看板 ID",
+          "description": "看板名稱。"
+        },
+        "delete_message": {
+          "name": "刪除訊息",
+          "description": "同時刪除 Discord 中的訊息。"
         }
       }
     }
@@ -179,6 +283,15 @@
     },
     "no_linked_user": {
       "message": "沒有 Discord 使用者連結到 {person}"
+    },
+    "invalid_option": {
+      "message": "無效的 {option}：{error}"
+    },
+    "tts_failed": {
+      "message": "無法產生語音文字：{error}"
+    },
+    "chart_failed": {
+      "message": "無法產生圖表：{error}"
     }
   },
   "issues": {

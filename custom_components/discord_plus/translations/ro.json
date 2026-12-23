@@ -82,6 +82,54 @@
         "delete_after": {
           "name": "Șterge după",
           "description": "Șterge mesajul după atâtea secunde (se uită la repornirea Home Assistant)."
+        },
+        "embeds": {
+          "name": "Embed-uri",
+          "description": "Până la 10 embed-uri într-un mesaj (împreună cu embed). timestamp: true arată ora trimiterii."
+        },
+        "camera": {
+          "name": "Imagini de la camere",
+          "description": "Atașează o captură de la aceste camere."
+        },
+        "chart": {
+          "name": "Grafic",
+          "description": "Atașează un grafic cu linii al istoricului: entities (până la 5), hours și title."
+        },
+        "tts": {
+          "name": "Text vorbit",
+          "description": "Atașează text vorbit ca fișier audio: message, engine (o entitate tts) și language."
+        },
+        "poll": {
+          "name": "Sondaj",
+          "description": "Un sondaj Discord: custom_id, question, answers (până la 10), duration în ore și multiple. Un vot declanșează evenimentul discord_plus_poll_vote."
+        },
+        "layout": {
+          "name": "Aranjament",
+          "description": "Blocuri de text, separatoare, imagini, secțiuni, containere, butoane și meniuri (aranjamentul nou din Discord). Înlocuiește embed, buttons și select."
+        },
+        "silent": {
+          "name": "Silențios",
+          "description": "Trimite fără notificare push."
+        },
+        "reply_to": {
+          "name": "Răspuns la",
+          "description": "ID-ul mesajului la care se răspunde."
+        },
+        "thread_name": {
+          "name": "Nume fir",
+          "description": "Pornește un fir cu acest nume pe mesaj. Firul are același ID ca mesajul."
+        },
+        "mentions": {
+          "name": "Mențiuni",
+          "description": "Pe cine să notifice: ID-uri de utilizator, person.sam, role:ID, everyone sau here. Doar aceștia sunt notificați."
+        },
+        "reactions": {
+          "name": "Reacții",
+          "description": "Emoji pe care botul le adaugă sub mesaj."
+        },
+        "pin": {
+          "name": "Fixează",
+          "description": "Fixează mesajul în canal."
         }
       }
     },
@@ -100,6 +148,10 @@
         "title": {
           "name": "Titlu",
           "description": "Titlul panoului."
+        },
+        "live": {
+          "name": "Live",
+          "description": "Ține panoul la zi când entitățile se schimbă."
         }
       }
     },
@@ -134,6 +186,26 @@
         "disable_buttons": {
           "name": "Dezactivează butoanele",
           "description": "Face gri butoanele și meniul, ca nimeni să nu mai poată da clic pe ele."
+        },
+        "append": {
+          "name": "Adaugă",
+          "description": "Text adăugat sub textul actual."
+        },
+        "layout": {
+          "name": "Aranjament",
+          "description": "Aranjament nou, pentru un mesaj trimis cu aranjament."
+        },
+        "pin": {
+          "name": "Fixează",
+          "description": "Pornit: fixează mesajul. Oprit: anulează fixarea."
+        },
+        "reactions": {
+          "name": "Reacții",
+          "description": "Emoji pe care botul le adaugă sub mesaj."
+        },
+        "end_poll": {
+          "name": "Încheie sondajul",
+          "description": "Închide acum sondajul acestui mesaj."
         }
       }
     },
@@ -148,6 +220,38 @@
         "message_id": {
           "name": "ID mesaj",
           "description": "ID-ul mesajului, de exemplu din evenimentul discord_plus_klik."
+        }
+      }
+    },
+    "set_status_board": {
+      "name": "Setează panou de stare",
+      "description": "Un mesaj Discord pe care Home Assistant îl ține la zi cu un șablon. Apelează din nou cu același ID pentru a-l schimba.",
+      "fields": {
+        "board_id": {
+          "name": "ID panou",
+          "description": "Numele tău pentru acest panou."
+        },
+        "channel_id": {
+          "name": "ID canal",
+          "description": "ID-ul canalului Discord sau al utilizatorului."
+        },
+        "message": {
+          "name": "Șablon",
+          "description": "Text cu un șablon; cel mult 2000 de caractere după completare."
+        }
+      }
+    },
+    "remove_status_board": {
+      "name": "Elimină panoul de stare",
+      "description": "Oprește un panou de stare.",
+      "fields": {
+        "board_id": {
+          "name": "ID panou",
+          "description": "Numele panoului."
+        },
+        "delete_message": {
+          "name": "Șterge mesajul",
+          "description": "Șterge și mesajul din Discord."
         }
       }
     }
@@ -179,6 +283,15 @@
     },
     "no_linked_user": {
       "message": "Niciun utilizator Discord nu este legat de {person}"
+    },
+    "invalid_option": {
+      "message": "{option} nevalid: {error}"
+    },
+    "tts_failed": {
+      "message": "Nu s-a putut crea textul vorbit: {error}"
+    },
+    "chart_failed": {
+      "message": "Nu s-a putut crea graficul: {error}"
     }
   },
   "issues": {

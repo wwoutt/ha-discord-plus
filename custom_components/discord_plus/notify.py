@@ -32,7 +32,14 @@ from .const import (
     SUBENTRY_TARGET,
 )
 from .people import async_send_people
-from .sender import BUTTONS_SCHEMA, DELETE_AFTER, EMBED_SCHEMA, SELECT_SCHEMA
+from .sender import (
+    BUTTONS_SCHEMA,
+    DELETE_AFTER,
+    EMBED_SCHEMA,
+    SELECT_SCHEMA,
+    SEND_OPTIONS,
+    option_error,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -82,6 +89,13 @@ class DiscordPlusNotificationService(BaseNotificationService):
         embed = _validate(EMBED_SCHEMA, data.get(ATTR_EMBED), "invalid_embed")
         select = _validate(SELECT_SCHEMA, data.get(ATTR_SELECT), "invalid_select")
         delete_after = _validate(DELETE_AFTER, data.get(ATTR_DELETE_AFTER), "invalid_delete_after")
+        options = {}
+        for key, schema in SEND_OPTIONS.items():
+            if key in data:
+                try:
+                    options[key] = schema(data[key])
+                except vol.Invalid as err:
+                    raise option_error(key, err) from err
 
         client = getattr(self._entry, "runtime_data", None)
         if client is None:
@@ -100,6 +114,7 @@ class DiscordPlusNotificationService(BaseNotificationService):
             buttons=buttons,
             select=select,
             delete_after=delete_after,
+            **options,
         )
 
 

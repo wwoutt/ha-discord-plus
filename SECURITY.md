@@ -23,7 +23,9 @@ stays private until there is a fix.
 
 - **Every click and every `/ha` is checked.** Before anything happens, Discord Plus checks whether
   this Discord user (admin) or one of their roles may press this button or control this entity.
-  Without rights the person gets "no access" and nothing happens.
+  Without rights the person gets "no access" and nothing happens. Votes in a poll are checked the
+  same way (per `custom_id` of the poll); a vote without rights fires no event. Link buttons only
+  open a website and need no rights: never put a secret in their URL.
 - **Only fixed actions.** From Discord people can only run a short list of actions per type
   (toggle a light, press a button, lock or unlock a lock, …). They can never call any other
   Home Assistant action.
@@ -40,7 +42,9 @@ stays private until there is a fix.
 - **The bot token is never written to the log** and is not shown in the panel.
 - **Attachments are limited:** files only from folders in `allowlist_external_dirs`, downloads
   only from URLs in `allowlist_external_urls`, at most 8 MB each. Discord Plus does not write the
-  part of a URL after `?` to the log, because that part often holds a key.
+  part of a URL after `?` to the log, because that part often holds a key. Files from "My media"
+  cannot leave the media folders. Camera snapshots, charts and status boards are only made by
+  your own automations; whoever sees the channel sees what they show, so pick the channel with care.
 - **Warning for a public bot:** when **Public Bot** is on, Home Assistant shows a repair
   warning (see [Public bot](#public-bot)).
 

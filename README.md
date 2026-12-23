@@ -16,6 +16,10 @@ access-controlled Discord buttons.
 - Link Discord users to Home Assistant people: logbook, `person.x` as a message target, rights per
   person, `/link` requests, and per link "only at home", quiet hours, zones and confirmation on the phone
 - A `notify.*` entity per channel, user or person, a "last Discord action" sensor per person, and diagnostics
+- **Polls** with votes as events, **layouts** (Discord's newer message blocks), **status boards** that
+  keep themselves up to date, and live control panels
+- Camera snapshots, history charts, spoken text (TTS) and "My media" files as attachments; link
+  buttons, rows, threads, replies, silent messages, mentions, reactions and pins
 
 > Unofficial project; not affiliated with Discord or Home Assistant. Not yet extensively tested in real use.
 > Available in 31 languages; [translations and corrections are welcome](CONTRIBUTING.md#translating-discord-plus).
@@ -25,7 +29,7 @@ access-controlled Discord buttons.
 [messages and buttons](docs/03-messages-and-buttons.md), [permissions](docs/04-permissions.md),
 [control from Discord](docs/05-control.md), [reference](docs/06-reference.md),
 [troubleshooting](docs/07-troubleshooting.md), [languages](docs/08-languages.md) and
-**[57 examples of messages, buttons, menus, forms and people](docs/09-examples.md)**.
+**[64 examples of messages, buttons, menus, forms, people and polls](docs/09-examples.md)**, and [polls, layouts and status boards](docs/10-polls-layouts-boards.md).
 
 > 🔒 **Security:** Discord Plus can unlock doors and open covers from Discord. Read
 > **[SECURITY.md](SECURITY.md)** before you give anyone rights: use a Discord server of your own,

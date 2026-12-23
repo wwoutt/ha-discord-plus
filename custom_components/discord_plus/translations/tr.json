@@ -82,6 +82,54 @@
         "delete_after": {
           "name": "Şu süre sonra sil",
           "description": "Mesajı bu kadar saniye sonra sil (Home Assistant yeniden başlarsa unutulur)."
+        },
+        "embeds": {
+          "name": "Gömüler",
+          "description": "Bir mesajda en fazla 10 gömü (embed ile birlikte). timestamp: true gönderim saatini gösterir."
+        },
+        "camera": {
+          "name": "Kamera görüntüleri",
+          "description": "Bu kameralardan bir anlık görüntü ekle."
+        },
+        "chart": {
+          "name": "Grafik",
+          "description": "Geçmişin çizgi grafiğini ekle: entities (en fazla 5), hours ve title."
+        },
+        "tts": {
+          "name": "Sesli metin",
+          "description": "Sesli metni ses dosyası olarak ekle: message, engine (bir tts varlığı) ve language."
+        },
+        "poll": {
+          "name": "Anket",
+          "description": "Bir Discord anketi: custom_id, question, answers (en fazla 10), saat cinsinden duration ve multiple. Bir oy discord_plus_poll_vote olayını tetikler."
+        },
+        "layout": {
+          "name": "Düzen",
+          "description": "Metin blokları, ayırıcılar, görseller, bölümler, kapsayıcılar, düğmeler ve menüler (Discord'un yeni düzeni). embed, buttons ve select yerine geçer."
+        },
+        "silent": {
+          "name": "Sessiz",
+          "description": "Anlık bildirim olmadan gönder."
+        },
+        "reply_to": {
+          "name": "Yanıtla",
+          "description": "Yanıtlanacak mesajın kimliği."
+        },
+        "thread_name": {
+          "name": "Konu adı",
+          "description": "Mesajda bu adla bir konu başlat. Konu, mesajla aynı kimliğe sahiptir."
+        },
+        "mentions": {
+          "name": "Bahsetmeler",
+          "description": "Kimlerin bildirim alacağı: kullanıcı kimlikleri, person.sam, role:ID, everyone veya here. Yalnızca bunlar bildirim alır."
+        },
+        "reactions": {
+          "name": "Tepkiler",
+          "description": "Botun mesajın altına eklediği emojiler."
+        },
+        "pin": {
+          "name": "Sabitle",
+          "description": "Mesajı kanalda sabitle."
         }
       }
     },
@@ -100,6 +148,10 @@
         "title": {
           "name": "Başlık",
           "description": "Panelin başlığı."
+        },
+        "live": {
+          "name": "Canlı",
+          "description": "Varlıkları değiştiğinde paneli güncel tut."
         }
       }
     },
@@ -134,6 +186,26 @@
         "disable_buttons": {
           "name": "Düğmeleri devre dışı bırak",
           "description": "Düğmeleri ve menüyü griye çevirir, böylece kimse yeniden tıklayamaz."
+        },
+        "append": {
+          "name": "Ekle",
+          "description": "Mevcut metnin altına eklenen metin."
+        },
+        "layout": {
+          "name": "Düzen",
+          "description": "Düzen ile gönderilmiş bir mesaj için yeni düzen."
+        },
+        "pin": {
+          "name": "Sabitle",
+          "description": "Açık: mesajı sabitle. Kapalı: sabitlemeyi kaldır."
+        },
+        "reactions": {
+          "name": "Tepkiler",
+          "description": "Botun mesajın altına eklediği emojiler."
+        },
+        "end_poll": {
+          "name": "Anketi bitir",
+          "description": "Bu mesajın anketini şimdi kapat."
         }
       }
     },
@@ -148,6 +220,38 @@
         "message_id": {
           "name": "Mesaj kimliği",
           "description": "Mesajın kimliği, örneğin discord_plus_klik olayından."
+        }
+      }
+    },
+    "set_status_board": {
+      "name": "Durum panosu ayarla",
+      "description": "Home Assistant'ın bir şablonla güncel tuttuğu tek bir Discord mesajı. Değiştirmek için aynı kimlikle tekrar çağır.",
+      "fields": {
+        "board_id": {
+          "name": "Pano kimliği",
+          "description": "Bu pano için kendi adın."
+        },
+        "channel_id": {
+          "name": "Kanal kimliği",
+          "description": "Discord kanal kimliği veya kullanıcı kimliği."
+        },
+        "message": {
+          "name": "Şablon",
+          "description": "Şablonlu metin; işlendikten sonra en fazla 2000 karakter."
+        }
+      }
+    },
+    "remove_status_board": {
+      "name": "Durum panosunu kaldır",
+      "description": "Bir durum panosunu durdur.",
+      "fields": {
+        "board_id": {
+          "name": "Pano kimliği",
+          "description": "Panonun adı."
+        },
+        "delete_message": {
+          "name": "Mesajı sil",
+          "description": "Mesajı Discord'da da sil."
         }
       }
     }
@@ -179,6 +283,15 @@
     },
     "no_linked_user": {
       "message": "{person} ile bağlantılı Discord kullanıcısı yok"
+    },
+    "invalid_option": {
+      "message": "Geçersiz {option}: {error}"
+    },
+    "tts_failed": {
+      "message": "Sesli metin oluşturulamadı: {error}"
+    },
+    "chart_failed": {
+      "message": "Grafik oluşturulamadı: {error}"
     }
   },
   "issues": {

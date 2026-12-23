@@ -82,6 +82,54 @@
         "delete_after": {
           "name": "Xóa sau",
           "description": "Xóa tin nhắn sau số giây này (sẽ bị quên khi Home Assistant khởi động lại)."
+        },
+        "embeds": {
+          "name": "Embed",
+          "description": "Tối đa 10 embed trong một tin nhắn (cùng với embed). timestamp: true hiển thị giờ gửi."
+        },
+        "camera": {
+          "name": "Ảnh camera",
+          "description": "Đính kèm ảnh chụp từ các camera này."
+        },
+        "chart": {
+          "name": "Biểu đồ",
+          "description": "Đính kèm biểu đồ đường của lịch sử: entities (tối đa 5), hours và title."
+        },
+        "tts": {
+          "name": "Văn bản đọc",
+          "description": "Đính kèm văn bản đọc dưới dạng tệp âm thanh: message, engine (thực thể tts) và language."
+        },
+        "poll": {
+          "name": "Bình chọn",
+          "description": "Bình chọn Discord: custom_id, question, answers (tối đa 10), duration tính bằng giờ và multiple. Một phiếu kích hoạt sự kiện discord_plus_poll_vote."
+        },
+        "layout": {
+          "name": "Bố cục",
+          "description": "Khối văn bản, đường phân cách, hình ảnh, phần, khung chứa, nút và menu (bố cục mới của Discord). Thay cho embed, buttons và select."
+        },
+        "silent": {
+          "name": "Im lặng",
+          "description": "Gửi không có thông báo đẩy."
+        },
+        "reply_to": {
+          "name": "Trả lời",
+          "description": "ID của tin nhắn cần trả lời."
+        },
+        "thread_name": {
+          "name": "Tên chủ đề",
+          "description": "Tạo chủ đề với tên này trên tin nhắn. Chủ đề có cùng ID với tin nhắn."
+        },
+        "mentions": {
+          "name": "Nhắc đến",
+          "description": "Ai được ping: ID người dùng, person.sam, role:ID, everyone hoặc here. Chỉ những người này được ping."
+        },
+        "reactions": {
+          "name": "Biểu cảm",
+          "description": "Emoji bot thêm bên dưới tin nhắn."
+        },
+        "pin": {
+          "name": "Ghim",
+          "description": "Ghim tin nhắn trong kênh."
         }
       }
     },
@@ -100,6 +148,10 @@
         "title": {
           "name": "Tiêu đề",
           "description": "Tiêu đề của bảng."
+        },
+        "live": {
+          "name": "Trực tiếp",
+          "description": "Cập nhật bảng khi các thực thể thay đổi."
         }
       }
     },
@@ -134,6 +186,26 @@
         "disable_buttons": {
           "name": "Tắt nút",
           "description": "Làm xám các nút và menu để không ai có thể nhấn lại."
+        },
+        "append": {
+          "name": "Thêm vào",
+          "description": "Văn bản thêm bên dưới văn bản hiện tại."
+        },
+        "layout": {
+          "name": "Bố cục",
+          "description": "Bố cục mới, cho tin nhắn đã gửi với bố cục."
+        },
+        "pin": {
+          "name": "Ghim",
+          "description": "Bật: ghim tin nhắn. Tắt: bỏ ghim."
+        },
+        "reactions": {
+          "name": "Biểu cảm",
+          "description": "Emoji bot thêm bên dưới tin nhắn."
+        },
+        "end_poll": {
+          "name": "Kết thúc bình chọn",
+          "description": "Đóng bình chọn của tin nhắn này ngay."
         }
       }
     },
@@ -148,6 +220,38 @@
         "message_id": {
           "name": "ID tin nhắn",
           "description": "ID của tin nhắn, ví dụ từ sự kiện discord_plus_klik."
+        }
+      }
+    },
+    "set_status_board": {
+      "name": "Đặt bảng trạng thái",
+      "description": "Một tin nhắn Discord được Home Assistant cập nhật bằng mẫu. Gọi lại với cùng ID để thay đổi.",
+      "fields": {
+        "board_id": {
+          "name": "ID bảng",
+          "description": "Tên riêng của bạn cho bảng này."
+        },
+        "channel_id": {
+          "name": "ID kênh",
+          "description": "ID kênh Discord hoặc ID người dùng."
+        },
+        "message": {
+          "name": "Mẫu",
+          "description": "Văn bản có mẫu; tối đa 2000 ký tự sau khi xử lý."
+        }
+      }
+    },
+    "remove_status_board": {
+      "name": "Xóa bảng trạng thái",
+      "description": "Dừng một bảng trạng thái.",
+      "fields": {
+        "board_id": {
+          "name": "ID bảng",
+          "description": "Tên của bảng."
+        },
+        "delete_message": {
+          "name": "Xóa tin nhắn",
+          "description": "Xóa cả tin nhắn trên Discord."
         }
       }
     }
@@ -179,6 +283,15 @@
     },
     "no_linked_user": {
       "message": "Không có người dùng Discord nào được liên kết với {person}"
+    },
+    "invalid_option": {
+      "message": "{option} không hợp lệ: {error}"
+    },
+    "tts_failed": {
+      "message": "Không tạo được văn bản đọc: {error}"
+    },
+    "chart_failed": {
+      "message": "Không tạo được biểu đồ: {error}"
     }
   },
   "issues": {

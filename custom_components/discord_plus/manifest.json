@@ -4,6 +4,12 @@
   "codeowners": [
     "@wwoutt"
   ],
+  "after_dependencies": [
+    "camera",
+    "media_source",
+    "recorder",
+    "tts"
+  ],
   "config_flow": true,
   "dependencies": [
     "http",
@@ -20,5 +26,5 @@
   "requirements": [
     "nextcord==3.1.0"
   ],
-  "version": "1.13.0"
+  "version": "1.14.0"
 }

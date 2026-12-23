@@ -6,7 +6,6 @@ send_message:
       selector:
         text:
     message:
-      required: true
       example: "Print is running fine"
       selector:
         text:
@@ -43,6 +42,55 @@ send_message:
           max: 604800
           unit_of_measurement: s
           mode: box
+    embeds:
+      example: '[{"title": "One"}, {"title": "Two", "timestamp": true}]'
+      selector:
+        object:
+    camera:
+      selector:
+        entity:
+          multiple: true
+          domain: camera
+    chart:
+      example: '{"entities": ["sensor.living_room_temperature"], "hours": 24}'
+      selector:
+        object:
+    tts:
+      example: '{"message": "The washing machine is done", "engine": "tts.google_translate_en_com"}'
+      selector:
+        object:
+    poll:
+      example: '{"custom_id": "dinner", "question": "What is for dinner?", "answers": ["Pizza", "Pasta"]}'
+      selector:
+        object:
+    layout:
+      example: '[{"text": "## Front door"}, {"separator": true}, {"buttons": [{"label": "Open", "entity_id": "lock.front_door", "action": "unlock"}]}]'
+      selector:
+        object:
+    silent:
+      default: false
+      selector:
+        boolean:
+    reply_to:
+      example: "{{ trigger.event.data.message_id }}"
+      selector:
+        text:
+    thread_name:
+      example: "Doorbell {{ now().strftime('%H:%M') }}"
+      selector:
+        text:
+    mentions:
+      example: '["person.sam", "role:123456789012345678"]'
+      selector:
+        object:
+    reactions:
+      example: '["👍", "👎"]'
+      selector:
+        object:
+    pin:
+      default: false
+      selector:
+        boolean:
 send_control_panel:
   fields:
     channel_id:
@@ -72,6 +120,10 @@ send_control_panel:
       example: Living room
       selector:
         text:
+    live:
+      default: true
+      selector:
+        boolean:
 edit_message:
   fields:
     channel_id:
@@ -103,6 +155,25 @@ edit_message:
       default: false
       selector:
         boolean:
+    append:
+      example: "✅ Sam is on the way"
+      selector:
+        text:
+          multiline: true
+    layout:
+      selector:
+        object:
+    pin:
+      selector:
+        boolean:
+    reactions:
+      example: '["✅"]'
+      selector:
+        object:
+    end_poll:
+      default: false
+      selector:
+        boolean:
 delete_message:
   fields:
     channel_id:
@@ -115,3 +186,31 @@ delete_message:
       example: "{{ trigger.event.data.message_id }}"
       selector:
         text:
+set_status_board:
+  fields:
+    board_id:
+      required: true
+      example: house
+      selector:
+        text:
+    channel_id:
+      required: true
+      example: "123456789012345678"
+      selector:
+        text:
+    message:
+      required: true
+      example: "🌡️ Inside: {{ states('sensor.living_room_temperature') }} °C"
+      selector:
+        template:
+remove_status_board:
+  fields:
+    board_id:
+      required: true
+      example: house
+      selector:
+        text:
+    delete_message:
+      default: true
+      selector:
+        boolean:

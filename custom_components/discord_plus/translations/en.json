@@ -82,6 +82,54 @@
         "delete_after": {
           "name": "Delete after",
           "description": "Delete the message after this many seconds (forgotten when Home Assistant restarts)."
+        },
+        "embeds": {
+          "name": "Embeds",
+          "description": "Up to 10 embeds in one message (together with embed). timestamp: true shows the time of sending."
+        },
+        "camera": {
+          "name": "Camera snapshots",
+          "description": "Attach a snapshot of these cameras."
+        },
+        "chart": {
+          "name": "Chart",
+          "description": "Attach a line chart of the history: entities (up to 5), hours and title."
+        },
+        "tts": {
+          "name": "Spoken text",
+          "description": "Attach spoken text as an audio file: message, engine (a tts entity) and language."
+        },
+        "poll": {
+          "name": "Poll",
+          "description": "A Discord poll: custom_id, question, answers (up to 10), duration in hours and multiple. A vote fires the discord_plus_poll_vote event."
+        },
+        "layout": {
+          "name": "Layout",
+          "description": "Text blocks, separators, images, sections, containers, buttons and menus (Discord's newer layout). Replaces embed, buttons and select."
+        },
+        "silent": {
+          "name": "Silent",
+          "description": "Send without a push notification."
+        },
+        "reply_to": {
+          "name": "Reply to",
+          "description": "ID of the message to reply to."
+        },
+        "thread_name": {
+          "name": "Thread name",
+          "description": "Start a thread on the message with this name. The thread has the same ID as the message."
+        },
+        "mentions": {
+          "name": "Mentions",
+          "description": "Who to ping: user IDs, person.sam, role:ID, everyone or here. Only these are pinged."
+        },
+        "reactions": {
+          "name": "Reactions",
+          "description": "Emoji the bot adds under the message."
+        },
+        "pin": {
+          "name": "Pin",
+          "description": "Pin the message in the channel."
         }
       }
     },
@@ -100,6 +148,10 @@
         "title": {
           "name": "Title",
           "description": "Heading of the panel."
+        },
+        "live": {
+          "name": "Live",
+          "description": "Keep the panel up to date when its entities change."
         }
       }
     },
@@ -134,6 +186,26 @@
         "disable_buttons": {
           "name": "Disable buttons",
           "description": "Grey out the buttons and the menu, so nobody can click them again."
+        },
+        "append": {
+          "name": "Append",
+          "description": "Text added under the current text."
+        },
+        "layout": {
+          "name": "Layout",
+          "description": "New layout, for a message that was sent with a layout."
+        },
+        "pin": {
+          "name": "Pin",
+          "description": "On: pin the message. Off: unpin it."
+        },
+        "reactions": {
+          "name": "Reactions",
+          "description": "Emoji the bot adds under the message."
+        },
+        "end_poll": {
+          "name": "End poll",
+          "description": "Close the poll of this message now."
         }
       }
     },
@@ -148,6 +220,38 @@
         "message_id": {
           "name": "Message ID",
           "description": "ID of the message, for example from the discord_plus_klik event."
+        }
+      }
+    },
+    "set_status_board": {
+      "name": "Set status board",
+      "description": "One Discord message that Home Assistant keeps up to date with a template. Call it again with the same board ID to change the board.",
+      "fields": {
+        "board_id": {
+          "name": "Board ID",
+          "description": "Your own name for this board."
+        },
+        "channel_id": {
+          "name": "Channel ID",
+          "description": "Discord channel ID or user ID."
+        },
+        "message": {
+          "name": "Template",
+          "description": "Text with a template; at most 2000 characters after rendering."
+        }
+      }
+    },
+    "remove_status_board": {
+      "name": "Remove status board",
+      "description": "Stop a status board.",
+      "fields": {
+        "board_id": {
+          "name": "Board ID",
+          "description": "Name of the board."
+        },
+        "delete_message": {
+          "name": "Delete message",
+          "description": "Also delete the message in Discord."
         }
       }
     }
@@ -179,6 +283,15 @@
     },
     "no_linked_user": {
       "message": "No Discord user is linked to {person}"
+    },
+    "invalid_option": {
+      "message": "Invalid {option}: {error}"
+    },
+    "tts_failed": {
+      "message": "Could not make the spoken text: {error}"
+    },
+    "chart_failed": {
+      "message": "Could not make the chart: {error}"
     }
   },
   "issues": {

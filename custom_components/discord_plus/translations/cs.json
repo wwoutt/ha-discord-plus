@@ -82,6 +82,54 @@
         "delete_after": {
           "name": "Smazat po",
           "description": "Smazat zprávu po tomto počtu sekund (po restartu Home Assistantu se zapomene)."
+        },
+        "embeds": {
+          "name": "Embedy",
+          "description": "Až 10 embedů v jedné zprávě (spolu s embed). timestamp: true ukáže čas odeslání."
+        },
+        "camera": {
+          "name": "Snímky kamer",
+          "description": "Přiložit snímek z těchto kamer."
+        },
+        "chart": {
+          "name": "Graf",
+          "description": "Přiložit čárový graf historie: entities (až 5), hours a title."
+        },
+        "tts": {
+          "name": "Mluvený text",
+          "description": "Přiložit mluvený text jako zvukový soubor: message, engine (entita tts) a language."
+        },
+        "poll": {
+          "name": "Anketa",
+          "description": "Anketa Discordu: custom_id, question, answers (až 10), duration v hodinách a multiple. Hlas vyvolá událost discord_plus_poll_vote."
+        },
+        "layout": {
+          "name": "Rozvržení",
+          "description": "Textové bloky, oddělovače, obrázky, sekce, kontejnery, tlačítka a nabídky (novější rozvržení Discordu). Nahrazuje embed, buttons a select."
+        },
+        "silent": {
+          "name": "Tiše",
+          "description": "Odeslat bez push oznámení."
+        },
+        "reply_to": {
+          "name": "Odpovědět na",
+          "description": "ID zprávy, na kterou se odpovídá."
+        },
+        "thread_name": {
+          "name": "Název vlákna",
+          "description": "Založit u zprávy vlákno s tímto názvem. Vlákno má stejné ID jako zpráva."
+        },
+        "mentions": {
+          "name": "Zmínky",
+          "description": "Koho upozornit: ID uživatelů, person.sam, role:ID, everyone nebo here. Upozorněni jsou jen oni."
+        },
+        "reactions": {
+          "name": "Reakce",
+          "description": "Emoji, které bot přidá pod zprávu."
+        },
+        "pin": {
+          "name": "Připnout",
+          "description": "Připnout zprávu v kanálu."
         }
       }
     },
@@ -100,6 +148,10 @@
         "title": {
           "name": "Nadpis",
           "description": "Nadpis panelu."
+        },
+        "live": {
+          "name": "Živě",
+          "description": "Udržovat panel aktuální, když se změní jeho entity."
         }
       }
     },
@@ -134,6 +186,26 @@
         "disable_buttons": {
           "name": "Vypnout tlačítka",
           "description": "Zašedí tlačítka a nabídku, aby na ně už nikdo nemohl kliknout."
+        },
+        "append": {
+          "name": "Připojit",
+          "description": "Text přidaný pod současný text."
+        },
+        "layout": {
+          "name": "Rozvržení",
+          "description": "Nové rozvržení pro zprávu odeslanou s rozvržením."
+        },
+        "pin": {
+          "name": "Připnout",
+          "description": "Zapnuto: připnout zprávu. Vypnuto: odepnout."
+        },
+        "reactions": {
+          "name": "Reakce",
+          "description": "Emoji, které bot přidá pod zprávu."
+        },
+        "end_poll": {
+          "name": "Ukončit anketu",
+          "description": "Uzavřít anketu této zprávy hned."
         }
       }
     },
@@ -148,6 +220,38 @@
         "message_id": {
           "name": "ID zprávy",
           "description": "ID zprávy, například z události discord_plus_klik."
+        }
+      }
+    },
+    "set_status_board": {
+      "name": "Nastavit stavovou tabuli",
+      "description": "Jedna zpráva Discordu, kterou Home Assistant udržuje aktuální pomocí šablony. Zavolejte znovu se stejným ID pro změnu.",
+      "fields": {
+        "board_id": {
+          "name": "ID tabule",
+          "description": "Vlastní název této tabule."
+        },
+        "channel_id": {
+          "name": "ID kanálu",
+          "description": "ID kanálu Discordu nebo uživatele."
+        },
+        "message": {
+          "name": "Šablona",
+          "description": "Text se šablonou; nejvýše 2000 znaků po vyplnění."
+        }
+      }
+    },
+    "remove_status_board": {
+      "name": "Odebrat stavovou tabuli",
+      "description": "Zastavit stavovou tabuli.",
+      "fields": {
+        "board_id": {
+          "name": "ID tabule",
+          "description": "Název tabule."
+        },
+        "delete_message": {
+          "name": "Smazat zprávu",
+          "description": "Smazat zprávu i v Discordu."
         }
       }
     }
@@ -179,6 +283,15 @@
     },
     "no_linked_user": {
       "message": "S {person} není propojen žádný uživatel Discordu"
+    },
+    "invalid_option": {
+      "message": "Neplatné {option}: {error}"
+    },
+    "tts_failed": {
+      "message": "Mluvený text se nepodařilo vytvořit: {error}"
+    },
+    "chart_failed": {
+      "message": "Graf se nepodařilo vytvořit: {error}"
     }
   },
   "issues": {

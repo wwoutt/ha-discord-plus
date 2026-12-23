@@ -82,6 +82,54 @@
         "delete_after": {
           "name": "多久后删除",
           "description": "在这么多秒后删除消息（Home Assistant 重启后会忘记）。"
+        },
+        "embeds": {
+          "name": "嵌入",
+          "description": "一条消息最多 10 个嵌入（与 embed 一起）。timestamp: true 显示发送时间。"
+        },
+        "camera": {
+          "name": "摄像头画面",
+          "description": "附加这些摄像头的快照。"
+        },
+        "chart": {
+          "name": "图表",
+          "description": "附加历史折线图：entities（最多 5 个）、hours 和 title。"
+        },
+        "tts": {
+          "name": "语音文本",
+          "description": "将朗读的文本作为音频文件附加：message、engine（tts 实体）和 language。"
+        },
+        "poll": {
+          "name": "投票",
+          "description": "Discord 投票：custom_id、question、answers（最多 10 个）、以小时计的 duration 和 multiple。投票会触发 discord_plus_poll_vote 事件。"
+        },
+        "layout": {
+          "name": "布局",
+          "description": "文本块、分隔线、图片、分区、容器、按钮和菜单（Discord 的新布局）。代替 embed、buttons 和 select。"
+        },
+        "silent": {
+          "name": "静默",
+          "description": "发送时不推送通知。"
+        },
+        "reply_to": {
+          "name": "回复",
+          "description": "要回复的消息 ID。"
+        },
+        "thread_name": {
+          "name": "子区名称",
+          "description": "以此名称在消息上创建子区。子区 ID 与消息相同。"
+        },
+        "mentions": {
+          "name": "提及",
+          "description": "要通知谁：用户 ID、person.sam、role:ID、everyone 或 here。只通知这些对象。"
+        },
+        "reactions": {
+          "name": "回应",
+          "description": "机器人在消息下方添加的表情。"
+        },
+        "pin": {
+          "name": "置顶",
+          "description": "在频道中置顶该消息。"
         }
       }
     },
@@ -100,6 +148,10 @@
         "title": {
           "name": "标题",
           "description": "面板的标题。"
+        },
+        "live": {
+          "name": "实时",
+          "description": "实体变化时保持面板最新。"
         }
       }
     },
@@ -134,6 +186,26 @@
         "disable_buttons": {
           "name": "停用按钮",
           "description": "把按钮和菜单变灰，任何人都不能再点击。"
+        },
+        "append": {
+          "name": "追加",
+          "description": "添加到当前文本下方的文本。"
+        },
+        "layout": {
+          "name": "布局",
+          "description": "用于以布局发送的消息的新布局。"
+        },
+        "pin": {
+          "name": "置顶",
+          "description": "开：置顶消息。关：取消置顶。"
+        },
+        "reactions": {
+          "name": "回应",
+          "description": "机器人在消息下方添加的表情。"
+        },
+        "end_poll": {
+          "name": "结束投票",
+          "description": "立即结束此消息的投票。"
         }
       }
     },
@@ -148,6 +220,38 @@
         "message_id": {
           "name": "消息 ID",
           "description": "消息的 ID，例如来自 discord_plus_klik 事件。"
+        }
+      }
+    },
+    "set_status_board": {
+      "name": "设置状态面板",
+      "description": "一条由 Home Assistant 用模板保持更新的 Discord 消息。用相同的面板 ID 再次调用可修改。",
+      "fields": {
+        "board_id": {
+          "name": "面板 ID",
+          "description": "你为此面板起的名称。"
+        },
+        "channel_id": {
+          "name": "频道 ID",
+          "description": "Discord 频道 ID 或用户 ID。"
+        },
+        "message": {
+          "name": "模板",
+          "description": "包含模板的文本；渲染后最多 2000 个字符。"
+        }
+      }
+    },
+    "remove_status_board": {
+      "name": "移除状态面板",
+      "description": "停止状态面板。",
+      "fields": {
+        "board_id": {
+          "name": "面板 ID",
+          "description": "面板名称。"
+        },
+        "delete_message": {
+          "name": "删除消息",
+          "description": "同时删除 Discord 中的消息。"
         }
       }
     }
@@ -179,6 +283,15 @@
     },
     "no_linked_user": {
       "message": "没有 Discord 用户关联到 {person}"
+    },
+    "invalid_option": {
+      "message": "无效的 {option}：{error}"
+    },
+    "tts_failed": {
+      "message": "无法生成语音文本：{error}"
+    },
+    "chart_failed": {
+      "message": "无法生成图表：{error}"
     }
   },
   "issues": {

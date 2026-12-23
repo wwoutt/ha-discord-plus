@@ -82,6 +82,54 @@
         "delete_after": {
           "name": "Slett etter",
           "description": "Slett meldingen etter så mange sekunder (glemmes når Home Assistant starter på nytt)."
+        },
+        "embeds": {
+          "name": "Embeds",
+          "description": "Opptil 10 embeds i én melding (sammen med embed). timestamp: true viser sendetidspunktet."
+        },
+        "camera": {
+          "name": "Kamerabilder",
+          "description": "Legg ved et øyeblikksbilde fra disse kameraene."
+        },
+        "chart": {
+          "name": "Diagram",
+          "description": "Legg ved et linjediagram over historikken: entities (opptil 5), hours og title."
+        },
+        "tts": {
+          "name": "Talt tekst",
+          "description": "Legg ved talt tekst som lydfil: message, engine (en tts-entitet) og language."
+        },
+        "poll": {
+          "name": "Avstemning",
+          "description": "En Discord-avstemning: custom_id, question, answers (opptil 10), duration i timer og multiple. En stemme utløser hendelsen discord_plus_poll_vote."
+        },
+        "layout": {
+          "name": "Oppsett",
+          "description": "Tekstblokker, skillelinjer, bilder, seksjoner, beholdere, knapper og menyer (Discords nyere oppsett). Erstatter embed, buttons og select."
+        },
+        "silent": {
+          "name": "Stille",
+          "description": "Send uten push-varsel."
+        },
+        "reply_to": {
+          "name": "Svar på",
+          "description": "ID til meldingen det svares på."
+        },
+        "thread_name": {
+          "name": "Trådnavn",
+          "description": "Start en tråd med dette navnet på meldingen. Tråden har samme ID som meldingen."
+        },
+        "mentions": {
+          "name": "Omtaler",
+          "description": "Hvem som pinges: bruker-ID-er, person.sam, role:ID, everyone eller here. Bare disse pinges."
+        },
+        "reactions": {
+          "name": "Reaksjoner",
+          "description": "Emoji som boten setter under meldingen."
+        },
+        "pin": {
+          "name": "Fest",
+          "description": "Fest meldingen i kanalen."
         }
       }
     },
@@ -100,6 +148,10 @@
         "title": {
           "name": "Tittel",
           "description": "Overskriften til panelet."
+        },
+        "live": {
+          "name": "Live",
+          "description": "Hold panelet oppdatert når entitetene endres."
         }
       }
     },
@@ -134,6 +186,26 @@
         "disable_buttons": {
           "name": "Deaktiver knapper",
           "description": "Gjør knappene og menyen grå, så ingen kan klikke på dem igjen."
+        },
+        "append": {
+          "name": "Legg til",
+          "description": "Tekst som legges under den nåværende teksten."
+        },
+        "layout": {
+          "name": "Oppsett",
+          "description": "Nytt oppsett, for en melding sendt med oppsett."
+        },
+        "pin": {
+          "name": "Fest",
+          "description": "På: fest meldingen. Av: løsne den."
+        },
+        "reactions": {
+          "name": "Reaksjoner",
+          "description": "Emoji som boten setter under meldingen."
+        },
+        "end_poll": {
+          "name": "Avslutt avstemning",
+          "description": "Lukk avstemningen i denne meldingen nå."
         }
       }
     },
@@ -148,6 +220,38 @@
         "message_id": {
           "name": "Meldings-ID",
           "description": "ID-en til meldingen, for eksempel fra hendelsen discord_plus_klik."
+        }
+      }
+    },
+    "set_status_board": {
+      "name": "Angi statustavle",
+      "description": "Én Discord-melding som Home Assistant holder oppdatert med en mal. Kall den igjen med samme tavle-ID for å endre den.",
+      "fields": {
+        "board_id": {
+          "name": "Tavle-ID",
+          "description": "Ditt eget navn på tavlen."
+        },
+        "channel_id": {
+          "name": "Kanal-ID",
+          "description": "Discord-kanal-ID eller bruker-ID."
+        },
+        "message": {
+          "name": "Mal",
+          "description": "Tekst med en mal; høyst 2000 tegn etter utfylling."
+        }
+      }
+    },
+    "remove_status_board": {
+      "name": "Fjern statustavle",
+      "description": "Stopp en statustavle.",
+      "fields": {
+        "board_id": {
+          "name": "Tavle-ID",
+          "description": "Navnet på tavlen."
+        },
+        "delete_message": {
+          "name": "Slett melding",
+          "description": "Slett også meldingen i Discord."
         }
       }
     }
@@ -179,6 +283,15 @@
     },
     "no_linked_user": {
       "message": "Ingen Discord-bruker er koblet til {person}"
+    },
+    "invalid_option": {
+      "message": "Ugyldig {option}: {error}"
+    },
+    "tts_failed": {
+      "message": "Kunne ikke lage talt tekst: {error}"
+    },
+    "chart_failed": {
+      "message": "Kunne ikke lage diagrammet: {error}"
     }
   },
   "issues": {

@@ -4,6 +4,33 @@ All notable changes to Discord Plus. Versions follow [semantic versioning](https
 `MAJOR.MINOR.PATCH`, where a new feature raises MINOR and a fix raises PATCH. Every version here
 is published as a GitHub release, which is what HACS shows as the version number.
 
+## 1.14.0 - 2026-12-23
+
+### Added
+- **Link buttons** (`url`): a button that opens a website. **Rows**: `row` puts a button on row
+  0 to 4.
+- **Polls** (`poll`): a Discord poll whose votes fire `discord_plus_poll_vote`, only for people
+  with permission for its `custom_id`. `edit_message` with `end_poll` closes it.
+- **Layouts** (`layout`): Discord's newer message blocks: text, separators, image galleries,
+  sections with a button or picture, and coloured containers. Buttons and menus in them work like
+  any other.
+- **Status boards** (`discord_plus.set_status_board`, `remove_status_board`): one message that
+  Home Assistant keeps up to date with a template, also after a restart.
+- **Live control panels**: a panel follows changes made outside Discord (`live`, on by default).
+- **Attachments made by Home Assistant**: `camera` (snapshots), `chart` (a line chart of the
+  history), `tts` (spoken text as audio) and files from "My media" (`media-source://`).
+- `silent`, `reply_to`, `thread_name`, `mentions` (only those named are pinged; `person.x` works),
+  `reactions`, `pin` and `embeds` (up to 10) for `send_message` and `notify`.
+- Embed `timestamp`.
+- `edit_message`: `append`, `pin`, `reactions`, `layout` and `end_poll`.
+- Chapter [10. Polls, layouts and status boards](docs/10-polls-layouts-boards.md) and seven new
+  examples (58 to 64).
+
+### Changed
+- `message` of `send_message` may stay empty when there is an embed, layout, poll or attachment.
+- Messages to the same channel are sent in the order the actions ran.
+- The bot asks Discord for the poll intents (not privileged: nothing to turn on).
+
 ## 1.13.0 - 2026-12-23
 
 ### Added

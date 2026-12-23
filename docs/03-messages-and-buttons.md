@@ -66,6 +66,26 @@ response_variable: msg   # msg.message_id
   Use `verify_ssl: false` if it uses a self-signed certificate.
 - A path or URL that is not allowed is skipped with a message in the log; the rest of the
   message is still sent.
+- **From "My media"**: `images: ["media-source://media_source/local/doorbell.jpg"]` takes a file
+  from Home Assistant's media folders (Media → My media). No allowlist needed.
+- `camera: [camera.front_door]`: a snapshot of each camera, taken at that moment. A camera that
+  does not answer within 10 seconds is skipped.
+- `chart`: a line chart (PNG) of the history of up to 5 number sensors:
+  ```yaml
+  chart:
+    entities: [sensor.living_room_temperature, sensor.outside_temperature]
+    hours: 24            # 0.25 to 744, default 24
+    title: Temperature   # optional
+  ```
+  Needs the recorder (on by default). Entities without numbers in that period are left out.
+- `tts`: spoken text as an audio file, made by one of your text-to-speech engines:
+  ```yaml
+  tts:
+    message: "The washing machine is done"
+    engine: tts.google_translate_en_com   # optional: your default engine
+    language: en                          # optional
+  ```
+- A file name that occurs twice gets `_2`, `_3` added, so every attachment has its own name.
 
 ### Embed
 A formatted block, as with the official integration:
@@ -80,7 +100,12 @@ embed:
     - {name: "Filament", value: "42 g", inline: true}
   footer: {text: "Home Assistant"}
   image: {url: "attachment://photo.jpg"}   # refers to an attachment from images
+  timestamp: true      # the time of sending, shown in everyone's own time zone
 ```
+
+`timestamp` can also be a date and time, such as `"2026-12-24 18:00"` (Home Assistant's time
+zone) or `"{{ now() }}"`. Need more than one embed? `embeds` takes a list of up to 10 (together
+with `embed`).
 
 ## Buttons
 
@@ -92,11 +117,15 @@ Every button has:
 | `custom_id` | yes* | Internal name (max. 100 characters), returned in the event. Use a fixed prefix per automation, for example `laundry_remind` and `laundry_done`; that makes [permissions](04-permissions.md) with patterns (`laundry_*`) easy. Must not start with `dp:`. |
 | `style` | no | `primary` (blue), `secondary` (grey, default), `success` (green), `danger` (red) |
 | `emoji` | no | For example `"✅"` |
+| `row` | no | Row 0 to 4. Without `row`, buttons fill up 5 per row in the order you give them. |
 
 \* Or instead `entity_id` + `action` for a **control button**, see
-[5. Control](05-control.md#a-control-buttons).
+[5. Control](05-control.md#a-control-buttons). Or `url` for a **link button**.
 
-Up to 25 buttons per message, 5 per row; they are spread over rows automatically.
+Up to 25 buttons per message, at most 5 per row.
+
+**Link button**: `{label: "Dashboard", url: "https://my.home/lovelace"}` opens a website. It has
+no `custom_id`, fires no event and needs no permission (everyone who sees it can open it).
 
 Buttons keep working as long as the message exists, also after an HA restart. So they can be
 clicked more than once; every allowed click is a new event. Want only the first click to count?
@@ -188,10 +217,35 @@ action:
 
 - `edit_message` changes only what you give: `message`, `embed`, `buttons`, `select`.
   `buttons: []` removes all buttons, `disable_buttons: true` greys them out.
+- `append: "✅ Sam is on the way"` adds a line under the current text instead of replacing it.
+- `pin: true` pins the message (`false` unpins it), `reactions: ["✅"]` adds emoji under it and
+  `end_poll: true` closes its [poll](10-polls-layouts-boards.md#polls).
 - `delete_message` deletes the message.
 - `delete_after: 600` in `send_message` (or in `data` of notify) deletes the message by itself after
   10 minutes. Good for "someone is at the door". This timer is forgotten when Home Assistant
   restarts; the message then stays.
+
+## More options for a message
+
+These work in `discord_plus.send_message` and in `data:` of `notify`:
+
+| Option | Example | What it does |
+|---|---|---|
+| `silent` | `true` | No push notification on phones (the message is still there) |
+| `reply_to` | `"{{ trigger.event.data.message_id }}"` | The message becomes a reply to that message (same channel) |
+| `thread_name` | `"Doorbell {{ now().strftime('%H:%M') }}"` | Starts a thread on the message. The thread has the same ID as the message, so use the `message_id` from the response as `channel_id` to post in it. |
+| `mentions` | `["person.sam", "role:123…", "everyone"]` | Pings these, in front of the text: user IDs, `person.x` (all linked Discord users), `role:<ID>`, `everyone` or `here`. **Only** these are pinged; other mentions in the text show but do not ping. |
+| `reactions` | `["👍", "👎"]` | Emoji the bot puts under the message (up to 20) |
+| `pin` | `true` | Pins the message in the channel |
+| `embeds` | list | Up to 10 embeds (see [Embed](#embed)) |
+| `camera`, `chart`, `tts` | | Attachments made by Home Assistant (see [Images and attachments](#images-and-attachments)) |
+| `poll`, `layout` | | See [10. Polls, layouts and status boards](10-polls-layouts-boards.md) |
+
+Thread, reactions and pin need extra permissions for the bot (see
+[What the bot needs](06-reference.md#what-the-bot-needs-from-discord)). Without them the message
+is still sent and the log says what was missing.
+
+Messages to the same channel are sent one after the other, in the order the actions ran.
 
 ## The event `discord_plus_klik`
 

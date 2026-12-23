@@ -82,6 +82,54 @@
         "delete_after": {
           "name": "ลบหลังจาก",
           "description": "ลบข้อความหลังจากจำนวนวินาทีนี้ (จะลืมเมื่อ Home Assistant รีสตาร์ท)"
+        },
+        "embeds": {
+          "name": "เอ็มเบด",
+          "description": "สูงสุด 10 เอ็มเบดในข้อความเดียว (รวมกับ embed) timestamp: true แสดงเวลาที่ส่ง"
+        },
+        "camera": {
+          "name": "ภาพจากกล้อง",
+          "description": "แนบภาพจากกล้องเหล่านี้"
+        },
+        "chart": {
+          "name": "กราฟ",
+          "description": "แนบกราฟเส้นของประวัติ: entities (สูงสุด 5), hours และ title"
+        },
+        "tts": {
+          "name": "ข้อความเสียง",
+          "description": "แนบข้อความเสียงเป็นไฟล์เสียง: message, engine (เอนทิตี tts) และ language"
+        },
+        "poll": {
+          "name": "โพล",
+          "description": "โพลของ Discord: custom_id, question, answers (สูงสุด 10), duration เป็นชั่วโมง และ multiple การโหวตจะทริกเกอร์อีเวนต์ discord_plus_poll_vote"
+        },
+        "layout": {
+          "name": "เลย์เอาต์",
+          "description": "บล็อกข้อความ เส้นคั่น รูปภาพ ส่วน กล่อง ปุ่ม และเมนู (เลย์เอาต์ใหม่ของ Discord) ใช้แทน embed, buttons และ select"
+        },
+        "silent": {
+          "name": "เงียบ",
+          "description": "ส่งโดยไม่มีการแจ้งเตือน"
+        },
+        "reply_to": {
+          "name": "ตอบกลับ",
+          "description": "ID ของข้อความที่ตอบกลับ"
+        },
+        "thread_name": {
+          "name": "ชื่อเธรด",
+          "description": "เริ่มเธรดด้วยชื่อนี้บนข้อความ เธรดมี ID เดียวกับข้อความ"
+        },
+        "mentions": {
+          "name": "การกล่าวถึง",
+          "description": "ใครจะได้รับการแจ้งเตือน: ID ผู้ใช้, person.sam, role:ID, everyone หรือ here เฉพาะรายการนี้เท่านั้น"
+        },
+        "reactions": {
+          "name": "รีแอคชัน",
+          "description": "อีโมจิที่บอตเพิ่มใต้ข้อความ"
+        },
+        "pin": {
+          "name": "ปักหมุด",
+          "description": "ปักหมุดข้อความในช่อง"
         }
       }
     },
@@ -100,6 +148,10 @@
         "title": {
           "name": "ชื่อเรื่อง",
           "description": "หัวข้อของแผง"
+        },
+        "live": {
+          "name": "สด",
+          "description": "อัปเดตแผงเมื่อเอนทิตีเปลี่ยน"
         }
       }
     },
@@ -134,6 +186,26 @@
         "disable_buttons": {
           "name": "ปิดใช้งานปุ่ม",
           "description": "ทำให้ปุ่มและเมนูเป็นสีเทา เพื่อไม่ให้ใครกดได้อีก"
+        },
+        "append": {
+          "name": "ต่อท้าย",
+          "description": "ข้อความที่เพิ่มใต้ข้อความปัจจุบัน"
+        },
+        "layout": {
+          "name": "เลย์เอาต์",
+          "description": "เลย์เอาต์ใหม่ สำหรับข้อความที่ส่งพร้อมเลย์เอาต์"
+        },
+        "pin": {
+          "name": "ปักหมุด",
+          "description": "เปิด: ปักหมุดข้อความ ปิด: เลิกปักหมุด"
+        },
+        "reactions": {
+          "name": "รีแอคชัน",
+          "description": "อีโมจิที่บอตเพิ่มใต้ข้อความ"
+        },
+        "end_poll": {
+          "name": "ปิดโพล",
+          "description": "ปิดโพลของข้อความนี้ทันที"
         }
       }
     },
@@ -148,6 +220,38 @@
         "message_id": {
           "name": "ID ข้อความ",
           "description": "ID ของข้อความ เช่น จากเหตุการณ์ discord_plus_klik"
+        }
+      }
+    },
+    "set_status_board": {
+      "name": "ตั้งค่าบอร์ดสถานะ",
+      "description": "ข้อความ Discord หนึ่งข้อความที่ Home Assistant อัปเดตด้วยเทมเพลต เรียกอีกครั้งด้วย ID เดิมเพื่อเปลี่ยน",
+      "fields": {
+        "board_id": {
+          "name": "ID บอร์ด",
+          "description": "ชื่อของคุณสำหรับบอร์ดนี้"
+        },
+        "channel_id": {
+          "name": "ID ช่อง",
+          "description": "ID ช่อง Discord หรือ ID ผู้ใช้"
+        },
+        "message": {
+          "name": "เทมเพลต",
+          "description": "ข้อความที่มีเทมเพลต ไม่เกิน 2000 ตัวอักษรหลังประมวลผล"
+        }
+      }
+    },
+    "remove_status_board": {
+      "name": "ลบบอร์ดสถานะ",
+      "description": "หยุดบอร์ดสถานะ",
+      "fields": {
+        "board_id": {
+          "name": "ID บอร์ด",
+          "description": "ชื่อของบอร์ด"
+        },
+        "delete_message": {
+          "name": "ลบข้อความ",
+          "description": "ลบข้อความใน Discord ด้วย"
         }
       }
     }
@@ -179,6 +283,15 @@
     },
     "no_linked_user": {
       "message": "ไม่มีผู้ใช้ Discord ที่เชื่อมกับ {person}"
+    },
+    "invalid_option": {
+      "message": "{option} ไม่ถูกต้อง: {error}"
+    },
+    "tts_failed": {
+      "message": "สร้างข้อความเสียงไม่ได้: {error}"
+    },
+    "chart_failed": {
+      "message": "สร้างกราฟไม่ได้: {error}"
     }
   },
   "issues": {

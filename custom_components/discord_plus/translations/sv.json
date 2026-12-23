@@ -82,6 +82,54 @@
         "delete_after": {
           "name": "Radera efter",
           "description": "Radera meddelandet efter så många sekunder (glöms bort när Home Assistant startar om)."
+        },
+        "embeds": {
+          "name": "Embeds",
+          "description": "Upp till 10 embeds i ett meddelande (tillsammans med embed). timestamp: true visar sändningstiden."
+        },
+        "camera": {
+          "name": "Kamerabilder",
+          "description": "Bifoga en ögonblicksbild från dessa kameror."
+        },
+        "chart": {
+          "name": "Diagram",
+          "description": "Bifoga ett linjediagram över historiken: entities (upp till 5), hours och title."
+        },
+        "tts": {
+          "name": "Talad text",
+          "description": "Bifoga talad text som ljudfil: message, engine (en tts-entitet) och language."
+        },
+        "poll": {
+          "name": "Omröstning",
+          "description": "En Discord-omröstning: custom_id, question, answers (upp till 10), duration i timmar och multiple. En röst utlöser händelsen discord_plus_poll_vote."
+        },
+        "layout": {
+          "name": "Layout",
+          "description": "Textblock, avdelare, bilder, sektioner, behållare, knappar och menyer (Discords nyare layout). Ersätter embed, buttons och select."
+        },
+        "silent": {
+          "name": "Tyst",
+          "description": "Skicka utan push-avisering."
+        },
+        "reply_to": {
+          "name": "Svara på",
+          "description": "ID för meddelandet att svara på."
+        },
+        "thread_name": {
+          "name": "Trådnamn",
+          "description": "Starta en tråd med detta namn på meddelandet. Tråden har samma ID som meddelandet."
+        },
+        "mentions": {
+          "name": "Omnämnanden",
+          "description": "Vem som pingas: användar-ID, person.sam, role:ID, everyone eller here. Bara dessa pingas."
+        },
+        "reactions": {
+          "name": "Reaktioner",
+          "description": "Emoji som boten lägger under meddelandet."
+        },
+        "pin": {
+          "name": "Fäst",
+          "description": "Fäst meddelandet i kanalen."
         }
       }
     },
@@ -100,6 +148,10 @@
         "title": {
           "name": "Rubrik",
           "description": "Panelens rubrik."
+        },
+        "live": {
+          "name": "Live",
+          "description": "Håll panelen uppdaterad när dess entiteter ändras."
         }
       }
     },
@@ -134,6 +186,26 @@
         "disable_buttons": {
           "name": "Inaktivera knappar",
           "description": "Gör knapparna och menyn grå, så att ingen kan klicka på dem igen."
+        },
+        "append": {
+          "name": "Lägg till",
+          "description": "Text som läggs under den nuvarande texten."
+        },
+        "layout": {
+          "name": "Layout",
+          "description": "Ny layout, för ett meddelande som skickades med layout."
+        },
+        "pin": {
+          "name": "Fäst",
+          "description": "På: fäst meddelandet. Av: lossa det."
+        },
+        "reactions": {
+          "name": "Reaktioner",
+          "description": "Emoji som boten lägger under meddelandet."
+        },
+        "end_poll": {
+          "name": "Avsluta omröstning",
+          "description": "Stäng omröstningen i detta meddelande nu."
         }
       }
     },
@@ -148,6 +220,38 @@
         "message_id": {
           "name": "Meddelande-ID",
           "description": "Meddelandets ID, till exempel från händelsen discord_plus_klik."
+        }
+      }
+    },
+    "set_status_board": {
+      "name": "Ange statustavla",
+      "description": "Ett Discord-meddelande som Home Assistant håller uppdaterat med en mall. Anropa igen med samma tavle-ID för att ändra den.",
+      "fields": {
+        "board_id": {
+          "name": "Tavle-ID",
+          "description": "Ditt eget namn för tavlan."
+        },
+        "channel_id": {
+          "name": "Kanal-ID",
+          "description": "Discord-kanal-ID eller användar-ID."
+        },
+        "message": {
+          "name": "Mall",
+          "description": "Text med en mall; högst 2000 tecken efter rendering."
+        }
+      }
+    },
+    "remove_status_board": {
+      "name": "Ta bort statustavla",
+      "description": "Stoppa en statustavla.",
+      "fields": {
+        "board_id": {
+          "name": "Tavle-ID",
+          "description": "Tavlans namn."
+        },
+        "delete_message": {
+          "name": "Radera meddelande",
+          "description": "Radera även meddelandet i Discord."
         }
       }
     }
@@ -179,6 +283,15 @@
     },
     "no_linked_user": {
       "message": "Ingen Discord-användare är kopplad till {person}"
+    },
+    "invalid_option": {
+      "message": "Ogiltigt {option}: {error}"
+    },
+    "tts_failed": {
+      "message": "Kunde inte skapa talad text: {error}"
+    },
+    "chart_failed": {
+      "message": "Kunde inte skapa diagrammet: {error}"
     }
   },
   "issues": {

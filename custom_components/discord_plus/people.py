@@ -237,6 +237,21 @@ def resolve_targets(people: Mapping[str, Mapping[str, Any]], targets: Iterable[A
     return out
 
 
+def resolve_mentions(*, people: People, mentions: list[str]) -> list[str]:
+    """``person.sam`` in ``mentions`` becomes every Discord user linked to Sam."""
+    out: list[str] = []
+    for item in mentions:
+        item = str(item).strip()
+        if not is_person_id(item):
+            out.append(item)
+            continue
+        linked = [uid for uid, link in sorted(people.items()) if link.get("person") == item]
+        if not linked:
+            raise _no_linked_user(item)
+        out += linked
+    return list(dict.fromkeys(out))
+
+
 async def async_send_people(
     hass: HomeAssistant, client: Any, targets: Iterable[Any], message: str, **kwargs: Any
 ) -> list[str]:
@@ -246,6 +261,8 @@ async def async_send_people(
     linked Discord user gets a DM; if that fails and the link has a phone, the text goes to the
     phone instead. Without a phone the error stands.
     """
+    if kwargs.get("mentions"):
+        kwargs["mentions"] = resolve_mentions(people=client.people, mentions=kwargs["mentions"])
     targets = [str(t).strip() for t in targets]
     is_person = [t.startswith(f"{PERSON_DOMAIN}.") for t in targets]
     plain = resolve_targets(client.people, [t for t, p in zip(targets, is_person) if not p])

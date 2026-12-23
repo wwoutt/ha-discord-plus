@@ -5,7 +5,8 @@
 - discord_plus.send_message (met message_id als antwoord).
 - Klik op een knop -> event discord_plus_klik, alleen voor toegestane gebruikers.
 - Entiteiten bedienen met rechten per rol: knoppen (``dp:``), bedieningspaneel-
-  bericht (discord_plus.send_control_panel) en slash-commando /ha.
+  bericht (discord_plus.send_control_panel, live bijgewerkt) en slash-commando /ha.
+- Polls (event discord_plus_poll_vote), layouts, statusborden (discord_plus.set_status_board).
 """
 
 from __future__ import annotations
@@ -38,15 +39,23 @@ from homeassistant.helpers.typing import ConfigType
 from homeassistant.util import slugify
 
 from .const import (
+    ATTR_APPEND,
+    ATTR_BOARD_ID,
     ATTR_BUTTONS,
     ATTR_CHANNEL_ID,
     ATTR_DELETE_AFTER,
+    ATTR_DELETE_MESSAGE,
     ATTR_DISABLE_BUTTONS,
     ATTR_EMBED,
+    ATTR_END_POLL,
     ATTR_ENTITIES,
     ATTR_IMAGES,
+    ATTR_LAYOUT,
+    ATTR_LIVE,
     ATTR_MESSAGE,
     ATTR_MESSAGE_ID,
+    ATTR_PIN,
+    ATTR_REACTIONS,
     ATTR_SELECT,
     ATTR_TITLE,
     ATTR_URLS,
@@ -67,7 +76,9 @@ from .const import (
     SERVICE_DELETE,
     SERVICE_EDIT,
     SERVICE_PANEL,
+    SERVICE_REMOVE_BOARD,
     SERVICE_SEND,
+    SERVICE_SET_BOARD,
 )
 from .confirm import Confirmations
 from .control import MAX_PANEL_ENTITIES, PANEL_MARK, build_panel, handle_control_click
@@ -79,6 +90,7 @@ from .entity_rights import (
     normalize_entity_rules,
 )
 from .known import KnownButtons
+from .live import LiveMessages
 from .panel import async_register_panel, async_remove_panel
 from .people import (
     People,
@@ -90,15 +102,19 @@ from .people import (
     who,
 )
 from .permissions import Rules, is_allowed, normalize_rules
+from .polls import POLL_INTENTS, Polls, async_handle_vote, parse_vote
 from .sender import (
     BUTTONS_SCHEMA,
     DELETE_AFTER,
     EMBED_SCHEMA,
+    LAYOUT_SCHEMA,
     SELECT_SCHEMA,
+    SEND_OPTIONS,
     async_delete,
     async_edit,
-    async_send,
+    async_send_detail,
     build_form,
+    option_error,
 )
 from .slash import async_sync_command, handle_autocomplete, handle_command
 
@@ -107,10 +123,19 @@ _LOGGER = logging.getLogger(__name__)
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
-SEND_SCHEMA = vol.Schema(
+def _has_content(data: dict[str, Any]) -> dict[str, Any]:
+    if not (
+        data.get(ATTR_MESSAGE) or data.get(ATTR_EMBED) or data.get(ATTR_IMAGES) or data.get(ATTR_URLS)
+        or any(data.get(k) for k in ("embeds", "camera", "chart", "tts", "poll", "layout"))
+    ):
+        raise vol.Invalid("Give a message, or an embed, layout, poll or attachment")
+    return data
+
+
+SEND_SCHEMA = vol.All(vol.Schema(
     {
         vol.Required(ATTR_CHANNEL_ID): vol.Any(cv.string, [cv.string]),
-        vol.Required(ATTR_MESSAGE): cv.string,
+        vol.Optional(ATTR_MESSAGE, default=""): cv.string,
         vol.Optional(ATTR_BUTTONS, default=[]): BUTTONS_SCHEMA,
         vol.Optional(ATTR_IMAGES, default=[]): vol.All(cv.ensure_list, [cv.string]),
         vol.Optional(ATTR_URLS, default=[]): vol.All(cv.ensure_list, [cv.string]),
@@ -118,8 +143,9 @@ SEND_SCHEMA = vol.Schema(
         vol.Optional(ATTR_EMBED): EMBED_SCHEMA,
         vol.Optional(ATTR_SELECT): SELECT_SCHEMA,
         vol.Optional(ATTR_DELETE_AFTER): DELETE_AFTER,
+        **{vol.Optional(key): schema for key, schema in SEND_OPTIONS.items()},
     }
-)
+), _has_content)
 
 EDIT_SCHEMA = vol.Schema(
     {
@@ -130,6 +156,11 @@ EDIT_SCHEMA = vol.Schema(
         vol.Optional(ATTR_BUTTONS): vol.Any(BUTTONS_SCHEMA, None),
         vol.Optional(ATTR_SELECT): vol.Any(SELECT_SCHEMA, None),
         vol.Optional(ATTR_DISABLE_BUTTONS, default=False): cv.boolean,
+        vol.Optional(ATTR_APPEND): cv.string,
+        vol.Optional(ATTR_LAYOUT): LAYOUT_SCHEMA,
+        vol.Optional(ATTR_PIN): cv.boolean,
+        vol.Optional(ATTR_REACTIONS): SEND_OPTIONS["reactions"],
+        vol.Optional(ATTR_END_POLL, default=False): cv.boolean,
     }
 )
 
@@ -150,6 +181,23 @@ PANEL_SCHEMA = vol.Schema(
         vol.Optional(ATTR_TITLE): vol.All(
             cv.string, vol.Length(max=200)
         ),
+        vol.Optional(ATTR_LIVE, default=True): cv.boolean,
+    }
+)
+
+BOARD_SCHEMA = vol.Schema(
+    {
+        vol.Required(ATTR_BOARD_ID): vol.All(cv.string, vol.Length(min=1, max=100)),
+        vol.Required(ATTR_CHANNEL_ID): vol.All(cv.string, vol.Match(r"^\d{17,20}$")),
+        # Checked now, so a typo fails the action instead of the board.
+        vol.Required(ATTR_MESSAGE): vol.All(cv.string, vol.Length(min=1, max=10000), lambda v: cv.template(v).template),
+    }
+)
+
+REMOVE_BOARD_SCHEMA = vol.Schema(
+    {
+        vol.Required(ATTR_BOARD_ID): cv.string,
+        vol.Optional(ATTR_DELETE_MESSAGE, default=True): cv.boolean,
     }
 )
 
@@ -184,6 +232,13 @@ def core_discord_entries(hass: HomeAssistant) -> list[ConfigEntry]:
     return hass.config_entries.async_entries("discord")
 
 
+def _intents() -> nextcord.Intents:
+    """Guilds plus poll votes; none of these is privileged."""
+    intents = nextcord.Intents(guilds=True)
+    intents.value |= POLL_INTENTS
+    return intents
+
+
 class DiscordPlusClient(nextcord.Client):
     """Discord gateway-client: verstuurt berichten en ontvangt knop-klikken."""
 
@@ -197,6 +252,9 @@ class DiscordPlusClient(nextcord.Client):
     bot_public: bool | None = None  # laatste uitkomst van async_check_public (None: onbekend)
     people: People = {}  # Discord-gebruikers-ID -> {"person": "person.x", "home_only": bool}
     _member_cache: dict[int, tuple[float, dict[str, list[int]]]] | None = None
+    _guild_role_cache: dict[tuple[int, int], tuple[float, list[int]]] | None = None
+    polls: Polls | None = None
+    live: LiveMessages | None = None
     subentry_ids: set[str] = set()  # notify targets at setup; a change reloads the entry
 
     def __init__(self, hass: HomeAssistant, allowed: set[int]) -> None:
@@ -205,7 +263,9 @@ class DiscordPlusClient(nextcord.Client):
             # Guilds is not a privileged intent (nothing to turn on in the Developer Portal).
             # Without it nextcord logs "Guilds intent seems to be disabled" and keeps no
             # channel cache, so every send needed an extra fetch_channel call.
-            intents=nextcord.Intents(guilds=True),
+            intents=_intents(),
+            # Raw gateway messages for poll votes, which nextcord 3.1 does not parse itself.
+            enable_debug_events=True,
             lazy_load_commands=False,
             rollout_associate_known=False,
             rollout_delete_unknown=False,
@@ -263,6 +323,30 @@ class DiscordPlusClient(nextcord.Client):
         except (nextcord.HTTPException, OSError) as err:
             _LOGGER.warning("Updating /ha failed: %s", err)
 
+    async def on_socket_raw_receive(self, raw: str | bytes) -> None:
+        if (vote := parse_vote(raw)) is not None:
+            await async_handle_vote(self, *vote)
+
+    async def async_roles_in_guild(self, guild_id: int, user_id: int) -> list[int]:
+        """Role IDs of a member in one server (REST, 60 s cached); empty if not a member."""
+        now = time.monotonic()
+        if self._guild_role_cache is None or len(self._guild_role_cache) > 200:
+            self._guild_role_cache = {}
+        if (hit := self._guild_role_cache.get((guild_id, user_id))) and now - hit[0] < 60:
+            return hit[1]
+        roles: list[int] = []
+        try:
+            guild = self.get_guild(guild_id) or await self.fetch_guild(guild_id)
+            member = await guild.fetch_member(user_id)
+            roles = [int(r) for r in getattr(member, "_roles", None) or []]
+        except nextcord.NotFound:
+            pass
+        except (nextcord.HTTPException, OSError) as err:
+            _LOGGER.debug("Roles of %s not found: %s", user_id, err)
+            return roles
+        self._guild_role_cache[(guild_id, user_id)] = (now, roles)
+        return roles
+
     async def on_interaction(self, interaction: nextcord.Interaction) -> None:
         try:
             if interaction.type == nextcord.InteractionType.application_command:
@@ -296,6 +380,8 @@ class DiscordPlusClient(nextcord.Client):
             await interaction.response.send_modal(build_form(custom_id, form))
             return
         label, values = _component_label(interaction.message, custom_id, values)
+        if label == custom_id and self.known and (known := self.known.label(custom_id)):
+            label = known  # a button in a layout: nextcord cannot read those parts
         await self._fire_and_confirm(interaction, custom_id, label, user_id, role_ids, values, {})
 
     async def _on_form(self, interaction: nextcord.Interaction) -> None:
@@ -459,6 +545,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     _apply_options(client, entry)
     client.known = KnownButtons(hass)
     await client.known.async_load()
+    client.polls = Polls(hass)
+    await client.polls.async_load()
     try:
         await client.login(token)
     except nextcord.LoginFailure as err:
@@ -472,8 +560,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         hass, _run_gateway(hass, entry, client), "discord_plus_gateway"
     )
     entry.runtime_data = client
+    client.live = LiveMessages(hass, client)
+    await client.live.async_load()
 
     async def _close(*_: Any) -> None:
+        client.live.async_stop()
         await client.close()
         task.cancel()
 
@@ -572,6 +663,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         hass.services.async_remove(DOMAIN, SERVICE_PANEL)
         hass.services.async_remove(DOMAIN, SERVICE_EDIT)
         hass.services.async_remove(DOMAIN, SERVICE_DELETE)
+        hass.services.async_remove(DOMAIN, SERVICE_SET_BOARD)
+        hass.services.async_remove(DOMAIN, SERVICE_REMOVE_BOARD)
     return True
 
 
@@ -598,6 +691,7 @@ def _register_services(hass: HomeAssistant) -> None:
             buttons=call.data[ATTR_BUTTONS],
             select=call.data.get(ATTR_SELECT),
             delete_after=call.data.get(ATTR_DELETE_AFTER),
+            **{key: call.data[key] for key in SEND_OPTIONS if key in call.data},
         )
         return {"message_ids": ids, "message_id": ids[0] if ids else None}
 
@@ -614,16 +708,19 @@ def _register_services(hass: HomeAssistant) -> None:
         targets = call.data[ATTR_CHANNEL_ID]
         lang = client.public_lang
         title = call.data.get(ATTR_TITLE) or client.i18n.text(lang, "panel_title")
-        content, buttons = build_panel(
-            hass, f"{PANEL_MARK} **{title}**", call.data[ATTR_ENTITIES], client.i18n, lang
-        )
-        ids = await async_send(
+        header = f"{PANEL_MARK} **{title}**"
+        content, buttons = build_panel(hass, header, call.data[ATTR_ENTITIES], client.i18n, lang)
+        sent = await async_send_detail(
             hass,
             client,
             resolve_targets(client.people, targets if isinstance(targets, list) else [targets]),
             content,
             buttons=buttons,
         )
+        if call.data[ATTR_LIVE] and client.live:
+            for s in sent:
+                client.live.add_panel(s.channel_id, s.message_id, header, list(call.data[ATTR_ENTITIES]))
+        ids = [s.message_id for s in sent]
         return {"message_ids": ids, "message_id": ids[0] if ids else None}
 
     hass.services.async_register(
@@ -651,6 +748,11 @@ def _register_services(hass: HomeAssistant) -> None:
             buttons=part(ATTR_BUTTONS, []),
             select=part(ATTR_SELECT, {}),
             disable_buttons=data[ATTR_DISABLE_BUTTONS],
+            append=data.get(ATTR_APPEND),
+            layout=data.get(ATTR_LAYOUT),
+            pin=data.get(ATTR_PIN),
+            reactions=data.get(ATTR_REACTIONS),
+            end_poll=data[ATTR_END_POLL],
         )
 
     hass.services.async_register(DOMAIN, SERVICE_EDIT, _edit, schema=EDIT_SCHEMA)
@@ -659,3 +761,17 @@ def _register_services(hass: HomeAssistant) -> None:
         await async_delete(_client(hass), call.data[ATTR_CHANNEL_ID], call.data[ATTR_MESSAGE_ID])
 
     hass.services.async_register(DOMAIN, SERVICE_DELETE, _delete, schema=DELETE_SCHEMA)
+
+    async def _set_board(call: ServiceCall) -> None:
+        client = _client(hass)
+        try:
+            client.live.set_board(call.data[ATTR_BOARD_ID], call.data[ATTR_CHANNEL_ID], call.data[ATTR_MESSAGE])
+        except ValueError as err:
+            raise option_error(ATTR_BOARD_ID, err) from err
+
+    hass.services.async_register(DOMAIN, SERVICE_SET_BOARD, _set_board, schema=BOARD_SCHEMA)
+
+    async def _remove_board(call: ServiceCall) -> None:
+        _client(hass).live.remove_board(call.data[ATTR_BOARD_ID], call.data[ATTR_DELETE_MESSAGE])
+
+    hass.services.async_register(DOMAIN, SERVICE_REMOVE_BOARD, _remove_board, schema=REMOVE_BOARD_SCHEMA)

@@ -45,6 +45,21 @@ Only text and title; use `discord_plus.send_message` for buttons, images and emb
 | `embed` | no | object | As above |
 | `select` | no | object | See [Select menu](#select-menu) |
 | `delete_after` | no | number | Delete the message after this many seconds (1 to 604800). Forgotten when Home Assistant restarts. |
+| `embeds` | no | list | Up to 10 embeds (together with `embed`) |
+| `camera` | no | list | Camera entities: a snapshot of each is attached |
+| `chart` | no | object | `entities` (1 to 5), `hours` (default 24), `title`: a line chart is attached |
+| `tts` | no | object | `message`, `engine`, `language`, `options`, `filename`: spoken text is attached |
+| `poll` | no | object | See [Polls](10-polls-layouts-boards.md#polls) |
+| `layout` | no | list | See [Layouts](10-polls-layouts-boards.md#layouts) |
+| `silent` | no | yes/no | No push notification |
+| `reply_to` | no | text | Message ID to reply to |
+| `thread_name` | no | text | Start a thread on the message (max. 100 characters) |
+| `mentions` | no | list | User IDs, `person.x`, `role:<ID>`, `everyone`, `here`: only these are pinged |
+| `reactions` | no | list | Up to 20 emoji the bot adds |
+| `pin` | no | yes/no | Pin the message |
+
+`message` may stay empty when there is an embed, layout, poll or attachment. All options above
+also work in `data:` of `notify.<name>`.
 
 Response (with `response_variable`): `message_id` (first message) and `message_ids` (all).
 
@@ -61,7 +76,12 @@ to remove it.
 | `embed` | no | object | New embed; `null` removes it |
 | `buttons` | no | list | New buttons; `[]` removes all buttons **and** the select menu |
 | `select` | no | object | New select menu; `null` removes it |
-| `disable_buttons` | no | yes/no | Grey out the buttons and menu that are there now (they stay visible) |
+| `disable_buttons` | no | yes/no | Grey out the buttons and menu that are there now (they stay visible; link buttons stay usable) |
+| `append` | no | text | Add this under the current text (or under `message`) |
+| `layout` | no | list | New layout, for a message sent with a layout |
+| `pin` | no | yes/no | `true` pins, `false` unpins |
+| `reactions` | no | list | Emoji to add |
+| `end_poll` | no | yes/no | Close the poll of this message now |
 
 `buttons` and `select` are replaced together: give both if you change one and want to keep the other.
 
@@ -79,8 +99,24 @@ to remove it.
 | `channel_id` | yes | text or list | Channel ID(s), or `person.x` for the linked Discord users |
 | `entities` | yes | list | 1 to 24 entities from the [supported domains](05-control.md#what-can-be-controlled) |
 | `title` | no | text | Heading of the panel (default "Controls" in the Home Assistant language, max. 200 characters) |
+| `live` | no | yes/no | Update the panel when its entities change (default yes; the 50 newest panels) |
 
 Response: `message_id` and `message_ids`.
+
+### `discord_plus.set_status_board`
+
+| Field | Required | Type | Explanation |
+|---|---|---|---|
+| `board_id` | yes | text | Your own name for the board; the same name again changes it |
+| `channel_id` | yes | text | Channel ID, or a user ID for a DM |
+| `message` | yes | template | Rendered when its entities change (at most every 10 s); max. 2000 characters after rendering |
+
+### `discord_plus.remove_status_board`
+
+| Field | Required | Type | Explanation |
+|---|---|---|---|
+| `board_id` | yes | text | The board |
+| `delete_message` | no | yes/no | Also delete the message in Discord (default yes) |
 
 ### Button
 
@@ -91,6 +127,8 @@ Response: `message_id` and `message_ids`.
 | `entity_id` + `action` | Instead of `custom_id`: control button. The action must fit the domain. |
 | `style` | `primary`, `secondary` (default), `success`, `danger` |
 | `emoji` | Optional |
+| `row` | Optional: row 0 to 4 |
+| `url` | Instead of `custom_id`: a link button that opens this website (no event, no rights) |
 | `form` | Optional: the button opens a [pop-up form](#form). Not for control buttons. |
 
 Max. 25 buttons per message, 5 per row. With a select menu: max. 20 buttons.
@@ -142,6 +180,19 @@ same `custom_id` with another form replaces it.
 Only allowed clicks fire an event. A button with a form fires its event when the form is sent,
 not when the button is clicked. A `status` request through `/ha` and the 🔄 refresh button do
 not fire an event.
+
+## Event `discord_plus_poll_vote`
+
+| Field | Explanation |
+|---|---|
+| `custom_id` | `custom_id` of the poll |
+| `question` | The question |
+| `answer` / `answer_id` | Text and number (from 1) of the answer |
+| `vote` | `add` or `remove` |
+| `user_id`, `user_name`, `person`, `roles` | Who voted |
+| `channel_id`, `message_id` | Where the poll is |
+
+Only votes of people with permission for the `custom_id` fire this event.
 
 ## Control actions
 
@@ -207,6 +258,10 @@ issue. It holds counts and settings only: no bot token, no Discord IDs, no names
 | Scope `applications.commands` | `/ha` |
 | View Channels, Send Messages | Messages |
 | Embed Links | Embeds |
-| Attach Files | `images` and `urls` |
-| Read Message History | Recommended |
-| Privileged Gateway Intents | **None** |
+| Attach Files | `images`, `urls`, `camera`, `chart`, `tts` |
+| Read Message History | Recommended; needed for `reply_to` and `reactions` |
+| Add Reactions | `reactions` |
+| Pin Messages (or Manage Messages) | `pin` |
+| Create Public Threads, Send Messages in Threads | `thread_name` and posting in threads |
+| Mention @everyone, @here and All Roles | `mentions` with `everyone`, `here` or a role that is not mentionable |
+| Privileged Gateway Intents | **None** (poll votes use a normal intent) |

@@ -82,6 +82,54 @@
         "delete_after": {
           "name": "削除までの時間",
           "description": "この秒数が経過したらメッセージを削除します (Home Assistant を再起動すると忘れられます)。"
+        },
+        "embeds": {
+          "name": "埋め込み",
+          "description": "1つのメッセージに最大10個の埋め込み（embedと合わせて）。timestamp: true で送信時刻を表示します。"
+        },
+        "camera": {
+          "name": "カメラ画像",
+          "description": "これらのカメラのスナップショットを添付します。"
+        },
+        "chart": {
+          "name": "グラフ",
+          "description": "履歴の折れ線グラフを添付します: entities（最大5）、hours、title。"
+        },
+        "tts": {
+          "name": "読み上げ音声",
+          "description": "読み上げた文章を音声ファイルとして添付します: message、engine（tts エンティティ）、language。"
+        },
+        "poll": {
+          "name": "投票",
+          "description": "Discord の投票: custom_id、question、answers（最大10）、時間単位の duration、multiple。投票すると discord_plus_poll_vote イベントが発生します。"
+        },
+        "layout": {
+          "name": "レイアウト",
+          "description": "テキストブロック、区切り線、画像、セクション、コンテナ、ボタン、メニュー（Discord の新しいレイアウト）。embed、buttons、select の代わりになります。"
+        },
+        "silent": {
+          "name": "サイレント",
+          "description": "プッシュ通知なしで送信します。"
+        },
+        "reply_to": {
+          "name": "返信先",
+          "description": "返信するメッセージの ID。"
+        },
+        "thread_name": {
+          "name": "スレッド名",
+          "description": "この名前でメッセージにスレッドを作成します。スレッドの ID はメッセージと同じです。"
+        },
+        "mentions": {
+          "name": "メンション",
+          "description": "通知する相手: ユーザー ID、person.sam、role:ID、everyone、here。ここに書いた相手だけに通知します。"
+        },
+        "reactions": {
+          "name": "リアクション",
+          "description": "ボットがメッセージの下に付ける絵文字。"
+        },
+        "pin": {
+          "name": "ピン留め",
+          "description": "チャンネルでメッセージをピン留めします。"
         }
       }
     },
@@ -100,6 +148,10 @@
         "title": {
           "name": "タイトル",
           "description": "パネルの見出し。"
+        },
+        "live": {
+          "name": "ライブ",
+          "description": "エンティティが変わったらパネルを更新します。"
         }
       }
     },
@@ -134,6 +186,26 @@
         "disable_buttons": {
           "name": "ボタンを無効化",
           "description": "ボタンとメニューをグレーにして、誰もクリックできないようにします。"
+        },
+        "append": {
+          "name": "追記",
+          "description": "現在のテキストの下に追加するテキスト。"
+        },
+        "layout": {
+          "name": "レイアウト",
+          "description": "レイアウト付きで送ったメッセージの新しいレイアウト。"
+        },
+        "pin": {
+          "name": "ピン留め",
+          "description": "オン: ピン留め。オフ: ピン留めを外す。"
+        },
+        "reactions": {
+          "name": "リアクション",
+          "description": "ボットがメッセージの下に付ける絵文字。"
+        },
+        "end_poll": {
+          "name": "投票を終了",
+          "description": "このメッセージの投票を今すぐ締め切ります。"
         }
       }
     },
@@ -148,6 +220,38 @@
         "message_id": {
           "name": "メッセージ ID",
           "description": "メッセージの ID。例: discord_plus_klik イベントから。"
+        }
+      }
+    },
+    "set_status_board": {
+      "name": "ステータスボードを設定",
+      "description": "Home Assistant がテンプレートで最新に保つ Discord メッセージ1件。同じボード ID で再度呼ぶと変更されます。",
+      "fields": {
+        "board_id": {
+          "name": "ボード ID",
+          "description": "このボードに付ける名前。"
+        },
+        "channel_id": {
+          "name": "チャンネル ID",
+          "description": "Discord のチャンネル ID またはユーザー ID。"
+        },
+        "message": {
+          "name": "テンプレート",
+          "description": "テンプレート付きのテキスト。展開後は最大2000文字。"
+        }
+      }
+    },
+    "remove_status_board": {
+      "name": "ステータスボードを削除",
+      "description": "ステータスボードを停止します。",
+      "fields": {
+        "board_id": {
+          "name": "ボード ID",
+          "description": "ボードの名前。"
+        },
+        "delete_message": {
+          "name": "メッセージを削除",
+          "description": "Discord のメッセージも削除します。"
         }
       }
     }
@@ -179,6 +283,15 @@
     },
     "no_linked_user": {
       "message": "{person} にリンクされた Discord ユーザーがいません"
+    },
+    "invalid_option": {
+      "message": "無効な {option}: {error}"
+    },
+    "tts_failed": {
+      "message": "読み上げ音声を作成できませんでした: {error}"
+    },
+    "chart_failed": {
+      "message": "グラフを作成できませんでした: {error}"
     }
   },
   "issues": {

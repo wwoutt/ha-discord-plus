@@ -82,6 +82,54 @@
         "delete_after": {
           "name": "Törlés ennyi idő után",
           "description": "Az üzenet törlése ennyi másodperc után (a Home Assistant újraindításakor elveszik)."
+        },
+        "embeds": {
+          "name": "Beágyazások",
+          "description": "Legfeljebb 10 beágyazás egy üzenetben (az embeddel együtt). timestamp: true a küldés idejét mutatja."
+        },
+        "camera": {
+          "name": "Kamerafelvételek",
+          "description": "Pillanatkép csatolása ezekről a kamerákról."
+        },
+        "chart": {
+          "name": "Diagram",
+          "description": "Az előzmények vonaldiagramjának csatolása: entities (legfeljebb 5), hours és title."
+        },
+        "tts": {
+          "name": "Felolvasott szöveg",
+          "description": "Felolvasott szöveg csatolása hangfájlként: message, engine (tts entitás) és language."
+        },
+        "poll": {
+          "name": "Szavazás",
+          "description": "Discord-szavazás: custom_id, question, answers (legfeljebb 10), duration órában és multiple. Egy szavazat a discord_plus_poll_vote eseményt váltja ki."
+        },
+        "layout": {
+          "name": "Elrendezés",
+          "description": "Szövegblokkok, elválasztók, képek, szakaszok, tárolók, gombok és menük (a Discord újabb elrendezése). Helyettesíti az embedet, buttonst és selectet."
+        },
+        "silent": {
+          "name": "Néma",
+          "description": "Küldés push-értesítés nélkül."
+        },
+        "reply_to": {
+          "name": "Válasz erre",
+          "description": "Az üzenet azonosítója, amelyre válaszol."
+        },
+        "thread_name": {
+          "name": "Szál neve",
+          "description": "Szál indítása ezzel a névvel az üzeneten. A szál azonosítója megegyezik az üzenetével."
+        },
+        "mentions": {
+          "name": "Említések",
+          "description": "Kit pingeljen: felhasználói azonosítók, person.sam, role:ID, everyone vagy here. Csak őket pingeli."
+        },
+        "reactions": {
+          "name": "Reakciók",
+          "description": "Emojik, amelyeket a bot az üzenet alá tesz."
+        },
+        "pin": {
+          "name": "Kitűzés",
+          "description": "Az üzenet kitűzése a csatornán."
         }
       }
     },
@@ -100,6 +148,10 @@
         "title": {
           "name": "Cím",
           "description": "A panel címe."
+        },
+        "live": {
+          "name": "Élő",
+          "description": "A panel frissen tartása, amikor az entitásai változnak."
         }
       }
     },
@@ -134,6 +186,26 @@
         "disable_buttons": {
           "name": "Gombok letiltása",
           "description": "Kiszürkíti a gombokat és a menüt, hogy senki ne kattinthasson rájuk újra."
+        },
+        "append": {
+          "name": "Hozzáfűzés",
+          "description": "A jelenlegi szöveg alá kerülő szöveg."
+        },
+        "layout": {
+          "name": "Elrendezés",
+          "description": "Új elrendezés elrendezéssel küldött üzenethez."
+        },
+        "pin": {
+          "name": "Kitűzés",
+          "description": "Be: üzenet kitűzése. Ki: levétele."
+        },
+        "reactions": {
+          "name": "Reakciók",
+          "description": "Emojik, amelyeket a bot az üzenet alá tesz."
+        },
+        "end_poll": {
+          "name": "Szavazás lezárása",
+          "description": "Az üzenet szavazásának azonnali lezárása."
         }
       }
     },
@@ -148,6 +220,38 @@
         "message_id": {
           "name": "Üzenetazonosító",
           "description": "Az üzenet azonosítója, például a discord_plus_klik eseményből."
+        }
+      }
+    },
+    "set_status_board": {
+      "name": "Állapottábla beállítása",
+      "description": "Egy Discord-üzenet, amelyet a Home Assistant sablonnal frissen tart. Ugyanazzal az azonosítóval újra hívva módosítja.",
+      "fields": {
+        "board_id": {
+          "name": "Tábla azonosító",
+          "description": "Saját név a táblának."
+        },
+        "channel_id": {
+          "name": "Csatornaazonosító",
+          "description": "Discord-csatorna vagy felhasználó azonosítója."
+        },
+        "message": {
+          "name": "Sablon",
+          "description": "Szöveg sablonnal; kitöltés után legfeljebb 2000 karakter."
+        }
+      }
+    },
+    "remove_status_board": {
+      "name": "Állapottábla eltávolítása",
+      "description": "Állapottábla leállítása.",
+      "fields": {
+        "board_id": {
+          "name": "Tábla azonosító",
+          "description": "A tábla neve."
+        },
+        "delete_message": {
+          "name": "Üzenet törlése",
+          "description": "Az üzenet törlése a Discordban is."
         }
       }
     }
@@ -179,6 +283,15 @@
     },
     "no_linked_user": {
       "message": "Nincs Discord-felhasználó összekapcsolva ezzel: {person}"
+    },
+    "invalid_option": {
+      "message": "Érvénytelen {option}: {error}"
+    },
+    "tts_failed": {
+      "message": "Nem sikerült a felolvasott szöveget elkészíteni: {error}"
+    },
+    "chart_failed": {
+      "message": "Nem sikerült a diagramot elkészíteni: {error}"
     }
   },
   "issues": {

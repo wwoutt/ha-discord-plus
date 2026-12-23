@@ -117,8 +117,9 @@ In Discord it looks like this (in the Home Assistant language):
   scripts; press for buttons; play/pause for media players; lock or unlock for locks, depending
   on the current state.
 - Green = on, open or playing; grey = off; red = lock not locked; blue = scene, button.
-- After every click the message updates itself. Changed something outside Discord? Click
-  **🔄 Refresh**.
+- After every click the message updates itself. It also follows changes made outside Discord:
+  a few seconds after an entity changes, the panel shows the new state (`live: false` turns that
+  off). Discord Plus follows the 50 newest panels; older ones update on **🔄 Refresh**.
 - Everyone in the channel sees the states. Only people with permission can control. So pick a
   channel with only the right people in it.
 - The panel keeps working after a restart. Want a different panel? Send a new one and delete the

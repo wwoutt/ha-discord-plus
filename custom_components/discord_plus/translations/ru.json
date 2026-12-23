@@ -82,6 +82,54 @@
         "delete_after": {
           "name": "Удалить через",
           "description": "Удалить сообщение через столько секунд (забывается при перезапуске Home Assistant)."
+        },
+        "embeds": {
+          "name": "Вставки",
+          "description": "До 10 вставок в одном сообщении (вместе с embed). timestamp: true показывает время отправки."
+        },
+        "camera": {
+          "name": "Снимки камер",
+          "description": "Прикрепить снимок с этих камер."
+        },
+        "chart": {
+          "name": "График",
+          "description": "Прикрепить линейный график истории: entities (до 5), hours и title."
+        },
+        "tts": {
+          "name": "Озвученный текст",
+          "description": "Прикрепить озвученный текст как аудиофайл: message, engine (объект tts) и language."
+        },
+        "poll": {
+          "name": "Опрос",
+          "description": "Опрос Discord: custom_id, question, answers (до 10), duration в часах и multiple. Голос вызывает событие discord_plus_poll_vote."
+        },
+        "layout": {
+          "name": "Макет",
+          "description": "Текстовые блоки, разделители, изображения, разделы, контейнеры, кнопки и меню (новый макет Discord). Заменяет embed, buttons и select."
+        },
+        "silent": {
+          "name": "Без звука",
+          "description": "Отправить без push-уведомления."
+        },
+        "reply_to": {
+          "name": "Ответ на",
+          "description": "ID сообщения, на которое отвечаете."
+        },
+        "thread_name": {
+          "name": "Название ветки",
+          "description": "Создать ветку с этим названием у сообщения. У ветки тот же ID, что и у сообщения."
+        },
+        "mentions": {
+          "name": "Упоминания",
+          "description": "Кого упомянуть: ID пользователей, person.sam, role:ID, everyone или here. Уведомление получат только они."
+        },
+        "reactions": {
+          "name": "Реакции",
+          "description": "Эмодзи, которые бот ставит под сообщением."
+        },
+        "pin": {
+          "name": "Закрепить",
+          "description": "Закрепить сообщение в канале."
         }
       }
     },
@@ -100,6 +148,10 @@
         "title": {
           "name": "Заголовок",
           "description": "Заголовок панели."
+        },
+        "live": {
+          "name": "В реальном времени",
+          "description": "Обновлять панель, когда меняются её объекты."
         }
       }
     },
@@ -134,6 +186,26 @@
         "disable_buttons": {
           "name": "Отключить кнопки",
           "description": "Делает кнопки и меню серыми, чтобы на них больше нельзя было нажать."
+        },
+        "append": {
+          "name": "Дописать",
+          "description": "Текст, добавляемый под текущим текстом."
+        },
+        "layout": {
+          "name": "Макет",
+          "description": "Новый макет для сообщения, отправленного с макетом."
+        },
+        "pin": {
+          "name": "Закрепить",
+          "description": "Вкл.: закрепить сообщение. Выкл.: открепить."
+        },
+        "reactions": {
+          "name": "Реакции",
+          "description": "Эмодзи, которые бот ставит под сообщением."
+        },
+        "end_poll": {
+          "name": "Завершить опрос",
+          "description": "Закрыть опрос этого сообщения сейчас."
         }
       }
     },
@@ -148,6 +220,38 @@
         "message_id": {
           "name": "ID сообщения",
           "description": "ID сообщения, например из события discord_plus_klik."
+        }
+      }
+    },
+    "set_status_board": {
+      "name": "Задать табло состояния",
+      "description": "Одно сообщение Discord, которое Home Assistant обновляет по шаблону. Вызовите снова с тем же ID, чтобы изменить.",
+      "fields": {
+        "board_id": {
+          "name": "ID табло",
+          "description": "Ваше название для этого табло."
+        },
+        "channel_id": {
+          "name": "ID канала",
+          "description": "ID канала Discord или пользователя."
+        },
+        "message": {
+          "name": "Шаблон",
+          "description": "Текст с шаблоном; не более 2000 символов после заполнения."
+        }
+      }
+    },
+    "remove_status_board": {
+      "name": "Удалить табло состояния",
+      "description": "Остановить табло состояния.",
+      "fields": {
+        "board_id": {
+          "name": "ID табло",
+          "description": "Название табло."
+        },
+        "delete_message": {
+          "name": "Удалить сообщение",
+          "description": "Удалить сообщение и в Discord."
         }
       }
     }
@@ -179,6 +283,15 @@
     },
     "no_linked_user": {
       "message": "С {person} не связан ни один пользователь Discord"
+    },
+    "invalid_option": {
+      "message": "Неверный {option}: {error}"
+    },
+    "tts_failed": {
+      "message": "Не удалось создать озвученный текст: {error}"
+    },
+    "chart_failed": {
+      "message": "Не удалось создать график: {error}"
     }
   },
   "issues": {
