@@ -4,6 +4,31 @@ All notable changes to Discord Plus. Versions follow [semantic versioning](https
 `MAJOR.MINOR.PATCH`, where a new feature raises MINOR and a fix raises PATCH. Every version here
 is published as a GitHub release, which is what HACS shows as the version number.
 
+## 1.13.0 - 2026-12-23
+
+### Added
+- **Rules per link for unlocking and covers** (panel: under each link): only while someone is
+  home, not while the person is in certain zones, and quiet hours, next to "only at home".
+- **Confirm on phone:** after "yes" in Discord, the phone of the linked person (Home Assistant
+  app) asks Allow or Refuse. Without Allow within a minute nothing happens.
+- **HA account off = Discord off:** when the Home Assistant user of a linked person is disabled or
+  deleted, every click, `/ha` and control action of that Discord account is refused.
+- **Rights for a Home Assistant person** (**Add HA person** under Roles and users): they count
+  for every Discord account linked to that person.
+- **`/link`:** Discord users ask to be linked; Home Assistant shows a notification and the panel
+  lists the request with the best matching person. The panel also suggests links by name.
+- **A private message that cannot be delivered** to `person.x` goes to the phone set for that
+  link (`notify` and `send_message`).
+- **Sensor per linked person:** "Last Discord action Sam", with what was done as attributes.
+- **Notify targets:** Devices & services → Discord Plus → **Add notify target** gives a
+  `notify.*` entity for one channel, user or person (works with `notify.send_message`).
+- **Diagnostics** without token, IDs or names.
+- Four examples with people (54 to 57).
+
+### Changed
+- `/ha` and `/link` are turned on and off together.
+- Test as shows why unlocking is blocked right now, and whether the phone must confirm.
+
 ## 1.12.1 - 2026-12-23
 
 ### Fixed

@@ -244,9 +244,25 @@
       "option_entity": "エンティティ",
       "option_entity_description": "どのエンティティ",
       "option_action": "アクション",
-      "option_action_description": "何をするか（既定: 状態）"
+      "option_action_description": "何をするか（既定: 状態）",
+      "link_description": "Home Assistant の自分の人物へのリンクをリクエスト"
     },
-    "not_home": "🏠 {person} が在宅中のときのみ可能です。"
+    "not_home": "🏠 {person} が在宅中のときのみ可能です。",
+    "account_disabled": "⛔ {person} の Home Assistant アカウントが無効なため、この Discord アカウントでは何もできません。",
+    "in_zone": "📍 {person} が {zone} にいる間はできません。",
+    "nobody_home": "🏠 誰かが在宅中のときのみ可能です。",
+    "quiet_hours": "🌙 {start} から {end} の間はできません。",
+    "phone_waiting": "📱 スマートフォンで確認してください（1 分）…",
+    "phone_denied": "❌ スマートフォンで拒否されました。何も実行されていません。",
+    "phone_timeout": "⌛ スマートフォンから時間内に応答がありません。何も実行されていません。",
+    "phone_question": "{user} が Discord から {name} の「{action}」を求めています。許可しますか？",
+    "phone_yes": "許可",
+    "phone_no": "拒否",
+    "link_already": "すでに {person} にリンクされています。",
+    "link_full": "未処理のリクエストが多すぎます。管理者に連絡してください。",
+    "link_requested": "✅ リクエストを送信しました。管理者が Home Assistant の人物にリンクします。",
+    "link_request_title": "Discord Plus: リンクのリクエスト",
+    "link_request_message": "Discord ユーザー **{user}**（ID {id}）が /link で Home Assistant の人物へのリンクを求めています。サイドバーの Discord Plus パネルを開いてリンクまたは拒否してください。"
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -345,7 +361,55 @@
     "noPersons": "Home Assistant にはまだ人物がいません（設定 → 人物）。",
     "testPersonHome": "{person} にリンク済み（在宅）。",
     "testPersonAway": "{person} にリンク済み（外出中）。",
-    "testHomeOnly": "解錠とカバー：許可、この人物は在宅中です。",
-    "testHomeOnlyBlocked": "解錠とカバー：この人物が在宅になるまでブロック。"
+    "linkRules": "解錠とカバーのルール",
+    "linkRulesOn": "解錠とカバーのルール（{n} 件オン）",
+    "linkRulesHelp": "錠の解錠と、カバーの開閉・切り替えのみが対象です。それ以外はそのまま動作します。",
+    "someoneHome": "誰かが在宅中のときのみ",
+    "someoneHomeHelp": "Home Assistant の人物が誰も在宅していない間はブロックします。",
+    "blockedZones": "この人物が次の場所にいるときは不可",
+    "quietHours": "サイレント時間",
+    "quietHoursHelp": "この時間帯はブロックします（Home Assistant の時刻）。なしにするには空欄にします。",
+    "phoneConfirm": "スマートフォンで確認",
+    "phoneNone": "スマートフォンでの確認なし",
+    "phoneConfirmHelp": "Home Assistant アプリのスマートフォンに「許可」と「拒否」付きの通知が届きます。1 分以内に応答がなければ何も実行されません。この人物に届けられないダイレクトメッセージもこのスマートフォンに送られます。",
+    "noPhones": "Home Assistant アプリのスマートフォンが見つかりません。",
+    "requestsTitle": "/link からのリクエスト",
+    "reject": "拒否",
+    "suggestLink": "{user} を {person} にリンクしますか？",
+    "linkCommandOn": "Discord ユーザーは /link で自分からリンクをリクエストできます。",
+    "linkCommandOff": "下の /ha をオンにすると、Discord ユーザーが /link でリンクをリクエストできます。",
+    "addPerson": "HA の人物を追加",
+    "personRule": "HA の人物、Discord アカウント {n} 件リンク済み",
+    "testBlocked": "現在の解錠とカバー: ブロック（{reason}）",
+    "testUnlockOk": "現在の解錠とカバー: 許可。",
+    "testPhone": "スマートフォンでの確認が必要です。"
+  },
+  "config_subentries": {
+    "target": {
+      "entry_type": "通知先",
+      "initiate_flow": {
+        "user": "通知先を追加"
+      },
+      "step": {
+        "user": {
+          "title": "通知先",
+          "description": "Discord チャンネル、Discord ユーザー（ダイレクトメッセージ）、または Home Assistant の人物（リンクされた Discord ユーザーへのダイレクトメッセージ）に送信する notify エンティティを 1 つ作成します。",
+          "data": {
+            "name": "名前",
+            "target": "チャンネル ID、ユーザー ID、または人物（person.x）"
+          }
+        }
+      },
+      "error": {
+        "invalid_target": "Discord のチャンネルまたはユーザー ID（17〜20 桁）か、person.sam のような人物を入力してください。"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_action": {
+        "name": "最後の Discord 操作 {person}"
+      }
+    }
   }
 }

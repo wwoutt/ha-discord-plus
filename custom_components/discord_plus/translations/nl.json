@@ -244,9 +244,25 @@
       "option_entity": "entiteit",
       "option_entity_description": "Welke entiteit",
       "option_action": "actie",
-      "option_action_description": "Wat doen (standaard: status)"
+      "option_action_description": "Wat doen (standaard: status)",
+      "link_description": "Vraag om koppeling aan je persoon in Home Assistant"
     },
-    "not_home": "🏠 Alleen mogelijk als {person} thuis is."
+    "not_home": "🏠 Alleen mogelijk als {person} thuis is.",
+    "account_disabled": "⛔ Het Home Assistant-account van {person} is uitgeschakeld, dus dit Discord-account kan niets doen.",
+    "in_zone": "📍 Niet mogelijk zolang {person} in {zone} is.",
+    "nobody_home": "🏠 Alleen mogelijk als er iemand thuis is.",
+    "quiet_hours": "🌙 Niet mogelijk tussen {start} en {end}.",
+    "phone_waiting": "📱 Bevestig op je telefoon (1 minuut)…",
+    "phone_denied": "❌ Geweigerd op de telefoon. Er is niets gebeurd.",
+    "phone_timeout": "⌛ Geen antwoord op de telefoon op tijd. Er is niets gebeurd.",
+    "phone_question": "{user} wil \"{action}\" voor {name} via Discord. Toestaan?",
+    "phone_yes": "Toestaan",
+    "phone_no": "Weigeren",
+    "link_already": "Je bent al gekoppeld aan {person}.",
+    "link_full": "Te veel open verzoeken. Vraag een beheerder.",
+    "link_requested": "✅ Verzoek verstuurd. Een beheerder koppelt je aan je persoon in Home Assistant.",
+    "link_request_title": "Discord Plus: koppelverzoek",
+    "link_request_message": "Discord-gebruiker **{user}** (ID {id}) vroeg met /link om gekoppeld te worden aan zijn of haar persoon in Home Assistant. Open het Discord Plus-paneel in de zijbalk om te koppelen of te weigeren."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -345,7 +361,55 @@
     "noPersons": "Er zijn nog geen personen in Home Assistant (Instellingen → Personen).",
     "testPersonHome": "Gekoppeld aan {person} (thuis).",
     "testPersonAway": "Gekoppeld aan {person} (niet thuis).",
-    "testHomeOnly": "Ontgrendelen en rolluiken: toegestaan, deze persoon is thuis.",
-    "testHomeOnlyBlocked": "Ontgrendelen en rolluiken: geblokkeerd tot deze persoon thuis is."
+    "linkRules": "Regels voor ontgrendelen en rolluiken",
+    "linkRulesOn": "Regels voor ontgrendelen en rolluiken ({n} aan)",
+    "linkRulesHelp": "Alleen voor het ontgrendelen van een slot en het openen, sluiten of omschakelen van een rolluik. Al het andere blijft werken.",
+    "someoneHome": "Alleen als er iemand thuis is",
+    "someoneHomeHelp": "Geblokkeerd zolang geen enkele persoon in Home Assistant thuis is.",
+    "blockedZones": "Niet als deze persoon is in",
+    "quietHours": "Stille uren",
+    "quietHoursHelp": "Geblokkeerd tussen deze tijden (tijd van Home Assistant). Leeg laten voor geen.",
+    "phoneConfirm": "Bevestigen op telefoon",
+    "phoneNone": "Geen bevestiging op telefoon",
+    "phoneConfirmHelp": "De telefoon met de Home Assistant-app krijgt een melding met Toestaan en Weigeren; zonder antwoord binnen een minuut gebeurt er niets. Een privébericht aan deze persoon dat niet aankomt, gaat ook naar deze telefoon.",
+    "noPhones": "Geen telefoon met de Home Assistant-app gevonden.",
+    "requestsTitle": "Verzoeken via /link",
+    "reject": "Weigeren",
+    "suggestLink": "{user} koppelen aan {person}?",
+    "linkCommandOn": "Discord-gebruikers kunnen zelf om een koppeling vragen met /link.",
+    "linkCommandOff": "Zet /ha hieronder aan, dan kunnen Discord-gebruikers met /link om een koppeling vragen.",
+    "addPerson": "HA-persoon toevoegen",
+    "personRule": "HA-persoon, {n} Discord-account(s) gekoppeld",
+    "testBlocked": "Ontgrendelen en rolluiken nu: geblokkeerd ({reason})",
+    "testUnlockOk": "Ontgrendelen en rolluiken nu: toegestaan.",
+    "testPhone": "Vraagt bevestiging op de telefoon."
+  },
+  "config_subentries": {
+    "target": {
+      "entry_type": "Meldingsdoel",
+      "initiate_flow": {
+        "user": "Meldingsdoel toevoegen"
+      },
+      "step": {
+        "user": {
+          "title": "Meldingsdoel",
+          "description": "Eén notify-entiteit die verstuurt naar een Discord-kanaal, een Discord-gebruiker (privébericht) of een persoon in Home Assistant (privébericht aan de gekoppelde Discord-gebruikers).",
+          "data": {
+            "name": "Naam",
+            "target": "Kanaal-ID, gebruikers-ID of persoon (person.x)"
+          }
+        }
+      },
+      "error": {
+        "invalid_target": "Vul een Discord-kanaal- of gebruikers-ID in (17 tot 20 cijfers) of een persoon zoals person.sam."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_action": {
+        "name": "Laatste Discord-actie {person}"
+      }
+    }
   }
 }

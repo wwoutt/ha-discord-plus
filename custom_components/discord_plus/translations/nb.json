@@ -244,9 +244,25 @@
       "option_entity": "enhet",
       "option_entity_description": "Hvilken enhet",
       "option_action": "handling",
-      "option_action_description": "Hva som skal gjøres (standard: status)"
+      "option_action_description": "Hva som skal gjøres (standard: status)",
+      "link_description": "Be om å bli koblet til personen din i Home Assistant"
     },
-    "not_home": "🏠 Bare mulig når {person} er hjemme."
+    "not_home": "🏠 Bare mulig når {person} er hjemme.",
+    "account_disabled": "⛔ Home Assistant-kontoen til {person} er deaktivert, så denne Discord-kontoen kan ikke gjøre noe.",
+    "in_zone": "📍 Ikke mulig mens {person} er i {zone}.",
+    "nobody_home": "🏠 Bare mulig når noen er hjemme.",
+    "quiet_hours": "🌙 Ikke mulig mellom {start} og {end}.",
+    "phone_waiting": "📱 Bekreft på telefonen (1 minutt)…",
+    "phone_denied": "❌ Avvist på telefonen. Ingenting skjedde.",
+    "phone_timeout": "⌛ Ikke noe svar på telefonen i tide. Ingenting skjedde.",
+    "phone_question": "{user} vil \"{action}\" for {name} via Discord. Tillate?",
+    "phone_yes": "Tillat",
+    "phone_no": "Avvis",
+    "link_already": "Du er allerede koblet til {person}.",
+    "link_full": "For mange åpne forespørsler. Spør en administrator.",
+    "link_requested": "✅ Forespørsel sendt. En administrator kobler deg til personen din i Home Assistant.",
+    "link_request_title": "Discord Plus: forespørsel om kobling",
+    "link_request_message": "Discord-brukeren **{user}** (ID {id}) ba med /link om å bli koblet til personen sin i Home Assistant. Åpne Discord Plus-panelet i sidefeltet for å koble eller avvise."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -345,7 +361,55 @@
     "noPersons": "Det finnes ingen personer i Home Assistant ennå (Innstillinger → Personer).",
     "testPersonHome": "Koblet til {person} (hjemme).",
     "testPersonAway": "Koblet til {person} (ikke hjemme).",
-    "testHomeOnly": "Opplåsing og gardiner: tillatt, personen er hjemme.",
-    "testHomeOnlyBlocked": "Opplåsing og gardiner: blokkert til personen er hjemme."
+    "linkRules": "Regler for opplåsing og gardiner",
+    "linkRulesOn": "Regler for opplåsing og gardiner ({n} på)",
+    "linkRulesHelp": "Bare for å låse opp en lås og åpne, lukke eller veksle et gardin. Alt annet virker som før.",
+    "someoneHome": "Bare når noen er hjemme",
+    "someoneHomeHelp": "Blokkert mens ingen person i Home Assistant er hjemme.",
+    "blockedZones": "Ikke når personen er i",
+    "quietHours": "Stille timer",
+    "quietHoursHelp": "Blokkert mellom disse tidspunktene (Home Assistant-tid). La stå tomt for ingen.",
+    "phoneConfirm": "Bekreft på telefon",
+    "phoneNone": "Ingen bekreftelse på telefon",
+    "phoneConfirmHelp": "Telefonen med Home Assistant-appen får et varsel med Tillat og Avvis; uten svar innen ett minutt skjer ingenting. En privat melding til personen som ikke kan leveres, går også til denne telefonen.",
+    "noPhones": "Fant ingen telefon med Home Assistant-appen.",
+    "requestsTitle": "Forespørsler via /link",
+    "reject": "Avvis",
+    "suggestLink": "Koble {user} til {person}?",
+    "linkCommandOn": "Discord-brukere kan selv be om en kobling med /link.",
+    "linkCommandOff": "Slå på /ha nedenfor, så kan Discord-brukere be om en kobling med /link.",
+    "addPerson": "Legg til HA-person",
+    "personRule": "HA-person, {n} Discord-konto(er) koblet",
+    "testBlocked": "Opplåsing og gardiner nå: blokkert ({reason})",
+    "testUnlockOk": "Opplåsing og gardiner nå: tillatt.",
+    "testPhone": "Krever bekreftelse på telefonen."
+  },
+  "config_subentries": {
+    "target": {
+      "entry_type": "Varslingsmål",
+      "initiate_flow": {
+        "user": "Legg til varslingsmål"
+      },
+      "step": {
+        "user": {
+          "title": "Varslingsmål",
+          "description": "Én notify-enhet som sender til en Discord-kanal, en Discord-bruker (privat melding) eller en person i Home Assistant (privat melding til de koblede Discord-brukerne).",
+          "data": {
+            "name": "Navn",
+            "target": "Kanal-ID, bruker-ID eller person (person.x)"
+          }
+        }
+      },
+      "error": {
+        "invalid_target": "Skriv inn en Discord-kanal- eller bruker-ID (17 til 20 sifre) eller en person som person.sam."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_action": {
+        "name": "Siste Discord-handling {person}"
+      }
+    }
   }
 }

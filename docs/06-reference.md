@@ -7,7 +7,7 @@
 | Field | Type | Explanation |
 |---|---|---|
 | `message` | text | Max. 2000 characters; longer text is cut off |
-| `target` | list | Channel or user IDs (required) |
+| `target` | list | Channel or user IDs, or `person.x` (required) |
 | `data.images` | list | File paths, must be allowed (`allowlist_external_dirs`) |
 | `data.urls` | list | Attachments to download, max. 8 MB each, must be allowed (`allowlist_external_urls`) |
 | `data.verify_ssl` | yes/no | Verify SSL when downloading (default yes) |
@@ -15,6 +15,22 @@
 | `data.buttons` | list | See [Button](#button) |
 | `data.select` | object | See [Select menu](#select-menu) |
 | `data.delete_after` | number | Delete the message after this many seconds (1 to 604800) |
+
+### `notify.send_message` with a notify target
+
+Add a target under Devices & services → Discord Plus → **Add notify target** (a name and a channel
+ID, user ID or `person.x`). Each target is a `notify.*` entity:
+
+```yaml
+action: notify.send_message
+target:
+  entity_id: notify.family
+data:
+  title: Dinner          # optional, shown in bold above the text
+  message: Food is ready
+```
+
+Only text and title; use `discord_plus.send_message` for buttons, images and embeds.
 
 ### `discord_plus.send_message`
 
@@ -154,9 +170,22 @@ in time". The action may still complete.
 | Panel → Roles → Buttons in messages | Permissions per role | Allowed `custom_id`s and patterns (`*`, `?`) |
 | Panel → Roles → Control entities | Permissions per role | Areas, types, labels, single entities, sensitive yes/no |
 | Panel → Admins | Admins | Discord user IDs, shown with their Discord name |
-| Panel → Slash command /ha | `/ha` | On/off |
+| Panel → Slash command /ha | `/ha` and `/link` | On/off |
+| Panel → Discord users and HA people | Links | Discord user → person, with rules for unlocking and covers |
+| Integration → Add notify target | Notify target | One `notify.*` entity per channel, user or person |
 
 Only one Discord Plus (one bot) can be set up at a time.
+
+## Sensors
+
+| Entity | State | Attributes |
+|---|---|---|
+| `sensor.last_discord_action_<person>` | Time of the last allowed click or action from Discord by a Discord account linked to that person | `person`, `entity_id`, `action`, `label`, `user_name`, `channel_id` |
+
+## Diagnostics
+
+Devices & services → Discord Plus → ⋮ → **Download diagnostics** gives a file you can attach to an
+issue. It holds counts and settings only: no bot token, no Discord IDs, no names and no people.
 
 ## Limits
 

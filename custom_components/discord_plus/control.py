@@ -37,7 +37,7 @@ from .entity_rights import (
     parse_control_id,
 )
 from .i18n import DEFAULT_LANGUAGE, I18n
-from .people import blocked_away, who
+from .people import async_link_block, async_phone_confirm, person_of, phone_of, who
 
 if TYPE_CHECKING:
     from . import DiscordPlusClient
@@ -210,9 +210,28 @@ async def execute_control(client: DiscordPlusClient, pending: Pending, user: Any
     hass = client.hass
     i18n = client.i18n
     # Checked here, where every click, "yes" and /ha ends up, so it cannot be skipped.
-    if away := blocked_away(hass, client.people, pending.user_id, pending.entity_id, pending.action):
-        return i18n.text(lang, "not_home", person=away)
+    if block := await async_link_block(hass, client.people, pending.user_id, pending.entity_id, pending.action):
+        return i18n.text(lang, block[0], **block[1])
     actor = who(hass, client.people, pending.user_id, str(user))
+    if (phone := needs_phone(client, pending)) is not None:
+        public = client.public_lang
+        state = hass.states.get(pending.entity_id)
+        try:
+            answer = await async_phone_confirm(
+                hass,
+                phone,
+                "Discord Plus",
+                i18n.text(
+                    public, "phone_question", user=actor.name,
+                    action=action_label(i18n, public, pending.action), name=_name(state, pending.entity_id),
+                ),
+                i18n.text(public, "phone_yes"),
+                i18n.text(public, "phone_no"),
+            )
+        except HomeAssistantError as err:
+            return i18n.text(lang, "failed", error=error_text(i18n, lang, err))
+        if answer is not True:
+            return i18n.text(lang, "phone_denied" if answer is False else "phone_timeout")
     try:
         await async_control(hass, i18n, pending.entity_id, pending.action, actor.name, actor.ha_user_id)
     except HomeAssistantError as err:
@@ -241,6 +260,13 @@ async def execute_control(client: DiscordPlusClient, pending: Pending, user: Any
         except nextcord.HTTPException as err:
             _LOGGER.debug("Control panel not updated: %s", err)
     return f"✅ {line}"
+
+
+def needs_phone(client: DiscordPlusClient, pending: Pending) -> str | None:
+    """Notify service of the phone that must confirm this action, or None."""
+    if not needs_confirm(split_entity_id(pending.entity_id)[0], pending.action):
+        return None
+    return phone_of(client.people, pending.user_id)
 
 
 def confirm_question(client: DiscordPlusClient, pending: Pending, lang: str) -> tuple[str, nextcord.ui.View]:
@@ -275,13 +301,17 @@ async def _answer_confirm(
         return
     # Rights are checked again: they may have changed while the question was open.
     if not may_control(
-        user_id, role_ids, entity_facts(client.hass, pending.entity_id), client.allowed, client.entity_rules
+        user_id, role_ids, entity_facts(client.hass, pending.entity_id), client.allowed, client.entity_rules,
+        person_of(client.people, user_id),
     ):
         await interaction.response.edit_message(
             content=i18n.text(lang, "no_access_control", user_id=user_id), view=None
         )
         return
-    await interaction.response.defer()
+    if needs_phone(client, pending):
+        await interaction.response.edit_message(content=i18n.text(lang, "phone_waiting"), view=None)
+    else:
+        await interaction.response.defer()
     text = await execute_control(client, pending, interaction.user, role_ids, lang)
     await interaction.edit_original_message(content=text, view=None)
 
@@ -312,7 +342,8 @@ async def handle_control_click(
         return
 
     if entity_id is None or not may_control(
-        user_id, role_ids, entity_facts(hass, entity_id), client.allowed, client.entity_rules
+        user_id, role_ids, entity_facts(hass, entity_id), client.allowed, client.entity_rules,
+        person_of(client.people, user_id),
     ):
         _LOGGER.warning("Discord control '%s' denied for ID %s", custom_id, user_id)
         await interaction.response.send_message(
@@ -330,8 +361,8 @@ async def handle_control_click(
         message_id=str(message.id) if message else None,
         panel=message if message and _is_panel(components) else None,
     )
-    if away := blocked_away(hass, client.people, user_id, entity_id, action):
-        await interaction.response.send_message(i18n.text(lang, "not_home", person=away), ephemeral=True)
+    if block := await async_link_block(hass, client.people, user_id, entity_id, action):
+        await interaction.response.send_message(i18n.text(lang, block[0], **block[1]), ephemeral=True)
         return
     if needs_confirm(split_entity_id(entity_id)[0], action):
         text, view = confirm_question(client, pending, lang)

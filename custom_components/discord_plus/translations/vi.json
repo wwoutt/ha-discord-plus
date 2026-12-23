@@ -244,9 +244,25 @@
       "option_entity": "thực_thể",
       "option_entity_description": "Thực thể nào",
       "option_action": "hành_động",
-      "option_action_description": "Làm gì (mặc định: trạng thái)"
+      "option_action_description": "Làm gì (mặc định: trạng thái)",
+      "link_description": "Yêu cầu liên kết với người của bạn trong Home Assistant"
     },
-    "not_home": "🏠 Chỉ có thể khi {person} ở nhà."
+    "not_home": "🏠 Chỉ có thể khi {person} ở nhà.",
+    "account_disabled": "⛔ Tài khoản Home Assistant của {person} đã bị tắt, nên tài khoản Discord này không thể làm gì.",
+    "in_zone": "📍 Không thể khi {person} đang ở {zone}.",
+    "nobody_home": "🏠 Chỉ có thể khi có người ở nhà.",
+    "quiet_hours": "🌙 Không thể trong khoảng {start} đến {end}.",
+    "phone_waiting": "📱 Xác nhận trên điện thoại (1 phút)…",
+    "phone_denied": "❌ Đã từ chối trên điện thoại. Không có gì xảy ra.",
+    "phone_timeout": "⌛ Điện thoại không trả lời kịp. Không có gì xảy ra.",
+    "phone_question": "{user} muốn \"{action}\" cho {name} qua Discord. Cho phép?",
+    "phone_yes": "Cho phép",
+    "phone_no": "Từ chối",
+    "link_already": "Bạn đã được liên kết với {person}.",
+    "link_full": "Có quá nhiều yêu cầu đang chờ. Hãy hỏi quản trị viên.",
+    "link_requested": "✅ Đã gửi yêu cầu. Quản trị viên sẽ liên kết bạn với người của bạn trong Home Assistant.",
+    "link_request_title": "Discord Plus: yêu cầu liên kết",
+    "link_request_message": "Người dùng Discord **{user}** (ID {id}) đã dùng /link để yêu cầu liên kết với người của họ trong Home Assistant. Mở bảng Discord Plus ở thanh bên để liên kết hoặc từ chối."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -345,7 +361,55 @@
     "noPersons": "Chưa có người nào trong Home Assistant (Cài đặt → Người).",
     "testPersonHome": "Đã liên kết với {person} (ở nhà).",
     "testPersonAway": "Đã liên kết với {person} (vắng nhà).",
-    "testHomeOnly": "Mở khóa và rèm: được phép, người này ở nhà.",
-    "testHomeOnlyBlocked": "Mở khóa và rèm: bị chặn cho đến khi người này ở nhà."
+    "linkRules": "Quy tắc mở khóa và rèm",
+    "linkRulesOn": "Quy tắc mở khóa và rèm ({n} đang bật)",
+    "linkRulesHelp": "Chỉ áp dụng cho mở khóa và mở, đóng hoặc chuyển đổi rèm. Mọi thứ khác vẫn hoạt động bình thường.",
+    "someoneHome": "Chỉ khi có người ở nhà",
+    "someoneHomeHelp": "Bị chặn khi không có người nào trong Home Assistant ở nhà.",
+    "blockedZones": "Không khi người này ở",
+    "quietHours": "Giờ yên tĩnh",
+    "quietHoursHelp": "Bị chặn giữa các giờ này (giờ của Home Assistant). Để trống nếu không dùng.",
+    "phoneConfirm": "Xác nhận trên điện thoại",
+    "phoneNone": "Không xác nhận trên điện thoại",
+    "phoneConfirmHelp": "Điện thoại có ứng dụng Home Assistant nhận thông báo với Cho phép và Từ chối; không trả lời trong một phút thì không có gì xảy ra. Tin nhắn riêng cho người này không gửi được cũng sẽ đến điện thoại này.",
+    "noPhones": "Không tìm thấy điện thoại có ứng dụng Home Assistant.",
+    "requestsTitle": "Yêu cầu qua /link",
+    "reject": "Từ chối",
+    "suggestLink": "Liên kết {user} với {person}?",
+    "linkCommandOn": "Người dùng Discord có thể tự yêu cầu liên kết bằng /link.",
+    "linkCommandOff": "Bật /ha bên dưới để người dùng Discord có thể yêu cầu liên kết bằng /link.",
+    "addPerson": "Thêm người HA",
+    "personRule": "Người HA, đã liên kết {n} tài khoản Discord",
+    "testBlocked": "Mở khóa và rèm lúc này: bị chặn ({reason})",
+    "testUnlockOk": "Mở khóa và rèm lúc này: được phép.",
+    "testPhone": "Cần xác nhận trên điện thoại."
+  },
+  "config_subentries": {
+    "target": {
+      "entry_type": "Đích thông báo",
+      "initiate_flow": {
+        "user": "Thêm đích thông báo"
+      },
+      "step": {
+        "user": {
+          "title": "Đích thông báo",
+          "description": "Một thực thể notify gửi tới kênh Discord, người dùng Discord (tin nhắn riêng) hoặc một người trong Home Assistant (tin nhắn riêng tới các người dùng Discord đã liên kết).",
+          "data": {
+            "name": "Tên",
+            "target": "ID kênh, ID người dùng hoặc người (person.x)"
+          }
+        }
+      },
+      "error": {
+        "invalid_target": "Nhập ID kênh hoặc người dùng Discord (17 đến 20 chữ số) hoặc một người như person.sam."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_action": {
+        "name": "Hành động Discord gần nhất {person}"
+      }
+    }
   }
 }

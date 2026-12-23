@@ -244,9 +244,25 @@
       "option_entity": "entitas",
       "option_entity_description": "Entitas mana",
       "option_action": "aksi",
-      "option_action_description": "Apa yang dilakukan (bawaan: status)"
+      "option_action_description": "Apa yang dilakukan (bawaan: status)",
+      "link_description": "Minta ditautkan ke orangmu di Home Assistant"
     },
-    "not_home": "🏠 Hanya bisa saat {person} di rumah."
+    "not_home": "🏠 Hanya bisa saat {person} di rumah.",
+    "account_disabled": "⛔ Akun Home Assistant milik {person} dinonaktifkan, jadi akun Discord ini tidak bisa melakukan apa pun.",
+    "in_zone": "📍 Tidak bisa selama {person} berada di {zone}.",
+    "nobody_home": "🏠 Hanya bisa saat ada orang di rumah.",
+    "quiet_hours": "🌙 Tidak bisa antara {start} dan {end}.",
+    "phone_waiting": "📱 Konfirmasi di ponselmu (1 menit)…",
+    "phone_denied": "❌ Ditolak di ponsel. Tidak ada yang terjadi.",
+    "phone_timeout": "⌛ Tidak ada jawaban dari ponsel tepat waktu. Tidak ada yang terjadi.",
+    "phone_question": "{user} ingin \"{action}\" untuk {name} lewat Discord. Izinkan?",
+    "phone_yes": "Izinkan",
+    "phone_no": "Tolak",
+    "link_already": "Kamu sudah ditautkan ke {person}.",
+    "link_full": "Terlalu banyak permintaan terbuka. Tanyakan admin.",
+    "link_requested": "✅ Permintaan terkirim. Admin akan menautkanmu ke orangmu di Home Assistant.",
+    "link_request_title": "Discord Plus: permintaan tautan",
+    "link_request_message": "Pengguna Discord **{user}** (ID {id}) meminta lewat /link agar ditautkan ke orangnya di Home Assistant. Buka panel Discord Plus di bilah samping untuk menautkan atau menolak."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -345,7 +361,55 @@
     "noPersons": "Belum ada orang di Home Assistant (Pengaturan → Orang).",
     "testPersonHome": "Ditautkan ke {person} (di rumah).",
     "testPersonAway": "Ditautkan ke {person} (tidak di rumah).",
-    "testHomeOnly": "Buka kunci dan tirai: diizinkan, orang ini di rumah.",
-    "testHomeOnlyBlocked": "Buka kunci dan tirai: diblokir sampai orang ini di rumah."
+    "linkRules": "Aturan buka kunci dan tirai",
+    "linkRulesOn": "Aturan buka kunci dan tirai ({n} aktif)",
+    "linkRulesHelp": "Hanya untuk membuka kunci dan membuka, menutup, atau mengganti tirai. Semua yang lain tetap berjalan.",
+    "someoneHome": "Hanya saat ada orang di rumah",
+    "someoneHomeHelp": "Diblokir saat tidak ada orang di Home Assistant yang di rumah.",
+    "blockedZones": "Tidak saat orang ini berada di",
+    "quietHours": "Jam tenang",
+    "quietHoursHelp": "Diblokir di antara jam ini (waktu Home Assistant). Kosongkan jika tidak perlu.",
+    "phoneConfirm": "Konfirmasi di ponsel",
+    "phoneNone": "Tanpa konfirmasi di ponsel",
+    "phoneConfirmHelp": "Ponsel dengan aplikasi Home Assistant menerima notifikasi dengan Izinkan dan Tolak; tanpa jawaban dalam satu menit tidak ada yang terjadi. Pesan pribadi ke orang ini yang tidak bisa dikirim juga masuk ke ponsel ini.",
+    "noPhones": "Tidak ditemukan ponsel dengan aplikasi Home Assistant.",
+    "requestsTitle": "Permintaan lewat /link",
+    "reject": "Tolak",
+    "suggestLink": "Tautkan {user} ke {person}?",
+    "linkCommandOn": "Pengguna Discord bisa meminta tautan sendiri dengan /link.",
+    "linkCommandOff": "Aktifkan /ha di bawah agar pengguna Discord bisa meminta tautan dengan /link.",
+    "addPerson": "Tambah orang HA",
+    "personRule": "Orang HA, {n} akun Discord tertaut",
+    "testBlocked": "Buka kunci dan tirai sekarang: diblokir ({reason})",
+    "testUnlockOk": "Buka kunci dan tirai sekarang: diizinkan.",
+    "testPhone": "Perlu konfirmasi di ponsel."
+  },
+  "config_subentries": {
+    "target": {
+      "entry_type": "Tujuan notifikasi",
+      "initiate_flow": {
+        "user": "Tambah tujuan notifikasi"
+      },
+      "step": {
+        "user": {
+          "title": "Tujuan notifikasi",
+          "description": "Satu entitas notify yang mengirim ke saluran Discord, pengguna Discord (pesan pribadi), atau orang di Home Assistant (pesan pribadi ke pengguna Discord yang tertaut).",
+          "data": {
+            "name": "Nama",
+            "target": "ID saluran, ID pengguna, atau orang (person.x)"
+          }
+        }
+      },
+      "error": {
+        "invalid_target": "Masukkan ID saluran atau pengguna Discord (17 sampai 20 digit) atau orang seperti person.sam."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_action": {
+        "name": "Tindakan Discord terakhir {person}"
+      }
+    }
   }
 }

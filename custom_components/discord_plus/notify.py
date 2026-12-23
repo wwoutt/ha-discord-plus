@@ -10,10 +10,12 @@ from typing import Any
 
 import voluptuous as vol
 
-from homeassistant.components.notify import BaseNotificationService
+from homeassistant.components.notify import BaseNotificationService, NotifyEntity, NotifyEntityFeature
+from homeassistant.config_entries import ConfigEntry, ConfigSubentry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 import homeassistant.helpers.config_validation as cv
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.typing import ConfigType, DiscoveryInfoType
 
 from .const import (
@@ -25,10 +27,12 @@ from .const import (
     ATTR_URLS,
     ATTR_VERIFY_SSL,
     CONF_ENTRY,
+    CONF_TARGET,
     DOMAIN,
+    SUBENTRY_TARGET,
 )
-from .people import resolve_targets
-from .sender import BUTTONS_SCHEMA, DELETE_AFTER, EMBED_SCHEMA, SELECT_SCHEMA, async_send
+from .people import async_send_people
+from .sender import BUTTONS_SCHEMA, DELETE_AFTER, EMBED_SCHEMA, SELECT_SCHEMA
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -83,10 +87,10 @@ class DiscordPlusNotificationService(BaseNotificationService):
         if client is None:
             raise HomeAssistantError(translation_domain=DOMAIN, translation_key="not_connected")
 
-        await async_send(
+        await async_send_people(
             self.hass,
             client,
-            resolve_targets(client.people, targets if isinstance(targets, list) else [targets]),
+            targets if isinstance(targets, list) else [targets],
             message,
             # One path or URL without a list is fine too (cv.ensure_list).
             images=[str(p) for p in cv.ensure_list(data.get(ATTR_IMAGES))],
@@ -97,3 +101,33 @@ class DiscordPlusNotificationService(BaseNotificationService):
             select=select,
             delete_after=delete_after,
         )
+
+
+async def async_setup_entry(
+    hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback
+) -> None:
+    """``notify.*`` entities, one per notify target (subentry) of the entry."""
+    for subentry in entry.subentries.values():
+        if subentry.subentry_type == SUBENTRY_TARGET:
+            async_add_entities(
+                [DiscordPlusNotifyEntity(entry, subentry)], config_subentry_id=subentry.subentry_id
+            )
+
+
+class DiscordPlusNotifyEntity(NotifyEntity):
+    """Sends text to one Discord channel, user or person (``notify.send_message``)."""
+
+    _attr_supported_features = NotifyEntityFeature.TITLE
+
+    def __init__(self, entry: ConfigEntry, subentry: ConfigSubentry) -> None:
+        self._entry = entry
+        self._target = subentry.data[CONF_TARGET]
+        self._attr_unique_id = subentry.subentry_id
+        self._attr_name = subentry.title
+
+    async def async_send_message(self, message: str, title: str | None = None) -> None:
+        client = getattr(self._entry, "runtime_data", None)
+        if client is None:
+            raise HomeAssistantError(translation_domain=DOMAIN, translation_key="not_connected")
+        text = f"**{title}**\n{message}" if title else message
+        await async_send_people(self.hass, client, [self._target], text)

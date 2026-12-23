@@ -244,9 +244,25 @@
       "option_entity": "varlık",
       "option_entity_description": "Hangi varlık",
       "option_action": "eylem",
-      "option_action_description": "Ne yapılacak (varsayılan: durum)"
+      "option_action_description": "Ne yapılacak (varsayılan: durum)",
+      "link_description": "Home Assistant'taki kişine bağlanmayı iste"
     },
-    "not_home": "🏠 Yalnızca {person} evdeyken mümkün."
+    "not_home": "🏠 Yalnızca {person} evdeyken mümkün.",
+    "account_disabled": "⛔ {person} kişisinin Home Assistant hesabı devre dışı, bu yüzden bu Discord hesabı hiçbir şey yapamaz.",
+    "in_zone": "📍 {person} {zone} bölgesindeyken mümkün değil.",
+    "nobody_home": "🏠 Yalnızca evde biri varken mümkün.",
+    "quiet_hours": "🌙 {start} ile {end} arasında mümkün değil.",
+    "phone_waiting": "📱 Telefonunda onayla (1 dakika)…",
+    "phone_denied": "❌ Telefonda reddedildi. Hiçbir şey olmadı.",
+    "phone_timeout": "⌛ Telefondan zamanında yanıt gelmedi. Hiçbir şey olmadı.",
+    "phone_question": "{user}, Discord üzerinden {name} için \"{action}\" istiyor. İzin verilsin mi?",
+    "phone_yes": "İzin ver",
+    "phone_no": "Reddet",
+    "link_already": "Zaten {person} ile bağlantılısın.",
+    "link_full": "Çok fazla açık istek var. Bir yöneticiye sor.",
+    "link_requested": "✅ İstek gönderildi. Bir yönetici seni Home Assistant'taki kişine bağlayacak.",
+    "link_request_title": "Discord Plus: bağlantı isteği",
+    "link_request_message": "Discord kullanıcısı **{user}** (ID {id}) /link ile Home Assistant'taki kişisine bağlanmak istedi. Bağlamak veya reddetmek için kenar çubuğundaki Discord Plus panelini aç."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -345,7 +361,55 @@
     "noPersons": "Home Assistant'ta henüz kişi yok (Ayarlar → Kişiler).",
     "testPersonHome": "{person} ile bağlı (evde).",
     "testPersonAway": "{person} ile bağlı (evde değil).",
-    "testHomeOnly": "Kilit açma ve perdeler: izinli, bu kişi evde.",
-    "testHomeOnlyBlocked": "Kilit açma ve perdeler: bu kişi evde olana kadar engelli."
+    "linkRules": "Kilit açma ve perde kuralları",
+    "linkRulesOn": "Kilit açma ve perde kuralları ({n} açık)",
+    "linkRulesHelp": "Yalnızca kilit açma ve perdeyi açma, kapatma veya değiştirme için. Diğer her şey çalışmaya devam eder.",
+    "someoneHome": "Yalnızca evde biri varken",
+    "someoneHomeHelp": "Home Assistant'taki hiçbir kişi evde değilken engellenir.",
+    "blockedZones": "Bu kişi şuradayken olmaz",
+    "quietHours": "Sessiz saatler",
+    "quietHoursHelp": "Bu saatler arasında engellenir (Home Assistant saati). Yoksa boş bırak.",
+    "phoneConfirm": "Telefonda onay",
+    "phoneNone": "Telefonda onay yok",
+    "phoneConfirmHelp": "Home Assistant uygulamalı telefon, İzin ver ve Reddet düğmeli bir bildirim alır; bir dakika içinde yanıt gelmezse hiçbir şey olmaz. Bu kişiye iletilemeyen özel mesaj da bu telefona gider.",
+    "noPhones": "Home Assistant uygulamalı telefon bulunamadı.",
+    "requestsTitle": "/link istekleri",
+    "reject": "Reddet",
+    "suggestLink": "{user}, {person} ile bağlansın mı?",
+    "linkCommandOn": "Discord kullanıcıları /link ile kendileri bağlantı isteyebilir.",
+    "linkCommandOff": "Discord kullanıcılarının /link ile bağlantı isteyebilmesi için aşağıda /ha'yı aç.",
+    "addPerson": "HA kişisi ekle",
+    "personRule": "HA kişisi, {n} Discord hesabı bağlı",
+    "testBlocked": "Kilit açma ve perdeler şu an: engelli ({reason})",
+    "testUnlockOk": "Kilit açma ve perdeler şu an: izinli.",
+    "testPhone": "Telefonda onay gerekir."
+  },
+  "config_subentries": {
+    "target": {
+      "entry_type": "Bildirim hedefi",
+      "initiate_flow": {
+        "user": "Bildirim hedefi ekle"
+      },
+      "step": {
+        "user": {
+          "title": "Bildirim hedefi",
+          "description": "Bir Discord kanalına, bir Discord kullanıcısına (özel mesaj) veya Home Assistant'taki bir kişiye (bağlı Discord kullanıcılarına özel mesaj) gönderen tek bir notify varlığı.",
+          "data": {
+            "name": "Ad",
+            "target": "Kanal kimliği, kullanıcı kimliği veya kişi (person.x)"
+          }
+        }
+      },
+      "error": {
+        "invalid_target": "Bir Discord kanal veya kullanıcı kimliği (17 ila 20 rakam) ya da person.sam gibi bir kişi gir."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_action": {
+        "name": "Son Discord işlemi {person}"
+      }
+    }
   }
 }

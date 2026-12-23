@@ -1,4 +1,7 @@
-"""Slash command ``/ha`` with autocomplete, registered per Discord server.
+"""Slash commands ``/ha`` (control, with autocomplete) and ``/link``, registered per server.
+
+- ``/link``: a Discord user asks to be linked to their Home Assistant person. An admin
+  approves it in the panel (Home Assistant shows a notification). Nothing else happens.
 
 - Registered per server with an upsert of this command only (never a bulk overwrite:
   the bot's other commands stay). Disabling removes only ``/ha``.
@@ -14,6 +17,7 @@ from typing import TYPE_CHECKING, Any
 
 import nextcord
 
+from homeassistant.components import persistent_notification
 from homeassistant.core import split_entity_id
 
 from .confirm import Pending
@@ -28,7 +32,7 @@ from .entity_rights import (
     needs_confirm,
 )
 from .i18n import DEFAULT_LANGUAGE, I18n
-from .people import blocked_away
+from .people import async_link_block, person_of
 
 if TYPE_CHECKING:
     from . import DiscordPlusClient
@@ -36,6 +40,8 @@ if TYPE_CHECKING:
 _LOGGER = logging.getLogger(__name__)
 
 COMMAND_NAME = "ha"
+LINK_COMMAND = "link"
+MAX_LINK_REQUESTS = 20
 OPT_ENTITY = "entity"
 OPT_ACTION = "action"
 MAX_CHOICES = 25
@@ -85,8 +91,21 @@ def command_payload(i18n: I18n) -> dict[str, Any]:
     }
 
 
+def link_payload(i18n: I18n) -> dict[str, Any]:
+    return {
+        "name": LINK_COMMAND,
+        "type": 1,
+        "description": i18n.text(DEFAULT_LANGUAGE, "slash.link_description"),
+        "description_localizations": i18n.localizations("slash.link_description"),
+    }
+
+
+def link_notification_id(user_id: str) -> str:
+    return f"discord_plus_link_{user_id}"
+
+
 async def async_sync_command(client: DiscordPlusClient, enabled: bool) -> None:
-    """Turn ``/ha`` on or off on every server the bot is in."""
+    """Turn ``/ha`` and ``/link`` on or off on every server the bot is in."""
     app_id = client.application_id
     if app_id is None:
         return
@@ -94,9 +113,10 @@ async def async_sync_command(client: DiscordPlusClient, enabled: bool) -> None:
         try:
             if enabled:
                 await client.http.upsert_guild_command(app_id, guild.id, command_payload(client.i18n))
+                await client.http.upsert_guild_command(app_id, guild.id, link_payload(client.i18n))
             else:
                 for cmd in await client.http.get_guild_commands(app_id, guild.id):
-                    if cmd.get("name") == COMMAND_NAME:
+                    if cmd.get("name") in (COMMAND_NAME, LINK_COMMAND):
                         await client.http.delete_guild_command(app_id, guild.id, cmd["id"])
         except nextcord.Forbidden:
             _LOGGER.warning(
@@ -132,7 +152,7 @@ async def handle_autocomplete(client: DiscordPlusClient, interaction: nextcord.I
         user_id, role_ids = _user(interaction)
         hass = client.hass
         for entity_id in controllable_entities(
-            hass, user_id, role_ids, client.allowed, client.entity_rules
+            hass, user_id, role_ids, client.allowed, client.entity_rules, person_of(client.people, user_id)
         ):
             state = hass.states.get(entity_id)
             name = getattr(state, "name", None) or entity_id
@@ -144,7 +164,40 @@ async def handle_autocomplete(client: DiscordPlusClient, interaction: nextcord.I
     await interaction.response.send_autocomplete(choices)
 
 
+async def handle_link(client: DiscordPlusClient, interaction: nextcord.Interaction) -> None:
+    """``/link``: ask an admin to link this Discord user to their HA person."""
+    i18n = client.i18n
+    lang = client.lang_for(interaction)
+    user = interaction.user
+    user_id = str(user.id) if user else ""
+    if not client.slash_enabled or not user_id:
+        await interaction.response.send_message(i18n.text(lang, "slash_disabled"), ephemeral=True)
+        return
+    if user_id in client.people:
+        state = client.hass.states.get(client.people[user_id]["person"])
+        name = state.name if state else client.people[user_id]["person"]
+        await interaction.response.send_message(i18n.text(lang, "link_already", person=name), ephemeral=True)
+        return
+    if user_id not in client.link_requests and len(client.link_requests) >= MAX_LINK_REQUESTS:
+        await interaction.response.send_message(i18n.text(lang, "link_full"), ephemeral=True)
+        return
+    discord_name = str(getattr(user, "global_name", None) or user.name)[:100]
+    client.link_requests[user_id] = discord_name
+    public = client.public_lang
+    persistent_notification.async_create(
+        client.hass,
+        i18n.text(public, "link_request_message", user=discord_name, id=user_id),
+        title=i18n.text(public, "link_request_title"),
+        notification_id=link_notification_id(user_id),
+    )
+    _LOGGER.info("Discord user %s (ID %s) asks to be linked to an HA person", discord_name, user_id)
+    await interaction.response.send_message(i18n.text(lang, "link_requested"), ephemeral=True)
+
+
 async def handle_command(client: DiscordPlusClient, interaction: nextcord.Interaction) -> None:
+    if (interaction.data or {}).get("name") == LINK_COMMAND:
+        await handle_link(client, interaction)
+        return
     if (interaction.data or {}).get("name") != COMMAND_NAME:
         return
     values, _ = _options(interaction)
@@ -165,7 +218,10 @@ async def handle_command(client: DiscordPlusClient, interaction: nextcord.Intera
     if (
         "." not in entity_id
         or hass.states.get(entity_id) is None
-        or not may_control(user_id, role_ids, entity_facts(hass, entity_id), client.allowed, client.entity_rules)
+        or not may_control(
+            user_id, role_ids, entity_facts(hass, entity_id), client.allowed, client.entity_rules,
+            person_of(client.people, user_id),
+        )
     ):
         _LOGGER.warning("/ha %s denied for ID %s", entity_id, user_id)
         await reply(i18n.text(lang, "no_access_entity", entity_id=entity_id))
@@ -184,8 +240,8 @@ async def handle_command(client: DiscordPlusClient, interaction: nextcord.Intera
         channel_id=str(interaction.channel_id),
         message_id=None,
     )
-    if away := blocked_away(hass, client.people, user_id, entity_id, action):
-        await reply(i18n.text(lang, "not_home", person=away))
+    if block := await async_link_block(hass, client.people, user_id, entity_id, action):
+        await reply(i18n.text(lang, block[0], **block[1]))
         return
     if needs_confirm(split_entity_id(entity_id)[0], action):
         text, view = confirm_question(client, pending, lang)

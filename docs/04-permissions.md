@@ -105,12 +105,34 @@ What a link does:
 - **Send to a person:** use `person.sam` as `channel_id` or notify target. Discord Plus sends a DM
   to every Discord user linked to that person (see
   [3. Messages](03-messages-and-buttons.md#to-a-channel-or-a-person)).
-- **Only at home:** tick it to allow unlocking and moving covers only while that person is
-  home. Locking, stopping a cover and everything else keep working. A person that no longer exists
-  in Home Assistant counts as not home. See [5. Control](05-control.md#only-at-home).
-- **Test as** shows the linked person and whether they are home.
+- **Rules for unlocking and covers** per link: only at home, only while someone is home, not in
+  certain zones, quiet hours, and confirmation on the phone. See
+  [5. Control](05-control.md#rules-per-link).
+- **HA account off = Discord off.** When the Home Assistant user of the linked person is disabled
+  or deleted, every button, `/ha` and control action of that Discord account is refused. One switch
+  in Home Assistant (Settings → People → the person → *Allow login* off) takes away both.
+- **Rights for a person:** see [below](#rights-for-a-home-assistant-person).
+- **Test as** shows the linked person, whether they are home and whether unlocking is blocked
+  right now (and why).
 
 One person can have more than one Discord account linked; a Discord account links to one person.
+
+### Asking for a link with `/link`
+
+With `/ha` turned on, Discord users can type `/link`. Home Assistant shows a notification, and the
+request appears at the top of **Discord users and HA people**, with the person whose name matches
+best already chosen. Click **Link** (and save) or **Reject**. `/link` only asks; nothing is linked
+until an admin does it. Open requests are kept until Home Assistant restarts (at most 20).
+
+The card also suggests links for Discord users the panel already knows (admins and users with
+rights) whose name matches a person, for example "Link sam to Sam?".
+
+## Rights for a Home Assistant person
+
+Under **Roles and users**, choose a person and click **Add HA person**. Give them buttons and
+entities like a role. These rights count for every Discord account
+[linked](#link-discord-users-to-ha-people) to that person, so a second account (or a new one) needs
+no extra work. Without a link they do nothing.
 
 ## Role permissions for entities
 

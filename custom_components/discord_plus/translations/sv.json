@@ -244,9 +244,25 @@
       "option_entity": "entitet",
       "option_entity_description": "Vilken entitet",
       "option_action": "åtgärd",
-      "option_action_description": "Vad som ska göras (standard: status)"
+      "option_action_description": "Vad som ska göras (standard: status)",
+      "link_description": "Be om att kopplas till din person i Home Assistant"
     },
-    "not_home": "🏠 Bara möjligt när {person} är hemma."
+    "not_home": "🏠 Bara möjligt när {person} är hemma.",
+    "account_disabled": "⛔ Home Assistant-kontot för {person} är inaktiverat, så det här Discord-kontot kan inte göra något.",
+    "in_zone": "📍 Inte möjligt medan {person} är i {zone}.",
+    "nobody_home": "🏠 Bara möjligt när någon är hemma.",
+    "quiet_hours": "🌙 Inte möjligt mellan {start} och {end}.",
+    "phone_waiting": "📱 Bekräfta på telefonen (1 minut)…",
+    "phone_denied": "❌ Nekat på telefonen. Inget hände.",
+    "phone_timeout": "⌛ Inget svar på telefonen i tid. Inget hände.",
+    "phone_question": "{user} vill \"{action}\" för {name} via Discord. Tillåt?",
+    "phone_yes": "Tillåt",
+    "phone_no": "Neka",
+    "link_already": "Du är redan kopplad till {person}.",
+    "link_full": "För många öppna förfrågningar. Fråga en administratör.",
+    "link_requested": "✅ Förfrågan skickad. En administratör kopplar dig till din person i Home Assistant.",
+    "link_request_title": "Discord Plus: kopplingsförfrågan",
+    "link_request_message": "Discord-användaren **{user}** (ID {id}) bad med /link om att kopplas till sin person i Home Assistant. Öppna Discord Plus-panelen i sidofältet för att koppla eller neka."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -345,7 +361,55 @@
     "noPersons": "Det finns inga personer i Home Assistant än (Inställningar → Personer).",
     "testPersonHome": "Kopplad till {person} (hemma).",
     "testPersonAway": "Kopplad till {person} (inte hemma).",
-    "testHomeOnly": "Upplåsning och rullgardiner: tillåtet, personen är hemma.",
-    "testHomeOnlyBlocked": "Upplåsning och rullgardiner: blockerat tills personen är hemma."
+    "linkRules": "Regler för upplåsning och rullgardiner",
+    "linkRulesOn": "Regler för upplåsning och rullgardiner ({n} på)",
+    "linkRulesHelp": "Bara för att låsa upp ett lås och öppna, stänga eller växla en rullgardin. Allt annat fungerar som vanligt.",
+    "someoneHome": "Bara när någon är hemma",
+    "someoneHomeHelp": "Blockerat medan ingen person i Home Assistant är hemma.",
+    "blockedZones": "Inte när personen är i",
+    "quietHours": "Tysta timmar",
+    "quietHoursHelp": "Blockerat mellan dessa tider (Home Assistants tid). Lämna tomt för inga.",
+    "phoneConfirm": "Bekräfta på telefonen",
+    "phoneNone": "Ingen bekräftelse på telefonen",
+    "phoneConfirmHelp": "Telefonen med Home Assistant-appen får en avisering med Tillåt och Neka; utan svar inom en minut händer inget. Ett privat meddelande till personen som inte kan levereras går också till den här telefonen.",
+    "noPhones": "Ingen telefon med Home Assistant-appen hittades.",
+    "requestsTitle": "Förfrågningar via /link",
+    "reject": "Neka",
+    "suggestLink": "Koppla {user} till {person}?",
+    "linkCommandOn": "Discord-användare kan själva be om en koppling med /link.",
+    "linkCommandOff": "Slå på /ha nedan så kan Discord-användare be om en koppling med /link.",
+    "addPerson": "Lägg till HA-person",
+    "personRule": "HA-person, {n} Discord-konto(n) kopplade",
+    "testBlocked": "Upplåsning och rullgardiner nu: blockerat ({reason})",
+    "testUnlockOk": "Upplåsning och rullgardiner nu: tillåtet.",
+    "testPhone": "Kräver bekräftelse på telefonen."
+  },
+  "config_subentries": {
+    "target": {
+      "entry_type": "Aviseringsmål",
+      "initiate_flow": {
+        "user": "Lägg till aviseringsmål"
+      },
+      "step": {
+        "user": {
+          "title": "Aviseringsmål",
+          "description": "En notify-entitet som skickar till en Discord-kanal, en Discord-användare (privat meddelande) eller en person i Home Assistant (privat meddelande till de kopplade Discord-användarna).",
+          "data": {
+            "name": "Namn",
+            "target": "Kanal-ID, användar-ID eller person (person.x)"
+          }
+        }
+      },
+      "error": {
+        "invalid_target": "Ange ett Discord-kanal- eller användar-ID (17 till 20 siffror) eller en person som person.sam."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_action": {
+        "name": "Senaste Discord-åtgärd {person}"
+      }
+    }
   }
 }

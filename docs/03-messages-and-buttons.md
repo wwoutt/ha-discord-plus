@@ -42,7 +42,11 @@ response_variable: msg   # msg.message_id
 - **A person in Home Assistant**: `person.sam`. Discord Plus sends a DM to every Discord user
   [linked to that person](04-permissions.md#link-discord-users-to-ha-people). Nobody linked? Then
   the action fails with "No Discord user is linked to person.sam". Works for `notify`,
-  `send_message` and `send_control_panel`.
+  `send_message` and `send_control_panel`. If a DM cannot be delivered and the link has a phone
+  under **Confirm on phone**, the text goes to that phone instead (`notify` and `send_message`).
+- **A notify entity per target**: Devices & services → Discord Plus → **Add notify target**. Give
+  it a name and a channel ID, user ID or `person.sam`. You get `notify.<name>`, which works with
+  the standard `notify.send_message` action (text and title only).
 
 ### Images and attachments
 - `images`: paths on your HA system, for example `/config/www/photo.jpg`. By default HA only

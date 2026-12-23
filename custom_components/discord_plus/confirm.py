@@ -41,6 +41,11 @@ class Confirmations:
         self._pending[token] = pending
         return token
 
+    def count(self) -> int:
+        """Questions that are still open (for diagnostics)."""
+        now = time.monotonic()
+        return sum(1 for p in self._pending.values() if p.expires > now)
+
     def pop(self, token: str, user_id: int) -> Pending | None:
         """The question behind ``token`` if it belongs to this user and has not expired."""
         pending = self._pending.get(token)

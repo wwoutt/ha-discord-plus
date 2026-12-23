@@ -44,3 +44,6 @@ MAX_DOWNLOAD_BYTES = 8_000_000
 
 ISSUE_PUBLIC_BOT = "public_bot"
 SECURITY_URL = "https://github.com/wwoutt/ha-discord-plus/blob/main/SECURITY.md"
+
+SUBENTRY_TARGET = "target"  # notify entity per Discord channel, user or person
+CONF_TARGET = "target"

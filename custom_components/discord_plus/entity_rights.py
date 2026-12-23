@@ -61,13 +61,24 @@ def needs_confirm(domain: str, action: str) -> bool:
     return domain in SENSITIVE_DOMAINS and action not in NO_CONFIRM
 
 
-def applicable_rules(
-    rules: Mapping[str, Mapping[str, Any]], user_id: int, role_ids: Iterable[int]
-) -> Iterator[Mapping[str, Any]]:
-    """Rules that apply to this person: those of their roles and the one on their own user ID.
+def rule_key_ok(key: str) -> bool:
+    """Rules live under a role ID, a Discord user ID (both digits) or an HA person."""
+    return key.isdigit() or (
+        valid_entity_id(key) and split_entity_id(key)[0] == "person"
+    )
 
-    A rule with ``"user": True`` belongs to one Discord user; without it, to a role. Each kind
-    only matches its own kind of ID, so a user rule never works as a role rule or the other way.
+
+def applicable_rules(
+    rules: Mapping[str, Mapping[str, Any]],
+    user_id: int,
+    role_ids: Iterable[int],
+    person: str | None = None,
+) -> Iterator[Mapping[str, Any]]:
+    """Rules that apply to this person: their roles, their own user ID and their linked HA person.
+
+    A rule with ``"user": True`` belongs to one Discord user or person; without it, to a role.
+    Each kind only matches its own kind of ID, so a user rule never works as a role rule or the
+    other way. A person rule (key ``person.x``) only applies through a link to that person.
     """
     for role_id in role_ids:
         rule = rules.get(str(role_id))
@@ -75,6 +86,8 @@ def applicable_rules(
             yield rule
     rule = rules.get(str(user_id))
     if rule and rule.get("user"):
+        yield rule
+    if person and (rule := rules.get(person)):
         yield rule
 
 
@@ -84,13 +97,14 @@ def may_control(
     facts: EntityFacts,
     admins: set[int],
     rules: Mapping[str, Mapping[str, Any]],
+    person: str | None = None,
 ) -> bool:
     """True als deze gebruiker deze entiteit mag bedienen (en zien)."""
     if facts.domain not in ACTIONS:
         return False
     if user_id in admins:
         return True
-    for rule in applicable_rules(rules, user_id, role_ids):
+    for rule in applicable_rules(rules, user_id, role_ids, person):
         if facts.entity_id in rule.get("entities", []):
             return True
         if facts.domain in SENSITIVE_DOMAINS and not rule.get("sensitive"):
@@ -123,7 +137,7 @@ def normalize_entity_rules(raw: Any) -> EntityRules:
         return out
     for role_id, rule in raw.items():
         role_id = str(role_id).strip()
-        if not role_id.isdigit() or not isinstance(rule, Mapping):
+        if not rule_key_ok(role_id) or not isinstance(rule, Mapping):
             continue
         clean = {
             "name": str(rule.get("name") or role_id).strip(),
@@ -133,7 +147,7 @@ def normalize_entity_rules(raw: Any) -> EntityRules:
             "labels": _unique_strings(rule.get("labels")),
             "sensitive": bool(rule.get("sensitive")),
         }
-        if rule.get("user"):
+        if rule.get("user") or not role_id.isdigit():
             clean["user"] = True
         if any(clean[key] for key in RULE_LISTS):
             out[role_id] = clean
@@ -199,11 +213,12 @@ def controllable_entities(
     role_ids: Iterable[int],
     admins: set[int],
     rules: Mapping[str, Mapping[str, Any]],
+    person: str | None = None,
 ) -> list[str]:
     """Alle bestaande entiteiten die deze gebruiker mag bedienen (gesorteerd)."""
     role_ids = list(role_ids)
     return sorted(
         state.entity_id
         for state in hass.states.async_all(list(ACTIONS))
-        if may_control(user_id, role_ids, entity_facts(hass, state.entity_id), admins, rules)
+        if may_control(user_id, role_ids, entity_facts(hass, state.entity_id), admins, rules, person)
     )

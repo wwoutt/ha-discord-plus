@@ -244,9 +244,25 @@
       "option_entity": "entitet",
       "option_entity_description": "Koji entitet",
       "option_action": "radnja",
-      "option_action_description": "Što učiniti (zadano: stanje)"
+      "option_action_description": "Što učiniti (zadano: stanje)",
+      "link_description": "Zatražite povezivanje sa svojom osobom u Home Assistantu"
     },
-    "not_home": "🏠 Moguće samo kad je {person} kod kuće."
+    "not_home": "🏠 Moguće samo kad je {person} kod kuće.",
+    "account_disabled": "⛔ Home Assistant račun osobe {person} je onemogućen, pa ovaj Discord račun ne može ništa učiniti.",
+    "in_zone": "📍 Nije moguće dok je {person} u zoni {zone}.",
+    "nobody_home": "🏠 Moguće samo kad je netko kod kuće.",
+    "quiet_hours": "🌙 Nije moguće između {start} i {end}.",
+    "phone_waiting": "📱 Potvrdite na telefonu (1 minuta)…",
+    "phone_denied": "❌ Odbijeno na telefonu. Ništa se nije dogodilo.",
+    "phone_timeout": "⌛ Nema odgovora na telefonu na vrijeme. Ništa se nije dogodilo.",
+    "phone_question": "{user} želi „{action}” za {name} putem Discorda. Dopustiti?",
+    "phone_yes": "Dopusti",
+    "phone_no": "Odbij",
+    "link_already": "Već ste povezani s {person}.",
+    "link_full": "Previše otvorenih zahtjeva. Pitajte administratora.",
+    "link_requested": "✅ Zahtjev poslan. Administrator će vas povezati s vašom osobom u Home Assistantu.",
+    "link_request_title": "Discord Plus: zahtjev za povezivanje",
+    "link_request_message": "Discord korisnik **{user}** (ID {id}) zatražio je putem /link povezivanje sa svojom osobom u Home Assistantu. Otvorite Discord Plus ploču u bočnoj traci za povezivanje ili odbijanje."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -345,7 +361,55 @@
     "noPersons": "U Home Assistantu još nema osoba (Postavke → Osobe).",
     "testPersonHome": "Povezano s {person} (kod kuće).",
     "testPersonAway": "Povezano s {person} (nije kod kuće).",
-    "testHomeOnly": "Otključavanje i rolete: dopušteno, osoba je kod kuće.",
-    "testHomeOnlyBlocked": "Otključavanje i rolete: blokirano dok osoba nije kod kuće."
+    "linkRules": "Pravila za otključavanje i rolete",
+    "linkRulesOn": "Pravila za otključavanje i rolete (uključeno: {n})",
+    "linkRulesHelp": "Samo za otključavanje brave i otvaranje, zatvaranje ili prebacivanje rolete. Sve ostalo radi kao i prije.",
+    "someoneHome": "Samo kad je netko kod kuće",
+    "someoneHomeHelp": "Blokirano dok nijedna osoba u Home Assistantu nije kod kuće.",
+    "blockedZones": "Ne kad je ova osoba u",
+    "quietHours": "Tihi sati",
+    "quietHoursHelp": "Blokirano između ovih vremena (vrijeme Home Assistanta). Ostavite prazno za ništa.",
+    "phoneConfirm": "Potvrda na telefonu",
+    "phoneNone": "Bez potvrde na telefonu",
+    "phoneConfirmHelp": "Telefon s aplikacijom Home Assistant dobiva obavijest s Dopusti i Odbij; bez odgovora unutar minute ništa se ne događa. Privatna poruka ovoj osobi koja se ne može dostaviti ide i na ovaj telefon.",
+    "noPhones": "Nije pronađen telefon s aplikacijom Home Assistant.",
+    "requestsTitle": "Zahtjevi putem /link",
+    "reject": "Odbij",
+    "suggestLink": "Povezati {user} s {person}?",
+    "linkCommandOn": "Discord korisnici mogu sami zatražiti povezivanje putem /link.",
+    "linkCommandOff": "Uključite /ha ispod kako bi Discord korisnici mogli tražiti povezivanje putem /link.",
+    "addPerson": "Dodaj HA osobu",
+    "personRule": "HA osoba, povezano Discord računa: {n}",
+    "testBlocked": "Otključavanje i rolete sada: blokirano ({reason})",
+    "testUnlockOk": "Otključavanje i rolete sada: dopušteno.",
+    "testPhone": "Traži potvrdu na telefonu."
+  },
+  "config_subentries": {
+    "target": {
+      "entry_type": "Cilj obavijesti",
+      "initiate_flow": {
+        "user": "Dodaj cilj obavijesti"
+      },
+      "step": {
+        "user": {
+          "title": "Cilj obavijesti",
+          "description": "Jedan notify entitet koji šalje u Discord kanal, Discord korisniku (privatna poruka) ili osobi u Home Assistantu (privatna poruka povezanim Discord korisnicima).",
+          "data": {
+            "name": "Naziv",
+            "target": "ID kanala, ID korisnika ili osoba (person.x)"
+          }
+        }
+      },
+      "error": {
+        "invalid_target": "Unesite ID Discord kanala ili korisnika (17 do 20 znamenki) ili osobu kao person.sam."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_action": {
+        "name": "Zadnja Discord radnja {person}"
+      }
+    }
   }
 }

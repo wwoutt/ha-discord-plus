@@ -56,6 +56,17 @@ Restart HA afterwards. Turn it back off later: debug logging is noisy.
 | `/ha` is missing on a new server | Reload Discord Plus. |
 | "⛔ /ha is disabled in Home Assistant." | Enable it in the panel, or remove the command by enabling and disabling it once more. |
 | `/ha` is still there after removing Discord Plus | See [Removing Discord Plus](#removing-discord-plus). |
+| `/link` does not show up | It comes and goes together with `/ha`: turn on `/ha` in the panel. |
+| A `/link` request is gone | Requests are kept until Home Assistant restarts. Ask the person to type `/link` again. |
+
+## Links and phones
+
+| Problem | Solution |
+|---|---|
+| "⛔ The Home Assistant account of Sam is disabled …" | The HA user of the linked person is disabled or deleted (Settings → People). Turn it back on, or remove the link. |
+| No notification on the phone | The phone must have the Home Assistant app and show up as `notify.mobile_app_…`. Test it with a normal notification first. Notifications with buttons need the app to be allowed to show them. |
+| "⌛ No answer on the phone in time." | Tap **Allow** within a minute. Silent or blocked notifications count as no answer. |
+| A link rule blocks while the person is home | Check the person's state in Home Assistant: it must be `home`. A person in zone "Home" is `home`; other zones use their name. |
 
 ## The sidebar panel
 

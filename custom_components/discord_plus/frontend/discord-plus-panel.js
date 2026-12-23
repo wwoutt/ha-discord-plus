@@ -44,8 +44,13 @@ const STYLE = `
   .person .who { flex: 1 1 auto; min-width: 0; }
   .person .name { font-weight: 500; }
   .person select { width: auto; max-width: 40%; }
-  .person .check { margin: 0; white-space: nowrap; }
-  @media (max-width: 600px) { .person.link { flex-wrap: wrap; } .person.link .who { flex-basis: 100%; } }
+  .person.link { flex-direction: column; align-items: stretch; }
+  .linkhead { display: flex; align-items: center; gap: 10px; }
+  .linkhead .who { flex: 1 1 auto; min-width: 0; }
+  .linkrules { margin: 0 0 4px; }
+  .linkrules .row input[type=time] { width: auto; }
+  .requests { margin: 10px 0; }
+  @media (max-width: 600px) { .linkhead { flex-wrap: wrap; } .linkhead .who { flex-basis: 100%; } }
   .person .name.unknown { font-weight: normal; color: var(--warning-color, #f57c00); }
   .mono { display: block; font-family: monospace; font-size: 12px; color: var(--secondary-text-color); overflow-wrap: anywhere; }
   .seg { display: inline-flex; border: 1px solid var(--divider-color); border-radius: 8px; overflow: hidden; }
@@ -210,6 +215,9 @@ class DiscordPlusPanel extends HTMLElement {
         status: data.status || {},
         people: JSON.parse(JSON.stringify(data.people || {})),
         persons: data.persons || [],
+        zones: data.zones || [],
+        phones: data.phones || [],
+        requests: data.link_requests || [],
       };
       this._test = null;
       this._dirty = false;
@@ -475,6 +483,11 @@ class DiscordPlusPanel extends HTMLElement {
 
   _roleName(roleId) {
     const [rule, erule] = this._rule(roleId);
+    if (roleId.startsWith("person.")) {
+      const person = this._data.persons.find((p) => p.entity_id === roleId);
+      if (person) { rule.name = person.name; erule.name = person.name; }
+      return rule.name;
+    }
     if (this._isUser(roleId)) {
       const name = this._data.names[roleId];
       if (name) { rule.name = name; erule.name = name; } // follow name changes in Discord
@@ -566,7 +579,29 @@ class DiscordPlusPanel extends HTMLElement {
     input.addEventListener("keydown", (e) => { if (e.key === "Enter") add(); });
     return el("div", { style: "margin-top:8px" },
       el("div", { class: "row" }, input, el("button", { text: t.addUser, onclick: add })),
-      error);
+      error,
+      d.persons.length ? this._addPersonRow() : null);
+  }
+
+  // Rights for an HA person: they count for every Discord user linked to that person.
+  _addPersonRow() {
+    const t = this._t;
+    const d = this._data;
+    let chosen = "";
+    const add = () => {
+      const person = d.persons.find((p) => p.entity_id === chosen);
+      if (!person) return;
+      if (!d.rules[chosen] && !d.entityRules[chosen]) {
+        this._ensureRule(chosen, person.name, true);
+        this._markDirty();
+      }
+      this._selected = chosen;
+      this._view = "roles";
+      this._render();
+    };
+    return el("div", { class: "row", style: "margin-top:8px" },
+      this._personSelect("", (e) => { chosen = e.target.value; }),
+      el("button", { text: t.addPerson, onclick: add }));
   }
 
   // Badges with what a role may do; every copy on the page is refreshed by _fillBadges.
@@ -599,6 +634,10 @@ class DiscordPlusPanel extends HTMLElement {
   _guildLine(roleId) {
     const t = this._t;
     const d = this._data;
+    if (roleId.startsWith("person.")) {
+      const n = Object.values(d.people).filter((l) => l.person === roleId).length;
+      return el("span", { class: n ? "guild" : "guild warn", text: `${fmt(t.personRule, { n })} · ${roleId}` });
+    }
     if (this._isUser(roleId)) {
       const unknown = d.names[roleId] === null;
       return el("span", { class: unknown ? "guild warn" : "guild", text: `${unknown ? t.adminUnknown : t.discordUser} · ${roleId}` });
@@ -902,7 +941,7 @@ class DiscordPlusPanel extends HTMLElement {
       result.replaceChildren(el("p", { text: t.loading }));
       try {
         const res = await this._hass.callWS({
-          type: "discord_plus/test_user", user_id: id,
+          type: "discord_plus/test_user", user_id: id, language: this._hass.language,
           admins: d.admins, rules: d.rules, entity_rules: d.entityRules, people: d.people,
         });
         this._test = { id, res, sig: this._rulesSig() };
@@ -943,9 +982,10 @@ class DiscordPlusPanel extends HTMLElement {
       res.guilds.length ? ` · ${res.guilds.join(", ")}` : ""));
     if (res.person) {
       const p = res.person;
-      parts.push(el("div", { class: p.home_only && !p.home ? "warn" : "hint" },
+      parts.push(el("div", { class: p.block ? "warn" : "hint" },
         fmt(p.home ? t.testPersonHome : t.testPersonAway, { person: p.name }),
-        p.home_only ? ` ${p.home ? t.testHomeOnly : t.testHomeOnlyBlocked}` : ""));
+        ` ${p.block ? fmt(t.testBlocked, { reason: p.block }) : t.testUnlockOk}`,
+        p.phone ? ` ${t.testPhone}` : ""));
     }
     if (!res.guilds.length) parts.push(el("div", { class: "warn", text: t.testNotMember }));
     if (res.admin) parts.push(el("div", { class: "hint", text: t.testAdmin }));
@@ -977,62 +1017,153 @@ class DiscordPlusPanel extends HTMLElement {
   // ---------- links to HA people ----------
 
   // A link says who a Discord user is in Home Assistant. It gives no rights.
-  _peopleCard() {
+  _personSelect(value, onchange) {
     const t = this._t;
     const d = this._data;
-    const personSelect = (value, onchange) => el("select", { onchange },
+    return el("select", { onchange },
       value ? null : el("option", { value: "", text: t.choosePerson }),
       d.persons.map((p) => el("option", { value: p.entity_id, text: p.name, selected: p.entity_id === value })),
       value && !d.persons.some((p) => p.entity_id === value) ? el("option", { value, text: value, selected: true }) : null);
+  }
+
+  // Person whose name matches this Discord name (whole name or first word), for a suggestion.
+  _matchPerson(name) {
+    const norm = (x) => String(x || "").trim().toLowerCase();
+    const n = norm(name);
+    if (!n) return null;
+    return this._data.persons.find((p) => {
+      const pn = norm(p.name);
+      return pn === n || pn.split(/\s+/)[0] === n.split(/[\s._#-]+/)[0];
+    }) || null;
+  }
+
+  async _fetchName(id) {
+    const d = this._data;
+    if (id in d.names) return;
+    try {
+      Object.assign(d.names, await this._hass.callWS({ type: "discord_plus/user_names", ids: [id] }));
+    } catch (err) {
+      d.names[id] = null;
+    }
+    this._render();
+  }
+
+  _link(id, person) {
+    this._data.people[id] = { person, home_only: false };
+    this._data.requests = this._data.requests.filter((r) => r.id !== id);
+    this._markDirty();
+    this._render();
+    this._fetchName(id);
+  }
+
+  _linkRules(id, link) {
+    const t = this._t;
+    const d = this._data;
+    const changed = () => this._markDirty();
+    const count = [link.home_only, link.someone_home, (link.zones || []).length, link.quiet_from, link.phone].filter(Boolean).length;
+    const quiet = (key) => el("input", { type: "time", value: link[key] || "",
+      onchange: (e) => { if (e.target.value) link[key] = e.target.value; else delete link[key]; changed(); } });
+    const box = (key, label, help) => el("label", { class: "check" },
+      el("input", { type: "checkbox", checked: Boolean(link[key]), onchange: (e) => { link[key] = e.target.checked; changed(); } }),
+      el("span", {}, label, help ? el("span", { class: "help", text: help }) : null));
+    return el("details", { class: "linkrules", open: this._openLink === id, ontoggle: (e) => { if (e.target.open) this._openLink = id; } },
+      el("summary", { text: count ? fmt(t.linkRulesOn, { n: count }) : t.linkRules }),
+      el("div", { class: "help", text: t.linkRulesHelp }),
+      box("home_only", t.homeOnly, t.homeOnlyHelp),
+      box("someone_home", t.someoneHome, t.someoneHomeHelp),
+      d.zones.length ? el("div", {},
+        el("h4", { text: t.blockedZones }),
+        el("div", { class: "chips" }, d.zones.map((z) => {
+          const on = (link.zones || []).includes(z.entity_id);
+          return el("span", { class: on ? "chip checked" : "chip", text: z.name, onclick: () => {
+            link.zones = on ? link.zones.filter((x) => x !== z.entity_id) : [...(link.zones || []), z.entity_id];
+            changed(); this._render();
+          } });
+        }))) : null,
+      el("h4", { text: t.quietHours }),
+      el("div", { class: "row" }, quiet("quiet_from"), el("span", { text: "–" }), quiet("quiet_to")),
+      el("div", { class: "help", text: t.quietHoursHelp }),
+      el("h4", { text: t.phoneConfirm }),
+      el("select", { onchange: (e) => { if (e.target.value) link.phone = e.target.value; else delete link.phone; changed(); } },
+        el("option", { value: "", text: t.phoneNone }),
+        d.phones.map((ph) => el("option", { value: ph, text: ph.replace(/^mobile_app_/, ""), selected: ph === link.phone })),
+        link.phone && !d.phones.includes(link.phone) ? el("option", { value: link.phone, text: link.phone, selected: true }) : null),
+      el("div", { class: "help", text: d.phones.length ? t.phoneConfirmHelp : t.noPhones }),
+    );
+  }
+
+  _peopleCard() {
+    const t = this._t;
+    const d = this._data;
+    const nameOf = (id) => d.names[id];
 
     const rows = el("div", { class: "people" }, Object.entries(d.people).map(([id, link]) => {
-      const name = d.names[id];
+      const name = nameOf(id);
       return el("div", { class: "person link" },
-        el("span", { class: "who" },
-          el("span", { class: name ? "name" : "name unknown", text: name || (id in d.names ? t.adminUnknown : "…") }),
-          el("span", { class: "mono", text: id })),
-        personSelect(link.person, (e) => { link.person = e.target.value; this._markDirty(); }),
-        el("label", { class: "check", title: t.homeOnlyHelp },
-          el("input", { type: "checkbox", checked: link.home_only,
-            onchange: (e) => { link.home_only = e.target.checked; this._markDirty(); } }),
-          el("span", { text: t.homeOnly })),
-        el("button", { class: "danger", text: t.unlink,
-          onclick: () => { delete d.people[id]; this._markDirty(); this._render(); } }),
+        el("div", { class: "linkhead" },
+          el("span", { class: "who" },
+            el("span", { class: name ? "name" : "name unknown", text: name || (id in d.names ? t.adminUnknown : "…") }),
+            el("span", { class: "mono", text: id })),
+          this._personSelect(link.person, (e) => { link.person = e.target.value; this._markDirty(); }),
+          el("button", { class: "danger", text: t.unlink,
+            onclick: () => { delete d.people[id]; this._markDirty(); this._render(); } })),
+        this._linkRules(id, link),
       );
     }));
+
+    // /link requests from Discord, each with the best matching person already chosen.
+    const requests = d.requests.length ? el("div", { class: "requests" },
+      el("h4", { text: t.requestsTitle }),
+      d.requests.map((r) => {
+        let chosen = (this._matchPerson(r.name) || {}).entity_id || "";
+        return el("div", { class: "person" },
+          el("span", { class: "who" }, el("span", { class: "name", text: r.name }), el("span", { class: "mono", text: r.id })),
+          this._personSelect(chosen, (e) => { chosen = e.target.value; }),
+          el("button", { text: t.linkAdd, onclick: () => { if (chosen) this._link(r.id, chosen); } }),
+          el("button", { class: "text", text: t.reject, onclick: async () => {
+            try { await this._hass.callWS({ type: "discord_plus/dismiss_link_request", user_id: r.id }); } catch (err) { /* gone already */ }
+            d.requests = d.requests.filter((x) => x.id !== r.id);
+            this._render();
+          } }));
+      })) : null;
+
+    // Known Discord users (admins, users with rights) whose name looks like an HA person.
+    const linked = new Set(Object.keys(d.people));
+    const asked = new Set(d.requests.map((r) => r.id));
+    const suggestions = Object.entries(d.names)
+      .filter(([id, name]) => name && !linked.has(id) && !asked.has(id))
+      .map(([id, name]) => [id, name, this._matchPerson(name)])
+      .filter(([, , person]) => person && !Object.values(d.people).some((l) => l.person === person.entity_id));
+    const suggest = suggestions.length ? el("div", { class: "chips", style: "margin:8px 0" },
+      suggestions.map(([id, name, person]) => el("span", { class: "chip", text: fmt(t.suggestLink, { user: name, person: person.name }),
+        onclick: () => this._link(id, person.entity_id) }))) : null;
 
     const error = el("div", { class: "warn hidden" });
     const input = el("input", { type: "text", inputMode: "numeric", placeholder: t.adminPlaceholder });
     let chosen = "";
-    const add = async () => {
+    const add = () => {
       const id = input.value.trim();
       if (!USER_ID.test(id) || !chosen) {
         error.textContent = USER_ID.test(id) ? t.choosePerson : t.adminInvalid;
         error.classList.remove("hidden");
         return;
       }
-      d.people[id] = { person: chosen, home_only: false };
-      this._markDirty();
-      this._render();
-      if (id in d.names) return;
-      try {
-        Object.assign(d.names, await this._hass.callWS({ type: "discord_plus/user_names", ids: [id] }));
-      } catch (err) {
-        d.names[id] = null;
-      }
-      this._render();
+      this._link(id, chosen);
     };
     input.addEventListener("keydown", (e) => { if (e.key === "Enter") add(); });
 
     return el("div", { class: "card" },
       el("h2", { text: t.peopleTitle }),
       el("div", { class: "help", text: t.peopleHelp }),
+      requests,
       rows,
+      suggest,
       d.persons.length
-        ? el("div", { class: "row" }, input, personSelect("", (e) => { chosen = e.target.value; }),
+        ? el("div", { class: "row" }, input, this._personSelect("", (e) => { chosen = e.target.value; }),
           el("button", { text: t.linkAdd, onclick: add }))
         : el("div", { class: "hint", text: t.noPersons }),
       error,
+      el("div", { class: "help", text: d.slash ? t.linkCommandOn : t.linkCommandOff }),
     );
   }
 

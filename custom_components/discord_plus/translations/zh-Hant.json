@@ -244,9 +244,25 @@
       "option_entity": "實體",
       "option_entity_description": "哪個實體",
       "option_action": "動作",
-      "option_action_description": "要做什麼（預設：狀態）"
+      "option_action_description": "要做什麼（預設：狀態）",
+      "link_description": "請求連結到你在 Home Assistant 中的人員"
     },
-    "not_home": "🏠 僅在 {person} 在家時可用。"
+    "not_home": "🏠 僅在 {person} 在家時可用。",
+    "account_disabled": "⛔ {person} 的 Home Assistant 帳號已停用，因此此 Discord 帳號無法執行任何操作。",
+    "in_zone": "📍 {person} 在 {zone} 時無法執行。",
+    "nobody_home": "🏠 僅在有人在家時可用。",
+    "quiet_hours": "🌙 {start} 至 {end} 之間不可用。",
+    "phone_waiting": "📱 請在手機上確認（1 分鐘）…",
+    "phone_denied": "❌ 已在手機上拒絕。未執行任何操作。",
+    "phone_timeout": "⌛ 手機未及時回覆。未執行任何操作。",
+    "phone_question": "{user} 想透過 Discord 對 {name} 執行「{action}」。允許嗎？",
+    "phone_yes": "允許",
+    "phone_no": "拒絕",
+    "link_already": "你已連結到 {person}。",
+    "link_full": "待處理的請求過多。請聯絡管理員。",
+    "link_requested": "✅ 請求已送出。管理員會將你連結到你在 Home Assistant 中的人員。",
+    "link_request_title": "Discord Plus：連結請求",
+    "link_request_message": "Discord 使用者 **{user}**（ID {id}）透過 /link 請求連結到其在 Home Assistant 中的人員。請開啟側邊欄中的 Discord Plus 面板進行連結或拒絕。"
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -345,7 +361,55 @@
     "noPersons": "Home Assistant 中還沒有人員（設定 → 人員）。",
     "testPersonHome": "已連結到 {person}（在家）。",
     "testPersonAway": "已連結到 {person}（不在家）。",
-    "testHomeOnly": "解鎖和窗簾：允許，此人在家。",
-    "testHomeOnlyBlocked": "解鎖和窗簾：已封鎖，直到此人在家。"
+    "linkRules": "解鎖和窗簾規則",
+    "linkRulesOn": "解鎖和窗簾規則（已開啟 {n} 項）",
+    "linkRulesHelp": "僅適用於解鎖門鎖以及開啟、關閉或切換窗簾。其他一切照常運作。",
+    "someoneHome": "僅在有人在家時",
+    "someoneHomeHelp": "當 Home Assistant 中沒有任何人在家時封鎖。",
+    "blockedZones": "此人在以下區域時不允許",
+    "quietHours": "安靜時段",
+    "quietHoursHelp": "在這些時間之間封鎖（Home Assistant 時間）。留空表示無。",
+    "phoneConfirm": "在手機上確認",
+    "phoneNone": "不需要手機確認",
+    "phoneConfirmHelp": "安裝 Home Assistant App 的手機會收到含「允許」和「拒絕」的通知；一分鐘內未回覆則不執行任何操作。無法送達給此人的私訊也會傳送到這支手機。",
+    "noPhones": "找不到安裝 Home Assistant App 的手機。",
+    "requestsTitle": "來自 /link 的請求",
+    "reject": "拒絕",
+    "suggestLink": "將 {user} 連結到 {person}？",
+    "linkCommandOn": "Discord 使用者可以用 /link 自行請求連結。",
+    "linkCommandOff": "在下方開啟 /ha，Discord 使用者即可用 /link 請求連結。",
+    "addPerson": "新增 HA 人員",
+    "personRule": "HA 人員，已連結 {n} 個 Discord 帳號",
+    "testBlocked": "目前解鎖和窗簾：已封鎖（{reason}）",
+    "testUnlockOk": "目前解鎖和窗簾：允許。",
+    "testPhone": "需要在手機上確認。"
+  },
+  "config_subentries": {
+    "target": {
+      "entry_type": "通知目標",
+      "initiate_flow": {
+        "user": "新增通知目標"
+      },
+      "step": {
+        "user": {
+          "title": "通知目標",
+          "description": "一個 notify 實體，傳送到 Discord 頻道、Discord 使用者（私訊）或 Home Assistant 中的人員（私訊給連結的 Discord 使用者）。",
+          "data": {
+            "name": "名稱",
+            "target": "頻道 ID、使用者 ID 或人員（person.x）"
+          }
+        }
+      },
+      "error": {
+        "invalid_target": "請輸入 Discord 頻道或使用者 ID（17 到 20 位數字），或 person.sam 這樣的人員。"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_action": {
+        "name": "最近一次 Discord 操作 {person}"
+      }
+    }
   }
 }

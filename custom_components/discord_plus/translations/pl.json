@@ -244,9 +244,25 @@
       "option_entity": "encja",
       "option_entity_description": "Która encja",
       "option_action": "akcja",
-      "option_action_description": "Co zrobić (domyślnie: stan)"
+      "option_action_description": "Co zrobić (domyślnie: stan)",
+      "link_description": "Poproś o powiązanie ze swoją osobą w Home Assistant"
     },
-    "not_home": "🏠 Możliwe tylko, gdy {person} jest w domu."
+    "not_home": "🏠 Możliwe tylko, gdy {person} jest w domu.",
+    "account_disabled": "⛔ Konto Home Assistant osoby {person} jest wyłączone, więc to konto Discord nic nie może zrobić.",
+    "in_zone": "📍 Niemożliwe, gdy {person} jest w strefie {zone}.",
+    "nobody_home": "🏠 Możliwe tylko, gdy ktoś jest w domu.",
+    "quiet_hours": "🌙 Niemożliwe między {start} a {end}.",
+    "phone_waiting": "📱 Potwierdź na telefonie (1 minuta)…",
+    "phone_denied": "❌ Odrzucono na telefonie. Nic się nie stało.",
+    "phone_timeout": "⌛ Brak odpowiedzi na telefonie na czas. Nic się nie stało.",
+    "phone_question": "{user} chce „{action}” dla {name} przez Discord. Zezwolić?",
+    "phone_yes": "Zezwól",
+    "phone_no": "Odrzuć",
+    "link_already": "Jesteś już powiązany z {person}.",
+    "link_full": "Za dużo otwartych próśb. Zapytaj administratora.",
+    "link_requested": "✅ Prośba wysłana. Administrator powiąże cię z twoją osobą w Home Assistant.",
+    "link_request_title": "Discord Plus: prośba o powiązanie",
+    "link_request_message": "Użytkownik Discord **{user}** (ID {id}) poprosił przez /link o powiązanie ze swoją osobą w Home Assistant. Otwórz panel Discord Plus na pasku bocznym, aby powiązać lub odrzucić."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -345,7 +361,55 @@
     "noPersons": "W Home Assistant nie ma jeszcze osób (Ustawienia → Osoby).",
     "testPersonHome": "Powiązano z {person} (w domu).",
     "testPersonAway": "Powiązano z {person} (poza domem).",
-    "testHomeOnly": "Odblokowanie i rolety: dozwolone, ta osoba jest w domu.",
-    "testHomeOnlyBlocked": "Odblokowanie i rolety: zablokowane, dopóki ta osoba nie wróci."
+    "linkRules": "Zasady odblokowania i rolet",
+    "linkRulesOn": "Zasady odblokowania i rolet (włączone: {n})",
+    "linkRulesHelp": "Tylko dla odblokowania zamka oraz otwierania, zamykania lub przełączania rolety. Wszystko inne działa dalej.",
+    "someoneHome": "Tylko gdy ktoś jest w domu",
+    "someoneHomeHelp": "Zablokowane, gdy żadna osoba w Home Assistant nie jest w domu.",
+    "blockedZones": "Nie gdy ta osoba jest w",
+    "quietHours": "Godziny ciszy",
+    "quietHoursHelp": "Zablokowane między tymi godzinami (czas Home Assistant). Zostaw puste, aby wyłączyć.",
+    "phoneConfirm": "Potwierdzenie na telefonie",
+    "phoneNone": "Bez potwierdzenia na telefonie",
+    "phoneConfirmHelp": "Telefon z aplikacją Home Assistant dostaje powiadomienie z Zezwól i Odrzuć; bez odpowiedzi w ciągu minuty nic się nie dzieje. Prywatna wiadomość do tej osoby, której nie da się dostarczyć, też trafia na ten telefon.",
+    "noPhones": "Nie znaleziono telefonu z aplikacją Home Assistant.",
+    "requestsTitle": "Prośby przez /link",
+    "reject": "Odrzuć",
+    "suggestLink": "Powiązać {user} z {person}?",
+    "linkCommandOn": "Użytkownicy Discord mogą sami poprosić o powiązanie przez /link.",
+    "linkCommandOff": "Włącz /ha poniżej, aby użytkownicy Discord mogli prosić o powiązanie przez /link.",
+    "addPerson": "Dodaj osobę HA",
+    "personRule": "Osoba HA, powiązane konta Discord: {n}",
+    "testBlocked": "Odblokowanie i rolety teraz: zablokowane ({reason})",
+    "testUnlockOk": "Odblokowanie i rolety teraz: dozwolone.",
+    "testPhone": "Wymaga potwierdzenia na telefonie."
+  },
+  "config_subentries": {
+    "target": {
+      "entry_type": "Cel powiadomień",
+      "initiate_flow": {
+        "user": "Dodaj cel powiadomień"
+      },
+      "step": {
+        "user": {
+          "title": "Cel powiadomień",
+          "description": "Jedna encja notify, która wysyła do kanału Discord, użytkownika Discord (wiadomość prywatna) lub osoby w Home Assistant (wiadomość prywatna do powiązanych użytkowników Discord).",
+          "data": {
+            "name": "Nazwa",
+            "target": "ID kanału, ID użytkownika lub osoba (person.x)"
+          }
+        }
+      },
+      "error": {
+        "invalid_target": "Wpisz ID kanału lub użytkownika Discord (17–20 cyfr) albo osobę, np. person.sam."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_action": {
+        "name": "Ostatnia akcja Discord {person}"
+      }
+    }
   }
 }

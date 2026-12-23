@@ -244,9 +244,25 @@
       "option_entity": "entity",
       "option_entity_description": "Which entity",
       "option_action": "action",
-      "option_action_description": "What to do (default: status)"
+      "option_action_description": "What to do (default: status)",
+      "link_description": "Ask to be linked to your Home Assistant person"
     },
-    "not_home": "🏠 Only possible while {person} is home."
+    "not_home": "🏠 Only possible while {person} is home.",
+    "account_disabled": "⛔ The Home Assistant account of {person} is disabled, so this Discord account cannot do anything.",
+    "in_zone": "📍 Not possible while {person} is in {zone}.",
+    "nobody_home": "🏠 Only possible while someone is home.",
+    "quiet_hours": "🌙 Not possible between {start} and {end}.",
+    "phone_waiting": "📱 Confirm on your phone (1 minute)…",
+    "phone_denied": "❌ Refused on the phone. Nothing happened.",
+    "phone_timeout": "⌛ No answer on the phone in time. Nothing happened.",
+    "phone_question": "{user} wants \"{action}\" for {name} via Discord. Allow?",
+    "phone_yes": "Allow",
+    "phone_no": "Refuse",
+    "link_already": "You are already linked to {person}.",
+    "link_full": "Too many open requests. Ask an admin.",
+    "link_requested": "✅ Request sent. An admin will link you to your Home Assistant person.",
+    "link_request_title": "Discord Plus: link request",
+    "link_request_message": "Discord user **{user}** (ID {id}) asked with /link to be linked to their Home Assistant person. Open the Discord Plus panel in the sidebar to link or reject."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -345,7 +361,55 @@
     "noPersons": "There are no people in Home Assistant yet (Settings → People).",
     "testPersonHome": "Linked to {person} (home).",
     "testPersonAway": "Linked to {person} (not home).",
-    "testHomeOnly": "Unlocking and covers: allowed, this person is home.",
-    "testHomeOnlyBlocked": "Unlocking and covers: blocked until this person is home."
+    "linkRules": "Rules for unlocking and covers",
+    "linkRulesOn": "Rules for unlocking and covers ({n} on)",
+    "linkRulesHelp": "Only for unlocking a lock and opening, closing or toggling a cover. Everything else keeps working.",
+    "someoneHome": "Only while someone is home",
+    "someoneHomeHelp": "Blocked while no person in Home Assistant is home.",
+    "blockedZones": "Not while this person is in",
+    "quietHours": "Quiet hours",
+    "quietHoursHelp": "Blocked between these times (Home Assistant time). Leave empty for none.",
+    "phoneConfirm": "Confirm on phone",
+    "phoneNone": "No phone confirmation",
+    "phoneConfirmHelp": "The phone with the Home Assistant app gets a notification with Allow and Refuse; without an answer within a minute nothing happens. A private message to this person that cannot be delivered goes to this phone too.",
+    "noPhones": "No phone with the Home Assistant app found.",
+    "requestsTitle": "Requests from /link",
+    "reject": "Reject",
+    "suggestLink": "Link {user} to {person}?",
+    "linkCommandOn": "Discord users can ask for a link themselves with /link.",
+    "linkCommandOff": "Turn on /ha below to let Discord users ask for a link with /link.",
+    "addPerson": "Add HA person",
+    "personRule": "HA person, {n} Discord account(s) linked",
+    "testBlocked": "Unlocking and covers now: blocked ({reason})",
+    "testUnlockOk": "Unlocking and covers now: allowed.",
+    "testPhone": "Needs confirmation on the phone."
+  },
+  "config_subentries": {
+    "target": {
+      "entry_type": "Notify target",
+      "initiate_flow": {
+        "user": "Add notify target"
+      },
+      "step": {
+        "user": {
+          "title": "Notify target",
+          "description": "One notify entity that sends to a Discord channel, a Discord user (private message) or a Home Assistant person (private message to the linked Discord users).",
+          "data": {
+            "name": "Name",
+            "target": "Channel ID, user ID or person (person.x)"
+          }
+        }
+      },
+      "error": {
+        "invalid_target": "Enter a Discord channel or user ID (17 to 20 digits) or a person such as person.sam."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_action": {
+        "name": "Last Discord action {person}"
+      }
+    }
   }
 }

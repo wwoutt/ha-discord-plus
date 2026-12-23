@@ -133,6 +133,7 @@ async def test_get_permissions_sends_version_for_reload_check():
     client = _client()
     client.bot_public = False
     client.allowed, client.rules, client.entity_rules, client.slash_enabled, client.known = {1}, {}, {}, False, None
+    client.link_requests = {}
     client.async_guild_roles = AsyncMock(return_value=[])
     client.async_user_names = AsyncMock(return_value={})
     client.i18n = MagicMock()

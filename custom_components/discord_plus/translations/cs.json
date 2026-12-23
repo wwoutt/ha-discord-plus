@@ -244,9 +244,25 @@
       "option_entity": "entita",
       "option_entity_description": "Která entita",
       "option_action": "akce",
-      "option_action_description": "Co udělat (výchozí: stav)"
+      "option_action_description": "Co udělat (výchozí: stav)",
+      "link_description": "Požádat o propojení s vaší osobou v Home Assistantu"
     },
-    "not_home": "🏠 Možné jen, když je {person} doma."
+    "not_home": "🏠 Možné jen, když je {person} doma.",
+    "account_disabled": "⛔ Účet Home Assistant osoby {person} je vypnutý, takže tento účet Discord nemůže nic dělat.",
+    "in_zone": "📍 Není možné, dokud je {person} v zóně {zone}.",
+    "nobody_home": "🏠 Možné jen, když je někdo doma.",
+    "quiet_hours": "🌙 Není možné mezi {start} a {end}.",
+    "phone_waiting": "📱 Potvrďte na telefonu (1 minuta)…",
+    "phone_denied": "❌ Odmítnuto na telefonu. Nic se nestalo.",
+    "phone_timeout": "⌛ Telefon neodpověděl včas. Nic se nestalo.",
+    "phone_question": "{user} chce „{action}“ pro {name} přes Discord. Povolit?",
+    "phone_yes": "Povolit",
+    "phone_no": "Odmítnout",
+    "link_already": "Už jste propojeni s {person}.",
+    "link_full": "Příliš mnoho otevřených žádostí. Zeptejte se správce.",
+    "link_requested": "✅ Žádost odeslána. Správce vás propojí s vaší osobou v Home Assistantu.",
+    "link_request_title": "Discord Plus: žádost o propojení",
+    "link_request_message": "Uživatel Discordu **{user}** (ID {id}) požádal přes /link o propojení se svou osobou v Home Assistantu. Otevřete panel Discord Plus v postranním panelu a propojte nebo odmítněte."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -345,7 +361,55 @@
     "noPersons": "V Home Assistantu zatím nejsou žádné osoby (Nastavení → Osoby).",
     "testPersonHome": "Propojeno s {person} (doma).",
     "testPersonAway": "Propojeno s {person} (mimo domov).",
-    "testHomeOnly": "Odemykání a rolety: povoleno, osoba je doma.",
-    "testHomeOnlyBlocked": "Odemykání a rolety: blokováno, dokud osoba není doma."
+    "linkRules": "Pravidla pro odemykání a rolety",
+    "linkRulesOn": "Pravidla pro odemykání a rolety (zapnuto: {n})",
+    "linkRulesHelp": "Jen pro odemknutí zámku a otevření, zavření nebo přepnutí rolety. Vše ostatní funguje dál.",
+    "someoneHome": "Jen když je někdo doma",
+    "someoneHomeHelp": "Blokováno, dokud žádná osoba v Home Assistantu není doma.",
+    "blockedZones": "Ne, když je tato osoba v",
+    "quietHours": "Tiché hodiny",
+    "quietHoursHelp": "Blokováno mezi těmito časy (čas Home Assistantu). Nechte prázdné pro žádné.",
+    "phoneConfirm": "Potvrzení na telefonu",
+    "phoneNone": "Bez potvrzení na telefonu",
+    "phoneConfirmHelp": "Telefon s aplikací Home Assistant dostane oznámení s tlačítky Povolit a Odmítnout; bez odpovědi do minuty se nic nestane. Soukromá zpráva této osobě, kterou nelze doručit, jde také na tento telefon.",
+    "noPhones": "Nenalezen žádný telefon s aplikací Home Assistant.",
+    "requestsTitle": "Žádosti přes /link",
+    "reject": "Odmítnout",
+    "suggestLink": "Propojit {user} s {person}?",
+    "linkCommandOn": "Uživatelé Discordu mohou sami požádat o propojení přes /link.",
+    "linkCommandOff": "Zapněte /ha níže, aby uživatelé Discordu mohli žádat o propojení přes /link.",
+    "addPerson": "Přidat osobu HA",
+    "personRule": "Osoba HA, propojené účty Discord: {n}",
+    "testBlocked": "Odemykání a rolety teď: blokováno ({reason})",
+    "testUnlockOk": "Odemykání a rolety teď: povoleno.",
+    "testPhone": "Vyžaduje potvrzení na telefonu."
+  },
+  "config_subentries": {
+    "target": {
+      "entry_type": "Cíl oznámení",
+      "initiate_flow": {
+        "user": "Přidat cíl oznámení"
+      },
+      "step": {
+        "user": {
+          "title": "Cíl oznámení",
+          "description": "Jedna entita notify, která posílá do kanálu Discord, uživateli Discordu (soukromá zpráva) nebo osobě v Home Assistantu (soukromá zpráva propojeným uživatelům Discordu).",
+          "data": {
+            "name": "Název",
+            "target": "ID kanálu, ID uživatele nebo osoba (person.x)"
+          }
+        }
+      },
+      "error": {
+        "invalid_target": "Zadejte ID kanálu nebo uživatele Discordu (17 až 20 číslic) nebo osobu, například person.sam."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_action": {
+        "name": "Poslední akce v Discordu {person}"
+      }
+    }
   }
 }

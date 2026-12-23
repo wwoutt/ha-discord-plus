@@ -244,9 +244,25 @@
       "option_entity": "entität",
       "option_entity_description": "Welche Entität",
       "option_action": "aktion",
-      "option_action_description": "Was tun (Standard: Status)"
+      "option_action_description": "Was tun (Standard: Status)",
+      "link_description": "Bitte um Verknüpfung mit deiner Person in Home Assistant"
     },
-    "not_home": "🏠 Nur möglich, wenn {person} zu Hause ist."
+    "not_home": "🏠 Nur möglich, wenn {person} zu Hause ist.",
+    "account_disabled": "⛔ Das Home-Assistant-Konto von {person} ist deaktiviert, daher kann dieses Discord-Konto nichts tun.",
+    "in_zone": "📍 Nicht möglich, solange {person} in {zone} ist.",
+    "nobody_home": "🏠 Nur möglich, wenn jemand zu Hause ist.",
+    "quiet_hours": "🌙 Nicht möglich zwischen {start} und {end}.",
+    "phone_waiting": "📱 Bestätige auf deinem Handy (1 Minute)…",
+    "phone_denied": "❌ Auf dem Handy abgelehnt. Es ist nichts passiert.",
+    "phone_timeout": "⌛ Keine rechtzeitige Antwort auf dem Handy. Es ist nichts passiert.",
+    "phone_question": "{user} möchte \"{action}\" für {name} über Discord. Erlauben?",
+    "phone_yes": "Erlauben",
+    "phone_no": "Ablehnen",
+    "link_already": "Du bist bereits mit {person} verknüpft.",
+    "link_full": "Zu viele offene Anfragen. Frag einen Admin.",
+    "link_requested": "✅ Anfrage gesendet. Ein Admin verknüpft dich mit deiner Person in Home Assistant.",
+    "link_request_title": "Discord Plus: Verknüpfungsanfrage",
+    "link_request_message": "Discord-Benutzer **{user}** (ID {id}) hat mit /link gebeten, mit seiner Person in Home Assistant verknüpft zu werden. Öffne das Discord-Plus-Panel in der Seitenleiste, um zu verknüpfen oder abzulehnen."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -345,7 +361,55 @@
     "noPersons": "Es gibt noch keine Personen in Home Assistant (Einstellungen → Personen).",
     "testPersonHome": "Verknüpft mit {person} (zu Hause).",
     "testPersonAway": "Verknüpft mit {person} (nicht zu Hause).",
-    "testHomeOnly": "Entriegeln und Rollläden: erlaubt, diese Person ist zu Hause.",
-    "testHomeOnlyBlocked": "Entriegeln und Rollläden: gesperrt, bis diese Person zu Hause ist."
+    "linkRules": "Regeln für Entriegeln und Rollläden",
+    "linkRulesOn": "Regeln für Entriegeln und Rollläden ({n} an)",
+    "linkRulesHelp": "Nur für das Entriegeln eines Schlosses und das Öffnen, Schließen oder Umschalten eines Rollladens. Alles andere funktioniert weiter.",
+    "someoneHome": "Nur wenn jemand zu Hause ist",
+    "someoneHomeHelp": "Gesperrt, solange keine Person in Home Assistant zu Hause ist.",
+    "blockedZones": "Nicht, wenn diese Person ist in",
+    "quietHours": "Ruhezeiten",
+    "quietHoursHelp": "Gesperrt zwischen diesen Zeiten (Home-Assistant-Zeit). Leer lassen für keine.",
+    "phoneConfirm": "Auf dem Handy bestätigen",
+    "phoneNone": "Keine Bestätigung auf dem Handy",
+    "phoneConfirmHelp": "Das Handy mit der Home-Assistant-App bekommt eine Benachrichtigung mit Erlauben und Ablehnen; ohne Antwort innerhalb einer Minute passiert nichts. Eine Direktnachricht an diese Person, die nicht zugestellt werden kann, geht ebenfalls an dieses Handy.",
+    "noPhones": "Kein Handy mit der Home-Assistant-App gefunden.",
+    "requestsTitle": "Anfragen über /link",
+    "reject": "Ablehnen",
+    "suggestLink": "{user} mit {person} verknüpfen?",
+    "linkCommandOn": "Discord-Benutzer können mit /link selbst um eine Verknüpfung bitten.",
+    "linkCommandOff": "Schalte unten /ha ein, damit Discord-Benutzer mit /link um eine Verknüpfung bitten können.",
+    "addPerson": "HA-Person hinzufügen",
+    "personRule": "HA-Person, {n} Discord-Konto/-Konten verknüpft",
+    "testBlocked": "Entriegeln und Rollläden jetzt: gesperrt ({reason})",
+    "testUnlockOk": "Entriegeln und Rollläden jetzt: erlaubt.",
+    "testPhone": "Braucht Bestätigung auf dem Handy."
+  },
+  "config_subentries": {
+    "target": {
+      "entry_type": "Benachrichtigungsziel",
+      "initiate_flow": {
+        "user": "Benachrichtigungsziel hinzufügen"
+      },
+      "step": {
+        "user": {
+          "title": "Benachrichtigungsziel",
+          "description": "Eine Notify-Entität, die an einen Discord-Kanal, einen Discord-Benutzer (Direktnachricht) oder eine Person in Home Assistant (Direktnachricht an die verknüpften Discord-Benutzer) sendet.",
+          "data": {
+            "name": "Name",
+            "target": "Kanal-ID, Benutzer-ID oder Person (person.x)"
+          }
+        }
+      },
+      "error": {
+        "invalid_target": "Gib eine Discord-Kanal- oder Benutzer-ID (17 bis 20 Ziffern) oder eine Person wie person.sam ein."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_action": {
+        "name": "Letzte Discord-Aktion {person}"
+      }
+    }
   }
 }

@@ -244,9 +244,25 @@
       "option_entity": "entitate",
       "option_entity_description": "Ce entitate",
       "option_action": "acțiune",
-      "option_action_description": "Ce să facă (implicit: stare)"
+      "option_action_description": "Ce să facă (implicit: stare)",
+      "link_description": "Cere să fii legat de persoana ta din Home Assistant"
     },
-    "not_home": "🏠 Posibil doar când {person} este acasă."
+    "not_home": "🏠 Posibil doar când {person} este acasă.",
+    "account_disabled": "⛔ Contul Home Assistant al lui {person} este dezactivat, deci acest cont Discord nu poate face nimic.",
+    "in_zone": "📍 Nu este posibil cât timp {person} este în {zone}.",
+    "nobody_home": "🏠 Posibil doar când cineva este acasă.",
+    "quiet_hours": "🌙 Nu este posibil între {start} și {end}.",
+    "phone_waiting": "📱 Confirmă pe telefon (1 minut)…",
+    "phone_denied": "❌ Refuzat pe telefon. Nu s-a întâmplat nimic.",
+    "phone_timeout": "⌛ Niciun răspuns la timp pe telefon. Nu s-a întâmplat nimic.",
+    "phone_question": "{user} vrea „{action}” pentru {name} prin Discord. Permiți?",
+    "phone_yes": "Permite",
+    "phone_no": "Refuză",
+    "link_already": "Ești deja legat de {person}.",
+    "link_full": "Prea multe cereri deschise. Întreabă un administrator.",
+    "link_requested": "✅ Cerere trimisă. Un administrator te va lega de persoana ta din Home Assistant.",
+    "link_request_title": "Discord Plus: cerere de legare",
+    "link_request_message": "Utilizatorul Discord **{user}** (ID {id}) a cerut cu /link să fie legat de persoana sa din Home Assistant. Deschide panoul Discord Plus din bara laterală pentru a lega sau a refuza."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -345,7 +361,55 @@
     "noPersons": "Încă nu există persoane în Home Assistant (Setări → Persoane).",
     "testPersonHome": "Legat de {person} (acasă).",
     "testPersonAway": "Legat de {person} (plecat).",
-    "testHomeOnly": "Deblocare și jaluzele: permis, persoana este acasă.",
-    "testHomeOnlyBlocked": "Deblocare și jaluzele: blocat până când persoana este acasă."
+    "linkRules": "Reguli pentru deblocare și jaluzele",
+    "linkRulesOn": "Reguli pentru deblocare și jaluzele ({n} active)",
+    "linkRulesHelp": "Doar pentru deblocarea unei încuietori și deschiderea, închiderea sau comutarea unei jaluzele. Restul funcționează în continuare.",
+    "someoneHome": "Doar când cineva este acasă",
+    "someoneHomeHelp": "Blocat cât timp nicio persoană din Home Assistant nu este acasă.",
+    "blockedZones": "Nu când această persoană este în",
+    "quietHours": "Ore de liniște",
+    "quietHoursHelp": "Blocat între aceste ore (ora Home Assistant). Lasă gol pentru niciuna.",
+    "phoneConfirm": "Confirmare pe telefon",
+    "phoneNone": "Fără confirmare pe telefon",
+    "phoneConfirmHelp": "Telefonul cu aplicația Home Assistant primește o notificare cu Permite și Refuză; fără răspuns într-un minut nu se întâmplă nimic. Un mesaj privat către această persoană care nu poate fi livrat merge și pe acest telefon.",
+    "noPhones": "Nu a fost găsit niciun telefon cu aplicația Home Assistant.",
+    "requestsTitle": "Cereri prin /link",
+    "reject": "Refuză",
+    "suggestLink": "Legi {user} de {person}?",
+    "linkCommandOn": "Utilizatorii Discord pot cere singuri o legătură cu /link.",
+    "linkCommandOff": "Activează /ha mai jos ca utilizatorii Discord să poată cere o legătură cu /link.",
+    "addPerson": "Adaugă persoană HA",
+    "personRule": "Persoană HA, {n} cont(uri) Discord legate",
+    "testBlocked": "Deblocare și jaluzele acum: blocat ({reason})",
+    "testUnlockOk": "Deblocare și jaluzele acum: permis.",
+    "testPhone": "Necesită confirmare pe telefon."
+  },
+  "config_subentries": {
+    "target": {
+      "entry_type": "Destinație de notificare",
+      "initiate_flow": {
+        "user": "Adaugă destinație de notificare"
+      },
+      "step": {
+        "user": {
+          "title": "Destinație de notificare",
+          "description": "O entitate notify care trimite către un canal Discord, un utilizator Discord (mesaj privat) sau o persoană din Home Assistant (mesaj privat către utilizatorii Discord legați).",
+          "data": {
+            "name": "Nume",
+            "target": "ID canal, ID utilizator sau persoană (person.x)"
+          }
+        }
+      },
+      "error": {
+        "invalid_target": "Introdu un ID de canal sau de utilizator Discord (17–20 cifre) sau o persoană precum person.sam."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_action": {
+        "name": "Ultima acțiune Discord {person}"
+      }
+    }
   }
 }

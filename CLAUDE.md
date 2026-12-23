@@ -115,11 +115,11 @@ Persoonlijke setup (HA-adres, notify-naam, kanalen, automatiseringen) staat in
   4. Eigen automatiseringen ombouwen: knoppen met eigen `custom_id`'s en triggers op event
      `discord_plus_klik` (details in `CLAUDE.local.md`).
 
+- v1.13.0: uitbreiding koppelingen. `people.py`: `async_link_block()` (HA-user uit/weg blokkeert alles; voor needs_confirm-acties home_only, zones, someone_home, quiet_from/quiet_to), `async_phone_confirm()` (actionable notification via `notify.mobile_app_*`, event `mobile_app_notification_action`, 60 s, token), `async_send_people()` (DM naar person.x, bij fout naar `phone`). Persoonsregels: regelsleutel `person.x` (altijd `user: True`), `applicable_rules(..., person)`; alle rechtenchecks krijgen `person_of(client.people, user_id)`. `/link` in slash.py (samen met /ha aan/uit; verzoeken in `client.link_requests`, max 20, alleen in geheugen; persistent notification `discord_plus_link_<id>`; ws `dismiss_link_request`; opslaan sluit verzoek). Platforms: `sensor.py` (laatste actie per persoon, volgt `discord_plus_klik` met `person`; nieuwe personen via dispatcher `signal_people`), notify-entiteiten via config-subentries `target` (wijziging subentries = herladen entry). `diagnostics.py` zonder ID's/namen. Tests: tests/test_people.py, tests/test_people_extras.py.
+
 ## TODO / ideeën
-- Notify-**entities** per doel (core heeft subentry-type `target`); nu alleen legacy notify.
 - Optioneel: na een klik de knoppen van dat bericht uitschakelen of het bericht bewerken
   (service `discord_plus.edit_message`).
-- Diagnostics (`diagnostics.py`) met token geredigeerd.
 - Integratietests met `pytest-homeassistant-custom-component` (config flow, setup/unload, notify).
   Let op: begin december 2026 bestaat er geen versie voor HA 2026.11 (resolver valt terug op 0.2.1);
   config-flow-tests zijn daarom unit-tests met gemockte `hass` (`tests/test_reauth.py`).

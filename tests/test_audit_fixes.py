@@ -83,7 +83,7 @@ def _service():
 
 
 async def test_notify_single_image_and_url_become_lists():
-    with patch("custom_components.discord_plus.notify.async_send", AsyncMock()) as send:
+    with patch("custom_components.discord_plus.people.async_send", AsyncMock()) as send:
         await _service().async_send_message(
             "hi", target="1", data={"images": "/config/www/a.png", "urls": "https://x/y.png"}
         )
@@ -93,7 +93,7 @@ async def test_notify_single_image_and_url_become_lists():
 
 
 async def test_notify_invalid_embed_is_readable_error():
-    with patch("custom_components.discord_plus.notify.async_send", AsyncMock()) as send:
+    with patch("custom_components.discord_plus.people.async_send", AsyncMock()) as send:
         with pytest.raises(HomeAssistantError) as info:
             await _service().async_send_message("hi", target="1", data={"embed": {"footer": "x"}})
     assert info.value.translation_key == "invalid_embed"

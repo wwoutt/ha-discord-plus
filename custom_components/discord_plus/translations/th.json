@@ -244,9 +244,25 @@
       "option_entity": "เอนทิตี",
       "option_entity_description": "เอนทิตีใด",
       "option_action": "การกระทำ",
-      "option_action_description": "จะทำอะไร (ค่าเริ่มต้น: สถานะ)"
+      "option_action_description": "จะทำอะไร (ค่าเริ่มต้น: สถานะ)",
+      "link_description": "ขอเชื่อมกับบุคคลของคุณใน Home Assistant"
     },
-    "not_home": "🏠 ทำได้เฉพาะเมื่อ {person} อยู่บ้าน"
+    "not_home": "🏠 ทำได้เฉพาะเมื่อ {person} อยู่บ้าน",
+    "account_disabled": "⛔ บัญชี Home Assistant ของ {person} ถูกปิดใช้งาน บัญชี Discord นี้จึงทำอะไรไม่ได้",
+    "in_zone": "📍 ทำไม่ได้ขณะที่ {person} อยู่ใน {zone}",
+    "nobody_home": "🏠 ทำได้เฉพาะเมื่อมีคนอยู่บ้าน",
+    "quiet_hours": "🌙 ทำไม่ได้ระหว่าง {start} ถึง {end}",
+    "phone_waiting": "📱 ยืนยันบนโทรศัพท์ของคุณ (1 นาที)…",
+    "phone_denied": "❌ ถูกปฏิเสธบนโทรศัพท์ ไม่มีอะไรเกิดขึ้น",
+    "phone_timeout": "⌛ โทรศัพท์ไม่ตอบกลับทันเวลา ไม่มีอะไรเกิดขึ้น",
+    "phone_question": "{user} ต้องการ \"{action}\" สำหรับ {name} ผ่าน Discord อนุญาตไหม",
+    "phone_yes": "อนุญาต",
+    "phone_no": "ปฏิเสธ",
+    "link_already": "คุณเชื่อมกับ {person} อยู่แล้ว",
+    "link_full": "มีคำขอที่ค้างอยู่มากเกินไป โปรดติดต่อผู้ดูแล",
+    "link_requested": "✅ ส่งคำขอแล้ว ผู้ดูแลจะเชื่อมคุณกับบุคคลของคุณใน Home Assistant",
+    "link_request_title": "Discord Plus: คำขอเชื่อม",
+    "link_request_message": "ผู้ใช้ Discord **{user}** (ID {id}) ใช้ /link ขอเชื่อมกับบุคคลของตนใน Home Assistant เปิดแผง Discord Plus ในแถบด้านข้างเพื่อเชื่อมหรือปฏิเสธ"
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -345,7 +361,55 @@
     "noPersons": "ยังไม่มีบุคคลใน Home Assistant (การตั้งค่า → บุคคล)",
     "testPersonHome": "เชื่อมกับ {person} แล้ว (อยู่บ้าน)",
     "testPersonAway": "เชื่อมกับ {person} แล้ว (ไม่อยู่บ้าน)",
-    "testHomeOnly": "ปลดล็อกและม่าน: อนุญาต บุคคลนี้อยู่บ้าน",
-    "testHomeOnlyBlocked": "ปลดล็อกและม่าน: ถูกบล็อกจนกว่าบุคคลนี้จะอยู่บ้าน"
+    "linkRules": "กฎการปลดล็อกและม่าน",
+    "linkRulesOn": "กฎการปลดล็อกและม่าน (เปิด {n} ข้อ)",
+    "linkRulesHelp": "ใช้เฉพาะการปลดล็อกและการเปิด ปิด หรือสลับม่าน อย่างอื่นทำงานตามปกติ",
+    "someoneHome": "เฉพาะเมื่อมีคนอยู่บ้าน",
+    "someoneHomeHelp": "บล็อกเมื่อไม่มีบุคคลใดใน Home Assistant อยู่บ้าน",
+    "blockedZones": "ไม่ได้เมื่อบุคคลนี้อยู่ใน",
+    "quietHours": "ช่วงเวลาเงียบ",
+    "quietHoursHelp": "บล็อกระหว่างเวลาเหล่านี้ (เวลาของ Home Assistant) เว้นว่างหากไม่ใช้",
+    "phoneConfirm": "ยืนยันบนโทรศัพท์",
+    "phoneNone": "ไม่ต้องยืนยันบนโทรศัพท์",
+    "phoneConfirmHelp": "โทรศัพท์ที่มีแอป Home Assistant จะได้รับการแจ้งเตือนพร้อมปุ่มอนุญาตและปฏิเสธ หากไม่ตอบภายในหนึ่งนาทีจะไม่มีอะไรเกิดขึ้น ข้อความส่วนตัวถึงบุคคลนี้ที่ส่งไม่ได้ก็จะไปที่โทรศัพท์นี้ด้วย",
+    "noPhones": "ไม่พบโทรศัพท์ที่มีแอป Home Assistant",
+    "requestsTitle": "คำขอผ่าน /link",
+    "reject": "ปฏิเสธ",
+    "suggestLink": "เชื่อม {user} กับ {person} ไหม",
+    "linkCommandOn": "ผู้ใช้ Discord ขอเชื่อมเองได้ด้วย /link",
+    "linkCommandOff": "เปิด /ha ด้านล่างเพื่อให้ผู้ใช้ Discord ขอเชื่อมด้วย /link ได้",
+    "addPerson": "เพิ่มบุคคล HA",
+    "personRule": "บุคคล HA เชื่อมบัญชี Discord แล้ว {n} บัญชี",
+    "testBlocked": "ปลดล็อกและม่านตอนนี้: ถูกบล็อก ({reason})",
+    "testUnlockOk": "ปลดล็อกและม่านตอนนี้: อนุญาต",
+    "testPhone": "ต้องยืนยันบนโทรศัพท์"
+  },
+  "config_subentries": {
+    "target": {
+      "entry_type": "ปลายทางการแจ้งเตือน",
+      "initiate_flow": {
+        "user": "เพิ่มปลายทางการแจ้งเตือน"
+      },
+      "step": {
+        "user": {
+          "title": "ปลายทางการแจ้งเตือน",
+          "description": "เอนทิตี notify หนึ่งรายการที่ส่งไปยังช่อง Discord ผู้ใช้ Discord (ข้อความส่วนตัว) หรือบุคคลใน Home Assistant (ข้อความส่วนตัวถึงผู้ใช้ Discord ที่เชื่อมไว้)",
+          "data": {
+            "name": "ชื่อ",
+            "target": "ID ช่อง, ID ผู้ใช้ หรือบุคคล (person.x)"
+          }
+        }
+      },
+      "error": {
+        "invalid_target": "กรอก ID ช่องหรือผู้ใช้ Discord (17 ถึง 20 หลัก) หรือบุคคล เช่น person.sam"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_action": {
+        "name": "การทำงาน Discord ล่าสุด {person}"
+      }
+    }
   }
 }

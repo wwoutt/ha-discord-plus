@@ -82,6 +82,11 @@ Actions** (switch to YAML mode).
   51. [A message that deletes itself](#51-a-message-that-deletes-itself)
   52. [Remove the question when nobody answered](#52-remove-the-question-when-nobody-answered)
   53. [Unlock the door from a notification](#53-unlock-the-door-from-a-notification)
+- [Part 7: people](#part-7-people)
+  54. [A private message to a person](#54-a-private-message-to-a-person)
+  55. [Tell the others who opened the door](#55-tell-the-others-who-opened-the-door)
+  56. [Warn when someone without a link opens the door](#56-warn-when-someone-without-a-link-opens-the-door)
+  57. [A notify entity for the family channel](#57-a-notify-entity-for-the-family-channel)
 - [Limits and what is not possible](#limits-and-what-is-not-possible)
 
 ---
@@ -1805,6 +1810,75 @@ A click does not unlock right away: Discord Plus first asks the person privately
 "⚠️ **Unlock**: Front door. Are you sure?". The door opens only after **Unlock**, within a minute.
 
 ---
+
+## Part 7: people
+
+These need a [link between a Discord user and an HA person](04-permissions.md#link-discord-users-to-ha-people).
+
+### 54. A private message to a person
+
+```yaml
+action: discord_plus.send_message
+data:
+  channel_id: person.sam
+  message: "Your parcel was delivered 📦"
+```
+
+Every Discord account linked to Sam gets it. With a phone set for Sam's link, a DM that cannot be
+delivered goes to that phone.
+
+### 55. Tell the others who opened the door
+
+```yaml
+triggers:
+  - trigger: event
+    event_type: discord_plus_klik
+    event_data:
+      entity_id: lock.front_door
+      action: unlock
+conditions:
+  - condition: template
+    value_template: "{{ trigger.event.data.person is not none }}"
+actions:
+  - action: discord_plus.send_message
+    data:
+      channel_id: "123456789012345678"
+      message: >
+        🔓 {{ state_attr(trigger.event.data.person, 'friendly_name') }} opened the front door
+        from Discord.
+```
+
+### 56. Warn when someone without a link opens the door
+
+```yaml
+triggers:
+  - trigger: event
+    event_type: discord_plus_klik
+    event_data:
+      entity_id: lock.front_door
+      action: unlock
+conditions:
+  - condition: template
+    value_template: "{{ trigger.event.data.person is none }}"
+actions:
+  - action: notify.mobile_app_phone
+    data:
+      message: "⚠️ {{ trigger.event.data.user_name }} opened the front door from Discord."
+```
+
+### 57. A notify entity for the family channel
+
+Add a notify target "Family" (Devices & services → Discord Plus → **Add notify target**) with the
+channel ID, then:
+
+```yaml
+action: notify.send_message
+target:
+  entity_id: notify.family
+data:
+  title: Dinner
+  message: Food is ready 🍝
+```
 
 ## Limits and what is not possible
 

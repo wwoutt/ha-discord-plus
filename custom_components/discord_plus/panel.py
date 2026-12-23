@@ -11,12 +11,13 @@ op knoppen en op entiteiten, en het slash-commando /ha.
 from __future__ import annotations
 
 from pathlib import Path
+from collections.abc import Callable
 from typing import Any
 
 import nextcord
 import voluptuous as vol
 
-from homeassistant.components import frontend, panel_custom, websocket_api
+from homeassistant.components import frontend, panel_custom, persistent_notification, websocket_api
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import STATE_HOME
@@ -26,7 +27,8 @@ from homeassistant.loader import async_get_integration
 
 from .const import CONF_ENTITY_RULES, CONF_PEOPLE, CONF_ROLE_RULES, CONF_SLASH, DOMAIN, PANEL_COMPONENT, PANEL_URL, STATIC_URL
 from .entity_rights import ACTIONS, SENSITIVE_DOMAINS, controllable_entities, entity_facts, normalize_entity_rules
-from .people import PERSON_DOMAIN, People, normalize_people
+from .people import PERSON_DOMAIN, People, async_link_block, normalize_people, person_of
+from .slash import link_notification_id
 from .permissions import build_options, is_allowed, normalize_rules
 
 DATA_REGISTERED = f"{DOMAIN}_panel_static"
@@ -43,6 +45,7 @@ async def async_register_panel(hass: HomeAssistant) -> None:
         websocket_api.async_register_command(hass, ws_save_permissions)
         websocket_api.async_register_command(hass, ws_user_names)
         websocket_api.async_register_command(hass, ws_test_user)
+        websocket_api.async_register_command(hass, ws_dismiss_link_request)
         hass.data[DATA_REGISTERED] = True
     if PANEL_URL in hass.data.get(frontend.DATA_PANELS, {}):
         return
@@ -128,12 +131,22 @@ def permissions_payload(client: Any, roles: list, roles_error: str | None) -> di
     }
 
 
-def persons_payload(hass: HomeAssistant) -> list[dict[str, str]]:
-    """HA people (``person.*``) that a Discord user can be linked to."""
+def _named(states: list) -> list[dict[str, str]]:
     return sorted(
-        ({"entity_id": s.entity_id, "name": s.name} for s in hass.states.async_all(PERSON_DOMAIN)),
-        key=lambda p: p["name"].casefold(),
+        ({"entity_id": s.entity_id, "name": s.name} for s in states), key=lambda p: p["name"].casefold()
     )
+
+
+def link_options_payload(hass: HomeAssistant, client: Any) -> dict[str, Any]:
+    """What the links card can choose from, plus the open /link requests."""
+    return {
+        # HA people (``person.*``) that a Discord user can be linked to.
+        "persons": _named(hass.states.async_all(PERSON_DOMAIN)),
+        "zones": _named(hass.states.async_all("zone")),
+        # Phones of the HA companion app: they can show yes/no buttons in a notification.
+        "phones": sorted(s for s in hass.services.async_services_for_domain("notify") if s.startswith("mobile_app_")),
+        "link_requests": [{"id": i, "name": n} for i, n in client.link_requests.items()],
+    }
 
 
 @websocket_api.websocket_command(
@@ -166,7 +179,7 @@ async def ws_get_permissions(
             "admin_names": await client.async_user_names(
                 payload["admins"] + _user_rule_ids(client) + list(client.people)
             ),
-            "persons": persons_payload(hass),
+            **link_options_payload(hass, client),
             **entities_payload(hass),
             "texts": client.i18n.panel(
                 client.i18n.lang(msg.get("language"), hass.config.language)
@@ -206,6 +219,9 @@ def ws_save_permissions(
         connection.send_error(msg["id"], "invalid", str(err))
         return
     hass.config_entries.async_update_entry(entry, options=options)
+    for user_id in options.get(CONF_PEOPLE, {}):  # linked now: the /link request is done
+        if entry.runtime_data.link_requests.pop(user_id, None) is not None:
+            persistent_notification.async_dismiss(hass, link_notification_id(user_id))
     connection.send_result(
         msg["id"],
         {
@@ -240,28 +256,38 @@ def rights_preview(
     rules: Any,
     entity_rules: Any,
     buttons: list[str],
+    person: str | None = None,
 ) -> dict[str, Any]:
     """Welke bekende knoppen en welke entiteiten deze gebruiker met deze rollen mag."""
     rules = normalize_rules(rules)
     entity_rules = normalize_entity_rules(entity_rules)
     return {
         "admin": user_id in admins,
-        "buttons": [b for b in buttons if is_allowed(user_id, role_ids, b, admins, rules)],
-        "entities": controllable_entities(hass, user_id, role_ids, admins, entity_rules),
+        "buttons": [b for b in buttons if is_allowed(user_id, role_ids, b, admins, rules, person)],
+        "entities": controllable_entities(hass, user_id, role_ids, admins, entity_rules, person),
     }
 
 
-def person_preview(hass: HomeAssistant, people: People, user_id: str) -> dict[str, Any] | None:
-    """Linked person for "Test as": name, home or not, and whether home only applies."""
+async def person_preview(
+    hass: HomeAssistant,
+    people: People,
+    user_id: str,
+    render: Callable[[str, dict[str, str]], str] = lambda key, values: key,
+) -> dict[str, Any] | None:
+    """Linked person for "Test as": name, home or not, and what would block unlocking now."""
     link = people.get(user_id)
     if not link:
         return None
     state = hass.states.get(link["person"])
+    # Same check as a real unlock; the entity only has to look like a lock.
+    block = await async_link_block(hass, people, int(user_id), "lock.test_as", "unlock")
     return {
         "entity_id": link["person"],
         "name": state.name if state else link["person"],
         "home": state is not None and state.state == STATE_HOME,
         "home_only": link["home_only"],
+        "phone": link.get("phone"),
+        "block": render(*block) if block else None,
     }
 
 
@@ -273,6 +299,7 @@ def person_preview(hass: HomeAssistant, people: People, user_id: str) -> dict[st
         vol.Required("rules"): dict,
         vol.Required("entity_rules"): dict,
         vol.Optional("people"): dict,
+        vol.Optional("language"): str,
     }
 )
 @websocket_api.require_admin
@@ -295,13 +322,39 @@ async def ws_test_user(
     admins = {int(a) for a in msg["admins"] if a.isdigit()}
     buttons = [b["custom_id"] for b in client.known.as_list()] if client.known else []
     names = await client.async_user_names([msg["user_id"]])
+    people = normalize_people(msg.get("people", client.people))
     connection.send_result(
         msg["id"],
         {
             "name": names.get(msg["user_id"]),
-            "person": person_preview(hass, normalize_people(msg.get("people", client.people)), msg["user_id"]),
+            "person": await person_preview(
+                hass, people, msg["user_id"],
+                lambda key, values: client.i18n.text(
+                    client.i18n.lang(msg.get("language"), hass.config.language), key, **values
+                ),
+            ),
             "guilds": sorted(guilds),
             "roles": [str(r) for r in role_ids],
-            **rights_preview(hass, user_id, role_ids, admins, msg["rules"], msg["entity_rules"], buttons),
+            **rights_preview(
+                hass, user_id, role_ids, admins, msg["rules"], msg["entity_rules"], buttons,
+                person_of(people, msg["user_id"]),
+            ),
         },
     )
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): "discord_plus/dismiss_link_request", vol.Required("user_id"): str}
+)
+@websocket_api.require_admin
+@callback
+def ws_dismiss_link_request(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict
+) -> None:
+    """Reject a /link request: it disappears from the panel and from the notifications."""
+    if (entry := _loaded_entry(hass)) is None:
+        connection.send_error(msg["id"], "not_loaded", "Discord Plus is not loaded")
+        return
+    entry.runtime_data.link_requests.pop(msg["user_id"], None)
+    persistent_notification.async_dismiss(hass, link_notification_id(msg["user_id"]))
+    connection.send_result(msg["id"], {})

@@ -27,6 +27,10 @@ stays private until there is a fix.
 - **Only fixed actions.** From Discord people can only run a short list of actions per type
   (toggle a light, press a button, lock or unlock a lock, …). They can never call any other
   Home Assistant action.
+- **A disabled Home Assistant user disables the linked Discord account too**, and per link you can
+  add rules for unlocking and covers: only at home, quiet hours, zones, and confirmation on the
+  phone (see [5. Control](docs/05-control.md#rules-per-link)).
+- **Diagnostics hold no token, IDs or names**, so you can attach them to an issue.
 - **Unlocking and moving covers ask "are you sure?" first.** See
   [Locks and covers: one confirmation](#locks-and-covers-one-confirmation).
 - **Locks and covers need a deliberate choice.** A role that gets a whole area, type or label does
@@ -55,7 +59,8 @@ themselves a role with rights, and so control what that role may control.
   Discord account.
 - [Link](docs/04-permissions.md#link-discord-users-to-ha-people) people who may unlock to their
   HA person and tick **Only at home**: then a hijacked Discord account cannot open the door while
-  that person is away.
+  that person is away. With **Confirm on phone** it cannot open the door without that person's
+  phone either.
 
 ### A hijacked Discord account can open your door
 

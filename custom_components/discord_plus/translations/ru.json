@@ -244,9 +244,25 @@
       "option_entity": "объект",
       "option_entity_description": "Какой объект",
       "option_action": "действие",
-      "option_action_description": "Что сделать (по умолчанию: состояние)"
+      "option_action_description": "Что сделать (по умолчанию: состояние)",
+      "link_description": "Попросить связать вас с вашим человеком в Home Assistant"
     },
-    "not_home": "🏠 Возможно, только когда {person} дома."
+    "not_home": "🏠 Возможно, только когда {person} дома.",
+    "account_disabled": "⛔ Учётная запись Home Assistant пользователя {person} отключена, поэтому этот аккаунт Discord ничего не может сделать.",
+    "in_zone": "📍 Невозможно, пока {person} в зоне {zone}.",
+    "nobody_home": "🏠 Возможно, только когда кто-то дома.",
+    "quiet_hours": "🌙 Невозможно с {start} до {end}.",
+    "phone_waiting": "📱 Подтвердите на телефоне (1 минута)…",
+    "phone_denied": "❌ Отклонено на телефоне. Ничего не произошло.",
+    "phone_timeout": "⌛ Нет ответа на телефоне вовремя. Ничего не произошло.",
+    "phone_question": "{user} хочет «{action}» для {name} через Discord. Разрешить?",
+    "phone_yes": "Разрешить",
+    "phone_no": "Отклонить",
+    "link_already": "Вы уже связаны с {person}.",
+    "link_full": "Слишком много открытых запросов. Обратитесь к администратору.",
+    "link_requested": "✅ Запрос отправлен. Администратор свяжет вас с вашим человеком в Home Assistant.",
+    "link_request_title": "Discord Plus: запрос на связь",
+    "link_request_message": "Пользователь Discord **{user}** (ID {id}) попросил через /link связать его с его человеком в Home Assistant. Откройте панель Discord Plus на боковой панели, чтобы связать или отклонить."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -345,7 +361,55 @@
     "noPersons": "В Home Assistant пока нет людей (Настройки → Люди).",
     "testPersonHome": "Связан с {person} (дома).",
     "testPersonAway": "Связан с {person} (не дома).",
-    "testHomeOnly": "Отпирание и шторы: разрешено, этот человек дома.",
-    "testHomeOnlyBlocked": "Отпирание и шторы: заблокировано, пока этот человек не дома."
+    "linkRules": "Правила для отпирания и штор",
+    "linkRulesOn": "Правила для отпирания и штор (включено: {n})",
+    "linkRulesHelp": "Только для отпирания замка и открытия, закрытия или переключения штор. Всё остальное работает как прежде.",
+    "someoneHome": "Только когда кто-то дома",
+    "someoneHomeHelp": "Заблокировано, пока никого из людей Home Assistant нет дома.",
+    "blockedZones": "Не когда этот человек в",
+    "quietHours": "Тихие часы",
+    "quietHoursHelp": "Заблокировано в это время (время Home Assistant). Оставьте пустым, чтобы отключить.",
+    "phoneConfirm": "Подтверждение на телефоне",
+    "phoneNone": "Без подтверждения на телефоне",
+    "phoneConfirmHelp": "Телефон с приложением Home Assistant получает уведомление с кнопками Разрешить и Отклонить; без ответа в течение минуты ничего не происходит. Личное сообщение этому человеку, которое нельзя доставить, тоже уходит на этот телефон.",
+    "noPhones": "Телефон с приложением Home Assistant не найден.",
+    "requestsTitle": "Запросы через /link",
+    "reject": "Отклонить",
+    "suggestLink": "Связать {user} с {person}?",
+    "linkCommandOn": "Пользователи Discord могут сами попросить связь через /link.",
+    "linkCommandOff": "Включите /ha ниже, чтобы пользователи Discord могли просить связь через /link.",
+    "addPerson": "Добавить человека HA",
+    "personRule": "Человек HA, связано аккаунтов Discord: {n}",
+    "testBlocked": "Отпирание и шторы сейчас: заблокировано ({reason})",
+    "testUnlockOk": "Отпирание и шторы сейчас: разрешено.",
+    "testPhone": "Требуется подтверждение на телефоне."
+  },
+  "config_subentries": {
+    "target": {
+      "entry_type": "Цель уведомлений",
+      "initiate_flow": {
+        "user": "Добавить цель уведомлений"
+      },
+      "step": {
+        "user": {
+          "title": "Цель уведомлений",
+          "description": "Одна сущность notify, которая отправляет в канал Discord, пользователю Discord (личное сообщение) или человеку в Home Assistant (личное сообщение связанным пользователям Discord).",
+          "data": {
+            "name": "Название",
+            "target": "ID канала, ID пользователя или человек (person.x)"
+          }
+        }
+      },
+      "error": {
+        "invalid_target": "Введите ID канала или пользователя Discord (от 17 до 20 цифр) или человека, например person.sam."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_action": {
+        "name": "Последнее действие в Discord {person}"
+      }
+    }
   }
 }

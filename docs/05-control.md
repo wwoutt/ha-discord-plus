@@ -156,19 +156,43 @@ Only you see the answer, for example "✅ 💡 Reading lamp: on".
 - In Discord itself you can limit who sees `/ha`: Server Settings → Integrations → your bot →
   `/ha`. That is separate from the permissions in HA; those always apply.
 
-## Only at home
+## Rules per link
 
-For a Discord user [linked to an HA person](04-permissions.md#link-discord-users-to-ha-people)
-with **Only at home** ticked, unlocking a lock and opening, closing or toggling a cover only work
-while that person is home. Otherwise they get "🏠 Only possible while Sam is home." and nothing
-happens. This is checked before the "are you sure?" question and again on "yes". Locking and
-stopping a cover always work. Admins are not exempt: tick it for an admin too if you want it.
+For a Discord user [linked to an HA person](04-permissions.md#link-discord-users-to-ha-people),
+open **Rules for unlocking and covers** under that link. These rules only apply to unlocking a
+lock and opening, closing or toggling a cover; locking, stopping a cover and everything else keep
+working. They are checked before the "are you sure?" question and again on "yes". Admins are not
+exempt: set them for an admin too if you want them.
+
+| Rule | Blocked when | Message in Discord |
+|---|---|---|
+| **Only at home** | the person is not home | 🏠 Only possible while Sam is home. |
+| **Only while someone is home** | no person in Home Assistant is home | 🏠 Only possible while someone is home. |
+| **Not while this person is in** (zones) | the person is in one of the ticked zones | 📍 Not possible while Sam is in Work. |
+| **Quiet hours** (from, to) | the Home Assistant time is between the two (may cross midnight) | 🌙 Not possible between 23:00 and 07:00. |
+| **Confirm on phone** | nobody taps **Allow** on the phone within a minute | ⌛ No answer on the phone in time. |
+
+A person that no longer exists in Home Assistant counts as not home and as inside every ticked
+zone.
+
+### Confirm on phone
+
+Choose a phone with the Home Assistant app (`notify.mobile_app_…`). After "yes" in Discord, that
+phone gets a notification "Sam wants 'Unlock' for Front door via Discord. Allow?" with **Allow**
+and **Refuse**. Only **Allow** within a minute runs the action. So someone who took over the
+Discord account cannot open the door without the phone too. The notification disappears afterwards.
+
+The same phone is used when a [private message to that person](03-messages-and-buttons.md#to-a-channel-or-a-person)
+cannot be delivered (for example when they do not accept DMs): the text then goes to the phone.
 
 ## Logbook and automations
 
 - Every action is shown in the HA **logbook** for that entity, for example
   "jan (Discord) chose 'Toggle'". For a linked user it shows the HA person, and the action runs as
   that person's HA user.
+- Each linked person gets a sensor **Last Discord action Sam** (`sensor.last_discord_action_sam`):
+  the time of their last click or action from Discord, with `entity_id`, `action`, `label`,
+  `user_name` and `channel_id` as attributes.
 - Every successful control action also fires the event `discord_plus_klik`, with extra
   `entity_id` and `action`. So automations can react to it, for example a notification when
   someone opens the front door from Discord:

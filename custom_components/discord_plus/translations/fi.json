@@ -244,9 +244,25 @@
       "option_entity": "entiteetti",
       "option_entity_description": "Mikä entiteetti",
       "option_action": "toiminto",
-      "option_action_description": "Mitä tehdään (oletus: tila)"
+      "option_action_description": "Mitä tehdään (oletus: tila)",
+      "link_description": "Pyydä linkitystä henkilöösi Home Assistantissa"
     },
-    "not_home": "🏠 Mahdollista vain, kun {person} on kotona."
+    "not_home": "🏠 Mahdollista vain, kun {person} on kotona.",
+    "account_disabled": "⛔ Henkilön {person} Home Assistant -tili on poistettu käytöstä, joten tämä Discord-tili ei voi tehdä mitään.",
+    "in_zone": "📍 Ei mahdollista, kun {person} on alueella {zone}.",
+    "nobody_home": "🏠 Mahdollista vain, kun joku on kotona.",
+    "quiet_hours": "🌙 Ei mahdollista välillä {start}–{end}.",
+    "phone_waiting": "📱 Vahvista puhelimessa (1 minuutti)…",
+    "phone_denied": "❌ Hylätty puhelimessa. Mitään ei tapahtunut.",
+    "phone_timeout": "⌛ Puhelimesta ei vastattu ajoissa. Mitään ei tapahtunut.",
+    "phone_question": "{user} haluaa \"{action}\" kohteelle {name} Discordin kautta. Sallitaanko?",
+    "phone_yes": "Salli",
+    "phone_no": "Hylkää",
+    "link_already": "Olet jo linkitetty henkilöön {person}.",
+    "link_full": "Liian monta avointa pyyntöä. Kysy ylläpitäjältä.",
+    "link_requested": "✅ Pyyntö lähetetty. Ylläpitäjä linkittää sinut henkilöösi Home Assistantissa.",
+    "link_request_title": "Discord Plus: linkityspyyntö",
+    "link_request_message": "Discord-käyttäjä **{user}** (ID {id}) pyysi /link-komennolla linkitystä henkilöönsä Home Assistantissa. Avaa sivupalkin Discord Plus -paneeli linkittääksesi tai hylätäksesi."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -345,7 +361,55 @@
     "noPersons": "Home Assistantissa ei ole vielä henkilöitä (Asetukset → Henkilöt).",
     "testPersonHome": "Linkitetty: {person} (kotona).",
     "testPersonAway": "Linkitetty: {person} (poissa).",
-    "testHomeOnly": "Avaus ja verhot: sallittu, henkilö on kotona.",
-    "testHomeOnlyBlocked": "Avaus ja verhot: estetty, kunnes henkilö on kotona."
+    "linkRules": "Avaamisen ja verhojen säännöt",
+    "linkRulesOn": "Avaamisen ja verhojen säännöt ({n} päällä)",
+    "linkRulesHelp": "Vain lukon avaamiseen sekä verhon avaamiseen, sulkemiseen tai vaihtamiseen. Kaikki muu toimii kuten ennen.",
+    "someoneHome": "Vain kun joku on kotona",
+    "someoneHomeHelp": "Estetty, kun kukaan Home Assistantin henkilöistä ei ole kotona.",
+    "blockedZones": "Ei, kun tämä henkilö on alueella",
+    "quietHours": "Hiljaiset tunnit",
+    "quietHoursHelp": "Estetty näiden aikojen välillä (Home Assistantin aika). Jätä tyhjäksi, jos ei tarvita.",
+    "phoneConfirm": "Vahvistus puhelimessa",
+    "phoneNone": "Ei vahvistusta puhelimessa",
+    "phoneConfirmHelp": "Puhelin, jossa on Home Assistant -sovellus, saa ilmoituksen painikkeilla Salli ja Hylkää; ilman vastausta minuutin sisällä mitään ei tapahdu. Tälle henkilölle tarkoitettu yksityisviesti, jota ei voi toimittaa, menee myös tähän puhelimeen.",
+    "noPhones": "Puhelinta, jossa on Home Assistant -sovellus, ei löytynyt.",
+    "requestsTitle": "Pyynnöt /link-komennolla",
+    "reject": "Hylkää",
+    "suggestLink": "Linkitetäänkö {user} henkilöön {person}?",
+    "linkCommandOn": "Discord-käyttäjät voivat itse pyytää linkitystä /link-komennolla.",
+    "linkCommandOff": "Ota /ha käyttöön alla, niin Discord-käyttäjät voivat pyytää linkitystä /link-komennolla.",
+    "addPerson": "Lisää HA-henkilö",
+    "personRule": "HA-henkilö, {n} Discord-tiliä linkitetty",
+    "testBlocked": "Avaaminen ja verhot nyt: estetty ({reason})",
+    "testUnlockOk": "Avaaminen ja verhot nyt: sallittu.",
+    "testPhone": "Vaatii vahvistuksen puhelimessa."
+  },
+  "config_subentries": {
+    "target": {
+      "entry_type": "Ilmoituskohde",
+      "initiate_flow": {
+        "user": "Lisää ilmoituskohde"
+      },
+      "step": {
+        "user": {
+          "title": "Ilmoituskohde",
+          "description": "Yksi notify-kohde, joka lähettää Discord-kanavalle, Discord-käyttäjälle (yksityisviesti) tai Home Assistantin henkilölle (yksityisviesti linkitetyille Discord-käyttäjille).",
+          "data": {
+            "name": "Nimi",
+            "target": "Kanavan ID, käyttäjän ID tai henkilö (person.x)"
+          }
+        }
+      },
+      "error": {
+        "invalid_target": "Anna Discord-kanavan tai -käyttäjän ID (17–20 numeroa) tai henkilö, kuten person.sam."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_action": {
+        "name": "Viimeisin Discord-toiminto {person}"
+      }
+    }
   }
 }

@@ -244,9 +244,25 @@
       "option_entity": "entidade",
       "option_entity_description": "Qual entidade",
       "option_action": "ação",
-      "option_action_description": "O que fazer (padrão: estado)"
+      "option_action_description": "O que fazer (padrão: estado)",
+      "link_description": "Peça para ser vinculado à sua pessoa no Home Assistant"
     },
-    "not_home": "🏠 Só é possível quando {person} está em casa."
+    "not_home": "🏠 Só é possível quando {person} está em casa.",
+    "account_disabled": "⛔ A conta do Home Assistant de {person} está desativada, então esta conta do Discord não pode fazer nada.",
+    "in_zone": "📍 Não é possível enquanto {person} estiver em {zone}.",
+    "nobody_home": "🏠 Só é possível se houver alguém em casa.",
+    "quiet_hours": "🌙 Não é possível entre {start} e {end}.",
+    "phone_waiting": "📱 Confirme no seu celular (1 minuto)…",
+    "phone_denied": "❌ Recusado no celular. Nada aconteceu.",
+    "phone_timeout": "⌛ Sem resposta a tempo no celular. Nada aconteceu.",
+    "phone_question": "{user} quer \"{action}\" para {name} pelo Discord. Permitir?",
+    "phone_yes": "Permitir",
+    "phone_no": "Recusar",
+    "link_already": "Você já está vinculado a {person}.",
+    "link_full": "Muitos pedidos em aberto. Pergunte a um administrador.",
+    "link_requested": "✅ Pedido enviado. Um administrador vai vincular você à sua pessoa no Home Assistant.",
+    "link_request_title": "Discord Plus: pedido de vínculo",
+    "link_request_message": "O usuário do Discord **{user}** (ID {id}) pediu com /link para ser vinculado à sua pessoa no Home Assistant. Abra o painel do Discord Plus na barra lateral para vincular ou recusar."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -345,7 +361,55 @@
     "noPersons": "Ainda não há pessoas no Home Assistant (Configurações → Pessoas).",
     "testPersonHome": "Vinculado a {person} (em casa).",
     "testPersonAway": "Vinculado a {person} (fora de casa).",
-    "testHomeOnly": "Destrancar e persianas: permitido, essa pessoa está em casa.",
-    "testHomeOnlyBlocked": "Destrancar e persianas: bloqueado até essa pessoa estar em casa."
+    "linkRules": "Regras para destrancar e persianas",
+    "linkRulesOn": "Regras para destrancar e persianas ({n} ativas)",
+    "linkRulesHelp": "Só para destrancar uma fechadura e abrir, fechar ou alternar uma persiana. Todo o resto continua funcionando.",
+    "someoneHome": "Só se houver alguém em casa",
+    "someoneHomeHelp": "Bloqueado enquanto nenhuma pessoa do Home Assistant estiver em casa.",
+    "blockedZones": "Não quando esta pessoa estiver em",
+    "quietHours": "Horário de silêncio",
+    "quietHoursHelp": "Bloqueado entre estes horários (hora do Home Assistant). Deixe vazio para nenhum.",
+    "phoneConfirm": "Confirmar no celular",
+    "phoneNone": "Sem confirmação no celular",
+    "phoneConfirmHelp": "O celular com o app do Home Assistant recebe uma notificação com Permitir e Recusar; sem resposta em um minuto nada acontece. Uma mensagem privada para esta pessoa que não puder ser entregue também vai para este celular.",
+    "noPhones": "Nenhum celular com o app do Home Assistant encontrado.",
+    "requestsTitle": "Pedidos via /link",
+    "reject": "Recusar",
+    "suggestLink": "Vincular {user} a {person}?",
+    "linkCommandOn": "Usuários do Discord podem pedir um vínculo eles mesmos com /link.",
+    "linkCommandOff": "Ative /ha abaixo para que usuários do Discord possam pedir um vínculo com /link.",
+    "addPerson": "Adicionar pessoa do HA",
+    "personRule": "Pessoa do HA, {n} conta(s) do Discord vinculada(s)",
+    "testBlocked": "Destrancar e persianas agora: bloqueado ({reason})",
+    "testUnlockOk": "Destrancar e persianas agora: permitido.",
+    "testPhone": "Precisa de confirmação no celular."
+  },
+  "config_subentries": {
+    "target": {
+      "entry_type": "Destino de notificação",
+      "initiate_flow": {
+        "user": "Adicionar destino de notificação"
+      },
+      "step": {
+        "user": {
+          "title": "Destino de notificação",
+          "description": "Uma entidade notify que envia para um canal do Discord, um usuário do Discord (mensagem privada) ou uma pessoa do Home Assistant (mensagem privada aos usuários do Discord vinculados).",
+          "data": {
+            "name": "Nome",
+            "target": "ID do canal, ID do usuário ou pessoa (person.x)"
+          }
+        }
+      },
+      "error": {
+        "invalid_target": "Digite um ID de canal ou de usuário do Discord (17 a 20 dígitos) ou uma pessoa como person.sam."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_action": {
+        "name": "Última ação no Discord {person}"
+      }
+    }
   }
 }

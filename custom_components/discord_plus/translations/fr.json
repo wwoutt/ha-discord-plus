@@ -244,9 +244,25 @@
       "option_entity": "entité",
       "option_entity_description": "Quelle entité",
       "option_action": "action",
-      "option_action_description": "Que faire (par défaut : état)"
+      "option_action_description": "Que faire (par défaut : état)",
+      "link_description": "Demander à être lié à votre personne dans Home Assistant"
     },
-    "not_home": "🏠 Possible uniquement quand {person} est à la maison."
+    "not_home": "🏠 Possible uniquement quand {person} est à la maison.",
+    "account_disabled": "⛔ Le compte Home Assistant de {person} est désactivé, ce compte Discord ne peut donc rien faire.",
+    "in_zone": "📍 Impossible tant que {person} est dans {zone}.",
+    "nobody_home": "🏠 Possible uniquement si quelqu'un est à la maison.",
+    "quiet_hours": "🌙 Impossible entre {start} et {end}.",
+    "phone_waiting": "📱 Confirmez sur votre téléphone (1 minute)…",
+    "phone_denied": "❌ Refusé sur le téléphone. Rien ne s'est passé.",
+    "phone_timeout": "⌛ Pas de réponse à temps sur le téléphone. Rien ne s'est passé.",
+    "phone_question": "{user} veut « {action} » pour {name} via Discord. Autoriser ?",
+    "phone_yes": "Autoriser",
+    "phone_no": "Refuser",
+    "link_already": "Vous êtes déjà lié à {person}.",
+    "link_full": "Trop de demandes en attente. Demandez à un administrateur.",
+    "link_requested": "✅ Demande envoyée. Un administrateur vous liera à votre personne dans Home Assistant.",
+    "link_request_title": "Discord Plus : demande de liaison",
+    "link_request_message": "L'utilisateur Discord **{user}** (ID {id}) a demandé avec /link à être lié à sa personne dans Home Assistant. Ouvrez le panneau Discord Plus dans la barre latérale pour lier ou refuser."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -345,7 +361,55 @@
     "noPersons": "Il n'y a pas encore de personnes dans Home Assistant (Paramètres → Personnes).",
     "testPersonHome": "Lié à {person} (à la maison).",
     "testPersonAway": "Lié à {person} (absent).",
-    "testHomeOnly": "Déverrouillage et volets : autorisé, cette personne est à la maison.",
-    "testHomeOnlyBlocked": "Déverrouillage et volets : bloqué jusqu'au retour de cette personne."
+    "linkRules": "Règles pour déverrouiller et les volets",
+    "linkRulesOn": "Règles pour déverrouiller et les volets ({n} actives)",
+    "linkRulesHelp": "Uniquement pour déverrouiller une serrure et ouvrir, fermer ou basculer un volet. Tout le reste continue de fonctionner.",
+    "someoneHome": "Seulement si quelqu'un est à la maison",
+    "someoneHomeHelp": "Bloqué tant qu'aucune personne de Home Assistant n'est à la maison.",
+    "blockedZones": "Pas quand cette personne est dans",
+    "quietHours": "Heures calmes",
+    "quietHoursHelp": "Bloqué entre ces heures (heure de Home Assistant). Laisser vide pour aucune.",
+    "phoneConfirm": "Confirmer sur le téléphone",
+    "phoneNone": "Pas de confirmation sur le téléphone",
+    "phoneConfirmHelp": "Le téléphone avec l'application Home Assistant reçoit une notification avec Autoriser et Refuser ; sans réponse en une minute, rien ne se passe. Un message privé à cette personne qui ne peut pas être remis va aussi sur ce téléphone.",
+    "noPhones": "Aucun téléphone avec l'application Home Assistant trouvé.",
+    "requestsTitle": "Demandes via /link",
+    "reject": "Refuser",
+    "suggestLink": "Lier {user} à {person} ?",
+    "linkCommandOn": "Les utilisateurs Discord peuvent demander eux-mêmes une liaison avec /link.",
+    "linkCommandOff": "Activez /ha ci-dessous pour que les utilisateurs Discord puissent demander une liaison avec /link.",
+    "addPerson": "Ajouter une personne HA",
+    "personRule": "Personne HA, {n} compte(s) Discord lié(s)",
+    "testBlocked": "Déverrouillage et volets maintenant : bloqué ({reason})",
+    "testUnlockOk": "Déverrouillage et volets maintenant : autorisé.",
+    "testPhone": "Demande une confirmation sur le téléphone."
+  },
+  "config_subentries": {
+    "target": {
+      "entry_type": "Cible de notification",
+      "initiate_flow": {
+        "user": "Ajouter une cible de notification"
+      },
+      "step": {
+        "user": {
+          "title": "Cible de notification",
+          "description": "Une entité notify qui envoie vers un salon Discord, un utilisateur Discord (message privé) ou une personne de Home Assistant (message privé aux utilisateurs Discord liés).",
+          "data": {
+            "name": "Nom",
+            "target": "ID de salon, ID d'utilisateur ou personne (person.x)"
+          }
+        }
+      },
+      "error": {
+        "invalid_target": "Saisissez un ID de salon ou d'utilisateur Discord (17 à 20 chiffres) ou une personne comme person.sam."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_action": {
+        "name": "Dernière action Discord {person}"
+      }
+    }
   }
 }

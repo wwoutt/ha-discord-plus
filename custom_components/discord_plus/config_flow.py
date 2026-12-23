@@ -12,8 +12,11 @@ from homeassistant.config_entries import (
     ConfigEntry,
     ConfigFlow,
     ConfigFlowResult,
+    ConfigSubentryFlow,
     OptionsFlow,
+    SubentryFlowResult,
 )
+from homeassistant.const import CONF_NAME
 from homeassistant.core import callback
 from homeassistant.helpers.selector import (
     TextSelector,
@@ -22,7 +25,8 @@ from homeassistant.helpers.selector import (
 )
 
 from . import core_discord_entries, parse_user_ids
-from .const import CONF_ALLOWED_USERS, CONF_API_TOKEN, CONF_NOTIFY_NAME, DOMAIN
+from .const import CONF_ALLOWED_USERS, CONF_API_TOKEN, CONF_NOTIFY_NAME, CONF_TARGET, DOMAIN, SUBENTRY_TARGET
+from .people import is_person_id
 
 
 async def _check_token(token: str) -> str | None:
@@ -121,6 +125,38 @@ class DiscordPlusConfigFlow(ConfigFlow, domain=DOMAIN):
     @callback
     def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
         return DiscordPlusOptionsFlow()
+
+    @classmethod
+    @callback
+    def async_get_supported_subentry_types(
+        cls, config_entry: ConfigEntry
+    ) -> dict[str, type[ConfigSubentryFlow]]:
+        return {SUBENTRY_TARGET: TargetSubentryFlow}
+
+
+def valid_target(target: str) -> bool:
+    """A Discord channel or user ID, or an HA person (DM to the linked Discord users)."""
+    return (target.isdigit() and 17 <= len(target) <= 20) or is_person_id(target)
+
+
+class TargetSubentryFlow(ConfigSubentryFlow):
+    """Notify target: one ``notify.*`` entity that sends to one channel, user or person."""
+
+    async def async_step_user(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            target = user_input[CONF_TARGET].strip()
+            if not valid_target(target):
+                errors[CONF_TARGET] = "invalid_target"
+            else:
+                return self.async_create_entry(
+                    title=user_input[CONF_NAME].strip() or target, data={CONF_TARGET: target}
+                )
+        return self.async_show_form(
+            step_id="user",
+            data_schema=vol.Schema({vol.Required(CONF_NAME): str, vol.Required(CONF_TARGET): str}),
+            errors=errors,
+        )
 
 
 class DiscordPlusOptionsFlow(OptionsFlow):

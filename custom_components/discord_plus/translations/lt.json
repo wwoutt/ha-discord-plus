@@ -244,9 +244,25 @@
       "option_entity": "objektas",
       "option_entity_description": "Kuris objektas",
       "option_action": "veiksmas",
-      "option_action_description": "Ką daryti (numatytasis: būsena)"
+      "option_action_description": "Ką daryti (numatytasis: būsena)",
+      "link_description": "Paprašykite susieti su jūsų asmeniu Home Assistant"
     },
-    "not_home": "🏠 Galima tik kai {person} yra namie."
+    "not_home": "🏠 Galima tik kai {person} yra namie.",
+    "account_disabled": "⛔ Asmens {person} Home Assistant paskyra išjungta, todėl ši Discord paskyra nieko negali daryti.",
+    "in_zone": "📍 Negalima, kol {person} yra zonoje {zone}.",
+    "nobody_home": "🏠 Galima tik kai kas nors yra namie.",
+    "quiet_hours": "🌙 Negalima nuo {start} iki {end}.",
+    "phone_waiting": "📱 Patvirtinkite telefone (1 minutė)…",
+    "phone_denied": "❌ Atmesta telefone. Nieko neįvyko.",
+    "phone_timeout": "⌛ Telefonas laiku neatsakė. Nieko neįvyko.",
+    "phone_question": "{user} nori „{action}“ objektui {name} per Discord. Leisti?",
+    "phone_yes": "Leisti",
+    "phone_no": "Atmesti",
+    "link_already": "Jūs jau susieti su {person}.",
+    "link_full": "Per daug atvirų užklausų. Kreipkitės į administratorių.",
+    "link_requested": "✅ Užklausa išsiųsta. Administratorius susies jus su jūsų asmeniu Home Assistant.",
+    "link_request_title": "Discord Plus: susiejimo užklausa",
+    "link_request_message": "Discord naudotojas **{user}** (ID {id}) per /link paprašė susieti jį su jo asmeniu Home Assistant. Atidarykite Discord Plus skydelį šoninėje juostoje ir susiekite arba atmeskite."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -345,7 +361,55 @@
     "noPersons": "Home Assistant dar nėra asmenų (Nustatymai → Asmenys).",
     "testPersonHome": "Susieta su {person} (namie).",
     "testPersonAway": "Susieta su {person} (ne namie).",
-    "testHomeOnly": "Atrakinimas ir užuolaidos: leidžiama, asmuo namie.",
-    "testHomeOnlyBlocked": "Atrakinimas ir užuolaidos: užblokuota, kol asmuo ne namie."
+    "linkRules": "Atrakinimo ir užuolaidų taisyklės",
+    "linkRulesOn": "Atrakinimo ir užuolaidų taisyklės (įjungta: {n})",
+    "linkRulesHelp": "Tik spynos atrakinimui ir užuolaidos atidarymui, uždarymui ar perjungimui. Visa kita veikia kaip anksčiau.",
+    "someoneHome": "Tik kai kas nors yra namie",
+    "someoneHomeHelp": "Užblokuota, kol nė vieno Home Assistant asmens nėra namie.",
+    "blockedZones": "Ne, kai šis asmuo yra",
+    "quietHours": "Tylos valandos",
+    "quietHoursHelp": "Užblokuota tarp šių laikų (Home Assistant laikas). Palikite tuščią, jei nereikia.",
+    "phoneConfirm": "Patvirtinimas telefone",
+    "phoneNone": "Be patvirtinimo telefone",
+    "phoneConfirmHelp": "Telefonas su Home Assistant programėle gauna pranešimą su Leisti ir Atmesti; be atsakymo per minutę nieko neįvyksta. Šiam asmeniui skirta privati žinutė, kurios nepavyksta pristatyti, irgi siunčiama į šį telefoną.",
+    "noPhones": "Nerastas telefonas su Home Assistant programėle.",
+    "requestsTitle": "Užklausos per /link",
+    "reject": "Atmesti",
+    "suggestLink": "Susieti {user} su {person}?",
+    "linkCommandOn": "Discord naudotojai gali patys paprašyti susiejimo per /link.",
+    "linkCommandOff": "Įjunkite /ha žemiau, kad Discord naudotojai galėtų prašyti susiejimo per /link.",
+    "addPerson": "Pridėti HA asmenį",
+    "personRule": "HA asmuo, susietų Discord paskyrų: {n}",
+    "testBlocked": "Atrakinimas ir užuolaidos dabar: užblokuota ({reason})",
+    "testUnlockOk": "Atrakinimas ir užuolaidos dabar: leidžiama.",
+    "testPhone": "Reikia patvirtinimo telefone."
+  },
+  "config_subentries": {
+    "target": {
+      "entry_type": "Pranešimų gavėjas",
+      "initiate_flow": {
+        "user": "Pridėti pranešimų gavėją"
+      },
+      "step": {
+        "user": {
+          "title": "Pranešimų gavėjas",
+          "description": "Vienas notify objektas, siunčiantis į Discord kanalą, Discord naudotojui (privati žinutė) arba Home Assistant asmeniui (privati žinutė susietiems Discord naudotojams).",
+          "data": {
+            "name": "Pavadinimas",
+            "target": "Kanalo ID, naudotojo ID arba asmuo (person.x)"
+          }
+        }
+      },
+      "error": {
+        "invalid_target": "Įveskite Discord kanalo ar naudotojo ID (17–20 skaitmenų) arba asmenį, pvz., person.sam."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_action": {
+        "name": "Paskutinis Discord veiksmas {person}"
+      }
+    }
   }
 }

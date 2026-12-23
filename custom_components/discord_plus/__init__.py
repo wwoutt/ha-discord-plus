@@ -32,6 +32,7 @@ from homeassistant.exceptions import (
     HomeAssistantError,
 )
 from homeassistant.helpers import discovery, issue_registry as ir
+from homeassistant.helpers.dispatcher import async_dispatcher_send
 import homeassistant.helpers.config_validation as cv
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.util import slugify
@@ -79,7 +80,15 @@ from .entity_rights import (
 )
 from .known import KnownButtons
 from .panel import async_register_panel, async_remove_panel
-from .people import People, normalize_people, resolve_targets, who
+from .people import (
+    People,
+    async_link_block,
+    async_send_people,
+    normalize_people,
+    person_of,
+    resolve_targets,
+    who,
+)
 from .permissions import Rules, is_allowed, normalize_rules
 from .sender import (
     BUTTONS_SCHEMA,
@@ -93,6 +102,7 @@ from .sender import (
 )
 from .slash import async_sync_command, handle_autocomplete, handle_command
 
+PLATFORMS = [Platform.NOTIFY, Platform.SENSOR]
 _LOGGER = logging.getLogger(__name__)
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
@@ -187,6 +197,7 @@ class DiscordPlusClient(nextcord.Client):
     bot_public: bool | None = None  # laatste uitkomst van async_check_public (None: onbekend)
     people: People = {}  # Discord-gebruikers-ID -> {"person": "person.x", "home_only": bool}
     _member_cache: dict[int, tuple[float, dict[str, list[int]]]] | None = None
+    subentry_ids: set[str] = set()  # notify targets at setup; a change reloads the entry
 
     def __init__(self, hass: HomeAssistant, allowed: set[int]) -> None:
         nextcord.VoiceClient.warn_nacl = False
@@ -204,6 +215,9 @@ class DiscordPlusClient(nextcord.Client):
         self.hass = hass
         self.allowed = allowed
         self.confirmations = Confirmations()
+        # /link requests: Discord user ID -> Discord name. Kept in memory until an admin links
+        # or rejects them (gone after a restart; the user can ask again).
+        self.link_requests: dict[str, str] = {}
 
     @property
     def public_lang(self) -> str:
@@ -307,15 +321,21 @@ class DiscordPlusClient(nextcord.Client):
     async def _allowed(
         self, interaction: nextcord.Interaction, custom_id: str, user_id: int, role_ids: list[int]
     ) -> bool:
-        if is_allowed(user_id, role_ids, custom_id, self.allowed, self.rules):
+        block = await async_link_block(self.hass, self.people, user_id)
+        if block is None and is_allowed(
+            user_id, role_ids, custom_id, self.allowed, self.rules, person_of(self.people, user_id)
+        ):
             return True
         _LOGGER.warning(
             "Discord button '%s' denied for %s (ID %s, roles %s)",
             custom_id, interaction.user, user_id, role_ids,
         )
+        lang = self.lang_for(interaction)
         try:
             await interaction.response.send_message(
-                self.i18n.text(self.lang_for(interaction), "no_access_button", user_id=user_id),
+                self.i18n.text(lang, block[0], **block[1])
+                if block
+                else self.i18n.text(lang, "no_access_button", user_id=user_id),
                 ephemeral=True,
             )
         except nextcord.HTTPException:
@@ -486,6 +506,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if not hass.services.has_service(DOMAIN, SERVICE_SEND):
         _register_services(hass)
     await async_register_panel(hass)
+    client.subentry_ids = set(entry.subentries)
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 
 
@@ -520,13 +542,25 @@ async def _options_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
     client: DiscordPlusClient = entry.runtime_data
     was_enabled = client.slash_enabled
     _apply_options(client, entry)
+    if set(entry.subentries) != client.subentry_ids:
+        # A notify target was added or removed: its entity comes with a reload.
+        hass.config_entries.async_schedule_reload(entry.entry_id)
+        return
+    async_dispatcher_send(hass, signal_people(entry.entry_id))
     if client.slash_enabled != was_enabled and client.is_ready():
         entry.async_create_background_task(
             hass, client.async_sync_slash(), "discord_plus_slash_sync"
         )
 
 
+def signal_people(entry_id: str) -> str:
+    """Dispatcher signal: the links to HA people changed (the sensors follow)."""
+    return f"{DOMAIN}_people_{entry_id}"
+
+
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
+        return False
     async_remove_panel(hass)
     ir.async_delete_issue(hass, DOMAIN, ISSUE_PUBLIC_BOT)
     if not [
@@ -552,10 +586,10 @@ def _register_services(hass: HomeAssistant) -> None:
     async def _send(call: ServiceCall) -> ServiceResponse:
         client = _client(hass)
         targets = call.data[ATTR_CHANNEL_ID]
-        ids = await async_send(
+        ids = await async_send_people(
             hass,
             client,
-            resolve_targets(client.people, targets if isinstance(targets, list) else [targets]),
+            targets if isinstance(targets, list) else [targets],
             call.data[ATTR_MESSAGE],
             images=call.data[ATTR_IMAGES],
             urls=call.data[ATTR_URLS],

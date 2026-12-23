@@ -244,9 +244,25 @@
       "option_entity": "entitás",
       "option_entity_description": "Melyik entitás",
       "option_action": "művelet",
-      "option_action_description": "Mit tegyen (alapértelmezés: állapot)"
+      "option_action_description": "Mit tegyen (alapértelmezés: állapot)",
+      "link_description": "Kérd az összekapcsolást a Home Assistant-beli személyeddel"
     },
-    "not_home": "🏠 Csak akkor lehetséges, ha {person} otthon van."
+    "not_home": "🏠 Csak akkor lehetséges, ha {person} otthon van.",
+    "account_disabled": "⛔ {person} Home Assistant-fiókja le van tiltva, ezért ez a Discord-fiók semmit sem tehet.",
+    "in_zone": "📍 Nem lehetséges, amíg {person} itt van: {zone}.",
+    "nobody_home": "🏠 Csak akkor lehetséges, ha valaki otthon van.",
+    "quiet_hours": "🌙 Nem lehetséges {start} és {end} között.",
+    "phone_waiting": "📱 Erősítsd meg a telefonon (1 perc)…",
+    "phone_denied": "❌ Elutasítva a telefonon. Nem történt semmi.",
+    "phone_timeout": "⌛ Nem jött időben válasz a telefonról. Nem történt semmi.",
+    "phone_question": "{user} ezt szeretné: „{action}” – {name}, Discordon keresztül. Engedélyezed?",
+    "phone_yes": "Engedélyezés",
+    "phone_no": "Elutasítás",
+    "link_already": "Már össze vagy kapcsolva ezzel: {person}.",
+    "link_full": "Túl sok nyitott kérés. Kérdezz meg egy adminisztrátort.",
+    "link_requested": "✅ Kérés elküldve. Egy adminisztrátor összekapcsol a Home Assistant-beli személyeddel.",
+    "link_request_title": "Discord Plus: összekapcsolási kérés",
+    "link_request_message": "**{user}** Discord-felhasználó (azonosító: {id}) a /link paranccsal kérte, hogy összekapcsolják a Home Assistant-beli személyével. Nyisd meg az oldalsáv Discord Plus paneljét az összekapcsoláshoz vagy elutasításhoz."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -345,7 +361,55 @@
     "noPersons": "Még nincsenek személyek a Home Assistantban (Beállítások → Személyek).",
     "testPersonHome": "Összekapcsolva: {person} (otthon).",
     "testPersonAway": "Összekapcsolva: {person} (nincs otthon).",
-    "testHomeOnly": "Zárnyitás és redőnyök: engedélyezve, a személy otthon van.",
-    "testHomeOnlyBlocked": "Zárnyitás és redőnyök: tiltva, amíg a személy nincs otthon."
+    "linkRules": "Zárnyitás és redőnyök szabályai",
+    "linkRulesOn": "Zárnyitás és redőnyök szabályai ({n} bekapcsolva)",
+    "linkRulesHelp": "Csak zár nyitására és redőny nyitására, zárására vagy váltására. Minden más ugyanúgy működik.",
+    "someoneHome": "Csak ha valaki otthon van",
+    "someoneHomeHelp": "Tiltva, amíg egyetlen Home Assistant-személy sincs otthon.",
+    "blockedZones": "Nem, ha ez a személy itt van",
+    "quietHours": "Csendes órák",
+    "quietHoursHelp": "Tiltva ezen időpontok között (Home Assistant-idő). Hagyd üresen, ha nem kell.",
+    "phoneConfirm": "Megerősítés telefonon",
+    "phoneNone": "Nincs megerősítés telefonon",
+    "phoneConfirmHelp": "A Home Assistant alkalmazással rendelkező telefon értesítést kap Engedélyezés és Elutasítás gombokkal; ha egy percen belül nincs válasz, nem történik semmi. A személynek szóló, nem kézbesíthető privát üzenet is erre a telefonra megy.",
+    "noPhones": "Nem található telefon a Home Assistant alkalmazással.",
+    "requestsTitle": "Kérések a /link paranccsal",
+    "reject": "Elutasítás",
+    "suggestLink": "Összekapcsolod: {user} – {person}?",
+    "linkCommandOn": "A Discord-felhasználók maguk is kérhetnek összekapcsolást a /link paranccsal.",
+    "linkCommandOff": "Kapcsold be lent a /ha-t, hogy a Discord-felhasználók kérhessenek összekapcsolást a /link paranccsal.",
+    "addPerson": "HA-személy hozzáadása",
+    "personRule": "HA-személy, {n} Discord-fiók összekapcsolva",
+    "testBlocked": "Zárnyitás és redőnyök most: tiltva ({reason})",
+    "testUnlockOk": "Zárnyitás és redőnyök most: engedélyezve.",
+    "testPhone": "Megerősítés kell a telefonon."
+  },
+  "config_subentries": {
+    "target": {
+      "entry_type": "Értesítési cél",
+      "initiate_flow": {
+        "user": "Értesítési cél hozzáadása"
+      },
+      "step": {
+        "user": {
+          "title": "Értesítési cél",
+          "description": "Egy notify entitás, amely Discord-csatornára, Discord-felhasználónak (privát üzenet) vagy Home Assistant-személynek (privát üzenet a hozzá kapcsolt Discord-felhasználóknak) küld.",
+          "data": {
+            "name": "Név",
+            "target": "Csatorna-azonosító, felhasználó-azonosító vagy személy (person.x)"
+          }
+        }
+      },
+      "error": {
+        "invalid_target": "Adj meg egy Discord-csatorna- vagy felhasználó-azonosítót (17–20 számjegy) vagy egy személyt, pl. person.sam."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_action": {
+        "name": "Utolsó Discord-művelet {person}"
+      }
+    }
   }
 }

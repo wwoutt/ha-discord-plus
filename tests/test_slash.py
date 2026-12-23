@@ -143,15 +143,16 @@ def _sync_client(existing):
     return client
 
 
-async def test_sync_enable_upserts_single_command():
+async def test_sync_enable_upserts_ha_and_link():
     client = _sync_client([])
     await async_sync_command(client, True)
-    args = client.http.upsert_guild_command.await_args.args
-    assert args[:2] == (9, 1) and args[2]["name"] == "ha"
+    calls = client.http.upsert_guild_command.await_args_list
+    assert [c.args[:2] for c in calls] == [(9, 1), (9, 1)]
+    assert [c.args[2]["name"] for c in calls] == ["ha", "link"]
 
 
 async def test_sync_disable_only_deletes_ha():
-    client = _sync_client([{"id": "50", "name": "ander"}, {"id": "51", "name": "ha"}])
+    client = _sync_client([{"id": "50", "name": "ander"}, {"id": "51", "name": "ha"}, {"id": "52", "name": "link"}])
     await async_sync_command(client, False)
-    client.http.delete_guild_command.assert_awaited_once_with(9, 1, "51")
+    assert [c.args for c in client.http.delete_guild_command.await_args_list] == [(9, 1, "51"), (9, 1, "52")]
     client.http.upsert_guild_command.assert_not_called()

@@ -244,9 +244,25 @@
       "option_entity": "сутність",
       "option_entity_description": "Яка сутність",
       "option_action": "дія",
-      "option_action_description": "Що зробити (типово: стан)"
+      "option_action_description": "Що зробити (типово: стан)",
+      "link_description": "Попросити пов'язати вас із вашою людиною в Home Assistant"
     },
-    "not_home": "🏠 Можливо, лише коли {person} вдома."
+    "not_home": "🏠 Можливо, лише коли {person} вдома.",
+    "account_disabled": "⛔ Обліковий запис Home Assistant людини {person} вимкнено, тому цей акаунт Discord нічого не може зробити.",
+    "in_zone": "📍 Неможливо, поки {person} у зоні {zone}.",
+    "nobody_home": "🏠 Можливо, лише коли хтось удома.",
+    "quiet_hours": "🌙 Неможливо з {start} до {end}.",
+    "phone_waiting": "📱 Підтвердьте на телефоні (1 хвилина)…",
+    "phone_denied": "❌ Відхилено на телефоні. Нічого не сталося.",
+    "phone_timeout": "⌛ Немає відповіді на телефоні вчасно. Нічого не сталося.",
+    "phone_question": "{user} хоче «{action}» для {name} через Discord. Дозволити?",
+    "phone_yes": "Дозволити",
+    "phone_no": "Відхилити",
+    "link_already": "Ви вже пов'язані з {person}.",
+    "link_full": "Забагато відкритих запитів. Зверніться до адміністратора.",
+    "link_requested": "✅ Запит надіслано. Адміністратор пов'яже вас із вашою людиною в Home Assistant.",
+    "link_request_title": "Discord Plus: запит на зв'язок",
+    "link_request_message": "Користувач Discord **{user}** (ID {id}) попросив через /link пов'язати його з його людиною в Home Assistant. Відкрийте панель Discord Plus на бічній панелі, щоб пов'язати або відхилити."
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -345,7 +361,55 @@
     "noPersons": "У Home Assistant ще немає людей (Налаштування → Люди).",
     "testPersonHome": "Пов'язано з {person} (вдома).",
     "testPersonAway": "Пов'язано з {person} (не вдома).",
-    "testHomeOnly": "Відмикання та штори: дозволено, ця людина вдома.",
-    "testHomeOnlyBlocked": "Відмикання та штори: заблоковано, доки ця людина не вдома."
+    "linkRules": "Правила для відмикання та штор",
+    "linkRulesOn": "Правила для відмикання та штор (увімкнено: {n})",
+    "linkRulesHelp": "Лише для відмикання замка та відкриття, закриття чи перемикання штор. Усе інше працює як раніше.",
+    "someoneHome": "Лише коли хтось удома",
+    "someoneHomeHelp": "Заблоковано, поки жодної людини з Home Assistant немає вдома.",
+    "blockedZones": "Не коли ця людина в",
+    "quietHours": "Тихі години",
+    "quietHoursHelp": "Заблоковано в цей час (час Home Assistant). Залиште порожнім, щоб вимкнути.",
+    "phoneConfirm": "Підтвердження на телефоні",
+    "phoneNone": "Без підтвердження на телефоні",
+    "phoneConfirmHelp": "Телефон із застосунком Home Assistant отримує сповіщення з кнопками Дозволити та Відхилити; без відповіді протягом хвилини нічого не відбувається. Особисте повідомлення цій людині, яке не вдалося доставити, теж іде на цей телефон.",
+    "noPhones": "Телефон із застосунком Home Assistant не знайдено.",
+    "requestsTitle": "Запити через /link",
+    "reject": "Відхилити",
+    "suggestLink": "Пов'язати {user} з {person}?",
+    "linkCommandOn": "Користувачі Discord можуть самі попросити зв'язок через /link.",
+    "linkCommandOff": "Увімкніть /ha нижче, щоб користувачі Discord могли просити зв'язок через /link.",
+    "addPerson": "Додати людину HA",
+    "personRule": "Людина HA, пов'язано акаунтів Discord: {n}",
+    "testBlocked": "Відмикання та штори зараз: заблоковано ({reason})",
+    "testUnlockOk": "Відмикання та штори зараз: дозволено.",
+    "testPhone": "Потрібне підтвердження на телефоні."
+  },
+  "config_subentries": {
+    "target": {
+      "entry_type": "Ціль сповіщень",
+      "initiate_flow": {
+        "user": "Додати ціль сповіщень"
+      },
+      "step": {
+        "user": {
+          "title": "Ціль сповіщень",
+          "description": "Одна сутність notify, яка надсилає в канал Discord, користувачу Discord (особисте повідомлення) або людині в Home Assistant (особисте повідомлення пов'язаним користувачам Discord).",
+          "data": {
+            "name": "Назва",
+            "target": "ID каналу, ID користувача або людина (person.x)"
+          }
+        }
+      },
+      "error": {
+        "invalid_target": "Введіть ID каналу чи користувача Discord (від 17 до 20 цифр) або людину, наприклад person.sam."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_action": {
+        "name": "Остання дія в Discord {person}"
+      }
+    }
   }
 }

@@ -11,7 +11,7 @@ from fnmatch import fnmatchcase
 from typing import Any
 
 from .const import CONF_ALLOWED_USERS, CONF_ENTITY_RULES, CONF_PEOPLE, CONF_ROLE_RULES, CONF_SLASH
-from .entity_rights import applicable_rules, normalize_entity_rules
+from .entity_rights import applicable_rules, normalize_entity_rules, rule_key_ok
 from .people import normalize_people
 
 Rules = dict[str, dict[str, Any]]
@@ -23,11 +23,12 @@ def is_allowed(
     custom_id: str,
     admins: set[int],
     rules: Mapping[str, Mapping[str, Any]],
+    person: str | None = None,
 ) -> bool:
-    """True als de gebruiker beheerder is, of een rol of eigen regel heeft die deze knop mag."""
+    """True als de gebruiker beheerder is, of een rol, eigen regel of persoonsregel deze knop mag."""
     if user_id in admins:
         return True
-    for rule in applicable_rules(rules, user_id, role_ids):
+    for rule in applicable_rules(rules, user_id, role_ids, person):
         if any(fnmatchcase(custom_id, p) for p in rule.get("allow", [])):
             return True
     return False
@@ -40,7 +41,7 @@ def normalize_rules(raw: Any) -> Rules:
         return out
     for role_id, rule in raw.items():
         role_id = str(role_id).strip()
-        if not role_id.isdigit() or not isinstance(rule, Mapping):
+        if not rule_key_ok(role_id) or not isinstance(rule, Mapping):
             continue
         allow: list[str] = []
         for pattern in rule.get("allow") or []:
@@ -48,7 +49,7 @@ def normalize_rules(raw: Any) -> Rules:
                 allow.append(p)
         if allow:
             out[role_id] = {"name": str(rule.get("name") or role_id).strip(), "allow": allow}
-            if rule.get("user"):
+            if rule.get("user") or not role_id.isdigit():
                 out[role_id]["user"] = True
     return out
 

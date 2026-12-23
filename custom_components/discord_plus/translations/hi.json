@@ -244,9 +244,25 @@
       "option_entity": "एंटिटी",
       "option_entity_description": "कौन-सी एंटिटी",
       "option_action": "क्रिया",
-      "option_action_description": "क्या करना है (डिफ़ॉल्ट: स्थिति)"
+      "option_action_description": "क्या करना है (डिफ़ॉल्ट: स्थिति)",
+      "link_description": "Home Assistant में अपने व्यक्ति से जोड़ने का अनुरोध करें"
     },
-    "not_home": "🏠 केवल तब संभव है जब {person} घर पर हो।"
+    "not_home": "🏠 केवल तब संभव है जब {person} घर पर हो।",
+    "account_disabled": "⛔ {person} का Home Assistant खाता बंद है, इसलिए यह Discord खाता कुछ नहीं कर सकता।",
+    "in_zone": "📍 जब तक {person} {zone} में है, यह संभव नहीं है।",
+    "nobody_home": "🏠 केवल तब संभव है जब कोई घर पर हो।",
+    "quiet_hours": "🌙 {start} से {end} के बीच संभव नहीं है।",
+    "phone_waiting": "📱 अपने फ़ोन पर पुष्टि करें (1 मिनट)…",
+    "phone_denied": "❌ फ़ोन पर अस्वीकार किया गया। कुछ नहीं हुआ।",
+    "phone_timeout": "⌛ फ़ोन से समय पर जवाब नहीं मिला। कुछ नहीं हुआ।",
+    "phone_question": "{user} Discord से {name} के लिए \"{action}\" चाहता है। अनुमति दें?",
+    "phone_yes": "अनुमति दें",
+    "phone_no": "अस्वीकार करें",
+    "link_already": "आप पहले से {person} से जुड़े हैं।",
+    "link_full": "बहुत सारे खुले अनुरोध हैं। किसी व्यवस्थापक से पूछें।",
+    "link_requested": "✅ अनुरोध भेजा गया। एक व्यवस्थापक आपको Home Assistant में आपके व्यक्ति से जोड़ेगा।",
+    "link_request_title": "Discord Plus: जोड़ने का अनुरोध",
+    "link_request_message": "Discord उपयोगकर्ता **{user}** (ID {id}) ने /link से Home Assistant में अपने व्यक्ति से जोड़ने का अनुरोध किया है। जोड़ने या अस्वीकार करने के लिए साइडबार में Discord Plus पैनल खोलें।"
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -345,7 +361,55 @@
     "noPersons": "Home Assistant में अभी कोई व्यक्ति नहीं है (सेटिंग्स → लोग)।",
     "testPersonHome": "{person} से जुड़ा (घर पर)।",
     "testPersonAway": "{person} से जुड़ा (घर पर नहीं)।",
-    "testHomeOnly": "अनलॉक और पर्दे: अनुमति है, यह व्यक्ति घर पर है।",
-    "testHomeOnlyBlocked": "अनलॉक और पर्दे: इस व्यक्ति के घर आने तक अवरुद्ध।"
+    "linkRules": "अनलॉक और पर्दों के नियम",
+    "linkRulesOn": "अनलॉक और पर्दों के नियम ({n} चालू)",
+    "linkRulesHelp": "केवल ताला खोलने और पर्दा खोलने, बंद करने या बदलने के लिए। बाकी सब पहले की तरह काम करता है।",
+    "someoneHome": "केवल जब कोई घर पर हो",
+    "someoneHomeHelp": "जब Home Assistant का कोई भी व्यक्ति घर पर न हो, तब अवरुद्ध।",
+    "blockedZones": "तब नहीं जब यह व्यक्ति यहाँ हो",
+    "quietHours": "शांत घंटे",
+    "quietHoursHelp": "इन समयों के बीच अवरुद्ध (Home Assistant का समय)। ज़रूरत न हो तो खाली छोड़ें।",
+    "phoneConfirm": "फ़ोन पर पुष्टि",
+    "phoneNone": "फ़ोन पर पुष्टि नहीं",
+    "phoneConfirmHelp": "Home Assistant ऐप वाले फ़ोन पर अनुमति दें और अस्वीकार करें बटनों वाली सूचना आती है; एक मिनट में जवाब न मिलने पर कुछ नहीं होता। इस व्यक्ति को भेजा गया निजी संदेश जो नहीं पहुँच सके, वह भी इसी फ़ोन पर जाता है।",
+    "noPhones": "Home Assistant ऐप वाला कोई फ़ोन नहीं मिला।",
+    "requestsTitle": "/link से अनुरोध",
+    "reject": "अस्वीकार करें",
+    "suggestLink": "{user} को {person} से जोड़ें?",
+    "linkCommandOn": "Discord उपयोगकर्ता /link से खुद जोड़ने का अनुरोध कर सकते हैं।",
+    "linkCommandOff": "नीचे /ha चालू करें ताकि Discord उपयोगकर्ता /link से जोड़ने का अनुरोध कर सकें।",
+    "addPerson": "HA व्यक्ति जोड़ें",
+    "personRule": "HA व्यक्ति, {n} Discord खाते जुड़े",
+    "testBlocked": "अनलॉक और पर्दे अभी: अवरुद्ध ({reason})",
+    "testUnlockOk": "अनलॉक और पर्दे अभी: अनुमति है।",
+    "testPhone": "फ़ोन पर पुष्टि चाहिए।"
+  },
+  "config_subentries": {
+    "target": {
+      "entry_type": "सूचना लक्ष्य",
+      "initiate_flow": {
+        "user": "सूचना लक्ष्य जोड़ें"
+      },
+      "step": {
+        "user": {
+          "title": "सूचना लक्ष्य",
+          "description": "एक notify इकाई जो Discord चैनल, Discord उपयोगकर्ता (निजी संदेश) या Home Assistant के किसी व्यक्ति (जुड़े हुए Discord उपयोगकर्ताओं को निजी संदेश) को भेजती है।",
+          "data": {
+            "name": "नाम",
+            "target": "चैनल ID, उपयोगकर्ता ID या व्यक्ति (person.x)"
+          }
+        }
+      },
+      "error": {
+        "invalid_target": "Discord चैनल या उपयोगकर्ता ID (17 से 20 अंक) या person.sam जैसा व्यक्ति दर्ज करें।"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_action": {
+        "name": "अंतिम Discord कार्रवाई {person}"
+      }
+    }
   }
 }
