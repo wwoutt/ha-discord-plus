@@ -352,7 +352,7 @@ Only one Discord Plus (one bot) can be set up at a time; one bot can be on many 
 | `sensor.<server>_in_voice` | People in a voice channel of that server | `channels`: channel → names |
 | `sensor.discord_plus_discord_status_<person>` | online, idle, dnd, offline (only with the presence option) | `person` |
 | `calendar.discord_plus_discord_events` | Scheduled events of the servers | |
-| `event.discord_activity` | Last allowed input from Discord; `event_type`: button, select, form, control, poll_vote, message, reaction, command | The data of that event |
+| `event.discord_activity` | Last allowed input from Discord; `event_type`: button, select, form, control, poll_vote, message, reaction, command | The data of that event; `content`, `fields`, `files`, `attachments` and `options` are not kept in the history |
 | `sensor.last_discord_action_<person>` | Time of the last allowed click or action from Discord by a Discord account linked to that person | `person`, `entity_id`, `action`, `label`, `user_name`, `channel_id` |
 
 ## Diagnostics

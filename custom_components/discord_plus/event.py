@@ -20,6 +20,7 @@ from .devices import bot_device
 PARALLEL_UPDATES = 0
 
 EVENT_TYPES = ["button", "select", "form", "control", "poll_vote", "message", "reaction", "command"]
+PRIVATE_ATTRIBUTES = frozenset({"content", "fields", "files", "attachments", "options"})
 MAX_VALUE = 255  # longer texts are cut in the entity (the bus event keeps them whole)
 
 
@@ -56,6 +57,9 @@ class DiscordActivity(EventEntity):
     _attr_translation_key = "activity"
     _attr_event_types = EVENT_TYPES
     _attr_should_poll = False
+    # DM texts, form answers, files and command options stay out of the history database
+    # (readable by every HA user there). Automations still get them from the event itself.
+    _unrecorded_attributes = PRIVATE_ATTRIBUTES
 
     def __init__(self, entry_id: str) -> None:
         self._attr_unique_id = f"{entry_id}_activity"

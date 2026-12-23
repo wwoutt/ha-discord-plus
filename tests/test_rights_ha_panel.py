@@ -334,3 +334,107 @@ def test_blueprints_are_valid(path):
 def test_manifest_keys_in_hassfest_order():
     keys = list(json.loads((ROOT / "custom_components/discord_plus/manifest.json").read_text()))
     assert keys[:2] == ["domain", "name"] and keys[2:] == sorted(keys[2:])
+
+
+# ---------- audit fixes (1.16.1) ----------
+
+def _modal_client(people):
+    from custom_components.discord_plus.confirm import Confirmations
+
+    hass = MagicMock()
+    hass.config.language = "en"
+    client = DiscordPlusClient.__new__(DiscordPlusClient)
+    client.hass, client.allowed, client.i18n, client.people, client.rules = hass, {ADMIN}, I18N, people, {}
+    client.entity_rules, client.language, client.activity, client.inputs, client.known = {}, "", None, None, None
+    client.confirmations, client.pin_tries = Confirmations(), {}
+    return client
+
+
+def _modal(token, pin):
+    return SimpleNamespace(
+        type=nextcord.InteractionType.modal_submit, channel_id=42, locale="en-US", message=None,
+        data={"custom_id": f"dp:code:{token}", "components": [
+            {"type": 1, "components": [{"type": 4, "custom_id": "pin", "value": pin}]},
+            {"type": 1, "components": [{"type": 4, "custom_id": "code", "value": "9999"}]}]},
+        user=SimpleNamespace(id=ADMIN, display_name="Adm", __str__=lambda s: "adm"),
+        response=SimpleNamespace(send_message=AsyncMock(), defer=AsyncMock()),
+        followup=SimpleNamespace(send=AsyncMock()),
+    )
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("pin, runs", [("4321", True), ("0000", False)])
+async def test_pin_popup_runs_the_action_and_never_becomes_an_event(pin, runs):
+    from custom_components.discord_plus.confirm import Pending
+    from custom_components.discord_plus.entity_rights import EntityFacts
+    from custom_components.discord_plus.people import hash_pin
+
+    client = _modal_client({str(ADMIN): {"person": "person.sam", "home_only": False, "pin_hash": hash_pin("4321")}})
+    token = client.confirmations.add(Pending(ADMIN, "lock.door", "unlock", "dp:unlock:lock.door", "Unlock", "42", None))
+    facts = EntityFacts("lock.door", "lock", None, frozenset())
+    with patch("custom_components.discord_plus.control.entity_facts", return_value=facts), patch(
+        "custom_components.discord_plus.control.async_link_block", AsyncMock(return_value=None)
+    ), patch("custom_components.discord_plus.control.execute_control", AsyncMock(return_value="done")) as run:
+        await DiscordPlusClient.on_interaction(client, _modal(token, pin))
+    fired = [c.args[0] for c in client.hass.bus.async_fire.call_args_list]
+    assert "discord_plus_klik" not in fired  # the PIN and alarm code never reach the bus
+    assert run.await_count == (1 if runs else 0)
+    if runs:
+        assert run.await_args.args[1].code == "9999"
+
+
+def test_private_event_data_stays_out_of_the_history():
+    from custom_components.discord_plus.event import DiscordActivity
+
+    assert {"content", "fields", "files", "attachments", "options"} <= DiscordActivity._unrecorded_attributes
+
+
+@pytest.mark.asyncio
+async def test_rate_limit_is_reported_once_per_window():
+    hass = MagicMock()
+    hass.config.language = "en"
+    client = DiscordPlusClient.__new__(DiscordPlusClient)
+    client.hass, client.allowed, client.i18n, client.language = hass, {ADMIN}, I18N, ""
+    client.activity = _activity()
+    client.activity.limited = MagicMock(return_value=True)
+    for _ in range(5):
+        inter = SimpleNamespace(
+            type=nextcord.InteractionType.component, data={"custom_id": "pb"}, channel_id=42, locale="en-US",
+            user=SimpleNamespace(id=USER, __str__=lambda s: "sam"), response=SimpleNamespace(send_message=AsyncMock()),
+        )
+        await DiscordPlusClient.on_interaction(client, inter)
+        inter.response.send_message.assert_awaited_once()  # the user is still told every time
+    assert hass.bus.async_fire.call_count == 1
+
+
+@pytest.mark.asyncio
+async def test_presence_repair_goes_away_once_discord_accepts():
+    client = DiscordPlusClient.__new__(DiscordPlusClient)
+    client.hass, client.entry_id, client.presence_enabled = MagicMock(), "", True
+    client._connection = MagicMock()  # for self.user in the log line
+    client.deletes = client.status = None
+    client.slash_enabled, client.commands = False, None
+    client.async_check_public = AsyncMock()
+    with patch("custom_components.discord_plus.ir.async_delete_issue") as delete:
+        await DiscordPlusClient.on_ready(client)
+    assert delete.call_args.args[2] == "privileged_intents"
+
+
+@pytest.mark.asyncio
+async def test_fired_delete_timers_are_dropped():
+    timers = []
+
+    def later(_hass, _delay, action):
+        timers.append(action)
+        return MagicMock()
+
+    client = MagicMock()
+    client.get_partial_messageable.return_value.get_partial_message.return_value = MagicMock(delete=AsyncMock())
+    with patch("custom_components.discord_plus.persist.Store"), patch(
+        "custom_components.discord_plus.persist.async_call_later", side_effect=later
+    ):
+        deletes = PendingDeletes(MagicMock(), client)
+        deletes.add(1, 2, 60)
+        assert len(deletes._timers) == 1
+        await timers[0](None)
+    assert deletes._timers == [] and deletes.items == []

@@ -93,9 +93,12 @@ class PendingDeletes:
 
     def _schedule(self, item: dict[str, Any]) -> None:
         async def _run(_now: Any) -> None:
+            if cancel in self._timers:  # fired: no need to keep it for stop()
+                self._timers.remove(cancel)
             await self._delete(item)
 
-        self._timers.append(async_call_later(self.hass, max(0.0, item["at"] - time.time()), _run))
+        cancel = async_call_later(self.hass, max(0.0, item["at"] - time.time()), _run)
+        self._timers.append(cancel)
 
     async def _delete(self, item: dict[str, Any]) -> None:
         try:

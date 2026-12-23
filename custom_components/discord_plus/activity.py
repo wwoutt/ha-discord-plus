@@ -77,6 +77,7 @@ class Activity:
         self._store: Store[list[dict[str, Any]]] = Store(hass, 1, STORE_ACTIVITY)
         self.items: deque[dict[str, Any]] = deque(maxlen=MAX_ITEMS)
         self._hits: dict[int, deque[float]] = {}
+        self._reported: dict[int, float] = {}  # user ID -> when their rate limit was last reported
         self._unsubs: list[Any] = []
 
     async def async_load(self) -> None:
@@ -125,6 +126,17 @@ class Activity:
         if len(self._hits) > 1000:
             self._hits = {u: h for u, h in self._hits.items() if h and now - h[-1] <= RATE_WINDOW}
         return False
+
+    def report(self, user_id: int) -> bool:
+        """True at most once per 30 seconds per limited user: one refusal event, not one per try
+        (so a spammer cannot push older entries out of the log or flood automations)."""
+        now = time.monotonic()
+        if now - self._reported.get(user_id, -RATE_WINDOW) < RATE_WINDOW:
+            return False
+        if len(self._reported) > 1000:
+            self._reported = {u: t for u, t in self._reported.items() if now - t < RATE_WINDOW}
+        self._reported[user_id] = now
+        return True
 
 
 def summary_text(i18n: Any, lang: str, items: list[dict[str, Any]], hours: int) -> str:

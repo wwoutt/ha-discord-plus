@@ -73,8 +73,9 @@ actions:
 ```
 
 **Rate limit:** one Discord user can do at most 20 things in 30 seconds (clicks, commands, DMs,
-reactions). More gets "Too many actions at once" and a `discord_plus_denied` with
-`rate_limit`. This stops guessing and spamming. Suggestions while typing in `/ha` do not count.
+reactions). More gets "Too many actions at once", and once per 30 seconds a
+`discord_plus_denied` with `rate_limit` (not one per try, so a spammer cannot push older entries
+out of the activity log or flood your automations). This stops guessing and spamming. Suggestions while typing in `/ha` do not count.
 
 ## Activity log and safety checklist
 

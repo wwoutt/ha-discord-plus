@@ -97,7 +97,7 @@ from .const import (
     SERVICE_SET_COMMANDS,
 )
 from .confirm import Confirmations
-from .control import MAX_PANEL_ENTITIES, PANEL_MARK, build_panel, handle_control_click
+from .control import CODE, MAX_PANEL_ENTITIES, PANEL_MARK, build_panel, handle_control_click, handle_control_modal
 from .i18n import I18n, async_get_i18n
 from .entity_rights import (
     ACTIONS,
@@ -426,6 +426,8 @@ class DiscordPlusClient(nextcord.Client):
         if self.status is not None:
             await self.status.async_apply(self)
         self._signal(guilds=True)
+        if self.presence_enabled:  # Discord accepted the presence intents now
+            ir.async_delete_issue(self.hass, DOMAIN, ISSUE_PRIVILEGED)
         await self.async_check_public()
         # Alleen aanzetten: uit gebeurt in _options_updated (dan bestaat het nog).
         if self.slash_enabled or (self.commands and (self.commands.commands or self.commands.owned)):
@@ -464,7 +466,8 @@ class DiscordPlusClient(nextcord.Client):
         if self.inputs is not None and message.guild is None and not message.author.bot:
             set_channels(message.channel.id)
             if self.activity is not None and self.activity.limited(message.author.id):
-                fire_denied(self.hass, "rate_limit", message.author.id, str(message.author), "dm")
+                if self.activity.report(message.author.id):
+                    fire_denied(self.hass, "rate_limit", message.author.id, str(message.author), "dm")
                 return
             try:
                 await async_handle_dm(self, message)
@@ -564,7 +567,8 @@ class DiscordPlusClient(nextcord.Client):
             and interaction.type != nextcord.InteractionType.application_command_autocomplete
             and self.activity.limited(user.id)
         ):
-            fire_denied(self.hass, "rate_limit", user.id, str(user), "interaction", interaction.channel_id)
+            if self.activity.report(user.id):
+                fire_denied(self.hass, "rate_limit", user.id, str(user), "interaction", interaction.channel_id)
             try:
                 await interaction.response.send_message(
                     self.i18n.text(self.lang_for(interaction), "rate_limited"), ephemeral=True
@@ -635,6 +639,11 @@ class DiscordPlusClient(nextcord.Client):
         user = interaction.user
         user_id = user.id if user else 0
         role_ids = [int(r) for r in getattr(user, "_roles", None) or []]
+        if custom_id.startswith(f"{PREFIX}{CODE}:"):
+            # PIN / alarm code of a control action: checked there, never an event.
+            fields, _ = form_answers(data, None)
+            await handle_control_modal(self, interaction, user_id, role_ids, custom_id, fields)
+            return
         # Checked again: rights may have changed while the form was open.
         if not await self._allowed(interaction, custom_id, user_id, role_ids):
             return

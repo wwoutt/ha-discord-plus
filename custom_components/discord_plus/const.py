@@ -62,7 +62,6 @@ ATTR_LIVE = "live"
 ATTR_BOARD_ID = "board_id"
 ATTR_DELETE_MESSAGE = "delete_message"
 ATTR_TIMEOUT = "timeout"
-ATTR_DISABLE_AFTER = "disable_after"
 
 MAX_MESSAGE = 2000
 MAX_DOWNLOAD_BYTES = 8_000_000

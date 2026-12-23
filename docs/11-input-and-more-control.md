@@ -44,6 +44,10 @@ Discord. Its event type tells you what it was:
 | `reaction` | Emoji reaction | `discord_plus_reaction` |
 | `command` | One of your own slash commands | `discord_plus_command` |
 
+DM texts (`content`), form answers (`fields`, `files`), attachments and command `options` are
+not saved in the history database: every Home Assistant user can read that history. Automations
+that trigger on the entity or the bus event still get them.
+
 You can use it in the automation editor with a **State** trigger on the entity and a condition on
 the `event_type` attribute. The bus events (Trigger → Event) carry the full data; the entity cuts
 long texts to 255 characters.

@@ -4,6 +4,24 @@ All notable changes to Discord Plus. Versions follow [semantic versioning](https
 `MAJOR.MINOR.PATCH`, where a new feature raises MINOR and a fix raises PATCH. Every version here
 is published as a GitHub release, which is what HACS shows as the version number.
 
+## 1.16.1 - 2026-12-23
+
+### Fixed
+- **Security:** the pop-up that asks a PIN or an alarm code was handled as a normal form. The
+  action never ran, and for admins the PIN and the alarm code ended up in the event
+  `discord_plus_klik` and in the history of `event.discord_activity`. The pop-up now goes to the
+  PIN and code check again (broken since 1.15.0). If you used it, change the PINs in the panel and
+  the alarm codes that were typed in Discord.
+- DM texts, form answers, files, attachments and command options of `event.discord_activity` are
+  no longer saved in the history database (readable by every HA user).
+- The rate limit fires `discord_plus_denied` once per 30 seconds per person, not for every extra
+  try, so a spammer cannot push older entries out of the activity log.
+- The repair message about the presence intents disappears once Discord accepts them.
+- Timers of `delete_after` that already ran are not kept until the next reconnect.
+
+### Removed
+- Unused constant `ATTR_DISABLE_AFTER`.
+
 ## 1.16.0 - 2026-12-23
 
 ### Added
