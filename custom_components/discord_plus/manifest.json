@@ -1,15 +1,15 @@
 {
   "domain": "discord_plus",
   "name": "Discord Plus",
-  "codeowners": [
-    "@wwoutt"
-  ],
   "after_dependencies": [
     "camera",
     "conversation",
     "media_source",
     "recorder",
     "tts"
+  ],
+  "codeowners": [
+    "@wwoutt"
   ],
   "config_flow": true,
   "dependencies": [
@@ -27,5 +27,5 @@
   "requirements": [
     "nextcord==3.1.0"
   ],
-  "version": "1.15.0"
+  "version": "1.16.0"
 }

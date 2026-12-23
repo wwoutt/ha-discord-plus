@@ -25,6 +25,13 @@ access-controlled Discord buttons.
 - **More to control**: climate, water heaters, vacuums, mowers, alarms (code in a pop-up), valves,
   volume and sources, brightness, positions, selects, numbers, timers, counters and camera
   snapshots; `/ha` with areas, favourites and a private panel; a PIN or a second admin for risky actions
+- **Limits and safety**: rights per time window, days, end date (temporary access) and channel;
+  an event for refused attempts, a rate limit, an activity log and a safety checklist
+- **Home Assistant entities**: connected, latency, who is in voice, the Discord status of linked
+  people (optional), Discord events as a calendar, device triggers, a bot status, a daily summary
+  and blueprints
+- **Panel tools**: tabs, search, change several roles at once, copy rights, export/import and a
+  message builder
 - Camera snapshots, history charts, spoken text (TTS) and "My media" files as attachments; link
   buttons, rows, threads, replies, silent messages, mentions, reactions and pins
 
@@ -36,7 +43,7 @@ access-controlled Discord buttons.
 [messages and buttons](docs/03-messages-and-buttons.md), [permissions](docs/04-permissions.md),
 [control from Discord](docs/05-control.md), [reference](docs/06-reference.md),
 [troubleshooting](docs/07-troubleshooting.md), [languages](docs/08-languages.md) and
-**[64 examples of messages, buttons, menus, forms, people and polls](docs/09-examples.md)**, [polls, layouts and status boards](docs/10-polls-layouts-boards.md) and [more input and more to control](docs/11-input-and-more-control.md).
+**[64 examples of messages, buttons, menus, forms, people and polls](docs/09-examples.md)**, [polls, layouts and status boards](docs/10-polls-layouts-boards.md), [more input and more to control](docs/11-input-and-more-control.md) and [limits, safety, HA entities and panel tools](docs/12-safety-ha-and-panel.md).
 
 > 🔒 **Security:** Discord Plus can unlock doors and open covers from Discord. Read
 > **[SECURITY.md](SECURITY.md)** before you give anyone rights: use a Discord server of your own,

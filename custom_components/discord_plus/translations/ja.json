@@ -16,6 +16,13 @@
         "data": {
           "api_token": "ボットトークン"
         }
+      },
+      "reconfigure": {
+        "title": "notify 名を変更",
+        "description": "notify サービスは notify.名前 になります。古い名前を使う自動化も変更が必要です。",
+        "data": {
+          "notify_name": "notify サービス名"
+        }
       }
     },
     "error": {
@@ -26,7 +33,8 @@
     },
     "abort": {
       "already_configured": "すでに設定されています",
-      "reauth_successful": "OK"
+      "reauth_successful": "OK",
+      "reconfigure_successful": "保存しました"
     }
   },
   "options": {
@@ -34,7 +42,12 @@
       "init": {
         "title": "管理者",
         "data": {
-          "allowed_user_ids": "管理者: すべてのボタンを使える Discord ユーザー ID（カンマ区切り）"
+          "allowed_user_ids": "管理者: すべてのボタンを使える Discord ユーザー ID（カンマ区切り）",
+          "language": "ボットの公開テキストの言語",
+          "presence": "リンクした人物の Discord ステータス（特権インテントが必要）"
+        },
+        "data_description": {
+          "presence": "先に Discord Developer Portal でボットの Presence Intent と Server Members Intent をオンにしてください。ない場合、このオプションは自動的にオフに戻ります。"
         }
       }
     },
@@ -142,6 +155,10 @@
         "once": {
           "name": "1 回のみ",
           "description": "ボタンとメニューは最初に許可されたクリックにのみ有効で、その後グレーになります。"
+        },
+        "show_choice": {
+          "name": "選択を表示",
+          "description": "誰が何を選んだかをメッセージの下に書きます（例: ✔ Sam が 開ける を選択）。"
         }
       }
     },
@@ -318,6 +335,38 @@
           "description": "コマンドの一覧: 名前、説明、オプション (名前、型、必須、選択肢)。"
         }
       }
+    },
+    "set_status": {
+      "name": "ボットのステータスを設定",
+      "description": "Discord でボットの名前の下に表示される内容。再起動後も保持されます。",
+      "fields": {
+        "text": {
+          "name": "テキスト",
+          "description": "ステータスのテキスト。空にすると削除します。"
+        },
+        "type": {
+          "name": "種類",
+          "description": "custom（テキストのみ）、playing、listening、watching、competing。"
+        },
+        "status": {
+          "name": "ステータス",
+          "description": "online、idle、dnd（取り込み中）、invisible。"
+        }
+      }
+    },
+    "send_summary": {
+      "name": "サマリーを送信",
+      "description": "アクティビティログのサマリーを管理者に DM で送信。レスポンスとしても返します。",
+      "fields": {
+        "hours": {
+          "name": "時間",
+          "description": "サマリーの期間（1–168 時間）。"
+        },
+        "send": {
+          "name": "送信",
+          "description": "管理者に DM で送信。オフ: テキストを返すだけ。"
+        }
+      }
     }
   },
   "exceptions": {
@@ -362,6 +411,14 @@
     "public_bot": {
       "title": "Discord ボット {bot} が公開されています",
       "description": "現在、誰でもあなたのボット {bot} を自分の Discord サーバーに追加できます。権限がなければ何も操作できませんが、そのサーバーに /ha が表示され、そのロールが Discord Plus パネルに表示されるため、間違ったロールを選ぶおそれがあります。\n\nDiscord Developer Portal のアプリケーションでオフにしてください:\n1. **Installation**: **Install Link** を **None** にして保存します。\n2. **Bot**: **Public Bot** をオフにして保存します。\n\nその後 Discord Plus を再読み込みすると、この警告は消えます。"
+    },
+    "commands_scope": {
+      "title": "Discord Plus がスラッシュコマンドを作成できません",
+      "description": "Discord が /ha または独自コマンドの登録を拒否しました。通常、ボットが applications.commands スコープなしで追加されています。bot と applications.commands を含む招待リンクでボットを再追加し（先に削除する必要はありません）、Discord Plus を再読み込みしてください。"
+    },
+    "privileged_intents": {
+      "title": "人物の Discord ステータスにはインテントが必要",
+      "description": "Discord がプレゼンスインテントを拒否したため、Discord Plus はこのオプションをオフにしました。Discord Developer Portal のアプリ → Bot で Presence Intent と Server Members Intent をオンにし、オプションを再度オンにしてください。"
     }
   },
   "bot_messages": {
@@ -525,7 +582,12 @@
     "no_snapshot": "カメラ画像なし",
     "cooldown": "⏳ 再度使うまで {seconds} 秒お待ちください。",
     "already_answered": "これはすでに回答済みです。",
-    "sent_to_ha": "✅ Home Assistant に送りました。"
+    "sent_to_ha": "✅ Home Assistant に送りました。",
+    "rate_limited": "🐢 一度に操作が多すぎます。少し待ってからもう一度試してください。",
+    "summary_title": "📋 Discord Plus、直近 {hours} 時間",
+    "summary_counts": "クリックと選択 {clicks} · メッセージ {messages} · リアクション {reactions} · コマンド {commands} · 投票 {votes} · 拒否 {denied}",
+    "summary_denied": "拒否:",
+    "chose": "✔ {user} が {choice} を選択"
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -657,7 +719,67 @@
     "pinRemove": "PIN を削除",
     "pinHelp": "4〜12 桁。危険な操作の前にポップアップで尋ねます。保存されるのはハッシュのみ。3 回間違えると 5 分ロック。",
     "assistLabel": "ダイレクトメッセージで Assist",
-    "assistHelp": "「Assist と話す」を許可されたリンク済みユーザーは、DM で自分の HA ユーザーとして Home Assistant の音声アシスタントと話せます。オフ: DM はイベントを発生させるだけです。"
+    "assistHelp": "「Assist と話す」を許可されたリンク済みユーザーは、DM で自分の HA ユーザーとして Home Assistant の音声アシスタントと話せます。オフ: DM はイベントを発生させるだけです。",
+    "tabRights": "権限",
+    "tabLinks": "リンク",
+    "tabActivity": "アクティビティと安全",
+    "tabTools": "ツール",
+    "roleSearch": "ロール、ユーザー、人物を検索",
+    "bulkSelect": "選択して複数をまとめて変更",
+    "bulkSelected": "{n} 件選択",
+    "bulkApply": "選択したものに適用…",
+    "bulkClear": "選択を解除",
+    "copyFrom": "権限のコピー元",
+    "limitsTitle": "制限: 時刻、曜日、終了日、チャンネル",
+    "limitsHelp": "任意。この制限の外では、このロール・ユーザー・人物に権限はまったくありません（管理者は制限されません）。空欄: 常に。",
+    "limitTime": "時刻",
+    "limitDays": "曜日",
+    "limitUntil": "終了",
+    "limitChannels": "これらのチャンネル（とそのスレッド）のみ",
+    "limitsClear": "制限を削除",
+    "badgeLimited": "制限あり",
+    "badgeExpired": "期限切れ",
+    "activityTitle": "アクティビティ",
+    "activityHelp": "最新 100 件の操作と拒否された試行。メッセージ本文やフォームの回答は保存しません。",
+    "activityEmpty": "まだありません。",
+    "refresh": "更新",
+    "kindClick": "クリックまたは選択",
+    "kindPollVote": "投票",
+    "kindMessage": "メッセージ",
+    "kindReaction": "リアクション",
+    "kindCommand": "コマンド",
+    "kindDenied": "拒否",
+    "securityTitle": "安全チェックリスト",
+    "securityHelp": "Discord 側とこれらの権限で確認する点です。オレンジは誤りではありませんが、意図どおりか確認してください。",
+    "secPublicOk": "Public Bot はオフ",
+    "secPublicBad": "Public Bot はオン: 誰でもボットを自分のサーバーに追加できます",
+    "secMfaOk": "{guild}: モデレーターに 2FA が必要",
+    "secMfaBad": "{guild}: モデレーターの 2FA はオフ",
+    "secVerifyOk": "{guild}: 認証レベルは中以上",
+    "secVerifyLow": "{guild}: 認証レベルは低またはなし",
+    "secEveryone": "@everyone に権限があります",
+    "secAllButtons": "すべてのボタン（DM と Assist も）: {names}",
+    "secAllButtonsNone": "すべてのボタンを持つ人はいません",
+    "secSensitive": "ロック、アラーム、バルブ、カメラ: {names}",
+    "secSensitiveNone": "管理者以外にロック、アラーム、バルブ、カメラを持つ人はいません",
+    "secAssist": "DM での Assist はオン",
+    "secPins": "PIN: {pins} 件 · 2 人目の管理者: {approval} 件",
+    "builderTitle": "メッセージビルダー",
+    "builderHelp": "ボタン付きメッセージを作り、YAML を自動化にコピーするか、今すぐテスト送信します。",
+    "bChannel": "チャンネルまたはユーザー ID",
+    "bMessage": "テキスト",
+    "bButtons": "ボタン（1 行に 1 つ）",
+    "bButtonsPlaceholder": "ラベル | custom_id | スタイル\n開ける | lock.front_door | unlock\nサイト | https://example.com",
+    "bCopy": "YAML をコピー",
+    "bCopied": "コピーしました",
+    "bSend": "テスト送信",
+    "bSent": "送信しました",
+    "backupTitle": "エクスポートとインポート",
+    "backupHelp": "すべての権限、制限、リンクを 1 つのファイルに。PIN は含まれません。インポート後はすべて確認して保存を押してください。",
+    "exportBtn": "エクスポート",
+    "importBtn": "インポート…",
+    "importDone": "インポート済み: 確認して保存",
+    "importBad": "これは Discord Plus の設定ファイルではありません"
   },
   "config_subentries": {
     "target": {
@@ -684,6 +806,21 @@
     "sensor": {
       "last_action": {
         "name": "最後の Discord 操作 {person}"
+      },
+      "latency": {
+        "name": "遅延"
+      },
+      "voice": {
+        "name": "ボイス中"
+      },
+      "presence": {
+        "name": "Discord ステータス {person}",
+        "state": {
+          "online": "オンライン",
+          "idle": "退席中",
+          "dnd": "取り込み中",
+          "offline": "オフライン"
+        }
       }
     },
     "event": {
@@ -704,6 +841,36 @@
           }
         }
       }
+    },
+    "binary_sensor": {
+      "connected": {
+        "name": "接続"
+      }
+    },
+    "calendar": {
+      "events": {
+        "name": "Discord イベント"
+      }
+    }
+  },
+  "selector": {
+    "language": {
+      "options": {
+        "auto": "Home Assistant の言語"
+      }
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "button": "ボタン、メニュー、フォームを使用",
+      "poll_vote": "投票",
+      "message": "ボットへのダイレクトメッセージ",
+      "reaction": "リアクション",
+      "command": "独自コマンドを使用",
+      "denied": "試行を拒否"
+    },
+    "extra_fields": {
+      "custom_id": "custom_id（任意）"
     }
   }
 }

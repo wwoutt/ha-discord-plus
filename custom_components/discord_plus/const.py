@@ -11,6 +11,9 @@ CONF_ENTITY_RULES = "entity_rules"
 CONF_SLASH = "slash_command"
 CONF_PEOPLE = "people"
 CONF_ASSIST = "assist"
+CONF_LIMITS = "rule_limits"
+CONF_LANGUAGE = "language"
+CONF_PRESENCE = "presence"
 
 PANEL_URL = "discord-plus"
 PANEL_COMPONENT = "discord-plus-panel"
@@ -24,6 +27,7 @@ EVENT_POLL = "discord_plus_poll_vote"
 EVENT_MESSAGE = "discord_plus_message"
 EVENT_REACTION = "discord_plus_reaction"
 EVENT_COMMAND = "discord_plus_command"
+EVENT_DENIED = "discord_plus_denied"
 
 SERVICE_SEND = "send_message"
 SERVICE_PANEL = "send_control_panel"
@@ -33,6 +37,8 @@ SERVICE_SET_BOARD = "set_status_board"
 SERVICE_REMOVE_BOARD = "remove_status_board"
 SERVICE_ASK = "ask"
 SERVICE_SET_COMMANDS = "set_commands"
+SERVICE_SET_STATUS = "set_status"
+SERVICE_SUMMARY = "send_summary"
 
 ATTR_CHANNEL_ID = "channel_id"
 ATTR_MESSAGE = "message"
@@ -62,7 +68,10 @@ MAX_MESSAGE = 2000
 MAX_DOWNLOAD_BYTES = 8_000_000
 
 ISSUE_PUBLIC_BOT = "public_bot"
+ISSUE_COMMANDS_SCOPE = "commands_scope"
+ISSUE_PRIVILEGED = "privileged_intents"
 SECURITY_URL = "https://github.com/wwoutt/ha-discord-plus/blob/main/SECURITY.md"
+DOCS_URL = "https://github.com/wwoutt/ha-discord-plus/blob/main/docs"
 
 SUBENTRY_TARGET = "target"  # notify entity per Discord channel, user or person
 CONF_TARGET = "target"

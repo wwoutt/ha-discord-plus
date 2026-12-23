@@ -19,13 +19,29 @@ from homeassistant.config_entries import (
 from homeassistant.const import CONF_NAME
 from homeassistant.core import callback
 from homeassistant.helpers.selector import (
+    BooleanSelector,
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
     TextSelector,
     TextSelectorConfig,
     TextSelectorType,
 )
 
 from . import core_discord_entries, parse_user_ids
-from .const import CONF_ALLOWED_USERS, CONF_API_TOKEN, CONF_NOTIFY_NAME, CONF_TARGET, DOMAIN, SUBENTRY_TARGET
+from .const import (
+    CONF_ALLOWED_USERS,
+    CONF_API_TOKEN,
+    CONF_LANGUAGE,
+    CONF_NOTIFY_NAME,
+    CONF_PRESENCE,
+    CONF_TARGET,
+    DOMAIN,
+    SUBENTRY_TARGET,
+)
+from .i18n import async_get_i18n
+
+AUTO = "auto"
 from .people import is_person_id
 
 
@@ -121,6 +137,21 @@ class DiscordPlusConfigFlow(ConfigFlow, domain=DOMAIN):
             errors=errors,
         )
 
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Change the notify name without removing the integration."""
+        entry = self._get_reconfigure_entry()
+        if user_input is not None:
+            name = user_input[CONF_NOTIFY_NAME].strip() or "Discord"
+            return self.async_update_reload_and_abort(entry, data_updates={CONF_NOTIFY_NAME: name})
+        return self.async_show_form(
+            step_id="reconfigure",
+            data_schema=vol.Schema(
+                {vol.Required(CONF_NOTIFY_NAME, default=entry.data.get(CONF_NOTIFY_NAME) or "Discord"): str}
+            ),
+        )
+
     @staticmethod
     @callback
     def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
@@ -171,14 +202,26 @@ class DiscordPlusOptionsFlow(OptionsFlow):
             if not parse_user_ids(user_input[CONF_ALLOWED_USERS]):
                 errors[CONF_ALLOWED_USERS] = "no_users"
             else:
+                if user_input.get(CONF_LANGUAGE) == AUTO:
+                    user_input[CONF_LANGUAGE] = ""
                 # Samenvoegen: rolregels uit het zijbalkpaneel blijven staan.
                 return self.async_create_entry(
                     data={**self.config_entry.options, **user_input}
                 )
+        languages = (await async_get_i18n(self.hass)).languages
+        options = self.config_entry.options
         return self.async_show_form(
             step_id="init",
             data_schema=vol.Schema(
-                {vol.Required(CONF_ALLOWED_USERS, default=current): str}
+                {
+                    vol.Required(CONF_ALLOWED_USERS, default=current): str,
+                    vol.Required(CONF_LANGUAGE, default=options.get(CONF_LANGUAGE) or AUTO): SelectSelector(
+                        SelectSelectorConfig(
+                            options=[AUTO, *languages], mode=SelectSelectorMode.DROPDOWN, translation_key="language"
+                        )
+                    ),
+                    vol.Required(CONF_PRESENCE, default=bool(options.get(CONF_PRESENCE, False))): BooleanSelector(),
+                }
             ),
             errors=errors,
         )

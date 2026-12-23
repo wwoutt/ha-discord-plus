@@ -4,6 +4,36 @@ All notable changes to Discord Plus. Versions follow [semantic versioning](https
 `MAJOR.MINOR.PATCH`, where a new feature raises MINOR and a fix raises PATCH. Every version here
 is published as a GitHub release, which is what HACS shows as the version number.
 
+## 1.16.0 - 2026-12-23
+
+### Added
+- **Limits on rights**: per role, user or person a time window, days, an end date (temporary
+  access) and channels. Outside them there are no rights at all; admins are never limited.
+- **Event `discord_plus_denied`** for every refused attempt, and a **rate limit** (20 inputs per
+  30 seconds per person).
+- **Panel**: tabs, an activity log (newest 100), a safety checklist (Public Bot, 2FA, verification
+  level, @everyone, all buttons, sensitive rights, Assist, PIN), search in the role list, change
+  several roles at once, copy rights from another role, export and import of all settings, and a
+  message builder with YAML and "send test".
+- **Entities on a Discord Plus device**: connected, latency, a calendar with the scheduled Discord
+  events, and per Discord server (its own device) a sensor with who is in voice.
+- **Discord status of linked people** as sensors (option, needs privileged intents; switches
+  itself off with a repair message when Discord refuses them).
+- **Device triggers**: button/menu/form, poll vote, DM, reaction, own command, refused attempt.
+- **`discord_plus.set_status`** (bot status, kept over a restart) and **`discord_plus.send_summary`**
+  (summary of the activity log by DM to the admins).
+- **Blueprints**: doorbell with photo and Open button, appliance done, alarm triggered, daily summary.
+- **Reconfigure** to change the notify name, and a **language** setting for public bot texts.
+- **Repair message** when slash commands cannot be registered (missing `applications.commands`).
+- **`show_choice`**: "✔ Sam chose Open" under the message.
+- **GitHub checks**: hassfest, HACS validation and the tests with a coverage report.
+- Chapter [12. Limits, safety, HA entities and panel tools](docs/12-safety-ha-and-panel.md).
+
+### Changed
+- `delete_after` survives a restart of Home Assistant.
+- Open `/link` requests survive a restart.
+- The bot also asks Discord for the voice-state intent (not privileged).
+
 ## 1.15.0 - 2026-12-23
 
 ### Added

@@ -24,6 +24,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
+from .activity import fire_denied
 from .const import EVENT_MESSAGE, EVENT_REACTION
 from .permissions import is_allowed
 from .people import async_link_block, person_of, who
@@ -64,7 +65,9 @@ class MessageInputs:
         self._store.async_delay_save(lambda: self.data, SAVE_DELAY)
 
     @callback
-    def add(self, message_id: str, *, reaction_id: str | None, expires: float | None, once: bool) -> None:
+    def add(
+        self, message_id: str, *, reaction_id: str | None, expires: float | None, once: bool, show_choice: bool = False
+    ) -> None:
         entry: dict[str, Any] = {}
         if reaction_id:
             entry["reaction_id"] = reaction_id
@@ -72,6 +75,8 @@ class MessageInputs:
             entry["expires"] = time.time() + expires
         if once:
             entry["once"] = True
+        if show_choice:
+            entry["show_choice"] = True
         if entry:
             self.data[message_id] = entry
             self._save()
@@ -89,6 +94,10 @@ class MessageInputs:
         if entry.get("expires") and entry["expires"] < time.time():
             return "expired"
         return None
+
+    def show_choice(self, message_id: int | str | None) -> bool:
+        """``show_choice``: write who chose what under the message."""
+        return bool((self.data.get(str(message_id)) or {}).get("show_choice")) if message_id is not None else False
 
     @callback
     def clicked(self, message_id: int | str | None) -> bool:
@@ -158,6 +167,7 @@ async def async_handle_dm(client: DiscordPlusClient, message: nextcord.Message) 
         author.id, roles, DM_ID, client.allowed, client.rules, person
     ):
         _LOGGER.debug("DM from ID %s ignored: no rights for '%s'", author.id, DM_ID)
+        fire_denied(hass, "no_access", author.id, str(author), DM_ID)
         return
     hass.bus.async_fire(EVENT_MESSAGE, message_event(client, message, roles, "dm"))
     if not client.assist_enabled or not message.content:
@@ -167,7 +177,7 @@ async def async_handle_dm(client: DiscordPlusClient, message: nextcord.Message) 
         return
     from homeassistant.components import conversation  # noqa: PLC0415 - only when Assist is used
 
-    lang = client.i18n.lang(getattr(author, "locale", None), hass.config.language)
+    lang = client.i18n.lang(getattr(author, "locale", None), client.ha_language)
     try:
         async with message.channel.typing():
             result = await conversation.async_converse(
@@ -206,6 +216,7 @@ async def async_handle_reaction(client: DiscordPlusClient, payload: nextcord.Raw
         payload.user_id, roles, reaction_id, client.allowed, client.rules, person_of(client.people, payload.user_id)
     ):
         _LOGGER.debug("Reaction by ID %s on %s ignored (no rights)", payload.user_id, payload.message_id)
+        fire_denied(client.hass, "no_access", payload.user_id, user_name, reaction_id, payload.channel_id)
         return
     client.hass.bus.async_fire(
         EVENT_REACTION,

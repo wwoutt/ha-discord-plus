@@ -1,0 +1,64 @@
+blueprint:
+  name: Discord Plus - appliance done
+  description: >-
+    Send a Discord message when an appliance is done: its power stays below a limit for some
+    minutes after it was running.
+  domain: automation
+  source_url: https://github.com/wwoutt/ha-discord-plus/blob/main/blueprints/automation/discord_plus/appliance_done.yaml
+  input:
+    power:
+      name: Power sensor
+      selector:
+        entity:
+          domain: sensor
+          device_class: power
+    running_above:
+      name: Running above (W)
+      default: 10
+      selector:
+        number: {min: 1, max: 3000, unit_of_measurement: W}
+    done_below:
+      name: Done below (W)
+      default: 3
+      selector:
+        number: {min: 0, max: 3000, unit_of_measurement: W}
+    minutes:
+      name: Minutes below the limit
+      default: 5
+      selector:
+        number: {min: 1, max: 60, unit_of_measurement: min}
+    channel_id:
+      name: Discord channel or user ID
+      selector:
+        text: {}
+    message:
+      name: Message
+      default: "The washing machine is done."
+      selector:
+        text: {}
+
+mode: single
+
+triggers:
+  - trigger: numeric_state
+    entity_id: !input power
+    below: !input done_below
+    for:
+      minutes: !input minutes
+
+variables:
+  power: !input power
+  running_above: !input running_above
+
+conditions:
+  # It ran in the last 3 hours (not a sensor that just came back).
+  - condition: template
+    value_template: >-
+      {{ states(power) | float(0) < running_above and
+         (now() - states[power].last_changed).total_seconds() < 10800 }}
+
+actions:
+  - action: discord_plus.send_message
+    data:
+      channel_id: !input channel_id
+      message: !input message

@@ -1,0 +1,56 @@
+blueprint:
+  name: Discord Plus - doorbell with photo and Open button
+  description: >-
+    When the doorbell rings, send a camera photo to Discord with an "Open" button for the lock.
+    The button is a Discord Plus control button: only people with rights for the lock can use it,
+    and unlocking asks "are you sure?" (plus PIN, phone or second admin when set for that person).
+  domain: automation
+  source_url: https://github.com/wwoutt/ha-discord-plus/blob/main/blueprints/automation/discord_plus/doorbell.yaml
+  input:
+    doorbell:
+      name: Doorbell
+      description: Turns on (or changes) when someone rings, for example a binary sensor or an event entity.
+      selector:
+        entity: {}
+    camera:
+      name: Camera
+      selector:
+        entity:
+          domain: camera
+    lock:
+      name: Lock to open
+      selector:
+        entity:
+          domain: lock
+    channel_id:
+      name: Discord channel or user ID
+      selector:
+        text: {}
+    message:
+      name: Message
+      default: "Someone is at the door."
+      selector:
+        text: {}
+
+mode: single
+max_exceeded: silent
+
+triggers:
+  - trigger: state
+    entity_id: !input doorbell
+    not_to: [unavailable, unknown, "off"]
+
+actions:
+  - action: discord_plus.send_message
+    data:
+      channel_id: !input channel_id
+      message: !input message
+      camera: !input camera
+      buttons:
+        - entity_id: !input lock
+          action: unlock
+          label: Open
+        - entity_id: !input lock
+          action: status
+          label: Status
+  - delay: "00:00:30"

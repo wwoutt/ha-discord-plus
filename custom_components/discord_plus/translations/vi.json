@@ -16,6 +16,13 @@
         "data": {
           "api_token": "Token bot"
         }
+      },
+      "reconfigure": {
+        "title": "Đổi tên notify",
+        "description": "Dịch vụ notify trở thành notify.tên. Các tự động hóa dùng tên cũ cũng phải sửa.",
+        "data": {
+          "notify_name": "Tên dịch vụ notify"
+        }
       }
     },
     "error": {
@@ -26,7 +33,8 @@
     },
     "abort": {
       "already_configured": "Đã được cấu hình",
-      "reauth_successful": "OK"
+      "reauth_successful": "OK",
+      "reconfigure_successful": "Đã lưu"
     }
   },
   "options": {
@@ -34,7 +42,12 @@
       "init": {
         "title": "Quản trị viên",
         "data": {
-          "allowed_user_ids": "Quản trị viên: ID người dùng Discord được dùng mọi nút (phân tách bằng dấu phẩy)"
+          "allowed_user_ids": "Quản trị viên: ID người dùng Discord được dùng mọi nút (phân tách bằng dấu phẩy)",
+          "language": "Ngôn ngữ cho văn bản công khai của bot",
+          "presence": "Trạng thái Discord của người được liên kết (cần intent đặc quyền)"
+        },
+        "data_description": {
+          "presence": "Trước tiên hãy bật Presence Intent và Server Members Intent cho bot trong Discord Developer Portal. Nếu không, tùy chọn này sẽ tự tắt lại."
         }
       }
     },
@@ -142,6 +155,10 @@
         "once": {
           "name": "Chỉ một lần",
           "description": "Nút và menu chỉ có tác dụng với lần nhấp được phép đầu tiên, sau đó chuyển xám."
+        },
+        "show_choice": {
+          "name": "Hiện lựa chọn",
+          "description": "Ghi dưới tin nhắn ai đã chọn gì, ví dụ ✔ Sam đã chọn Mở."
         }
       }
     },
@@ -318,6 +335,38 @@
           "description": "Danh sách lệnh: tên, mô tả và tùy chọn (tên, kiểu, bắt buộc, lựa chọn)."
         }
       }
+    },
+    "set_status": {
+      "name": "Đặt trạng thái bot",
+      "description": "Nội dung bot hiển thị dưới tên trong Discord. Giữ nguyên sau khi khởi động lại.",
+      "fields": {
+        "text": {
+          "name": "Văn bản",
+          "description": "Văn bản trạng thái; để trống sẽ xóa."
+        },
+        "type": {
+          "name": "Loại",
+          "description": "custom (chỉ văn bản), playing, listening, watching hoặc competing."
+        },
+        "status": {
+          "name": "Trạng thái",
+          "description": "online, idle, dnd (không làm phiền) hoặc invisible."
+        }
+      }
+    },
+    "send_summary": {
+      "name": "Gửi tóm tắt",
+      "description": "Tóm tắt nhật ký hoạt động qua DM cho quản trị viên; cũng trả về làm phản hồi.",
+      "fields": {
+        "hours": {
+          "name": "Giờ",
+          "description": "Khoảng thời gian tóm tắt (1–168 giờ)."
+        },
+        "send": {
+          "name": "Gửi",
+          "description": "Gửi qua DM cho quản trị viên. Tắt: chỉ trả về văn bản."
+        }
+      }
     }
   },
   "exceptions": {
@@ -362,6 +411,14 @@
     "public_bot": {
       "title": "Bot Discord {bot} đang ở chế độ công khai",
       "description": "Giờ đây bất kỳ ai cũng có thể thêm bot {bot} của bạn vào máy chủ Discord của họ. Không có quyền thì họ không điều khiển được gì, nhưng /ha sẽ xuất hiện trên máy chủ của họ và các vai trò của họ hiện trong bảng Discord Plus, nơi bạn có thể chọn nhầm.\n\nHãy tắt trong Discord Developer Portal, ở ứng dụng của bạn:\n1. **Installation**: đặt **Install Link** thành **None** rồi lưu.\n2. **Bot**: tắt **Public Bot** rồi lưu.\n\nSau đó tải lại Discord Plus; cảnh báo này sẽ biến mất."
+    },
+    "commands_scope": {
+      "title": "Discord Plus không thể tạo lệnh gạch chéo",
+      "description": "Discord từ chối đăng ký /ha hoặc lệnh của bạn. Thường là bot được thêm mà không có scope applications.commands. Hãy thêm lại bot bằng liên kết mời có bot và applications.commands (không cần gỡ trước), rồi tải lại Discord Plus."
+    },
+    "privileged_intents": {
+      "title": "Trạng thái Discord của người cần intent",
+      "description": "Discord từ chối intent hiện diện nên Discord Plus đã tắt tùy chọn đó. Trong Discord Developer Portal, ở ứng dụng của bạn → Bot, bật Presence Intent và Server Members Intent, rồi bật lại tùy chọn."
     }
   },
   "bot_messages": {
@@ -525,7 +582,12 @@
     "no_snapshot": "không có ảnh camera",
     "cooldown": "⏳ Chờ {seconds} giây trước khi dùng lại.",
     "already_answered": "Việc này đã được trả lời.",
-    "sent_to_ha": "✅ Đã gửi tới Home Assistant."
+    "sent_to_ha": "✅ Đã gửi tới Home Assistant.",
+    "rate_limited": "🐢 Quá nhiều thao tác cùng lúc. Đợi một chút rồi thử lại.",
+    "summary_title": "📋 Discord Plus, {hours} giờ qua",
+    "summary_counts": "{clicks} lượt nhấn và chọn · {messages} tin nhắn · {reactions} cảm xúc · {commands} lệnh · {votes} phiếu · {denied} bị từ chối",
+    "summary_denied": "Bị từ chối:",
+    "chose": "✔ {user} đã chọn {choice}"
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -657,7 +719,67 @@
     "pinRemove": "Xóa PIN",
     "pinHelp": "4 đến 12 chữ số, được hỏi trong cửa sổ bật lên trước hành động rủi ro. Chỉ lưu mã băm. Sai 3 lần: khóa 5 phút.",
     "assistLabel": "Assist trong tin nhắn riêng",
-    "assistHelp": "Người dùng đã liên kết được phép 'Nói chuyện với Assist' có thể trò chuyện qua DM với trợ lý giọng nói Home Assistant dưới tư cách người dùng HA của họ. Tắt: DM chỉ kích hoạt sự kiện."
+    "assistHelp": "Người dùng đã liên kết được phép 'Nói chuyện với Assist' có thể trò chuyện qua DM với trợ lý giọng nói Home Assistant dưới tư cách người dùng HA của họ. Tắt: DM chỉ kích hoạt sự kiện.",
+    "tabRights": "Quyền",
+    "tabLinks": "Liên kết",
+    "tabActivity": "Hoạt động và an toàn",
+    "tabTools": "Công cụ",
+    "roleSearch": "Tìm vai trò, người dùng và người",
+    "bulkSelect": "Chọn để sửa nhiều mục cùng lúc",
+    "bulkSelected": "Đã chọn {n}",
+    "bulkApply": "Áp dụng cho mục đã chọn…",
+    "bulkClear": "Bỏ chọn",
+    "copyFrom": "Sao chép quyền từ",
+    "limitsTitle": "Giới hạn: giờ, ngày, ngày kết thúc, kênh",
+    "limitsHelp": "Tùy chọn. Ngoài các giới hạn này, vai trò, người dùng hoặc người này không có quyền nào (quản trị viên không bao giờ bị giới hạn). Trống: luôn luôn.",
+    "limitTime": "Giờ",
+    "limitDays": "Ngày",
+    "limitUntil": "Đến",
+    "limitChannels": "Chỉ trong các kênh này (và chủ đề của chúng)",
+    "limitsClear": "Xóa giới hạn",
+    "badgeLimited": "Bị giới hạn",
+    "badgeExpired": "Đã hết hạn",
+    "activityTitle": "Hoạt động",
+    "activityHelp": "100 thao tác và lần bị từ chối mới nhất. Không lưu nội dung tin nhắn và câu trả lời biểu mẫu.",
+    "activityEmpty": "Chưa có gì.",
+    "refresh": "Làm mới",
+    "kindClick": "Nhấn hoặc chọn",
+    "kindPollVote": "Phiếu bình chọn",
+    "kindMessage": "Tin nhắn",
+    "kindReaction": "Cảm xúc",
+    "kindCommand": "Lệnh",
+    "kindDenied": "Bị từ chối",
+    "securityTitle": "Danh sách kiểm tra an toàn",
+    "securityHelp": "Những điểm cần kiểm tra ở Discord và trong các quyền này. Màu cam không phải lỗi, nhưng hãy kiểm tra đó là điều bạn muốn.",
+    "secPublicOk": "Public Bot đang tắt",
+    "secPublicBad": "Public Bot đang bật: ai cũng có thể thêm bot vào máy chủ của họ",
+    "secMfaOk": "{guild}: người điều hành cần 2FA",
+    "secMfaBad": "{guild}: 2FA cho người điều hành đang tắt",
+    "secVerifyOk": "{guild}: mức xác minh trung bình trở lên",
+    "secVerifyLow": "{guild}: mức xác minh thấp hoặc không có",
+    "secEveryone": "@everyone có quyền",
+    "secAllButtons": "Tất cả nút (cả DM và Assist): {names}",
+    "secAllButtonsNone": "Không ai có tất cả nút",
+    "secSensitive": "Khóa, báo động, van hoặc camera: {names}",
+    "secSensitiveNone": "Ngoài quản trị viên, không ai có khóa, báo động, van hoặc camera",
+    "secAssist": "Assist qua DM đang bật",
+    "secPins": "PIN: {pins} liên kết · quản trị viên thứ hai: {approval} liên kết",
+    "builderTitle": "Trình tạo tin nhắn",
+    "builderHelp": "Tạo tin nhắn có nút, sao chép YAML vào tự động hóa hoặc gửi thử ngay.",
+    "bChannel": "ID kênh hoặc người dùng",
+    "bMessage": "Văn bản",
+    "bButtons": "Nút, mỗi dòng một nút",
+    "bButtonsPlaceholder": "Nhãn | custom_id | kiểu\nMở | lock.cua_truoc | unlock\nTrang web | https://example.com",
+    "bCopy": "Sao chép YAML",
+    "bCopied": "Đã sao chép",
+    "bSend": "Gửi thử",
+    "bSent": "Đã gửi",
+    "backupTitle": "Xuất và nhập",
+    "backupHelp": "Tất cả quyền, giới hạn và liên kết trong một tệp. Không có mã PIN. Sau khi nhập, kiểm tra mọi thứ rồi nhấn Lưu.",
+    "exportBtn": "Xuất",
+    "importBtn": "Nhập…",
+    "importDone": "Đã nhập: kiểm tra và lưu",
+    "importBad": "Đây không phải tệp cài đặt của Discord Plus"
   },
   "config_subentries": {
     "target": {
@@ -684,6 +806,21 @@
     "sensor": {
       "last_action": {
         "name": "Hành động Discord gần nhất {person}"
+      },
+      "latency": {
+        "name": "Độ trễ"
+      },
+      "voice": {
+        "name": "Trong kênh thoại"
+      },
+      "presence": {
+        "name": "Trạng thái Discord {person}",
+        "state": {
+          "online": "Trực tuyến",
+          "idle": "Chờ",
+          "dnd": "Không làm phiền",
+          "offline": "Ngoại tuyến"
+        }
       }
     },
     "event": {
@@ -704,6 +841,36 @@
           }
         }
       }
+    },
+    "binary_sensor": {
+      "connected": {
+        "name": "Đã kết nối"
+      }
+    },
+    "calendar": {
+      "events": {
+        "name": "Sự kiện Discord"
+      }
+    }
+  },
+  "selector": {
+    "language": {
+      "options": {
+        "auto": "Ngôn ngữ của Home Assistant"
+      }
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "button": "Đã dùng nút, menu hoặc biểu mẫu",
+      "poll_vote": "Phiếu bình chọn",
+      "message": "Tin nhắn trực tiếp cho bot",
+      "reaction": "Cảm xúc",
+      "command": "Đã dùng lệnh riêng",
+      "denied": "Lần thử bị từ chối"
+    },
+    "extra_fields": {
+      "custom_id": "custom_id (tùy chọn)"
     }
   }
 }

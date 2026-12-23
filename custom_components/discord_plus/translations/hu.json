@@ -16,6 +16,13 @@
         "data": {
           "api_token": "Bot token"
         }
+      },
+      "reconfigure": {
+        "title": "A notify név módosítása",
+        "description": "A notify szolgáltatás neve notify.név lesz. A régi nevet használó automatizálásokat is módosítani kell.",
+        "data": {
+          "notify_name": "A notify szolgáltatás neve"
+        }
       }
     },
     "error": {
@@ -26,7 +33,8 @@
     },
     "abort": {
       "already_configured": "Már be van állítva",
-      "reauth_successful": "OK"
+      "reauth_successful": "OK",
+      "reconfigure_successful": "Mentve"
     }
   },
   "options": {
@@ -34,7 +42,12 @@
       "init": {
         "title": "Adminok",
         "data": {
-          "allowed_user_ids": "Adminok: Discord-felhasználói azonosítók, akik minden gombot használhatnak (vesszővel elválasztva)"
+          "allowed_user_ids": "Adminok: Discord-felhasználói azonosítók, akik minden gombot használhatnak (vesszővel elválasztva)",
+          "language": "A nyilvános botszövegek nyelve",
+          "presence": "Kapcsolt személyek Discord-állapota (kiemelt intenteket igényel)"
+        },
+        "data_description": {
+          "presence": "Először kapcsold be a Presence Intent és Server Members Intent beállítást a botnál a Discord Developer Portalon. Nélkülük ez az opció magától kikapcsol."
         }
       }
     },
@@ -142,6 +155,10 @@
         "once": {
           "name": "Csak egyszer",
           "description": "A gombok és menük csak az első engedélyezett kattintásra működnek, aztán szürkék lesznek."
+        },
+        "show_choice": {
+          "name": "Választás mutatása",
+          "description": "Az üzenet alá írja, ki mit választott, például ✔ Sam ezt választotta: Nyitás."
         }
       }
     },
@@ -318,6 +335,38 @@
           "description": "Parancsok listája: név, leírás és opciók (név, típus, kötelező, választások)."
         }
       }
+    },
+    "set_status": {
+      "name": "Bot állapotának beállítása",
+      "description": "Amit a bot a neve alatt mutat a Discordon. Újraindítás után is megmarad.",
+      "fields": {
+        "text": {
+          "name": "Szöveg",
+          "description": "Állapotszöveg; üresen eltávolítja."
+        },
+        "type": {
+          "name": "Típus",
+          "description": "custom (csak a szöveg), playing, listening, watching vagy competing."
+        },
+        "status": {
+          "name": "Állapot",
+          "description": "online, idle, dnd (ne zavarjanak) vagy invisible."
+        }
+      }
+    },
+    "send_summary": {
+      "name": "Összefoglaló küldése",
+      "description": "A tevékenységnapló összefoglalója DM-ben az adminoknak; válaszként is visszaadja.",
+      "fields": {
+        "hours": {
+          "name": "Órák",
+          "description": "Az összefoglaló időszaka (1–168 óra)."
+        },
+        "send": {
+          "name": "Küldés",
+          "description": "Küldés DM-ben az adminoknak. Kikapcsolva: csak a szöveget adja vissza."
+        }
+      }
     }
   },
   "exceptions": {
@@ -362,6 +411,14 @@
     "public_bot": {
       "title": "A(z) {bot} Discord-bot nyilvános",
       "description": "Most bárki hozzáadhatja a(z) {bot} botodat a saját Discord-szerveréhez. Jogok nélkül semmit sem vezérelhet, de a /ha megjelenik az ő szerverén, és a szerepkörei megjelennek a Discord Plus panelen, ahol véletlenül rosszat választhatsz.\n\nKapcsold ki a Discord Developer Portalon, az alkalmazásodnál:\n1. **Installation**: állítsd az **Install Link** értékét **None**-ra, és ments.\n2. **Bot**: kapcsold ki a **Public Bot** beállítást, és ments.\n\nEzután töltsd újra a Discord Plust; a figyelmeztetés eltűnik."
+    },
+    "commands_scope": {
+      "title": "A Discord Plus nem tud perjeles parancsokat létrehozni",
+      "description": "A Discord elutasította a /ha vagy a saját parancsaid regisztrálását. Általában a botot az applications.commands scope nélkül adták hozzá. Add hozzá újra a botot egy bot és applications.commands meghívólinkkel (előtte nem kell eltávolítani), majd töltsd újra a Discord Plust."
+    },
+    "privileged_intents": {
+      "title": "A személyek Discord-állapotához intentek kellenek",
+      "description": "A Discord elutasította a jelenléti intenteket, ezért a Discord Plus kikapcsolta ezt az opciót. A Discord Developer Portalon az alkalmazásodnál → Bot kapcsold be a Presence Intent és Server Members Intent beállítást, majd kapcsold vissza az opciót."
     }
   },
   "bot_messages": {
@@ -525,7 +582,12 @@
     "no_snapshot": "nincs kamerakép",
     "cooldown": "⏳ Várj {seconds} mp-et, mielőtt újra használod.",
     "already_answered": "Erre már válaszoltak.",
-    "sent_to_ha": "✅ Elküldve a Home Assistantnek."
+    "sent_to_ha": "✅ Elküldve a Home Assistantnek.",
+    "rate_limited": "🐢 Túl sok művelet egyszerre. Várj egy kicsit, és próbáld újra.",
+    "summary_title": "📋 Discord Plus, az utolsó {hours} óra",
+    "summary_counts": "{clicks} kattintás és választás · {messages} üzenet · {reactions} reakció · {commands} parancs · {votes} szavazat · {denied} elutasítva",
+    "summary_denied": "Elutasítva:",
+    "chose": "✔ {user} ezt választotta: {choice}"
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -657,7 +719,67 @@
     "pinRemove": "PIN eltávolítása",
     "pinHelp": "4–12 számjegy, felugró ablakban kérve kockázatos műveletek előtt. Csak egy hash tárolódik. 3 hiba: 5 percre zárolva.",
     "assistLabel": "Assist a közvetlen üzenetekben",
-    "assistHelp": "Az összekapcsolt felhasználók, akiknek engedélyezett a 'Beszélgetés az Assisttal', DM-ben beszélhetnek a Home Assistant hangasszisztensével saját HA-felhasználóként. Ki: a DM csak eseményt vált ki."
+    "assistHelp": "Az összekapcsolt felhasználók, akiknek engedélyezett a 'Beszélgetés az Assisttal', DM-ben beszélhetnek a Home Assistant hangasszisztensével saját HA-felhasználóként. Ki: a DM csak eseményt vált ki.",
+    "tabRights": "Jogok",
+    "tabLinks": "Kapcsolások",
+    "tabActivity": "Tevékenység és biztonság",
+    "tabTools": "Eszközök",
+    "roleSearch": "Szerepkörök, felhasználók és személyek keresése",
+    "bulkSelect": "Jelöld ki, hogy többet egyszerre módosíts",
+    "bulkSelected": "{n} kijelölve",
+    "bulkApply": "Alkalmazás a kijelöltekre…",
+    "bulkClear": "Kijelölés törlése",
+    "copyFrom": "Jogok másolása innen:",
+    "limitsTitle": "Korlátok: idő, napok, záró dátum, csatornák",
+    "limitsHelp": "Nem kötelező. Ezeken a korlátokon kívül ennek a szerepkörnek, felhasználónak vagy személynek semmilyen joga nincs (az adminokat sosem korlátozza). Üres: mindig.",
+    "limitTime": "Idő",
+    "limitDays": "Napok",
+    "limitUntil": "Eddig",
+    "limitChannels": "Csak ezekben a csatornákban (és szálaikban)",
+    "limitsClear": "Korlátok eltávolítása",
+    "badgeLimited": "Korlátozott",
+    "badgeExpired": "Lejárt",
+    "activityTitle": "Tevékenység",
+    "activityHelp": "A legutóbbi 100 művelet és elutasított próbálkozás. Üzenetszövegeket és űrlapválaszokat nem tárol.",
+    "activityEmpty": "Még semmi.",
+    "refresh": "Frissítés",
+    "kindClick": "Kattintás vagy választás",
+    "kindPollVote": "Szavazat",
+    "kindMessage": "Üzenet",
+    "kindReaction": "Reakció",
+    "kindCommand": "Parancs",
+    "kindDenied": "Elutasítva",
+    "securityTitle": "Biztonsági ellenőrzőlista",
+    "securityHelp": "Ellenőrizendő pontok a Discordon és ezekben a jogokban. A narancs nem hiba, de nézd meg, hogy ezt akarod-e.",
+    "secPublicOk": "A Public Bot ki van kapcsolva",
+    "secPublicBad": "A Public Bot be van kapcsolva: bárki hozzáadhatja a botot a saját szerveréhez",
+    "secMfaOk": "{guild}: a moderátoroknak kell a 2FA",
+    "secMfaBad": "{guild}: a moderátorok 2FA-ja ki van kapcsolva",
+    "secVerifyOk": "{guild}: ellenőrzési szint közepes vagy magasabb",
+    "secVerifyLow": "{guild}: ellenőrzési szint alacsony vagy nincs",
+    "secEveryone": "Az @everyone szerepkörnek vannak jogai",
+    "secAllButtons": "Minden gomb (DM-ek és Assist is): {names}",
+    "secAllButtonsNone": "Senkinek sincs minden gombja",
+    "secSensitive": "Zárak, riasztók, szelepek vagy kamerák: {names}",
+    "secSensitiveNone": "Az adminokon kívül senkinek sincs zárja, riasztója, szelepe vagy kamerája",
+    "secAssist": "Az Assist DM-ben be van kapcsolva",
+    "secPins": "PIN: {pins} kapcsolás · második admin: {approval} kapcsolás",
+    "builderTitle": "Üzenetszerkesztő",
+    "builderHelp": "Készíts üzenetet gombokkal, másold a YAML-t egy automatizálásba, vagy küldj most egy tesztet.",
+    "bChannel": "Csatorna- vagy felhasználó-azonosító",
+    "bMessage": "Szöveg",
+    "bButtons": "Gombok, soronként egy",
+    "bButtonsPlaceholder": "Felirat | custom_id | stílus\nNyitás | lock.bejarati_ajto | unlock\nWeboldal | https://example.com",
+    "bCopy": "YAML másolása",
+    "bCopied": "Másolva",
+    "bSend": "Teszt küldése",
+    "bSent": "Elküldve",
+    "backupTitle": "Exportálás és importálás",
+    "backupHelp": "Minden jog, korlát és kapcsolás egy fájlban. A PIN-ek nincsenek benne. Importálás után ellenőrizz mindent, és nyomd meg a Mentés gombot.",
+    "exportBtn": "Exportálás",
+    "importBtn": "Importálás…",
+    "importDone": "Importálva: ellenőrizd és mentsd",
+    "importBad": "Ez nem a Discord Plus beállításfájlja"
   },
   "config_subentries": {
     "target": {
@@ -684,6 +806,21 @@
     "sensor": {
       "last_action": {
         "name": "Utolsó Discord-művelet {person}"
+      },
+      "latency": {
+        "name": "Késleltetés"
+      },
+      "voice": {
+        "name": "Hangcsatornában"
+      },
+      "presence": {
+        "name": "Discord-állapot {person}",
+        "state": {
+          "online": "Elérhető",
+          "idle": "Tétlen",
+          "dnd": "Ne zavarjanak",
+          "offline": "Offline"
+        }
       }
     },
     "event": {
@@ -704,6 +841,36 @@
           }
         }
       }
+    },
+    "binary_sensor": {
+      "connected": {
+        "name": "Csatlakozva"
+      }
+    },
+    "calendar": {
+      "events": {
+        "name": "Discord-események"
+      }
+    }
+  },
+  "selector": {
+    "language": {
+      "options": {
+        "auto": "A Home Assistant nyelve"
+      }
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "button": "Gomb, menü vagy űrlap használva",
+      "poll_vote": "Szavazat",
+      "message": "Közvetlen üzenet a botnak",
+      "reaction": "Reakció",
+      "command": "Saját parancs használva",
+      "denied": "Próbálkozás elutasítva"
+    },
+    "extra_fields": {
+      "custom_id": "custom_id (nem kötelező)"
     }
   }
 }

@@ -231,7 +231,7 @@ async def test_own_command_needs_rights():
     client.commands = SimpleNamespace(get=lambda n: {"name": n} if n == "vacuum" else None)
     inter = _command_inter(USER, "vacuum", options=[{"name": "room", "value": "hall"}])
     await handle_custom_command(client, inter)
-    client.hass.bus.async_fire.assert_not_called()
+    assert all(c.args[0] == "discord_plus_denied" for c in client.hass.bus.async_fire.call_args_list)
     client.rules = {str(USER): {"user": True, "allow": ["cmd:vacuum"]}}
     with patch("custom_components.discord_plus.permissions.applicable_rules", return_value=[{"allow": ["cmd:vacuum"]}]):
         await handle_custom_command(client, inter)
@@ -253,7 +253,7 @@ async def test_dm_fires_event_only_with_rights():
     client = _client()
     client.async_member_roles = AsyncMock(return_value={})
     await async_handle_dm(client, _dm(USER))
-    client.hass.bus.async_fire.assert_not_called()
+    assert all(c.args[0] == "discord_plus_denied" for c in client.hass.bus.async_fire.call_args_list)
     message = _dm(ADMIN, "lights off")
     await async_handle_dm(client, message)
     event, data = client.hass.bus.async_fire.call_args.args
@@ -273,7 +273,7 @@ async def test_reaction_only_on_known_messages():
     client.hass.bus.async_fire.reset_mock()
     await async_handle_reaction(client, SimpleNamespace(**{**vars(payload), "message_id": 9}))
     await async_handle_reaction(client, SimpleNamespace(**{**vars(payload), "user_id": 999}))  # the bot itself
-    client.hass.bus.async_fire.assert_not_called()
+    assert all(c.args[0] == "discord_plus_denied" for c in client.hass.bus.async_fire.call_args_list)
 
 
 def test_event_types():

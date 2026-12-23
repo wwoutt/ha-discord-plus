@@ -93,6 +93,11 @@ The same list has a few entries that are not buttons. Tick them like a button:
 A message with `reaction_id` shows up with that ID too. Careful with **All buttons** and the
 pattern `*`: they include these entries, `assist` as well.
 
+### Limits
+
+A role, user or person can get limits: a time window, days, an end date and channels. Outside them
+it has no rights at all. See [12. Limits](12-safety-ha-and-panel.md#limits-time-days-end-date-and-channels).
+
 ## Rights for one Discord user
 
 Want to give one person something, without a role? Under **Roles and users**, type their Discord

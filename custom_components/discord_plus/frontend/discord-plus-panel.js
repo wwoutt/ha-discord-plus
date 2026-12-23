@@ -115,6 +115,21 @@ const STYLE = `
   .pill.ok { color: var(--success-color, #43a047); background: color-mix(in srgb, var(--success-color, #43a047) 14%, transparent); }
   .pill.warn { color: var(--warning-color, #f57c00); background: color-mix(in srgb, var(--warning-color, #f57c00) 14%, transparent); }
   .pill.bad { color: var(--error-color, #db4437); background: color-mix(in srgb, var(--error-color, #db4437) 14%, transparent); }
+  .tabs { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid var(--divider-color); }
+  .tabs button { background: transparent; color: var(--secondary-text-color); border-radius: 6px 6px 0 0; padding: 8px 14px; border-bottom: 2px solid transparent; }
+  .tabs button.on { color: var(--primary-text-color); border-bottom-color: var(--primary-color); }
+  .limits { display: grid; gap: 8px; margin-top: 8px; }
+  .limits .row > span { min-width: 90px; font-size: 14px; color: var(--secondary-text-color); }
+  .limits input[type=time], .limits input[type=datetime-local] { width: auto; padding: 6px 8px; font: inherit; color: var(--primary-text-color); background: var(--input-fill-color, var(--secondary-background-color)); border: 1px solid var(--divider-color); border-radius: 6px; }
+  .bulk { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 8px; margin-top: 8px; border-radius: 8px; background: color-mix(in srgb, var(--primary-color) 10%, transparent); }
+  .bulk select { width: auto; }
+  table.log { border-collapse: collapse; width: 100%; font-size: 13px; }
+  .log td { padding: 5px 6px; border-bottom: 1px solid var(--divider-color); vertical-align: top; overflow-wrap: anywhere; }
+  .log td.when { white-space: nowrap; color: var(--secondary-text-color); }
+  .log tr.denied td { color: var(--error-color, #db4437); }
+  .checks { display: grid; gap: 6px; margin-top: 8px; }
+  textarea { box-sizing: border-box; width: 100%; min-height: 80px; padding: 8px 10px; font: inherit; color: var(--primary-text-color); background: var(--input-fill-color, var(--secondary-background-color)); border: 1px solid var(--divider-color); border-radius: 6px; }
+  pre.yaml { margin: 8px 0; padding: 10px; border-radius: 6px; background: var(--secondary-background-color); font-size: 12px; overflow-x: auto; white-space: pre; }
   .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
   .tile { background: var(--card-background-color); border: 1px solid var(--divider-color); border-radius: var(--ha-card-border-radius, 12px); padding: 12px 16px; }
   .tile .label { font-size: 13px; color: var(--secondary-text-color); }
@@ -142,6 +157,42 @@ function el(tag, props = {}, ...children) {
     node.append(child instanceof Node ? child : document.createTextNode(String(child)));
   }
   return node;
+}
+
+function limitExpired(limit) {
+  return Boolean(limit && limit.until && new Date(limit.until) <= new Date());
+}
+
+// Local "YYYY-MM-DDTHH:MM" for <input type=datetime-local> and back to an ISO time with offset.
+function toLocalInput(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function fromLocalInput(value) {
+  if (!value) return "";
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? "" : d.toISOString();
+}
+
+// Very small YAML writer for the message builder (strings quoted as JSON, which YAML accepts).
+function toYaml(value, indent = "") {
+  if (Array.isArray(value)) {
+    return value.map((v) => {
+      if (v && typeof v === "object") {
+        const inner = toYaml(v, `${indent}  `).replace(/^\s+/, "");
+        return `${indent}- ${inner}`;
+      }
+      return `${indent}- ${JSON.stringify(v)}`;
+    }).join("\n");
+  }
+  return Object.entries(value).map(([k, v]) => {
+    if (v && typeof v === "object") return `${indent}${k}:\n${toYaml(v, `${indent}  `)}`;
+    return `${indent}${k}: ${typeof v === "string" ? JSON.stringify(v) : v}`;
+  }).join("\n");
 }
 
 function patternMatches(pattern, value) {
@@ -181,6 +232,9 @@ class DiscordPlusPanel extends HTMLElement {
     this._selected = null;
     try { this._view = localStorage.getItem("discord_plus_view") || "roles"; } catch (e) { this._view = "roles"; }
     this._filters = {};
+    try { this._tab = localStorage.getItem("discord_plus_tab") || "rights"; } catch (e) { this._tab = "rights"; }
+    this._bulk = new Set();
+    this._roleQuery = "";
   }
 
   set hass(hass) {
@@ -226,6 +280,10 @@ class DiscordPlusPanel extends HTMLElement {
         zones: data.zones || [],
         phones: data.phones || [],
         requests: data.link_requests || [],
+        limits: JSON.parse(JSON.stringify(data.limits || {})),
+        channels: data.channels || [],
+        security: data.security || {},
+        activity: data.activity || [],
       };
       this._test = null;
       this._dirty = false;
@@ -278,6 +336,7 @@ class DiscordPlusPanel extends HTMLElement {
         slash_command: this._data.slash,
         assist: this._data.assist,
         people: this._data.people,
+        limits: this._data.limits,
       });
       const before = this._roleIds().map((id) => [id, (this._data.rules[id] || this._data.entityRules[id]).name, this._isUser(id)]);
       this._data.rules = result.rules;
@@ -285,6 +344,7 @@ class DiscordPlusPanel extends HTMLElement {
       this._data.slash = result.slash_command;
       this._data.assist = Boolean(result.assist);
       this._data.people = result.people || {};
+      this._data.limits = result.limits || {};
       // The backend drops roles that may do nothing; keep showing them until the page reloads.
       for (const [id, name, user] of before) this._ensureRule(id, name, user);
       this._dirty = false;
@@ -338,12 +398,17 @@ class DiscordPlusPanel extends HTMLElement {
     this._statusEl0 = el("div", { style: "display:grid;gap:12px" });
     content.append(this._statusEl0);
     this._renderStatus();
-    content.append(el("p", { class: "intro", text: t.intro }));
-    content.append(this._adminsCard());
-    content.append(this._rolesSection());
-    content.append(this._peopleCard());
-    content.append(this._testCard());
-    content.append(this._slashCard());
+    content.append(this._tabs());
+    if (this._tab === "links") content.append(this._peopleCard());
+    else if (this._tab === "activity") content.append(this._securityCard(), this._activityCard());
+    else if (this._tab === "tools") content.append(this._builderCard(), this._backupCard());
+    else {
+      content.append(el("p", { class: "intro", text: t.intro }));
+      content.append(this._adminsCard());
+      content.append(this._rolesSection());
+      content.append(this._testCard());
+      content.append(this._slashCard());
+    }
 
     this._saveBtn = el("button", { text: t.save, onclick: () => this._save() });
     this._discardBtn = el("button", { class: "text", text: t.discard, onclick: () => this._load() });
@@ -530,9 +595,24 @@ class DiscordPlusPanel extends HTMLElement {
     if (!ids.length) section.append(el("p", { text: t.noRules }));
     else if (view === "matrix") section.append(this._matrix(ids));
     else {
-      if (!ids.includes(this._selected)) this._selected = ids[0];
+      const q = this._roleQuery.toLowerCase();
+      const shown = ids.filter((id) => !q || this._roleName(id).toLowerCase().includes(q) || id.includes(q));
+      if (!shown.includes(this._selected)) this._selected = shown[0] || ids[0];
+      const search = el("input", {
+        type: "text", placeholder: t.roleSearch, value: this._roleQuery,
+        oninput: (e) => {
+          this._roleQuery = e.target.value;
+          const pos = e.target.selectionStart;
+          this._render();
+          const again = this.shadowRoot.querySelector("input.rolesearch");
+          if (again) { again.focus(); again.setSelectionRange(pos, pos); }
+        },
+      });
+      search.classList.add("rolesearch");
+      section.append(el("div", { class: "row", style: "margin-top:8px" }, search));
+      if (this._bulk.size) section.append(this._bulkBar(ids));
       section.append(el("div", { class: "split" },
-        el("div", { class: "rolelist" }, ids.map((id) => this._roleItem(id))),
+        el("div", { class: "rolelist" }, shown.map((id) => this._roleItem(id))),
         this._roleDetail(this._selected)));
     }
 
@@ -637,6 +717,7 @@ class DiscordPlusPanel extends HTMLElement {
           el("span", { class: nButtons ? "badge on" : "badge", text: fmt(t.countButtons, { n: nButtons }) }),
           el("span", { class: nEntities ? "badge on" : "badge", text: fmt(t.countEntities, { n: nEntities }) }),
           this._sensitiveCount(erule) ? el("span", { class: "badge sens", text: t.badgeSensitive }) : null,
+          d.limits[roleId] ? el("span", { class: "badge", text: limitExpired(d.limits[roleId]) ? t.badgeExpired : t.badgeLimited }) : null,
         ].filter(Boolean)));
     }
   }
@@ -662,6 +743,11 @@ class DiscordPlusPanel extends HTMLElement {
       class: roleId === this._selected ? "roleitem sel" : "roleitem",
       onclick: () => { this._selected = roleId; this._render(); },
     },
+    el("input", {
+      type: "checkbox", checked: this._bulk.has(roleId), title: this._t.bulkSelect,
+      onclick: (e) => e.stopPropagation(),
+      onchange: (e) => { if (e.target.checked) this._bulk.add(roleId); else this._bulk.delete(roleId); this._render(); },
+    }),
     this._marker(roleId),
     el("span", { class: "name" }, this._roleName(roleId), this._guildLine(roleId)),
     this._badges(roleId));
@@ -693,14 +779,18 @@ class DiscordPlusPanel extends HTMLElement {
         el("span", { class: "name" }, this._roleName(roleId), this._guildLine(roleId)),
         this._badges(roleId)),
       quick,
+      this._copyFrom(roleId),
       this._buttonsPart(rule, changed),
       this._entitiesPart(roleId, erule, changed),
+      this._limitsPart(roleId, changed),
       el("div", { class: "row", style: "justify-content:flex-end;margin-top:12px" },
         el("button", {
           class: "danger", text: this._isUser(roleId) ? t.removeUser : t.remove,
           onclick: () => {
             delete d.rules[roleId];
             delete d.entityRules[roleId];
+            delete d.limits[roleId];
+            this._bulk.delete(roleId);
             this._selected = null;
             this._markDirty();
             this._render();
@@ -952,7 +1042,7 @@ class DiscordPlusPanel extends HTMLElement {
       try {
         const res = await this._hass.callWS({
           type: "discord_plus/test_user", user_id: id, language: this._hass.language,
-          admins: d.admins, rules: d.rules, entity_rules: d.entityRules, people: d.people,
+          admins: d.admins, rules: d.rules, entity_rules: d.entityRules, people: d.people, limits: d.limits,
         });
         this._test = { id, res, sig: this._rulesSig() };
         this._drawTest(result, res);
@@ -981,7 +1071,7 @@ class DiscordPlusPanel extends HTMLElement {
 
   _rulesSig() {
     const d = this._data;
-    return JSON.stringify([d.admins, d.rules, d.entityRules, d.people]);
+    return JSON.stringify([d.admins, d.rules, d.entityRules, d.people, d.limits]);
   }
 
   _drawTest(box, res) {
@@ -1193,6 +1283,302 @@ class DiscordPlusPanel extends HTMLElement {
   }
 
   // ---------- /ha ----------
+
+  // ---------- tabs ----------
+
+  _tabs() {
+    const t = this._t;
+    const set = (tab) => {
+      this._tab = tab;
+      try { localStorage.setItem("discord_plus_tab", tab); } catch (e) { /* private mode */ }
+      this._render();
+    };
+    const tabs = [["rights", t.tabRights], ["links", t.tabLinks], ["activity", t.tabActivity], ["tools", t.tabTools]];
+    return el("div", { class: "tabs" }, tabs.map(([key, text]) =>
+      el("button", { class: this._tab === key ? "on" : "", text, onclick: () => set(key) })));
+  }
+
+  // ---------- copy rights, several at once, limits ----------
+
+  _copyRights(fromId, toId) {
+    const d = this._data;
+    const [src, esrc] = this._rule(fromId);
+    const [dst, edst] = this._rule(toId);
+    dst.allow = [...new Set([...dst.allow, ...src.allow])];
+    for (const key of ["entities", "areas", "domains", "labels"]) edst[key] = [...new Set([...edst[key], ...esrc[key]])];
+    edst.sensitive = edst.sensitive || esrc.sensitive;
+    if (d.limits[fromId] && !d.limits[toId]) d.limits[toId] = JSON.parse(JSON.stringify(d.limits[fromId]));
+  }
+
+  _copyFrom(roleId) {
+    const t = this._t;
+    const others = this._roleIds().filter((id) => id !== roleId);
+    if (!others.length) return null;
+    return el("div", { class: "row", style: "margin:8px 0" },
+      el("select", {
+        style: "width:auto;flex:0 1 320px",
+        onchange: (e) => {
+          if (!e.target.value) return;
+          this._copyRights(e.target.value, roleId);
+          this._markDirty();
+          this._render();
+        },
+      },
+      el("option", { value: "", text: t.copyFrom }),
+      others.map((id) => el("option", { value: id, text: this._roleName(id) }))));
+  }
+
+  _bulkBar(ids) {
+    const t = this._t;
+    const d = this._data;
+    const chosen = [...this._bulk].filter((id) => ids.includes(id));
+    const apply = (fn) => { for (const id of chosen) fn(id); this._markDirty(); this._render(); };
+    const action = el("select", {
+      onchange: (e) => {
+        const v = e.target.value;
+        if (!v) return;
+        if (v.startsWith("tpl:")) {
+          const tpl = TEMPLATES.find((x) => x.key === v.slice(4));
+          apply((id) => {
+            const [rule, erule] = this._rule(id);
+            if (tpl.buttons) { if (!rule.allow.includes(ALL)) rule.allow.push(ALL); return; }
+            const add = tpl.safe ? d.domains.filter((dom) => !d.sensitive.has(dom)) : tpl.domains.filter((dom) => d.domains.includes(dom));
+            for (const dom of add) if (!erule.domains.includes(dom)) erule.domains.push(dom);
+          });
+        } else if (v.startsWith("copy:")) {
+          const from = v.slice(5);
+          apply((id) => { if (id !== from) this._copyRights(from, id); });
+        } else if (v === "clearlimits") {
+          apply((id) => { delete d.limits[id]; });
+        }
+      },
+    },
+    el("option", { value: "", text: t.bulkApply }),
+    TEMPLATES.map((tpl) => el("option", { value: `tpl:${tpl.key}`, text: `+ ${t[tpl.key]}` })),
+    ids.map((id) => el("option", { value: `copy:${id}`, text: `${t.copyFrom} ${this._roleName(id)}` })),
+    el("option", { value: "clearlimits", text: t.limitsClear }));
+    return el("div", { class: "bulk" },
+      el("span", { text: fmt(t.bulkSelected, { n: chosen.length }) }),
+      action,
+      el("button", { class: "text", text: t.bulkClear, onclick: () => { this._bulk.clear(); this._render(); } }));
+  }
+
+  _limitsPart(roleId, changed) {
+    const t = this._t;
+    const d = this._data;
+    const get = () => d.limits[roleId] || {};
+    const set = (patch) => {
+      const next = { ...get(), ...patch };
+      for (const [k, v] of Object.entries(next)) if (v === "" || v === null || (Array.isArray(v) && !v.length)) delete next[k];
+      if (Object.keys(next).length) d.limits[roleId] = next; else delete d.limits[roleId];
+      changed();
+    };
+    const limit = get();
+    const dayFmt = new Intl.DateTimeFormat(this._hass.language || undefined, { weekday: "short" });
+    // 2024-01-01 was a Monday: day 1..7 = Monday..Sunday, as isoweekday in the backend.
+    const dayName = (n) => dayFmt.format(new Date(2024, 0, n));
+    const days = new Set(limit.days || []);
+    const channels = new Set(limit.channels || []);
+    const multiGuild = new Set(d.channels.map((c) => c.guild)).size > 1;
+    const channelList = el("div", { class: "chips" }, d.channels.map((c) => el("label", {
+      class: channels.has(c.id) ? "chip checked" : "chip",
+    },
+    el("input", {
+      type: "checkbox", checked: channels.has(c.id),
+      onchange: (e) => {
+        if (e.target.checked) channels.add(c.id); else channels.delete(c.id);
+        e.target.parentNode.classList.toggle("checked", e.target.checked);
+        set({ channels: [...channels] });
+      },
+    }),
+    `#${c.name}${multiGuild ? ` (${c.guild})` : ""}`)));
+    return el("details", { open: Boolean(d.limits[roleId]) },
+      el("summary", { text: d.limits[roleId] ? `${t.limitsTitle} ✓` : t.limitsTitle }),
+      el("div", { class: "help", text: t.limitsHelp }),
+      el("div", { class: "limits" },
+        el("div", { class: "row" },
+          el("span", { text: t.limitTime }),
+          el("input", { type: "time", value: limit.from || "", onchange: (e) => set({ from: e.target.value }) }),
+          "–",
+          el("input", { type: "time", value: limit.to || "", onchange: (e) => set({ to: e.target.value }) })),
+        el("div", { class: "row" },
+          el("span", { text: t.limitDays }),
+          [1, 2, 3, 4, 5, 6, 7].map((n) => el("label", { class: days.has(n) ? "chip checked" : "chip" },
+            el("input", {
+              type: "checkbox", checked: days.has(n),
+              onchange: (e) => {
+                if (e.target.checked) days.add(n); else days.delete(n);
+                e.target.parentNode.classList.toggle("checked", e.target.checked);
+                set({ days: [...days].sort() });
+              },
+            }), dayName(n)))),
+        el("div", { class: "row" },
+          el("span", { text: t.limitUntil }),
+          el("input", {
+            type: "datetime-local", value: toLocalInput(limit.until),
+            onchange: (e) => set({ until: fromLocalInput(e.target.value) }),
+          }),
+          limitExpired(limit) ? el("span", { class: "warn", text: t.badgeExpired }) : null),
+        d.channels.length ? el("div", {}, el("h4", { text: t.limitChannels }), channelList) : null));
+  }
+
+  // ---------- activity and security ----------
+
+  _activityCard() {
+    const t = this._t;
+    const d = this._data;
+    const kinds = { click: t.kindClick, poll_vote: t.kindPollVote, message: t.kindMessage, reaction: t.kindReaction, command: t.kindCommand, denied: t.kindDenied };
+    const when = new Intl.DateTimeFormat(this._hass.language || undefined, { dateStyle: "short", timeStyle: "short" });
+    const rows = d.activity.map((i) => el("tr", { class: i.kind === "denied" ? "denied" : "" },
+      el("td", { class: "when", text: when.format(new Date(i.time)) }),
+      el("td", { text: kinds[i.kind] || i.kind }),
+      el("td", { text: i.user }),
+      el("td", { text: i.what })));
+    return el("div", { class: "card" },
+      el("div", { class: "row", style: "justify-content:space-between" },
+        el("h2", { text: t.activityTitle }),
+        el("button", { class: "text", text: t.refresh, onclick: () => this._load() })),
+      el("div", { class: "help", text: t.activityHelp }),
+      rows.length ? el("div", { class: "mwrap" }, el("table", { class: "log" }, rows)) : el("p", { text: t.activityEmpty }));
+  }
+
+  _securityCard() {
+    const t = this._t;
+    const sec = this._data.security || {};
+    const items = [];
+    const add = (level, text) => items.push(el("span", { class: `pill ${level}`, text }));
+    if (sec.bot_public === true) add("bad", t.secPublicBad);
+    else if (sec.bot_public === false) add("ok", t.secPublicOk);
+    for (const g of sec.guilds || []) {
+      add(g.mfa ? "ok" : "warn", fmt(g.mfa ? t.secMfaOk : t.secMfaBad, { guild: g.name }));
+      add(g.verification >= 2 ? "ok" : "warn", fmt(g.verification >= 2 ? t.secVerifyOk : t.secVerifyLow, { guild: g.name }));
+    }
+    if ((sec.everyone_rules || []).length) add("warn", t.secEveryone);
+    add((sec.all_buttons_rules || []).length ? "warn" : "ok",
+      (sec.all_buttons_rules || []).length ? fmt(t.secAllButtons, { names: sec.all_buttons_rules.join(", ") }) : t.secAllButtonsNone);
+    add((sec.sensitive_rules || []).length ? "warn" : "ok",
+      (sec.sensitive_rules || []).length ? fmt(t.secSensitive, { names: sec.sensitive_rules.join(", ") }) : t.secSensitiveNone);
+    if (sec.assist) add("warn", t.secAssist);
+    add(sec.pins || sec.approval ? "ok" : "", fmt(t.secPins, { pins: sec.pins || 0, approval: sec.approval || 0 }));
+    return el("div", { class: "card" },
+      el("h2", { text: t.securityTitle }),
+      el("div", { class: "help", text: t.securityHelp }),
+      el("div", { class: "checks" }, items));
+  }
+
+  // ---------- tools: message builder, export and import ----------
+
+  _builderCard() {
+    const t = this._t;
+    const b = this._builder = this._builder || { channel: "", message: "", buttons: "" };
+    const yaml = el("pre", { class: "yaml" });
+    const status = el("span", { class: "help" });
+    const data = () => {
+      const out = { channel_id: b.channel.trim(), message: b.message };
+      const buttons = b.buttons.split("\n").map((line) => line.split("|").map((x) => x.trim())).filter((p) => p[0]);
+      if (buttons.length) {
+        out.buttons = buttons.map(([label, id, style]) => {
+          const button = { label };
+          if (/^https?:\/\//.test(id || "")) button.url = id;
+          else if ((id || "").includes(".") && style) { button.entity_id = id; button.action = style; return button; }
+          else button.custom_id = id || label.toLowerCase().replace(/[^a-z0-9]+/g, "_");
+          if (style && !button.url) button.style = style;
+          return button;
+        });
+      }
+      return out;
+    };
+    const draw = () => {
+      yaml.textContent = `action: discord_plus.send_message\ndata:\n${toYaml(data(), "  ")}`;
+    };
+    const field = (key, node) => {
+      node.value = b[key];
+      node.addEventListener("input", (e) => { b[key] = e.target.value; draw(); });
+      return node;
+    };
+    draw();
+    return el("div", { class: "card" },
+      el("h2", { text: t.builderTitle }),
+      el("div", { class: "help", text: t.builderHelp }),
+      el("h4", { text: t.bChannel }),
+      field("channel", el("input", { type: "text", inputMode: "numeric", placeholder: "123456789012345678" })),
+      el("h4", { text: t.bMessage }),
+      field("message", el("textarea", {})),
+      el("h4", { text: t.bButtons }),
+      field("buttons", el("textarea", { placeholder: t.bButtonsPlaceholder })),
+      yaml,
+      el("div", { class: "row" },
+        el("button", {
+          class: "text", text: t.bCopy,
+          onclick: async () => {
+            try { await navigator.clipboard.writeText(yaml.textContent); status.textContent = t.bCopied; } catch (e) { status.textContent = t.error; }
+          },
+        }),
+        el("button", {
+          text: t.bSend,
+          onclick: async () => {
+            status.textContent = t.loading;
+            try {
+              await this._hass.callService("discord_plus", "send_message", data());
+              status.textContent = t.bSent;
+            } catch (err) {
+              status.textContent = `${t.error}: ${err.message || err.code || err}`;
+            }
+          },
+        }),
+        status));
+  }
+
+  _backupCard() {
+    const t = this._t;
+    const d = this._data;
+    const status = el("span", { class: "help" });
+    const exportIt = () => {
+      const blob = new Blob([JSON.stringify({
+        discord_plus: 1, admins: d.admins, rules: d.rules, entity_rules: d.entityRules,
+        limits: d.limits, people: d.people, slash_command: d.slash, assist: d.assist,
+      }, null, 2)], { type: "application/json" });
+      const a = el("a", { href: URL.createObjectURL(blob), download: "discord-plus-settings.json" });
+      this.shadowRoot.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+    const file = el("input", {
+      type: "file", accept: "application/json,.json", class: "hidden",
+      onchange: async (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        try {
+          const data = JSON.parse(await f.text());
+          if (data.discord_plus !== 1 || !Array.isArray(data.admins) || typeof data.rules !== "object") throw new Error("format");
+          d.admins = data.admins.map(String).filter((id) => USER_ID.test(id));
+          d.rules = data.rules || {};
+          d.entityRules = data.entity_rules || {};
+          d.limits = data.limits || {};
+          // PIN hashes are never exported; existing PINs stay ("pin_set").
+          d.people = data.people || d.people;
+          d.slash = Boolean(data.slash_command);
+          d.assist = Boolean(data.assist);
+          this._markDirty();
+          this._render();
+          this._status = t.importDone;
+          this._renderSavebar();
+        } catch (err) {
+          status.textContent = t.importBad;
+        }
+        e.target.value = "";
+      },
+    });
+    return el("div", { class: "card" },
+      el("h2", { text: t.backupTitle }),
+      el("div", { class: "help", text: t.backupHelp }),
+      el("div", { class: "row" },
+        el("button", { text: t.exportBtn, onclick: exportIt }),
+        el("button", { class: "text", text: t.importBtn, onclick: () => file.click() }),
+        file,
+        status));
+  }
 
   _slashCard() {
     const t = this._t;

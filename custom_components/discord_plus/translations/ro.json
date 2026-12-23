@@ -16,6 +16,13 @@
         "data": {
           "api_token": "Token bot"
         }
+      },
+      "reconfigure": {
+        "title": "Schimbă numele notify",
+        "description": "Serviciul notify devine notify.nume. Automatizările care folosesc numele vechi trebuie și ele schimbate.",
+        "data": {
+          "notify_name": "Numele serviciului notify"
+        }
       }
     },
     "error": {
@@ -26,7 +33,8 @@
     },
     "abort": {
       "already_configured": "Deja configurat",
-      "reauth_successful": "OK"
+      "reauth_successful": "OK",
+      "reconfigure_successful": "Salvat"
     }
   },
   "options": {
@@ -34,7 +42,12 @@
       "init": {
         "title": "Administratori",
         "data": {
-          "allowed_user_ids": "Administratori: ID-urile utilizatorilor Discord care pot folosi orice buton (separate prin virgulă)"
+          "allowed_user_ids": "Administratori: ID-urile utilizatorilor Discord care pot folosi orice buton (separate prin virgulă)",
+          "language": "Limba textelor publice ale botului",
+          "presence": "Starea Discord a persoanelor legate (necesită intents privilegiate)"
+        },
+        "data_description": {
+          "presence": "Pornește mai întâi Presence Intent și Server Members Intent pentru bot în Discord Developer Portal. Fără ele, această opțiune se oprește singură."
         }
       }
     },
@@ -142,6 +155,10 @@
         "once": {
           "name": "O singură dată",
           "description": "Butoanele și meniurile funcționează doar pentru primul clic permis, apoi devin gri."
+        },
+        "show_choice": {
+          "name": "Arată alegerea",
+          "description": "Scrie sub mesaj cine ce a ales, de exemplu ✔ Sam a ales Deschide."
         }
       }
     },
@@ -318,6 +335,38 @@
           "description": "Lista de comenzi: nume, descriere și opțiuni (nume, tip, obligatoriu, variante)."
         }
       }
+    },
+    "set_status": {
+      "name": "Setează starea botului",
+      "description": "Ce arată botul sub numele său în Discord. Se păstrează după repornire.",
+      "fields": {
+        "text": {
+          "name": "Text",
+          "description": "Textul stării; gol îl elimină."
+        },
+        "type": {
+          "name": "Tip",
+          "description": "custom (doar textul), playing, listening, watching sau competing."
+        },
+        "status": {
+          "name": "Stare",
+          "description": "online, idle, dnd (nu deranja) sau invisible."
+        }
+      }
+    },
+    "send_summary": {
+      "name": "Trimite rezumat",
+      "description": "Rezumatul jurnalului de activitate prin DM către administratori; returnat și ca răspuns.",
+      "fields": {
+        "hours": {
+          "name": "Ore",
+          "description": "Perioada rezumatului (1–168 ore)."
+        },
+        "send": {
+          "name": "Trimite",
+          "description": "Trimite prin DM administratorilor. Oprit: doar returnează textul."
+        }
+      }
     }
   },
   "exceptions": {
@@ -362,6 +411,14 @@
     "public_bot": {
       "title": "Botul Discord {bot} este public",
       "description": "Acum oricine poate adăuga botul tău {bot} pe propriul server Discord. Fără drepturi nu poate controla nimic, dar /ha apare pe serverul lui, iar rolurile lui apar în panoul Discord Plus, unde ai putea alege rolul greșit.\n\nDezactivează asta în Discord Developer Portal, la aplicația ta:\n1. **Installation**: setează **Install Link** la **None** și salvează.\n2. **Bot**: dezactivează **Public Bot** și salvează.\n\nApoi reîncarcă Discord Plus; avertismentul dispare."
+    },
+    "commands_scope": {
+      "title": "Discord Plus nu poate crea comenzi slash",
+      "description": "Discord a refuzat să înregistreze /ha sau comenzile tale. De obicei botul a fost adăugat fără scope-ul applications.commands. Adaugă din nou botul cu un link de invitație cu bot și applications.commands (nu trebuie scos înainte), apoi reîncarcă Discord Plus."
+    },
+    "privileged_intents": {
+      "title": "Starea Discord a persoanelor necesită intents",
+      "description": "Discord a refuzat intents de prezență, așa că Discord Plus a oprit opțiunea. În Discord Developer Portal, la aplicația ta → Bot, pornește Presence Intent și Server Members Intent, apoi pornește din nou opțiunea."
     }
   },
   "bot_messages": {
@@ -525,7 +582,12 @@
     "no_snapshot": "nicio imagine de la cameră",
     "cooldown": "⏳ Așteaptă {seconds} s înainte de a folosi din nou.",
     "already_answered": "S-a răspuns deja la aceasta.",
-    "sent_to_ha": "✅ Trimis la Home Assistant."
+    "sent_to_ha": "✅ Trimis la Home Assistant.",
+    "rate_limited": "🐢 Prea multe acțiuni deodată. Așteaptă puțin și încearcă din nou.",
+    "summary_title": "📋 Discord Plus, ultimele {hours} ore",
+    "summary_counts": "{clicks} clicuri și alegeri · {messages} mesaje · {reactions} reacții · {commands} comenzi · {votes} voturi · {denied} refuzate",
+    "summary_denied": "Refuzate:",
+    "chose": "✔ {user} a ales {choice}"
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -657,7 +719,67 @@
     "pinRemove": "Elimină PIN",
     "pinHelp": "Între 4 și 12 cifre, cerute într-o fereastră înaintea acțiunilor riscante. Se păstrează doar un hash. 3 greșeli: blocat 5 minute.",
     "assistLabel": "Assist în mesaje directe",
-    "assistHelp": "Utilizatorii legați care au voie 'Vorbește cu Assist' vorbesc prin DM cu asistentul vocal Home Assistant, ca propriul utilizator HA. Oprit: un DM declanșează doar un eveniment."
+    "assistHelp": "Utilizatorii legați care au voie 'Vorbește cu Assist' vorbesc prin DM cu asistentul vocal Home Assistant, ca propriul utilizator HA. Oprit: un DM declanșează doar un eveniment.",
+    "tabRights": "Drepturi",
+    "tabLinks": "Legături",
+    "tabActivity": "Activitate și siguranță",
+    "tabTools": "Unelte",
+    "roleSearch": "Caută roluri, utilizatori și persoane",
+    "bulkSelect": "Selectează pentru a modifica mai multe deodată",
+    "bulkSelected": "{n} selectate",
+    "bulkApply": "Aplică la selecție…",
+    "bulkClear": "Golește selecția",
+    "copyFrom": "Copiază drepturile de la",
+    "limitsTitle": "Limite: oră, zile, dată de final, canale",
+    "limitsHelp": "Opțional. În afara acestor limite, acest rol, utilizator sau persoană nu are niciun drept (administratorii nu sunt limitați niciodată). Gol: mereu.",
+    "limitTime": "Oră",
+    "limitDays": "Zile",
+    "limitUntil": "Până la",
+    "limitChannels": "Doar în aceste canale (și firele lor)",
+    "limitsClear": "Elimină limitele",
+    "badgeLimited": "Limitat",
+    "badgeExpired": "Expirat",
+    "activityTitle": "Activitate",
+    "activityHelp": "Cele mai noi 100 de acțiuni și încercări refuzate. Textele mesajelor și răspunsurile din formulare nu se păstrează.",
+    "activityEmpty": "Nimic încă.",
+    "refresh": "Reîmprospătează",
+    "kindClick": "Clic sau alegere",
+    "kindPollVote": "Vot în sondaj",
+    "kindMessage": "Mesaj",
+    "kindReaction": "Reacție",
+    "kindCommand": "Comandă",
+    "kindDenied": "Refuzat",
+    "securityTitle": "Listă de verificare a siguranței",
+    "securityHelp": "Puncte de verificat pe Discord și în aceste drepturi. Portocaliul nu e o greșeală, dar verifică dacă asta vrei.",
+    "secPublicOk": "Public Bot este oprit",
+    "secPublicBad": "Public Bot este pornit: oricine poate adăuga botul pe serverul său",
+    "secMfaOk": "{guild}: moderatorii au nevoie de 2FA",
+    "secMfaBad": "{guild}: 2FA pentru moderatori este oprit",
+    "secVerifyOk": "{guild}: nivel de verificare mediu sau mai mare",
+    "secVerifyLow": "{guild}: nivel de verificare scăzut sau deloc",
+    "secEveryone": "@everyone are drepturi",
+    "secAllButtons": "Toate butoanele (și DM-uri și Assist): {names}",
+    "secAllButtonsNone": "Nimeni nu are toate butoanele",
+    "secSensitive": "Încuietori, alarme, robinete sau camere: {names}",
+    "secSensitiveNone": "În afară de administratori, nimeni nu are încuietori, alarme, robinete sau camere",
+    "secAssist": "Assist prin DM este pornit",
+    "secPins": "PIN: {pins} legături · al doilea administrator: {approval} legături",
+    "builderTitle": "Constructor de mesaje",
+    "builderHelp": "Creează un mesaj cu butoane, copiază YAML-ul într-o automatizare sau trimite acum un test.",
+    "bChannel": "ID de canal sau de utilizator",
+    "bMessage": "Text",
+    "bButtons": "Butoane, câte unul pe linie",
+    "bButtonsPlaceholder": "Etichetă | custom_id | stil\nDeschide | lock.usa | unlock\nSite | https://example.com",
+    "bCopy": "Copiază YAML",
+    "bCopied": "Copiat",
+    "bSend": "Trimite test",
+    "bSent": "Trimis",
+    "backupTitle": "Export și import",
+    "backupHelp": "Toate drepturile, limitele și legăturile într-un singur fișier. PIN-urile nu sunt incluse. După import, verifică totul și apasă Salvează.",
+    "exportBtn": "Exportă",
+    "importBtn": "Importă…",
+    "importDone": "Importat: verifică și salvează",
+    "importBad": "Acesta nu este un fișier de setări Discord Plus"
   },
   "config_subentries": {
     "target": {
@@ -684,6 +806,21 @@
     "sensor": {
       "last_action": {
         "name": "Ultima acțiune Discord {person}"
+      },
+      "latency": {
+        "name": "Latență"
+      },
+      "voice": {
+        "name": "Pe voce"
+      },
+      "presence": {
+        "name": "Stare Discord {person}",
+        "state": {
+          "online": "Online",
+          "idle": "Inactiv",
+          "dnd": "Nu deranja",
+          "offline": "Offline"
+        }
       }
     },
     "event": {
@@ -704,6 +841,36 @@
           }
         }
       }
+    },
+    "binary_sensor": {
+      "connected": {
+        "name": "Conectat"
+      }
+    },
+    "calendar": {
+      "events": {
+        "name": "Evenimente Discord"
+      }
+    }
+  },
+  "selector": {
+    "language": {
+      "options": {
+        "auto": "Limba Home Assistant"
+      }
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "button": "Buton, meniu sau formular folosit",
+      "poll_vote": "Vot în sondaj",
+      "message": "Mesaj direct către bot",
+      "reaction": "Reacție",
+      "command": "Comandă proprie folosită",
+      "denied": "Încercare refuzată"
+    },
+    "extra_fields": {
+      "custom_id": "custom_id (opțional)"
     }
   }
 }

@@ -15,6 +15,9 @@ from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .const import EVENT_BUTTON, EVENT_COMMAND, EVENT_MESSAGE, EVENT_POLL, EVENT_REACTION
+from .devices import bot_device
+
+PARALLEL_UPDATES = 0
 
 EVENT_TYPES = ["button", "select", "form", "control", "poll_vote", "message", "reaction", "command"]
 MAX_VALUE = 255  # longer texts are cut in the entity (the bus event keeps them whole)
@@ -56,6 +59,7 @@ class DiscordActivity(EventEntity):
 
     def __init__(self, entry_id: str) -> None:
         self._attr_unique_id = f"{entry_id}_activity"
+        self._attr_device_info = bot_device(entry_id)
 
     async def async_added_to_hass(self) -> None:
         for bus_event in (EVENT_BUTTON, EVENT_POLL, EVENT_MESSAGE, EVENT_REACTION, EVENT_COMMAND):

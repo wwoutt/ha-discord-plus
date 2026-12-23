@@ -209,10 +209,10 @@ async def test_vote_fires_event_only_when_allowed():
     assert event[1]["answer"] == "Pizza" and event[1]["custom_id"] == "dinner" and event[1]["user_name"] == "sam"
     denied = _vote_client(allowed=False)
     await async_handle_vote(denied, kind, data)
-    denied.hass.bus.async_fire.assert_not_called()
+    assert all(c.args[0] == "discord_plus_denied" for c in denied.hass.bus.async_fire.call_args_list)
     other = _vote_client()
     await async_handle_vote(other, kind, {**data, "message_id": "6"})  # not our poll
-    other.hass.bus.async_fire.assert_not_called()
+    assert all(c.args[0] == "discord_plus_denied" for c in other.hass.bus.async_fire.call_args_list)
     assert parse_vote('{"t": "MESSAGE_CREATE", "d": {}}') is None
 
 

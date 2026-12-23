@@ -21,6 +21,7 @@ from homeassistant.components import persistent_notification
 from homeassistant.core import split_entity_id
 from homeassistant.helpers import area_registry as ar
 
+from .activity import fire_denied
 from .confirm import Pending
 from .control import (
     PANEL_MARK,
@@ -318,6 +319,7 @@ async def handle_command(client: DiscordPlusClient, interaction: nextcord.Intera
         )
     ):
         _LOGGER.warning("/ha %s denied for ID %s", entity_id, user_id)
+        fire_denied(hass, "no_access", user_id, str(interaction.user), f"/ha {entity_id}", interaction.channel_id)
         await reply(i18n.text(lang, "no_access_entity", entity_id=entity_id))
         return
     if not action_allowed(split_entity_id(entity_id)[0], action):

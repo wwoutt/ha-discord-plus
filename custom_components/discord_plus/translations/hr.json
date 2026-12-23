@@ -16,6 +16,13 @@
         "data": {
           "api_token": "Token bota"
         }
+      },
+      "reconfigure": {
+        "title": "Promijeni naziv notify",
+        "description": "Usluga notify postaje notify.naziv. Automatizacije sa starim nazivom također treba promijeniti.",
+        "data": {
+          "notify_name": "Naziv usluge notify"
+        }
       }
     },
     "error": {
@@ -26,7 +33,8 @@
     },
     "abort": {
       "already_configured": "Već konfigurirano",
-      "reauth_successful": "OK"
+      "reauth_successful": "OK",
+      "reconfigure_successful": "Spremljeno"
     }
   },
   "options": {
@@ -34,7 +42,12 @@
       "init": {
         "title": "Administratori",
         "data": {
-          "allowed_user_ids": "Administratori: Discord ID-ovi korisnika koji smiju koristiti sve gumbe (odvojeni zarezom)"
+          "allowed_user_ids": "Administratori: Discord ID-ovi korisnika koji smiju koristiti sve gumbe (odvojeni zarezom)",
+          "language": "Jezik javnih tekstova bota",
+          "presence": "Discord status povezanih osoba (traži privilegirane namjere)"
+        },
+        "data_description": {
+          "presence": "Prvo uključi Presence Intent i Server Members Intent za bota u Discord Developer Portalu. Bez njih se ova opcija sama ponovno isključi."
         }
       }
     },
@@ -142,6 +155,10 @@
         "once": {
           "name": "Samo jednom",
           "description": "Gumbi i izbornici vrijede samo za prvi dopušteni klik, zatim postaju sivi."
+        },
+        "show_choice": {
+          "name": "Prikaži izbor",
+          "description": "Ispod poruke piše tko je što odabrao, na primjer ✔ Sam je odabrao Otvori."
         }
       }
     },
@@ -318,6 +335,38 @@
           "description": "Popis naredbi: naziv, opis i opcije (naziv, vrsta, obavezno, izbori)."
         }
       }
+    },
+    "set_status": {
+      "name": "Postavi status bota",
+      "description": "Ono što bot prikazuje ispod imena na Discordu. Ostaje nakon ponovnog pokretanja.",
+      "fields": {
+        "text": {
+          "name": "Tekst",
+          "description": "Tekst statusa; prazno ga uklanja."
+        },
+        "type": {
+          "name": "Vrsta",
+          "description": "custom (samo tekst), playing, listening, watching ili competing."
+        },
+        "status": {
+          "name": "Status",
+          "description": "online, idle, dnd (ne ometaj) ili invisible."
+        }
+      }
+    },
+    "send_summary": {
+      "name": "Pošalji sažetak",
+      "description": "Sažetak zapisnika aktivnosti putem DM-a administratorima; vraća se i kao odgovor.",
+      "fields": {
+        "hours": {
+          "name": "Sati",
+          "description": "Razdoblje sažetka (1–168 sati)."
+        },
+        "send": {
+          "name": "Pošalji",
+          "description": "Pošalji administratorima putem DM-a. Isključeno: samo vrati tekst."
+        }
+      }
     }
   },
   "exceptions": {
@@ -362,6 +411,14 @@
     "public_bot": {
       "title": "Discord bot {bot} je javan",
       "description": "Sada svatko može dodati vašeg bota {bot} na svoj Discord poslužitelj. Bez prava ne može ničim upravljati, ali /ha se pojavljuje na njegovom poslužitelju, a njegove uloge vide se na ploči Discord Plus, gdje biste greškom mogli odabrati pogrešnu.\n\nIsključite to u Discord Developer Portalu, kod svoje aplikacije:\n1. **Installation**: postavite **Install Link** na **None** i spremite.\n2. **Bot**: isključite **Public Bot** i spremite.\n\nZatim ponovno učitajte Discord Plus; upozorenje nestaje."
+    },
+    "commands_scope": {
+      "title": "Discord Plus ne može postaviti naredbe s kosom crtom",
+      "description": "Discord je odbio registrirati /ha ili tvoje naredbe. Obično je bot dodan bez scopea applications.commands. Ponovno dodaj bota pozivnom poveznicom s bot i applications.commands (ne treba ga prvo uklanjati), zatim ponovno učitaj Discord Plus."
+    },
+    "privileged_intents": {
+      "title": "Discord status osoba traži namjere",
+      "description": "Discord je odbio namjere prisutnosti pa je Discord Plus isključio tu opciju. U Discord Developer Portalu, u svojoj aplikaciji → Bot, uključi Presence Intent i Server Members Intent, a zatim ponovno uključi opciju."
     }
   },
   "bot_messages": {
@@ -525,7 +582,12 @@
     "no_snapshot": "nema slike s kamere",
     "cooldown": "⏳ Pričekaj {seconds} s prije ponovne upotrebe.",
     "already_answered": "Na ovo je već odgovoreno.",
-    "sent_to_ha": "✅ Poslano u Home Assistant."
+    "sent_to_ha": "✅ Poslano u Home Assistant.",
+    "rate_limited": "🐢 Previše radnji odjednom. Pričekaj trenutak i pokušaj ponovno.",
+    "summary_title": "📋 Discord Plus, zadnjih {hours} sati",
+    "summary_counts": "{clicks} klikova i izbora · {messages} poruka · {reactions} reakcija · {commands} naredbi · {votes} glasova · {denied} odbijeno",
+    "summary_denied": "Odbijeno:",
+    "chose": "✔ {user} je odabrao/la {choice}"
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -657,7 +719,67 @@
     "pinRemove": "Ukloni PIN",
     "pinHelp": "4 do 12 znamenki, traži se u skočnom prozoru prije rizičnih radnji. Sprema se samo hash. 3 pogreške: zaključano 5 minuta.",
     "assistLabel": "Assist u izravnim porukama",
-    "assistHelp": "Povezani korisnici kojima je dopušten 'Razgovor s Assistom' razgovaraju putem DM-a s glasovnim asistentom Home Assistanta kao vlastiti HA korisnik. Isključeno: DM samo pokreće događaj."
+    "assistHelp": "Povezani korisnici kojima je dopušten 'Razgovor s Assistom' razgovaraju putem DM-a s glasovnim asistentom Home Assistanta kao vlastiti HA korisnik. Isključeno: DM samo pokreće događaj.",
+    "tabRights": "Prava",
+    "tabLinks": "Povezivanja",
+    "tabActivity": "Aktivnost i sigurnost",
+    "tabTools": "Alati",
+    "roleSearch": "Traži uloge, korisnike i osobe",
+    "bulkSelect": "Označi za promjenu više odjednom",
+    "bulkSelected": "Označeno: {n}",
+    "bulkApply": "Primijeni na označene…",
+    "bulkClear": "Poništi oznake",
+    "copyFrom": "Kopiraj prava od",
+    "limitsTitle": "Ograničenja: vrijeme, dani, datum završetka, kanali",
+    "limitsHelp": "Neobavezno. Izvan ovih ograničenja ova uloga, korisnik ili osoba nema nikakva prava (administratori se nikad ne ograničavaju). Prazno: uvijek.",
+    "limitTime": "Vrijeme",
+    "limitDays": "Dani",
+    "limitUntil": "Do",
+    "limitChannels": "Samo u ovim kanalima (i njihovim nitima)",
+    "limitsClear": "Ukloni ograničenja",
+    "badgeLimited": "Ograničeno",
+    "badgeExpired": "Isteklo",
+    "activityTitle": "Aktivnost",
+    "activityHelp": "Najnovijih 100 radnji i odbijenih pokušaja. Tekstovi poruka i odgovori iz obrazaca ne spremaju se.",
+    "activityEmpty": "Još ništa.",
+    "refresh": "Osvježi",
+    "kindClick": "Klik ili izbor",
+    "kindPollVote": "Glas u anketi",
+    "kindMessage": "Poruka",
+    "kindReaction": "Reakcija",
+    "kindCommand": "Naredba",
+    "kindDenied": "Odbijeno",
+    "securityTitle": "Sigurnosni popis",
+    "securityHelp": "Stavke za provjeru na Discordu i u ovim pravima. Narančasto nije greška, ali provjeri je li to ono što želiš.",
+    "secPublicOk": "Public Bot je isključen",
+    "secPublicBad": "Public Bot je uključen: svatko može dodati bota na svoj poslužitelj",
+    "secMfaOk": "{guild}: moderatori trebaju 2FA",
+    "secMfaBad": "{guild}: 2FA za moderatore je isključen",
+    "secVerifyOk": "{guild}: razina provjere srednja ili viša",
+    "secVerifyLow": "{guild}: razina provjere niska ili nikakva",
+    "secEveryone": "@everyone ima prava",
+    "secAllButtons": "Svi gumbi (i DM i Assist): {names}",
+    "secAllButtonsNone": "Nitko nema sve gumbe",
+    "secSensitive": "Brave, alarmi, ventili ili kamere: {names}",
+    "secSensitiveNone": "Osim administratora nitko nema brave, alarme, ventile ni kamere",
+    "secAssist": "Assist putem DM-a je uključen",
+    "secPins": "PIN: {pins} povezivanja · drugi administrator: {approval} povezivanja",
+    "builderTitle": "Graditelj poruka",
+    "builderHelp": "Napravi poruku s gumbima, kopiraj YAML u automatizaciju ili odmah pošalji test.",
+    "bChannel": "ID kanala ili korisnika",
+    "bMessage": "Tekst",
+    "bButtons": "Gumbi, jedan po retku",
+    "bButtonsPlaceholder": "Oznaka | custom_id | stil\nOtvori | lock.ulaz | unlock\nWeb | https://example.com",
+    "bCopy": "Kopiraj YAML",
+    "bCopied": "Kopirano",
+    "bSend": "Pošalji test",
+    "bSent": "Poslano",
+    "backupTitle": "Izvoz i uvoz",
+    "backupHelp": "Sva prava, ograničenja i povezivanja u jednoj datoteci. PIN-ovi nisu u njoj. Nakon uvoza provjeri sve i pritisni Spremi.",
+    "exportBtn": "Izvezi",
+    "importBtn": "Uvezi…",
+    "importDone": "Uvezeno: provjeri i spremi",
+    "importBad": "Ovo nije datoteka postavki Discord Plusa"
   },
   "config_subentries": {
     "target": {
@@ -684,6 +806,21 @@
     "sensor": {
       "last_action": {
         "name": "Zadnja Discord radnja {person}"
+      },
+      "latency": {
+        "name": "Kašnjenje"
+      },
+      "voice": {
+        "name": "U glasovnom"
+      },
+      "presence": {
+        "name": "Discord status {person}",
+        "state": {
+          "online": "Na mreži",
+          "idle": "Neaktivan",
+          "dnd": "Ne ometaj",
+          "offline": "Izvan mreže"
+        }
       }
     },
     "event": {
@@ -704,6 +841,36 @@
           }
         }
       }
+    },
+    "binary_sensor": {
+      "connected": {
+        "name": "Povezano"
+      }
+    },
+    "calendar": {
+      "events": {
+        "name": "Discord događaji"
+      }
+    }
+  },
+  "selector": {
+    "language": {
+      "options": {
+        "auto": "Jezik Home Assistanta"
+      }
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "button": "Korišten gumb, izbornik ili obrazac",
+      "poll_vote": "Glas u anketi",
+      "message": "Izravna poruka botu",
+      "reaction": "Reakcija",
+      "command": "Korištena vlastita naredba",
+      "denied": "Pokušaj odbijen"
+    },
+    "extra_fields": {
+      "custom_id": "custom_id (neobavezno)"
     }
   }
 }

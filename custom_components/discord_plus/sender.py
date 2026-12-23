@@ -563,6 +563,7 @@ SEND_OPTIONS: dict[str, Any] = {
     # Buttons and menus stop working after this many seconds, or after the first click.
     "expires": vol.All(vol.Coerce(int), vol.Range(min=10, max=30 * 86400)),
     "once": cv.boolean,
+    "show_choice": cv.boolean,
 }
 
 
@@ -747,6 +748,7 @@ async def async_send_detail(
     reaction_id: str | None = None,
     expires: int | None = None,
     once: bool = False,
+    show_choice: bool = False,
 ) -> list[Sent]:
     """Send to channels, threads or users (DM). Returns where every message landed."""
     if layout and (buttons or select or embed or embeds):
@@ -771,6 +773,7 @@ async def async_send_detail(
         except vol.Invalid as err:
             raise option_error("layout", err) from err
     flags = FLAG_SILENT if silent else 0
+    deletes = getattr(client, "deletes", None)
 
     sent: list[Sent] = []
     for target in targets:
@@ -811,8 +814,6 @@ async def async_send_detail(
                     if reference:
                         payload["message_reference"] = reference.to_message_reference_dict()
                     msg = await asyncio.wait_for(_raw_send(client, channel, payload, files), timeout=30)
-                    if delete_after:
-                        await msg.delete(delay=delete_after)
                 else:
                     kwargs: dict[str, Any] = {}
                     if allowed:
@@ -827,11 +828,15 @@ async def async_send_detail(
                             files=files or None,
                             embeds=all_embeds or None,
                             view=build_view(buttons, select),
-                            delete_after=delete_after or None,
+                            delete_after=(delete_after or None) if deletes is None else None,
                             **kwargs,
                         ),
                         timeout=30,
                     )
+                if delete_after and deletes is not None:
+                    deletes.add(msg.channel.id, msg.id, delete_after)  # also after a restart
+                elif delete_after and (poll or layout):
+                    await msg.delete(delay=delete_after)
                 await _extras(msg, thread_name, list(reactions or []), pin)
             sent.append(Sent(str(getattr(getattr(msg, "channel", None), "id", channel_id)), str(msg.id)))
         except (nextcord.HTTPException, asyncio.TimeoutError, OSError) as err:
@@ -841,9 +846,9 @@ async def async_send_detail(
                 translation_placeholders={"error": str(err)},
             ) from err
     _remember(client, [s.message_id for s in sent], buttons, select, poll=poll, layout=layout)
-    if (inputs := getattr(client, "inputs", None)) is not None and (reaction_id or expires or once):
+    if (inputs := getattr(client, "inputs", None)) is not None and (reaction_id or expires or once or show_choice):
         for s in sent:
-            inputs.add(s.message_id, reaction_id=reaction_id, expires=expires, once=once)
+            inputs.add(s.message_id, reaction_id=reaction_id, expires=expires, once=once, show_choice=show_choice)
         if reaction_id and (known := getattr(client, "known", None)) is not None:
             known.add([{"custom_id": reaction_id, "label": f"{text[:60]} (reactions)" if text else reaction_id}])
     return sent

@@ -86,5 +86,5 @@ async def test_interaction_denied_no_event():
     hass.config.language = "en"
     inter = _interaction(999)
     await DiscordPlusClient.on_interaction(client, inter)
-    hass.bus.async_fire.assert_not_called()
+    assert [c.args[0] for c in hass.bus.async_fire.call_args_list] == ["discord_plus_denied"]
     assert "999" in inter.response.send_message.await_args.args[0]

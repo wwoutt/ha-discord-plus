@@ -1,5 +1,9 @@
 send_message:
   fields:
+    show_choice:
+      default: false
+      selector:
+        boolean:
     channel_id:
       required: true
       example: "123456789012345678"
@@ -279,3 +283,35 @@ set_commands:
       example: '[{"name": "vacuum", "description": "Start the vacuum", "options": [{"name": "room", "choices": ["kitchen", "hall"]}]}]'
       selector:
         object:
+
+set_status:
+  fields:
+    text:
+      example: "Watching the house"
+      selector:
+        text:
+    type:
+      default: custom
+      selector:
+        select:
+          options: [custom, playing, listening, watching, competing]
+    status:
+      default: online
+      selector:
+        select:
+          options: [online, idle, dnd, invisible]
+
+send_summary:
+  fields:
+    hours:
+      default: 24
+      selector:
+        number:
+          min: 1
+          max: 168
+          unit_of_measurement: h
+          mode: box
+    send:
+      default: true
+      selector:
+        boolean:

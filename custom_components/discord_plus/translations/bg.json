@@ -16,6 +16,13 @@
         "data": {
           "api_token": "Токен на бота"
         }
+      },
+      "reconfigure": {
+        "title": "Смяна на името notify",
+        "description": "Услугата notify става notify.име. Автоматизациите със старото име също трябва да се променят.",
+        "data": {
+          "notify_name": "Име на услугата notify"
+        }
       }
     },
     "error": {
@@ -26,7 +33,8 @@
     },
     "abort": {
       "already_configured": "Вече е конфигурирано",
-      "reauth_successful": "OK"
+      "reauth_successful": "OK",
+      "reconfigure_successful": "Запазено"
     }
   },
   "options": {
@@ -34,7 +42,12 @@
       "init": {
         "title": "Администратори",
         "data": {
-          "allowed_user_ids": "Администратори: ID на потребители в Discord, които могат да използват всички бутони (разделени със запетая)"
+          "allowed_user_ids": "Администратори: ID на потребители в Discord, които могат да използват всички бутони (разделени със запетая)",
+          "language": "Език на публичните текстове на бота",
+          "presence": "Статус в Discord на свързаните хора (изисква привилегировани интенти)"
+        },
+        "data_description": {
+          "presence": "Първо включи Presence Intent и Server Members Intent за бота в Discord Developer Portal. Без тях тази опция сама се изключва."
         }
       }
     },
@@ -142,6 +155,10 @@
         "once": {
           "name": "Само веднъж",
           "description": "Бутоните и менютата важат само за първото разрешено кликване, после стават сиви."
+        },
+        "show_choice": {
+          "name": "Показвай избора",
+          "description": "Пише под съобщението кой какво е избрал, например ✔ Sam избра Отвори."
         }
       }
     },
@@ -318,6 +335,38 @@
           "description": "Списък с команди: име, описание и опции (име, тип, задължително, избори)."
         }
       }
+    },
+    "set_status": {
+      "name": "Задай статус на бота",
+      "description": "Какво показва ботът под името си в Discord. Запазва се след рестарт.",
+      "fields": {
+        "text": {
+          "name": "Текст",
+          "description": "Текст на статуса; празен го премахва."
+        },
+        "type": {
+          "name": "Вид",
+          "description": "custom (само текстът), playing, listening, watching или competing."
+        },
+        "status": {
+          "name": "Статус",
+          "description": "online, idle, dnd (не безпокойте) или invisible."
+        }
+      }
+    },
+    "send_summary": {
+      "name": "Изпрати обобщение",
+      "description": "Обобщение на дневника на активността чрез ЛС до администраторите; връща се и като отговор.",
+      "fields": {
+        "hours": {
+          "name": "Часове",
+          "description": "Период на обобщението (1–168 часа)."
+        },
+        "send": {
+          "name": "Изпрати",
+          "description": "Изпрати чрез ЛС до администраторите. Изключено: само върни текста."
+        }
+      }
     }
   },
   "exceptions": {
@@ -362,6 +411,14 @@
     "public_bot": {
       "title": "Ботът {bot} в Discord е публичен",
       "description": "Сега всеки може да добави бота {bot} в собствения си сървър в Discord. Без права не може да управлява нищо, но /ha се появява на неговия сървър, а ролите му се виждат в панела Discord Plus, където може по погрешка да изберете грешната.\n\nИзключете това в Discord Developer Portal, при вашето приложение:\n1. **Installation**: задайте **Install Link** на **None** и запазете.\n2. **Bot**: изключете **Public Bot** и запазете.\n\nСлед това презаредете Discord Plus; предупреждението изчезва."
+    },
+    "commands_scope": {
+      "title": "Discord Plus не може да създаде наклонени команди",
+      "description": "Discord отказа да регистрира /ha или твоите команди. Обикновено ботът е добавен без scope applications.commands. Добави бота отново с покана с bot и applications.commands (не е нужно да го махаш преди това), после презареди Discord Plus."
+    },
+    "privileged_intents": {
+      "title": "Статусът в Discord на хората изисква интенти",
+      "description": "Discord отказа интентите за присъствие, затова Discord Plus изключи тази опция. В Discord Developer Portal, в приложението ти → Bot, включи Presence Intent и Server Members Intent, после включи опцията отново."
     }
   },
   "bot_messages": {
@@ -525,7 +582,12 @@
     "no_snapshot": "няма изображение от камерата",
     "cooldown": "⏳ Изчакай {seconds} s, преди да използваш това отново.",
     "already_answered": "Вече е отговорено.",
-    "sent_to_ha": "✅ Изпратено към Home Assistant."
+    "sent_to_ha": "✅ Изпратено към Home Assistant.",
+    "rate_limited": "🐢 Твърде много действия наведнъж. Изчакай малко и опитай пак.",
+    "summary_title": "📋 Discord Plus, последните {hours} часа",
+    "summary_counts": "{clicks} кликвания и избора · {messages} съобщения · {reactions} реакции · {commands} команди · {votes} гласа · {denied} отказани",
+    "summary_denied": "Отказани:",
+    "chose": "✔ {user} избра {choice}"
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -657,7 +719,67 @@
     "pinRemove": "Премахни ПИН",
     "pinHelp": "От 4 до 12 цифри, иска се в изскачащ прозорец преди рискови действия. Пази се само хеш. 3 грешки: заключено за 5 минути.",
     "assistLabel": "Assist в лични съобщения",
-    "assistHelp": "Свързаните потребители с право 'Говори с Assist' говорят чрез ЛС с гласовия асистент на Home Assistant като свой HA потребител. Изключено: ЛС само задейства събитие."
+    "assistHelp": "Свързаните потребители с право 'Говори с Assist' говорят чрез ЛС с гласовия асистент на Home Assistant като свой HA потребител. Изключено: ЛС само задейства събитие.",
+    "tabRights": "Права",
+    "tabLinks": "Връзки",
+    "tabActivity": "Активност и сигурност",
+    "tabTools": "Инструменти",
+    "roleSearch": "Търсене на роли, потребители и хора",
+    "bulkSelect": "Отбележи, за да промениш няколко наведнъж",
+    "bulkSelected": "Отбелязани: {n}",
+    "bulkApply": "Приложи към отбелязаните…",
+    "bulkClear": "Изчисти отбелязването",
+    "copyFrom": "Копирай правата от",
+    "limitsTitle": "Ограничения: час, дни, крайна дата, канали",
+    "limitsHelp": "По избор. Извън тези ограничения тази роля, потребител или човек няма никакви права (администраторите никога не се ограничават). Празно: винаги.",
+    "limitTime": "Час",
+    "limitDays": "Дни",
+    "limitUntil": "До",
+    "limitChannels": "Само в тези канали (и техните нишки)",
+    "limitsClear": "Премахни ограниченията",
+    "badgeLimited": "Ограничено",
+    "badgeExpired": "Изтекло",
+    "activityTitle": "Активност",
+    "activityHelp": "Последните 100 действия и отказани опити. Текстове на съобщения и отговори от формуляри не се пазят.",
+    "activityEmpty": "Още нищо.",
+    "refresh": "Опресни",
+    "kindClick": "Кликване или избор",
+    "kindPollVote": "Глас в анкета",
+    "kindMessage": "Съобщение",
+    "kindReaction": "Реакция",
+    "kindCommand": "Команда",
+    "kindDenied": "Отказано",
+    "securityTitle": "Списък за сигурност",
+    "securityHelp": "Неща за проверка в Discord и в тези права. Оранжевото не е грешка, но провери дали така искаш.",
+    "secPublicOk": "Public Bot е изключен",
+    "secPublicBad": "Public Bot е включен: всеки може да добави бота към сървъра си",
+    "secMfaOk": "{guild}: модераторите трябва да имат 2FA",
+    "secMfaBad": "{guild}: 2FA за модератори е изключено",
+    "secVerifyOk": "{guild}: ниво на проверка средно или по-високо",
+    "secVerifyLow": "{guild}: ниво на проверка ниско или никакво",
+    "secEveryone": "@everyone има права",
+    "secAllButtons": "Всички бутони (и ЛС и Assist): {names}",
+    "secAllButtonsNone": "Никой няма всички бутони",
+    "secSensitive": "Брави, аларми, вентили или камери: {names}",
+    "secSensitiveNone": "Освен администраторите никой няма брави, аларми, вентили или камери",
+    "secAssist": "Assist чрез ЛС е включен",
+    "secPins": "PIN: {pins} връзки · втори администратор: {approval} връзки",
+    "builderTitle": "Конструктор на съобщения",
+    "builderHelp": "Направи съобщение с бутони, копирай YAML в автоматизация или изпрати тест сега.",
+    "bChannel": "ID на канал или потребител",
+    "bMessage": "Текст",
+    "bButtons": "Бутони, по един на ред",
+    "bButtonsPlaceholder": "Надпис | custom_id | стил\nОтвори | lock.vrata | unlock\nСайт | https://example.com",
+    "bCopy": "Копирай YAML",
+    "bCopied": "Копирано",
+    "bSend": "Изпрати тест",
+    "bSent": "Изпратено",
+    "backupTitle": "Експорт и импорт",
+    "backupHelp": "Всички права, ограничения и връзки в един файл. PIN кодовете не са в него. След импорта провери всичко и натисни Запази.",
+    "exportBtn": "Експорт",
+    "importBtn": "Импорт…",
+    "importDone": "Импортирано: провери и запази",
+    "importBad": "Това не е файл с настройки на Discord Plus"
   },
   "config_subentries": {
     "target": {
@@ -684,6 +806,21 @@
     "sensor": {
       "last_action": {
         "name": "Последно действие в Discord {person}"
+      },
+      "latency": {
+        "name": "Закъснение"
+      },
+      "voice": {
+        "name": "В гласов канал"
+      },
+      "presence": {
+        "name": "Статус в Discord {person}",
+        "state": {
+          "online": "На линия",
+          "idle": "Неактивен",
+          "dnd": "Не безпокойте",
+          "offline": "Офлайн"
+        }
       }
     },
     "event": {
@@ -704,6 +841,36 @@
           }
         }
       }
+    },
+    "binary_sensor": {
+      "connected": {
+        "name": "Свързан"
+      }
+    },
+    "calendar": {
+      "events": {
+        "name": "Събития в Discord"
+      }
+    }
+  },
+  "selector": {
+    "language": {
+      "options": {
+        "auto": "Езикът на Home Assistant"
+      }
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "button": "Използван бутон, меню или формуляр",
+      "poll_vote": "Глас в анкета",
+      "message": "Лично съобщение до бота",
+      "reaction": "Реакция",
+      "command": "Използвана собствена команда",
+      "denied": "Отказан опит"
+    },
+    "extra_fields": {
+      "custom_id": "custom_id (по избор)"
     }
   }
 }

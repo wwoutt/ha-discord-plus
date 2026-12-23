@@ -60,6 +60,7 @@ Only text and title; use `discord_plus.send_message` for buttons, images and emb
 | `reaction_id` | no | text | Reactions on the message fire [`discord_plus_reaction`](#event-discord_plus_reaction); rights as for this `custom_id` |
 | `expires` | no | number | Buttons and menus stop working after this many seconds (10 to 2592000) |
 | `once` | no | yes/no | Only the first allowed click counts; then the buttons turn grey |
+| `show_choice` | no | yes/no | Write "✔ name chose label" under the message after each allowed click |
 
 `message` may stay empty when there is an embed, layout, poll or attachment. All options above
 also work in `data:` of `notify.<name>`.
@@ -258,6 +259,29 @@ Rights: `dm` for DMs, `send_to_ha` for the menu.
 
 Rights: `cmd:<name>`.
 
+## Event `discord_plus_denied`
+
+| Field | Explanation |
+|---|---|
+| `reason` | `no_access`, `link_rule` or `rate_limit` |
+| `what` | What was tried (`custom_id`, `action entity_id`, `/ha entity_id`, `dm`, `cmd:<name>`, `reaction_id`) |
+| `user_id`, `user_name`, `channel_id` | Who and where |
+
+### `discord_plus.set_status`
+
+| Field | Explanation |
+|---|---|
+| `text` | Status text (max. 128); empty removes it |
+| `type` | `custom` (default), `playing`, `listening`, `watching`, `competing` |
+| `status` | `online` (default), `idle`, `dnd`, `invisible` |
+
+### `discord_plus.send_summary`
+
+| Field | Explanation |
+|---|---|
+| `hours` | Period, 1 to 168 (default 24) |
+| `send` | DM to the admins (default yes); the text is also returned as response (`text`, `count`) |
+
 ## Control actions
 
 | Action | Name in Discord (English) | Domains |
@@ -302,9 +326,13 @@ in time". The action may still complete.
 | Where | Setting | Explanation |
 |---|---|---|
 | Add integration | Admins | Discord user IDs, comma separated, at least one |
-| Add integration | Notify service name | Becomes `notify.<name>`; changing it later = remove and re-add the integration |
+| Add integration | Notify service name | Becomes `notify.<name>`; change it later with Reconfigure |
 | Add integration | Bot token | Empty = take over from the official Discord integration |
 | Integration → Configure | Admins | Same list as in the panel |
+| Integration → Configure | Language for public bot texts | Default: the HA language |
+| Integration → Configure | Discord status of linked people | Off by default; needs privileged intents ([12](12-safety-ha-and-panel.md#discord-status-of-people)) |
+| Integration → ⋮ → Reconfigure | Notify service name | Changes `notify.<name>` |
+| Panel → Rights → a role → Limits | Limits | Time, days, until, channels |
 | Panel → Roles → Buttons in messages | Permissions per role | Allowed `custom_id`s and patterns (`*`, `?`) |
 | Panel → Roles → Control entities | Permissions per role | Areas, types, labels, single entities, sensitive yes/no |
 | Panel → Admins | Admins | Discord user IDs, shown with their Discord name |
@@ -313,12 +341,17 @@ in time". The action may still complete.
 | Panel → Discord users and HA people | Links | Discord user → person, with rules for risky actions: home, zones, quiet hours, phone, PIN, second admin |
 | Integration → Add notify target | Notify target | One `notify.*` entity per channel, user or person |
 
-Only one Discord Plus (one bot) can be set up at a time.
+Only one Discord Plus (one bot) can be set up at a time; one bot can be on many servers.
 
 ## Sensors
 
 | Entity | State | Attributes |
 |---|---|---|
+| `binary_sensor.discord_plus_connected` | On while connected | |
+| `sensor.discord_plus_latency` | Round trip in ms | |
+| `sensor.<server>_in_voice` | People in a voice channel of that server | `channels`: channel → names |
+| `sensor.discord_plus_discord_status_<person>` | online, idle, dnd, offline (only with the presence option) | `person` |
+| `calendar.discord_plus_discord_events` | Scheduled events of the servers | |
 | `event.discord_activity` | Last allowed input from Discord; `event_type`: button, select, form, control, poll_vote, message, reaction, command | The data of that event |
 | `sensor.last_discord_action_<person>` | Time of the last allowed click or action from Discord by a Discord account linked to that person | `person`, `entity_id`, `action`, `label`, `user_name`, `channel_id` |
 
@@ -353,4 +386,4 @@ issue. It holds counts and settings only: no bot token, no Discord IDs, no names
 | Pin Messages (or Manage Messages) | `pin` |
 | Create Public Threads, Send Messages in Threads | `thread_name` and posting in threads |
 | Mention @everyone, @here and All Roles | `mentions` with `everyone`, `here` or a role that is not mentionable |
-| Privileged Gateway Intents | **None** (poll votes, DMs and reactions use normal intents) |
+| Privileged Gateway Intents | **None** (poll votes, DMs, reactions and voice use normal intents). Only the option "Discord status of linked people" needs Presence Intent and Server Members Intent |

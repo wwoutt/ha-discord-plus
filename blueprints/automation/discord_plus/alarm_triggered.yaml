@@ -1,0 +1,51 @@
+blueprint:
+  name: Discord Plus - alarm triggered
+  description: >-
+    When the alarm goes off, send a message with camera photos and a Disarm button. Disarming
+    from Discord asks "are you sure?" and the alarm code in a pop-up (when the alarm needs one);
+    only people with rights for the alarm can use the button.
+  domain: automation
+  source_url: https://github.com/wwoutt/ha-discord-plus/blob/main/blueprints/automation/discord_plus/alarm_triggered.yaml
+  input:
+    alarm:
+      name: Alarm
+      selector:
+        entity:
+          domain: alarm_control_panel
+    cameras:
+      name: Cameras (optional)
+      default: []
+      selector:
+        entity:
+          domain: camera
+          multiple: true
+    channel_id:
+      name: Discord channel or user ID
+      selector:
+        text: {}
+    message:
+      name: Message
+      default: "🚨 The alarm went off!"
+      selector:
+        text: {}
+
+mode: single
+
+triggers:
+  - trigger: state
+    entity_id: !input alarm
+    to: triggered
+
+actions:
+  - action: discord_plus.send_message
+    data:
+      channel_id: !input channel_id
+      message: !input message
+      camera: !input cameras
+      buttons:
+        - entity_id: !input alarm
+          action: alarm_disarm
+          label: Disarm
+        - entity_id: !input alarm
+          action: status
+          label: Status

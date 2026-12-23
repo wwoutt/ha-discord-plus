@@ -16,6 +16,13 @@
         "data": {
           "api_token": "Token do bot"
         }
+      },
+      "reconfigure": {
+        "title": "Alterar o nome do notify",
+        "description": "O serviço notify passa a ser notify.nome. Automações que usam o nome antigo também precisam ser alteradas.",
+        "data": {
+          "notify_name": "Nome do serviço notify"
+        }
       }
     },
     "error": {
@@ -26,7 +33,8 @@
     },
     "abort": {
       "already_configured": "Já configurado",
-      "reauth_successful": "OK"
+      "reauth_successful": "OK",
+      "reconfigure_successful": "Salvo"
     }
   },
   "options": {
@@ -34,7 +42,12 @@
       "init": {
         "title": "Administradores",
         "data": {
-          "allowed_user_ids": "Administradores: IDs de usuário do Discord que podem usar todos os botões (separados por vírgula)"
+          "allowed_user_ids": "Administradores: IDs de usuário do Discord que podem usar todos os botões (separados por vírgula)",
+          "language": "Idioma dos textos públicos do bot",
+          "presence": "Status do Discord das pessoas vinculadas (requer intents privilegiados)"
+        },
+        "data_description": {
+          "presence": "Primeiro ligue Presence Intent e Server Members Intent para o bot no Discord Developer Portal. Sem eles, esta opção se desliga sozinha."
         }
       }
     },
@@ -142,6 +155,10 @@
         "once": {
           "name": "Só uma vez",
           "description": "Botões e menus valem só para o primeiro clique permitido e depois ficam cinza."
+        },
+        "show_choice": {
+          "name": "Mostrar escolha",
+          "description": "Escreve abaixo da mensagem quem escolheu o quê, por exemplo ✔ Sam escolheu Abrir."
         }
       }
     },
@@ -318,6 +335,38 @@
           "description": "Lista de comandos: nome, descrição e opções (nome, tipo, obrigatório, escolhas)."
         }
       }
+    },
+    "set_status": {
+      "name": "Definir status do bot",
+      "description": "O que o bot mostra abaixo do nome no Discord. Mantido após reiniciar.",
+      "fields": {
+        "text": {
+          "name": "Texto",
+          "description": "Texto do status; vazio remove."
+        },
+        "type": {
+          "name": "Tipo",
+          "description": "custom (só o texto), playing, listening, watching ou competing."
+        },
+        "status": {
+          "name": "Status",
+          "description": "online, idle, dnd (não perturbe) ou invisible."
+        }
+      }
+    },
+    "send_summary": {
+      "name": "Enviar resumo",
+      "description": "Resumo do registro de atividade por DM aos administradores; também retornado como resposta.",
+      "fields": {
+        "hours": {
+          "name": "Horas",
+          "description": "Período do resumo (1–168 horas)."
+        },
+        "send": {
+          "name": "Enviar",
+          "description": "Enviar por DM aos administradores. Desligado: só retornar o texto."
+        }
+      }
     }
   },
   "exceptions": {
@@ -362,6 +411,14 @@
     "public_bot": {
       "title": "O bot do Discord {bot} é público",
       "description": "Qualquer pessoa pode adicionar seu bot {bot} ao próprio servidor do Discord. Sem permissões ela não controla nada, mas /ha aparece nesse servidor e os cargos dele aparecem no painel do Discord Plus, onde você pode escolher o errado.\n\nDesative no Discord Developer Portal, no seu aplicativo:\n1. **Installation**: defina **Install Link** como **None** e salve.\n2. **Bot**: desative **Public Bot** e salve.\n\nDepois recarregue o Discord Plus; este aviso some."
+    },
+    "commands_scope": {
+      "title": "O Discord Plus não consegue criar comandos de barra",
+      "description": "O Discord recusou registrar /ha ou seus próprios comandos. Normalmente o bot foi adicionado sem o scope applications.commands. Adicione o bot de novo com um link de convite com bot e applications.commands (não precisa removê-lo antes) e recarregue o Discord Plus."
+    },
+    "privileged_intents": {
+      "title": "O status do Discord das pessoas requer intents",
+      "description": "O Discord recusou os intents de presença, então o Discord Plus desligou essa opção. No Discord Developer Portal, no seu aplicativo → Bot, ligue Presence Intent e Server Members Intent e ligue a opção de novo."
     }
   },
   "bot_messages": {
@@ -525,7 +582,12 @@
     "no_snapshot": "sem imagem da câmera",
     "cooldown": "⏳ Aguarde {seconds} s antes de usar de novo.",
     "already_answered": "Isso já foi respondido.",
-    "sent_to_ha": "✅ Enviado ao Home Assistant."
+    "sent_to_ha": "✅ Enviado ao Home Assistant.",
+    "rate_limited": "🐢 Ações demais ao mesmo tempo. Aguarde um pouco e tente de novo.",
+    "summary_title": "📋 Discord Plus, últimas {hours} horas",
+    "summary_counts": "{clicks} cliques e escolhas · {messages} mensagens · {reactions} reações · {commands} comandos · {votes} votos · {denied} recusados",
+    "summary_denied": "Recusados:",
+    "chose": "✔ {user} escolheu {choice}"
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -657,7 +719,67 @@
     "pinRemove": "Remover PIN",
     "pinHelp": "De 4 a 12 dígitos, pedidos em um pop-up antes de ações arriscadas. Só um hash é guardado. 3 erros: bloqueado por 5 minutos.",
     "assistLabel": "Assist em mensagens diretas",
-    "assistHelp": "Usuários vinculados que podem 'Falar com o Assist' falam por DM com o assistente de voz do Home Assistant, como seu próprio usuário do HA. Desligado: uma DM só dispara um evento."
+    "assistHelp": "Usuários vinculados que podem 'Falar com o Assist' falam por DM com o assistente de voz do Home Assistant, como seu próprio usuário do HA. Desligado: uma DM só dispara um evento.",
+    "tabRights": "Permissões",
+    "tabLinks": "Vínculos",
+    "tabActivity": "Atividade e segurança",
+    "tabTools": "Ferramentas",
+    "roleSearch": "Buscar cargos, usuários e pessoas",
+    "bulkSelect": "Selecione para alterar vários de uma vez",
+    "bulkSelected": "{n} selecionados",
+    "bulkApply": "Aplicar à seleção…",
+    "bulkClear": "Limpar seleção",
+    "copyFrom": "Copiar permissões de",
+    "limitsTitle": "Limites: horário, dias, data final, canais",
+    "limitsHelp": "Opcional. Fora desses limites este cargo, usuário ou pessoa não tem nenhuma permissão (administradores nunca são limitados). Vazio: sempre.",
+    "limitTime": "Horário",
+    "limitDays": "Dias",
+    "limitUntil": "Até",
+    "limitChannels": "Somente nestes canais (e seus tópicos)",
+    "limitsClear": "Remover limites",
+    "badgeLimited": "Limitado",
+    "badgeExpired": "Expirado",
+    "activityTitle": "Atividade",
+    "activityHelp": "As 100 ações e tentativas recusadas mais recentes. Textos de mensagens e respostas de formulários não são guardados.",
+    "activityEmpty": "Nada ainda.",
+    "refresh": "Atualizar",
+    "kindClick": "Clique ou escolha",
+    "kindPollVote": "Voto em enquete",
+    "kindMessage": "Mensagem",
+    "kindReaction": "Reação",
+    "kindCommand": "Comando",
+    "kindDenied": "Recusado",
+    "securityTitle": "Lista de segurança",
+    "securityHelp": "Pontos para verificar no Discord e nestas permissões. Laranja não é erro, mas confira se é o que você quer.",
+    "secPublicOk": "Public Bot está desligado",
+    "secPublicBad": "Public Bot está ligado: qualquer pessoa pode adicionar o bot ao seu servidor",
+    "secMfaOk": "{guild}: moderadores precisam de 2FA",
+    "secMfaBad": "{guild}: 2FA para moderadores está desligado",
+    "secVerifyOk": "{guild}: nível de verificação médio ou maior",
+    "secVerifyLow": "{guild}: nível de verificação baixo ou nenhum",
+    "secEveryone": "@everyone tem permissões",
+    "secAllButtons": "Todos os botões (também DMs e Assist): {names}",
+    "secAllButtonsNone": "Ninguém tem todos os botões",
+    "secSensitive": "Fechaduras, alarmes, válvulas ou câmeras: {names}",
+    "secSensitiveNone": "Além dos administradores, ninguém tem fechaduras, alarmes, válvulas ou câmeras",
+    "secAssist": "Assist por DM está ligado",
+    "secPins": "PIN: {pins} vínculos · segundo administrador: {approval} vínculos",
+    "builderTitle": "Criador de mensagens",
+    "builderHelp": "Crie uma mensagem com botões, copie o YAML para uma automação ou envie um teste agora.",
+    "bChannel": "ID do canal ou do usuário",
+    "bMessage": "Texto",
+    "bButtons": "Botões, um por linha",
+    "bButtonsPlaceholder": "Rótulo | custom_id | estilo\nAbrir | lock.porta | unlock\nSite | https://example.com",
+    "bCopy": "Copiar YAML",
+    "bCopied": "Copiado",
+    "bSend": "Enviar teste",
+    "bSent": "Enviado",
+    "backupTitle": "Exportar e importar",
+    "backupHelp": "Todas as permissões, limites e vínculos em um arquivo. Os PINs não estão nele. Depois de importar, confira tudo e clique em Salvar.",
+    "exportBtn": "Exportar",
+    "importBtn": "Importar…",
+    "importDone": "Importado: confira e salve",
+    "importBad": "Este não é um arquivo de configurações do Discord Plus"
   },
   "config_subentries": {
     "target": {
@@ -684,6 +806,21 @@
     "sensor": {
       "last_action": {
         "name": "Última ação no Discord {person}"
+      },
+      "latency": {
+        "name": "Latência"
+      },
+      "voice": {
+        "name": "Em voz"
+      },
+      "presence": {
+        "name": "Status do Discord {person}",
+        "state": {
+          "online": "Online",
+          "idle": "Ausente",
+          "dnd": "Não perturbe",
+          "offline": "Offline"
+        }
       }
     },
     "event": {
@@ -704,6 +841,36 @@
           }
         }
       }
+    },
+    "binary_sensor": {
+      "connected": {
+        "name": "Conectado"
+      }
+    },
+    "calendar": {
+      "events": {
+        "name": "Eventos do Discord"
+      }
+    }
+  },
+  "selector": {
+    "language": {
+      "options": {
+        "auto": "Idioma do Home Assistant"
+      }
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "button": "Botão, menu ou formulário usado",
+      "poll_vote": "Voto em enquete",
+      "message": "Mensagem direta ao bot",
+      "reaction": "Reação",
+      "command": "Comando próprio usado",
+      "denied": "Tentativa recusada"
+    },
+    "extra_fields": {
+      "custom_id": "custom_id (opcional)"
     }
   }
 }

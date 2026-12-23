@@ -16,6 +16,13 @@
         "data": {
           "api_token": "Bot-Token"
         }
+      },
+      "reconfigure": {
+        "title": "Notify-Namen ändern",
+        "description": "Der Notify-Dienst wird zu notify.name. Automatisierungen mit dem alten Namen müssen ebenfalls geändert werden.",
+        "data": {
+          "notify_name": "Name des Notify-Dienstes"
+        }
       }
     },
     "error": {
@@ -26,7 +33,8 @@
     },
     "abort": {
       "already_configured": "Bereits eingerichtet",
-      "reauth_successful": "OK"
+      "reauth_successful": "OK",
+      "reconfigure_successful": "Gespeichert"
     }
   },
   "options": {
@@ -34,7 +42,12 @@
       "init": {
         "title": "Admins",
         "data": {
-          "allowed_user_ids": "Admins: Discord-Benutzer-IDs, die jeden Button verwenden dürfen (durch Kommas getrennt)"
+          "allowed_user_ids": "Admins: Discord-Benutzer-IDs, die jeden Button verwenden dürfen (durch Kommas getrennt)",
+          "language": "Sprache für öffentliche Bot-Texte",
+          "presence": "Discord-Status verknüpfter Personen (braucht privilegierte Intents)"
+        },
+        "data_description": {
+          "presence": "Schalte zuerst Presence Intent und Server Members Intent für den Bot im Discord Developer Portal ein. Ohne sie schaltet sich diese Option wieder aus."
         }
       }
     },
@@ -142,6 +155,10 @@
         "once": {
           "name": "Nur einmal",
           "description": "Schaltflächen und Menüs funktionieren nur für den ersten erlaubten Klick und werden dann ausgegraut."
+        },
+        "show_choice": {
+          "name": "Auswahl anzeigen",
+          "description": "Unter die Nachricht schreiben, wer was gewählt hat, zum Beispiel ✔ Sam wählte Öffnen."
         }
       }
     },
@@ -318,6 +335,38 @@
           "description": "Liste von Befehlen: Name, Beschreibung und Optionen (Name, Typ, Pflicht, Auswahl)."
         }
       }
+    },
+    "set_status": {
+      "name": "Bot-Status setzen",
+      "description": "Was der Bot in Discord unter seinem Namen zeigt. Bleibt nach einem Neustart erhalten.",
+      "fields": {
+        "text": {
+          "name": "Text",
+          "description": "Statustext; leer entfernt ihn."
+        },
+        "type": {
+          "name": "Art",
+          "description": "custom (nur der Text), playing, listening, watching oder competing."
+        },
+        "status": {
+          "name": "Status",
+          "description": "online, idle, dnd (nicht stören) oder invisible."
+        }
+      }
+    },
+    "send_summary": {
+      "name": "Zusammenfassung senden",
+      "description": "Zusammenfassung des Aktivitätsprotokolls per DM an die Admins; auch als Antwort zurückgegeben.",
+      "fields": {
+        "hours": {
+          "name": "Stunden",
+          "description": "Zeitraum der Zusammenfassung (1–168 Stunden)."
+        },
+        "send": {
+          "name": "Senden",
+          "description": "Per DM an die Admins senden. Aus: nur den Text zurückgeben."
+        }
+      }
     }
   },
   "exceptions": {
@@ -362,6 +411,14 @@
     "public_bot": {
       "title": "Discord-Bot {bot} ist öffentlich",
       "description": "Jeder kann deinen Bot {bot} jetzt zu einem eigenen Discord-Server hinzufügen. Ohne Rechte kann dort niemand etwas steuern, aber /ha erscheint auf diesem Server und dessen Rollen tauchen im Discord-Plus-Panel auf, wo du versehentlich die falsche wählen könntest.\n\nSchalte es im Discord Developer Portal bei deiner Anwendung aus:\n1. **Installation**: setze **Install Link** auf **None** und speichere.\n2. **Bot**: schalte **Public Bot** aus und speichere.\n\nLade danach Discord Plus neu; diese Warnung verschwindet."
+    },
+    "commands_scope": {
+      "title": "Discord Plus kann keine Slash-Befehle einrichten",
+      "description": "Discord hat abgelehnt, /ha oder deine eigenen Befehle zu registrieren. Meist wurde der Bot ohne den Scope applications.commands hinzugefügt. Füge den Bot erneut mit einem Einladungslink mit bot und applications.commands hinzu (vorher entfernen ist nicht nötig) und lade Discord Plus dann neu."
+    },
+    "privileged_intents": {
+      "title": "Discord-Status von Personen braucht Intents",
+      "description": "Discord hat die Presence-Intents abgelehnt, daher hat Discord Plus diese Option ausgeschaltet. Schalte im Discord Developer Portal unter deiner Anwendung → Bot Presence Intent und Server Members Intent ein und schalte die Option dann wieder ein."
     }
   },
   "bot_messages": {
@@ -525,7 +582,12 @@
     "no_snapshot": "kein Kamerabild",
     "cooldown": "⏳ Warte {seconds} s, bevor du das erneut nutzt.",
     "already_answered": "Das wurde bereits beantwortet.",
-    "sent_to_ha": "✅ An Home Assistant gesendet."
+    "sent_to_ha": "✅ An Home Assistant gesendet.",
+    "rate_limited": "🐢 Zu viele Aktionen auf einmal. Warte kurz und versuche es erneut.",
+    "summary_title": "📋 Discord Plus, letzte {hours} Stunden",
+    "summary_counts": "{clicks} Klicks und Auswahlen · {messages} Nachrichten · {reactions} Reaktionen · {commands} Befehle · {votes} Stimmen · {denied} abgelehnt",
+    "summary_denied": "Abgelehnt:",
+    "chose": "✔ {user} wählte {choice}"
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -657,7 +719,67 @@
     "pinRemove": "PIN entfernen",
     "pinHelp": "4 bis 12 Ziffern, vor riskanten Aktionen in einem Pop-up abgefragt. Nur ein Hash wird gespeichert. 3 Fehlversuche: 5 Minuten gesperrt.",
     "assistLabel": "Assist in Direktnachrichten",
-    "assistHelp": "Verknüpfte Benutzer, die 'Mit Assist sprechen' dürfen, sprechen per DM mit dem Sprachassistenten von Home Assistant, als ihr eigener HA-Benutzer. Aus: eine DM löst nur ein Event aus."
+    "assistHelp": "Verknüpfte Benutzer, die 'Mit Assist sprechen' dürfen, sprechen per DM mit dem Sprachassistenten von Home Assistant, als ihr eigener HA-Benutzer. Aus: eine DM löst nur ein Event aus.",
+    "tabRights": "Rechte",
+    "tabLinks": "Verknüpfungen",
+    "tabActivity": "Aktivität und Sicherheit",
+    "tabTools": "Werkzeuge",
+    "roleSearch": "Rollen, Benutzer und Personen suchen",
+    "bulkSelect": "Auswählen, um mehrere auf einmal zu ändern",
+    "bulkSelected": "{n} ausgewählt",
+    "bulkApply": "Auf die Auswahl anwenden…",
+    "bulkClear": "Auswahl aufheben",
+    "copyFrom": "Rechte kopieren von",
+    "limitsTitle": "Grenzen: Zeit, Tage, Enddatum, Kanäle",
+    "limitsHelp": "Optional. Außerhalb dieser Grenzen hat diese Rolle, dieser Benutzer oder diese Person keinerlei Rechte (Admins werden nie begrenzt). Leer: immer.",
+    "limitTime": "Zeit",
+    "limitDays": "Tage",
+    "limitUntil": "Bis",
+    "limitChannels": "Nur in diesen Kanälen (und ihren Threads)",
+    "limitsClear": "Grenzen entfernen",
+    "badgeLimited": "Begrenzt",
+    "badgeExpired": "Abgelaufen",
+    "activityTitle": "Aktivität",
+    "activityHelp": "Die neuesten 100 Aktionen und abgelehnten Versuche. Nachrichtentexte und Formularantworten werden nicht gespeichert.",
+    "activityEmpty": "Noch nichts.",
+    "refresh": "Aktualisieren",
+    "kindClick": "Klick oder Auswahl",
+    "kindPollVote": "Umfragestimme",
+    "kindMessage": "Nachricht",
+    "kindReaction": "Reaktion",
+    "kindCommand": "Befehl",
+    "kindDenied": "Abgelehnt",
+    "securityTitle": "Sicherheits-Checkliste",
+    "securityHelp": "Punkte, die du bei Discord und in diesen Rechten prüfen solltest. Orange ist nicht falsch, aber prüfe, ob es so gewollt ist.",
+    "secPublicOk": "Public Bot ist aus",
+    "secPublicBad": "Public Bot ist an: jeder kann den Bot zu seinem Server hinzufügen",
+    "secMfaOk": "{guild}: Moderatoren brauchen 2FA",
+    "secMfaBad": "{guild}: 2FA für Moderatoren ist aus",
+    "secVerifyOk": "{guild}: Verifizierungsstufe mittel oder höher",
+    "secVerifyLow": "{guild}: Verifizierungsstufe niedrig oder keine",
+    "secEveryone": "@everyone hat Rechte",
+    "secAllButtons": "Alle Schaltflächen (auch DMs und Assist): {names}",
+    "secAllButtonsNone": "Niemand hat alle Schaltflächen",
+    "secSensitive": "Schlösser, Alarme, Ventile oder Kameras: {names}",
+    "secSensitiveNone": "Außer den Admins hat niemand Schlösser, Alarme, Ventile oder Kameras",
+    "secAssist": "Assist per DM ist an",
+    "secPins": "PIN: {pins} Verknüpfungen · zweiter Admin: {approval} Verknüpfungen",
+    "builderTitle": "Nachrichten-Baukasten",
+    "builderHelp": "Erstelle eine Nachricht mit Schaltflächen, kopiere das YAML in eine Automatisierung oder sende jetzt einen Test.",
+    "bChannel": "Kanal- oder Benutzer-ID",
+    "bMessage": "Text",
+    "bButtons": "Schaltflächen, eine pro Zeile",
+    "bButtonsPlaceholder": "Beschriftung | custom_id | Stil\nÖffnen | lock.haustuer | unlock\nWebseite | https://example.com",
+    "bCopy": "YAML kopieren",
+    "bCopied": "Kopiert",
+    "bSend": "Test senden",
+    "bSent": "Gesendet",
+    "backupTitle": "Exportieren und importieren",
+    "backupHelp": "Alle Rechte, Grenzen und Verknüpfungen in einer Datei. PINs sind nicht enthalten. Prüfe nach dem Import alles und drücke Speichern.",
+    "exportBtn": "Exportieren",
+    "importBtn": "Importieren…",
+    "importDone": "Importiert: prüfen und speichern",
+    "importBad": "Das ist keine Einstellungsdatei von Discord Plus"
   },
   "config_subentries": {
     "target": {
@@ -684,6 +806,21 @@
     "sensor": {
       "last_action": {
         "name": "Letzte Discord-Aktion {person}"
+      },
+      "latency": {
+        "name": "Latenz"
+      },
+      "voice": {
+        "name": "Im Sprachkanal"
+      },
+      "presence": {
+        "name": "Discord-Status {person}",
+        "state": {
+          "online": "Online",
+          "idle": "Abwesend",
+          "dnd": "Bitte nicht stören",
+          "offline": "Offline"
+        }
       }
     },
     "event": {
@@ -704,6 +841,36 @@
           }
         }
       }
+    },
+    "binary_sensor": {
+      "connected": {
+        "name": "Verbunden"
+      }
+    },
+    "calendar": {
+      "events": {
+        "name": "Discord-Events"
+      }
+    }
+  },
+  "selector": {
+    "language": {
+      "options": {
+        "auto": "Sprache von Home Assistant"
+      }
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "button": "Schaltfläche, Menü oder Formular benutzt",
+      "poll_vote": "Umfragestimme",
+      "message": "Direktnachricht an den Bot",
+      "reaction": "Reaktion",
+      "command": "Eigener Befehl benutzt",
+      "denied": "Versuch abgelehnt"
+    },
+    "extra_fields": {
+      "custom_id": "custom_id (optional)"
     }
   }
 }

@@ -16,6 +16,13 @@
         "data": {
           "api_token": "Token bota"
         }
+      },
+      "reconfigure": {
+        "title": "Změnit název notify",
+        "description": "Služba notify bude notify.název. Automatizace se starým názvem je třeba také změnit.",
+        "data": {
+          "notify_name": "Název služby notify"
+        }
       }
     },
     "error": {
@@ -26,7 +33,8 @@
     },
     "abort": {
       "already_configured": "Již nastaveno",
-      "reauth_successful": "OK"
+      "reauth_successful": "OK",
+      "reconfigure_successful": "Uloženo"
     }
   },
   "options": {
@@ -34,7 +42,12 @@
       "init": {
         "title": "Správci",
         "data": {
-          "allowed_user_ids": "Správci: ID uživatelů Discordu, kteří smí používat všechna tlačítka (oddělená čárkou)"
+          "allowed_user_ids": "Správci: ID uživatelů Discordu, kteří smí používat všechna tlačítka (oddělená čárkou)",
+          "language": "Jazyk veřejných textů bota",
+          "presence": "Stav Discordu propojených osob (vyžaduje privilegované intenty)"
+        },
+        "data_description": {
+          "presence": "Nejdřív zapni Presence Intent a Server Members Intent pro bota v Discord Developer Portal. Bez nich se tato volba sama vypne."
         }
       }
     },
@@ -142,6 +155,10 @@
         "once": {
           "name": "Jen jednou",
           "description": "Tlačítka a nabídky platí jen pro první povolené kliknutí, pak zešednou."
+        },
+        "show_choice": {
+          "name": "Zobrazit volbu",
+          "description": "Napíše pod zprávu, kdo co vybral, například ✔ Sam vybral Otevřít."
         }
       }
     },
@@ -318,6 +335,38 @@
           "description": "Seznam příkazů: název, popis a volby (název, typ, povinné, možnosti)."
         }
       }
+    },
+    "set_status": {
+      "name": "Nastavit stav bota",
+      "description": "Co bot ukazuje pod svým jménem v Discordu. Zůstane i po restartu.",
+      "fields": {
+        "text": {
+          "name": "Text",
+          "description": "Text stavu; prázdný ho odebere."
+        },
+        "type": {
+          "name": "Druh",
+          "description": "custom (jen text), playing, listening, watching nebo competing."
+        },
+        "status": {
+          "name": "Stav",
+          "description": "online, idle, dnd (nerušit) nebo invisible."
+        }
+      }
+    },
+    "send_summary": {
+      "name": "Poslat souhrn",
+      "description": "Souhrn protokolu aktivity přes DM správcům; vrací se i jako odpověď.",
+      "fields": {
+        "hours": {
+          "name": "Hodiny",
+          "description": "Období souhrnu (1–168 hodin)."
+        },
+        "send": {
+          "name": "Poslat",
+          "description": "Poslat správcům přes DM. Vypnuto: jen vrátit text."
+        }
+      }
     }
   },
   "exceptions": {
@@ -362,6 +411,14 @@
     "public_bot": {
       "title": "Bot Discordu {bot} je veřejný",
       "description": "Kdokoli teď může přidat vašeho bota {bot} na svůj vlastní server Discordu. Bez práv nic neovládne, ale /ha se na jeho serveru objeví a jeho role se zobrazí v panelu Discord Plus, kde můžete omylem vybrat špatnou.\n\nVypněte to v Discord Developer Portal u své aplikace:\n1. **Installation**: nastavte **Install Link** na **None** a uložte.\n2. **Bot**: vypněte **Public Bot** a uložte.\n\nPotom znovu načtěte Discord Plus; varování zmizí."
+    },
+    "commands_scope": {
+      "title": "Discord Plus nemůže vytvořit lomítkové příkazy",
+      "description": "Discord odmítl zaregistrovat /ha nebo tvé vlastní příkazy. Obvykle byl bot přidán bez scope applications.commands. Přidej bota znovu odkazem s bot a applications.commands (předem ho odebírat nemusíš) a pak znovu načti Discord Plus."
+    },
+    "privileged_intents": {
+      "title": "Stav Discordu osob vyžaduje intenty",
+      "description": "Discord odmítl intenty přítomnosti, proto Discord Plus tuto volbu vypnul. V Discord Developer Portal u své aplikace → Bot zapni Presence Intent a Server Members Intent a pak volbu znovu zapni."
     }
   },
   "bot_messages": {
@@ -525,7 +582,12 @@
     "no_snapshot": "žádný obraz z kamery",
     "cooldown": "⏳ Počkej {seconds} s, než to použiješ znovu.",
     "already_answered": "Na toto už bylo odpovězeno.",
-    "sent_to_ha": "✅ Odesláno do Home Assistant."
+    "sent_to_ha": "✅ Odesláno do Home Assistant.",
+    "rate_limited": "🐢 Příliš mnoho akcí najednou. Chvíli počkej a zkus to znovu.",
+    "summary_title": "📋 Discord Plus, posledních {hours} hodin",
+    "summary_counts": "{clicks} kliknutí a voleb · {messages} zpráv · {reactions} reakcí · {commands} příkazů · {votes} hlasů · {denied} zamítnuto",
+    "summary_denied": "Zamítnuto:",
+    "chose": "✔ {user} vybral(a) {choice}"
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -657,7 +719,67 @@
     "pinRemove": "Odebrat PIN",
     "pinHelp": "4 až 12 číslic, vyžádáno v okně před riskantními akcemi. Ukládá se jen hash. 3 chyby: zamčeno na 5 minut.",
     "assistLabel": "Assist v přímých zprávách",
-    "assistHelp": "Propojení uživatelé s právem 'Mluvit s Assist' mluví přes DM s hlasovým asistentem Home Assistant jako vlastní uživatel HA. Vypnuto: DM vyvolá jen událost."
+    "assistHelp": "Propojení uživatelé s právem 'Mluvit s Assist' mluví přes DM s hlasovým asistentem Home Assistant jako vlastní uživatel HA. Vypnuto: DM vyvolá jen událost.",
+    "tabRights": "Oprávnění",
+    "tabLinks": "Propojení",
+    "tabActivity": "Aktivita a bezpečnost",
+    "tabTools": "Nástroje",
+    "roleSearch": "Hledat role, uživatele a osoby",
+    "bulkSelect": "Označ pro změnu více najednou",
+    "bulkSelected": "Označeno: {n}",
+    "bulkApply": "Použít na označené…",
+    "bulkClear": "Zrušit označení",
+    "copyFrom": "Kopírovat oprávnění z",
+    "limitsTitle": "Omezení: čas, dny, datum konce, kanály",
+    "limitsHelp": "Volitelné. Mimo tato omezení nemá tato role, uživatel nebo osoba žádná oprávnění (správci se nikdy neomezují). Prázdné: vždy.",
+    "limitTime": "Čas",
+    "limitDays": "Dny",
+    "limitUntil": "Do",
+    "limitChannels": "Jen v těchto kanálech (a jejich vláknech)",
+    "limitsClear": "Odebrat omezení",
+    "badgeLimited": "Omezeno",
+    "badgeExpired": "Vypršelo",
+    "activityTitle": "Aktivita",
+    "activityHelp": "Nejnovějších 100 akcí a zamítnutých pokusů. Texty zpráv a odpovědi z formulářů se neukládají.",
+    "activityEmpty": "Zatím nic.",
+    "refresh": "Obnovit",
+    "kindClick": "Kliknutí nebo volba",
+    "kindPollVote": "Hlas v anketě",
+    "kindMessage": "Zpráva",
+    "kindReaction": "Reakce",
+    "kindCommand": "Příkaz",
+    "kindDenied": "Zamítnuto",
+    "securityTitle": "Bezpečnostní kontrolní seznam",
+    "securityHelp": "Body ke kontrole v Discordu a v těchto oprávněních. Oranžová není chyba, ale ověř, že to tak chceš.",
+    "secPublicOk": "Public Bot je vypnutý",
+    "secPublicBad": "Public Bot je zapnutý: kdokoli může přidat bota na svůj server",
+    "secMfaOk": "{guild}: moderátoři musí mít 2FA",
+    "secMfaBad": "{guild}: 2FA pro moderátory je vypnuté",
+    "secVerifyOk": "{guild}: úroveň ověření střední nebo vyšší",
+    "secVerifyLow": "{guild}: úroveň ověření nízká nebo žádná",
+    "secEveryone": "@everyone má oprávnění",
+    "secAllButtons": "Všechna tlačítka (i DM a Assist): {names}",
+    "secAllButtonsNone": "Nikdo nemá všechna tlačítka",
+    "secSensitive": "Zámky, alarmy, ventily nebo kamery: {names}",
+    "secSensitiveNone": "Kromě správců nikdo nemá zámky, alarmy, ventily ani kamery",
+    "secAssist": "Assist přes DM je zapnutý",
+    "secPins": "PIN: {pins} propojení · druhý správce: {approval} propojení",
+    "builderTitle": "Tvůrce zpráv",
+    "builderHelp": "Vytvoř zprávu s tlačítky, zkopíruj YAML do automatizace nebo hned pošli test.",
+    "bChannel": "ID kanálu nebo uživatele",
+    "bMessage": "Text",
+    "bButtons": "Tlačítka, jedno na řádek",
+    "bButtonsPlaceholder": "Popisek | custom_id | styl\nOtevřít | lock.vchod | unlock\nWeb | https://example.com",
+    "bCopy": "Kopírovat YAML",
+    "bCopied": "Zkopírováno",
+    "bSend": "Poslat test",
+    "bSent": "Odesláno",
+    "backupTitle": "Export a import",
+    "backupHelp": "Všechna oprávnění, omezení a propojení v jednom souboru. PINy v něm nejsou. Po importu vše zkontroluj a stiskni Uložit.",
+    "exportBtn": "Exportovat",
+    "importBtn": "Importovat…",
+    "importDone": "Importováno: zkontroluj a ulož",
+    "importBad": "Toto není soubor nastavení Discord Plus"
   },
   "config_subentries": {
     "target": {
@@ -684,6 +806,21 @@
     "sensor": {
       "last_action": {
         "name": "Poslední akce v Discordu {person}"
+      },
+      "latency": {
+        "name": "Latence"
+      },
+      "voice": {
+        "name": "V hlasovém kanálu"
+      },
+      "presence": {
+        "name": "Stav Discordu {person}",
+        "state": {
+          "online": "Online",
+          "idle": "Nečinný",
+          "dnd": "Nerušit",
+          "offline": "Offline"
+        }
       }
     },
     "event": {
@@ -704,6 +841,36 @@
           }
         }
       }
+    },
+    "binary_sensor": {
+      "connected": {
+        "name": "Připojeno"
+      }
+    },
+    "calendar": {
+      "events": {
+        "name": "Události Discordu"
+      }
+    }
+  },
+  "selector": {
+    "language": {
+      "options": {
+        "auto": "Jazyk Home Assistantu"
+      }
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "button": "Použito tlačítko, menu nebo formulář",
+      "poll_vote": "Hlas v anketě",
+      "message": "Přímá zpráva botovi",
+      "reaction": "Reakce",
+      "command": "Použit vlastní příkaz",
+      "denied": "Pokus zamítnut"
+    },
+    "extra_fields": {
+      "custom_id": "custom_id (volitelné)"
     }
   }
 }

@@ -1,0 +1,30 @@
+name: Validate
+
+# hassfest (Home Assistant's own checks for integrations) and the HACS checks.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hassfest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: home-assistant/actions/hassfest@master
+
+  hacs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: hacs/action@main
+        with:
+          category: integration
+          # brands: the icon is in custom_components/discord_plus/brand (no PR to home-assistant/brands)
+          ignore: brands

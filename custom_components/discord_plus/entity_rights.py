@@ -12,11 +12,14 @@
 from __future__ import annotations
 
 from collections.abc import Iterable, Iterator, Mapping
+from contextvars import ContextVar
 from dataclasses import dataclass
+import re
 from typing import Any
 
 from homeassistant.core import HomeAssistant, split_entity_id, valid_entity_id
 from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.util import dt as dt_util
 
 TOGGLE = ["toggle", "turn_on", "turn_off"]
 SELECTS = ["select_next", "select_previous", "option"]
@@ -128,13 +131,84 @@ def applicable_rules(
     """
     for role_id in role_ids:
         rule = rules.get(str(role_id))
-        if rule and not rule.get("user"):
+        if rule and not rule.get("user") and rule_active(rule):
             yield rule
     rule = rules.get(str(user_id))
-    if rule and rule.get("user"):
+    if rule and rule.get("user") and rule_active(rule):
         yield rule
-    if person and (rule := rules.get(person)):
+    if person and (rule := rules.get(person)) and rule_active(rule):
         yield rule
+
+
+# Channel (and its parent, for a thread) of the input being checked. Set per interaction, DM,
+# reaction or vote. Unset (None): a rule limited to channels does not apply (fail safe).
+# ANY_CHANNEL: the panel's "Test as", which ignores channel limits.
+ANY_CHANNEL: frozenset[str] = frozenset({"*"})
+CURRENT_CHANNELS: ContextVar[frozenset[str] | None] = ContextVar("discord_plus_channels", default=None)
+_TIME = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
+MAX_LIMIT_CHANNELS = 25
+
+
+def set_channels(*ids: Any) -> None:
+    """The channel(s) the current input comes from, for rules limited to channels."""
+    CURRENT_CHANNELS.set(frozenset(str(i) for i in ids if i))
+
+
+def rule_active(rule: Mapping[str, Any]) -> bool:
+    """Limits of a role, user or person: time window, end date and channels."""
+    limits = rule.get("limits")
+    if not limits:
+        return True
+    now = dt_util.now()
+    if (until := limits.get("until")) and (end := dt_util.parse_datetime(until)) is not None:
+        if now >= dt_util.as_local(end):
+            return False
+    if (start := limits.get("from")) and (stop := limits.get("to")):
+        clock = now.strftime("%H:%M")
+        inside = start <= clock < stop if start < stop else (clock >= start or clock < stop)
+        if not inside:
+            return False
+    if days := limits.get("days"):
+        if now.isoweekday() not in days:
+            return False
+    if channels := limits.get("channels"):
+        current = CURRENT_CHANNELS.get()
+        if current is not ANY_CHANNEL and not (current and current.intersection(channels)):
+            return False
+    return True
+
+
+def normalize_limits(raw: Any) -> dict[str, dict[str, Any]]:
+    """Safe limits per rule key: ``from``/``to`` (HH:MM), ``days`` (1 = Monday), ``until``
+    (date and time) and ``channels`` (channel IDs)."""
+    out: dict[str, dict[str, Any]] = {}
+    if not isinstance(raw, Mapping):
+        return out
+    for key, limit in raw.items():
+        key = str(key).strip()
+        if not rule_key_ok(key) or not isinstance(limit, Mapping):
+            continue
+        clean: dict[str, Any] = {}
+        start, stop = str(limit.get("from") or ""), str(limit.get("to") or "")
+        if _TIME.match(start) and _TIME.match(stop) and start != stop:
+            clean["from"], clean["to"] = start, stop
+        days = sorted({int(d) for d in limit.get("days") or [] if str(d).isdigit() and 1 <= int(d) <= 7})
+        if days and len(days) < 7:
+            clean["days"] = days
+        if (until := dt_util.parse_datetime(str(limit.get("until") or ""))) is not None:
+            clean["until"] = until.isoformat()
+        channels = [c for c in dict.fromkeys(str(c).strip() for c in limit.get("channels") or [])
+                    if re.match(r"^\d{17,20}$", c)][:MAX_LIMIT_CHANNELS]
+        if channels:
+            clean["channels"] = channels
+        if clean:
+            out[key] = clean
+    return out
+
+
+def with_limits(rules: Mapping[str, Mapping[str, Any]], limits: Mapping[str, Mapping[str, Any]]) -> dict[str, dict[str, Any]]:
+    """Rules with their limits attached (kept apart in the options, joined for the checks)."""
+    return {k: ({**v, "limits": limits[k]} if k in limits else dict(v)) for k, v in rules.items()}
 
 
 def may_control(

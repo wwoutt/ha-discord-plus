@@ -31,6 +31,7 @@ integration and adds three things:
 | [9. Examples: messages and buttons](09-examples.md) | 64 ready-to-use examples: formatting, images, embeds, buttons, menus, forms, reacting to clicks, changing messages, people, polls, charts, complete automations |
 | [10. Polls, layouts and status boards](10-polls-layouts-boards.md) | Polls with votes in HA, messages built from blocks, a message that keeps itself up to date |
 | [11. More input, and more to control](11-input-and-more-control.md) | DMs, Assist, reactions, ask-and-wait, own slash commands, climate/vacuum/alarm and more, `/ha` favourites, PIN and a second admin |
+| [12. Limits, safety, HA entities and panel tools](12-safety-ha-and-panel.md) | Time/channel limits and temporary access, refused attempts, activity log, connected/voice/status sensors, calendar, device triggers, blueprints, export/import, message builder |
 
 ## How it works
 

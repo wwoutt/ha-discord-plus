@@ -16,6 +16,13 @@
         "data": {
           "api_token": "โทเค็นบอท"
         }
+      },
+      "reconfigure": {
+        "title": "เปลี่ยนชื่อ notify",
+        "description": "บริการ notify จะเป็น notify.ชื่อ ระบบอัตโนมัติที่ใช้ชื่อเดิมต้องแก้ด้วย",
+        "data": {
+          "notify_name": "ชื่อบริการ notify"
+        }
       }
     },
     "error": {
@@ -26,7 +33,8 @@
     },
     "abort": {
       "already_configured": "ตั้งค่าไว้แล้ว",
-      "reauth_successful": "OK"
+      "reauth_successful": "OK",
+      "reconfigure_successful": "บันทึกแล้ว"
     }
   },
   "options": {
@@ -34,7 +42,12 @@
       "init": {
         "title": "ผู้ดูแล",
         "data": {
-          "allowed_user_ids": "ผู้ดูแล: ID ผู้ใช้ Discord ที่ใช้ปุ่มได้ทุกปุ่ม (คั่นด้วยจุลภาค)"
+          "allowed_user_ids": "ผู้ดูแล: ID ผู้ใช้ Discord ที่ใช้ปุ่มได้ทุกปุ่ม (คั่นด้วยจุลภาค)",
+          "language": "ภาษาของข้อความสาธารณะของบอท",
+          "presence": "สถานะ Discord ของบุคคลที่เชื่อมโยง (ต้องใช้ intent พิเศษ)"
+        },
+        "data_description": {
+          "presence": "เปิด Presence Intent และ Server Members Intent ให้บอทใน Discord Developer Portal ก่อน ถ้าไม่มี ตัวเลือกนี้จะปิดตัวเองอีกครั้ง"
         }
       }
     },
@@ -142,6 +155,10 @@
         "once": {
           "name": "เพียงครั้งเดียว",
           "description": "ปุ่มและเมนูใช้ได้เฉพาะการคลิกที่อนุญาตครั้งแรก แล้วจะเป็นสีเทา"
+        },
+        "show_choice": {
+          "name": "แสดงตัวเลือก",
+          "description": "เขียนใต้ข้อความว่าใครเลือกอะไร เช่น ✔ Sam เลือก เปิด"
         }
       }
     },
@@ -318,6 +335,38 @@
           "description": "รายการคำสั่ง: ชื่อ คำอธิบาย และตัวเลือก (ชื่อ ชนิด จำเป็น ตัวเลือก)"
         }
       }
+    },
+    "set_status": {
+      "name": "ตั้งสถานะบอท",
+      "description": "สิ่งที่บอทแสดงใต้ชื่อใน Discord คงอยู่หลังรีสตาร์ท",
+      "fields": {
+        "text": {
+          "name": "ข้อความ",
+          "description": "ข้อความสถานะ เว้นว่างเพื่อลบ"
+        },
+        "type": {
+          "name": "ชนิด",
+          "description": "custom (เฉพาะข้อความ), playing, listening, watching หรือ competing"
+        },
+        "status": {
+          "name": "สถานะ",
+          "description": "online, idle, dnd (ห้ามรบกวน) หรือ invisible"
+        }
+      }
+    },
+    "send_summary": {
+      "name": "ส่งสรุป",
+      "description": "สรุปบันทึกกิจกรรมทาง DM ถึงผู้ดูแล และส่งกลับเป็นผลลัพธ์ด้วย",
+      "fields": {
+        "hours": {
+          "name": "ชั่วโมง",
+          "description": "ช่วงเวลาของสรุป (1–168 ชั่วโมง)"
+        },
+        "send": {
+          "name": "ส่ง",
+          "description": "ส่งทาง DM ถึงผู้ดูแล ปิด: ส่งกลับเฉพาะข้อความ"
+        }
+      }
     }
   },
   "exceptions": {
@@ -362,6 +411,14 @@
     "public_bot": {
       "title": "บอท Discord {bot} เป็นสาธารณะ",
       "description": "ตอนนี้ใครก็เพิ่มบอท {bot} ของคุณลงในเซิร์ฟเวอร์ Discord ของตนเองได้ หากไม่มีสิทธิ์ก็ควบคุมอะไรไม่ได้ แต่ /ha จะปรากฏบนเซิร์ฟเวอร์ของเขา และบทบาทของเขาจะแสดงในแผง Discord Plus ซึ่งคุณอาจเลือกผิดได้\n\nปิดได้ใน Discord Developer Portal ที่แอปพลิเคชันของคุณ:\n1. **Installation**: ตั้ง **Install Link** เป็น **None** แล้วบันทึก\n2. **Bot**: ปิด **Public Bot** แล้วบันทึก\n\nจากนั้นโหลด Discord Plus ใหม่ คำเตือนนี้จะหายไป"
+    },
+    "commands_scope": {
+      "title": "Discord Plus สร้างคำสั่งสแลชไม่ได้",
+      "description": "Discord ปฏิเสธการลงทะเบียน /ha หรือคำสั่งของคุณ ส่วนใหญ่เพราะเพิ่มบอทโดยไม่มี scope applications.commands ให้เพิ่มบอทอีกครั้งด้วยลิงก์เชิญที่มี bot และ applications.commands (ไม่ต้องลบก่อน) แล้วโหลด Discord Plus ใหม่"
+    },
+    "privileged_intents": {
+      "title": "สถานะ Discord ของบุคคลต้องใช้ intent",
+      "description": "Discord ปฏิเสธ intent สถานะ Discord Plus จึงปิดตัวเลือกนั้น ใน Discord Developer Portal ที่แอปของคุณ → Bot ให้เปิด Presence Intent และ Server Members Intent แล้วเปิดตัวเลือกอีกครั้ง"
     }
   },
   "bot_messages": {
@@ -525,7 +582,12 @@
     "no_snapshot": "ไม่มีภาพจากกล้อง",
     "cooldown": "⏳ รอ {seconds} วินาทีก่อนใช้อีกครั้ง",
     "already_answered": "มีการตอบเรื่องนี้แล้ว",
-    "sent_to_ha": "✅ ส่งไปยัง Home Assistant แล้ว"
+    "sent_to_ha": "✅ ส่งไปยัง Home Assistant แล้ว",
+    "rate_limited": "🐢 ทำหลายอย่างพร้อมกันเกินไป รอสักครู่แล้วลองใหม่",
+    "summary_title": "📋 Discord Plus, {hours} ชั่วโมงล่าสุด",
+    "summary_counts": "คลิกและเลือก {clicks} · ข้อความ {messages} · รีแอคชัน {reactions} · คำสั่ง {commands} · โหวต {votes} · ถูกปฏิเสธ {denied}",
+    "summary_denied": "ถูกปฏิเสธ:",
+    "chose": "✔ {user} เลือก {choice}"
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -657,7 +719,67 @@
     "pinRemove": "ลบ PIN",
     "pinHelp": "ตัวเลข 4 ถึง 12 หลัก ถามในหน้าต่างป๊อปอัปก่อนการกระทำที่มีความเสี่ยง เก็บเฉพาะค่าแฮช ผิด 3 ครั้ง: ล็อก 5 นาที",
     "assistLabel": "Assist ในข้อความส่วนตัว",
-    "assistHelp": "ผู้ใช้ที่เชื่อมโยงและได้รับสิทธิ์ 'คุยกับ Assist' คุยกับผู้ช่วยเสียงของ Home Assistant ผ่าน DM ในฐานะผู้ใช้ HA ของตนเอง ปิด: DM จะส่งเพียงอีเวนต์"
+    "assistHelp": "ผู้ใช้ที่เชื่อมโยงและได้รับสิทธิ์ 'คุยกับ Assist' คุยกับผู้ช่วยเสียงของ Home Assistant ผ่าน DM ในฐานะผู้ใช้ HA ของตนเอง ปิด: DM จะส่งเพียงอีเวนต์",
+    "tabRights": "สิทธิ์",
+    "tabLinks": "การเชื่อมโยง",
+    "tabActivity": "กิจกรรมและความปลอดภัย",
+    "tabTools": "เครื่องมือ",
+    "roleSearch": "ค้นหาบทบาท ผู้ใช้ และบุคคล",
+    "bulkSelect": "เลือกเพื่อแก้หลายรายการพร้อมกัน",
+    "bulkSelected": "เลือกแล้ว {n}",
+    "bulkApply": "ใช้กับรายการที่เลือก…",
+    "bulkClear": "ล้างการเลือก",
+    "copyFrom": "คัดลอกสิทธิ์จาก",
+    "limitsTitle": "ข้อจำกัด: เวลา วัน วันสิ้นสุด ช่อง",
+    "limitsHelp": "ไม่บังคับ นอกข้อจำกัดเหล่านี้ บทบาท ผู้ใช้ หรือบุคคลนี้ไม่มีสิทธิ์ใดเลย (ผู้ดูแลไม่ถูกจำกัด) ว่าง: ตลอดเวลา",
+    "limitTime": "เวลา",
+    "limitDays": "วัน",
+    "limitUntil": "ถึง",
+    "limitChannels": "เฉพาะในช่องเหล่านี้ (และเธรดของช่อง)",
+    "limitsClear": "ลบข้อจำกัด",
+    "badgeLimited": "ถูกจำกัด",
+    "badgeExpired": "หมดอายุ",
+    "activityTitle": "กิจกรรม",
+    "activityHelp": "100 การกระทำและความพยายามที่ถูกปฏิเสธล่าสุด ไม่เก็บข้อความและคำตอบในแบบฟอร์ม",
+    "activityEmpty": "ยังไม่มี",
+    "refresh": "รีเฟรช",
+    "kindClick": "คลิกหรือเลือก",
+    "kindPollVote": "โหวตโพล",
+    "kindMessage": "ข้อความ",
+    "kindReaction": "รีแอคชัน",
+    "kindCommand": "คำสั่ง",
+    "kindDenied": "ถูกปฏิเสธ",
+    "securityTitle": "รายการตรวจความปลอดภัย",
+    "securityHelp": "จุดที่ควรตรวจใน Discord และในสิทธิ์เหล่านี้ สีส้มไม่ใช่ความผิด แต่ตรวจว่าเป็นสิ่งที่ต้องการ",
+    "secPublicOk": "Public Bot ปิดอยู่",
+    "secPublicBad": "Public Bot เปิดอยู่: ใครก็เพิ่มบอทเข้าเซิร์ฟเวอร์ของตนได้",
+    "secMfaOk": "{guild}: ผู้ดูแลต้องใช้ 2FA",
+    "secMfaBad": "{guild}: 2FA สำหรับผู้ดูแลปิดอยู่",
+    "secVerifyOk": "{guild}: ระดับการยืนยันปานกลางหรือสูงกว่า",
+    "secVerifyLow": "{guild}: ระดับการยืนยันต่ำหรือไม่มี",
+    "secEveryone": "@everyone มีสิทธิ์",
+    "secAllButtons": "ทุกปุ่ม (รวม DM และ Assist): {names}",
+    "secAllButtonsNone": "ไม่มีใครมีทุกปุ่ม",
+    "secSensitive": "ล็อก สัญญาณกันขโมย วาล์ว หรือกล้อง: {names}",
+    "secSensitiveNone": "นอกจากผู้ดูแลแล้วไม่มีใครมีล็อก สัญญาณกันขโมย วาล์ว หรือกล้อง",
+    "secAssist": "Assist ทาง DM เปิดอยู่",
+    "secPins": "PIN: {pins} การเชื่อมโยง · ผู้ดูแลคนที่สอง: {approval} การเชื่อมโยง",
+    "builderTitle": "ตัวสร้างข้อความ",
+    "builderHelp": "สร้างข้อความพร้อมปุ่ม คัดลอก YAML ไปใส่ระบบอัตโนมัติ หรือส่งทดสอบตอนนี้",
+    "bChannel": "ID ช่องหรือผู้ใช้",
+    "bMessage": "ข้อความ",
+    "bButtons": "ปุ่ม หนึ่งปุ่มต่อบรรทัด",
+    "bButtonsPlaceholder": "ป้าย | custom_id | สไตล์\nเปิด | lock.front_door | unlock\nเว็บไซต์ | https://example.com",
+    "bCopy": "คัดลอก YAML",
+    "bCopied": "คัดลอกแล้ว",
+    "bSend": "ส่งทดสอบ",
+    "bSent": "ส่งแล้ว",
+    "backupTitle": "ส่งออกและนำเข้า",
+    "backupHelp": "สิทธิ์ ข้อจำกัด และการเชื่อมโยงทั้งหมดในไฟล์เดียว ไม่มี PIN หลังนำเข้าให้ตรวจทุกอย่างแล้วกดบันทึก",
+    "exportBtn": "ส่งออก",
+    "importBtn": "นำเข้า…",
+    "importDone": "นำเข้าแล้ว: ตรวจแล้วบันทึก",
+    "importBad": "นี่ไม่ใช่ไฟล์ตั้งค่าของ Discord Plus"
   },
   "config_subentries": {
     "target": {
@@ -684,6 +806,21 @@
     "sensor": {
       "last_action": {
         "name": "การทำงาน Discord ล่าสุด {person}"
+      },
+      "latency": {
+        "name": "ความหน่วง"
+      },
+      "voice": {
+        "name": "อยู่ในห้องเสียง"
+      },
+      "presence": {
+        "name": "สถานะ Discord {person}",
+        "state": {
+          "online": "ออนไลน์",
+          "idle": "ไม่ได้ใช้งาน",
+          "dnd": "ห้ามรบกวน",
+          "offline": "ออฟไลน์"
+        }
       }
     },
     "event": {
@@ -704,6 +841,36 @@
           }
         }
       }
+    },
+    "binary_sensor": {
+      "connected": {
+        "name": "เชื่อมต่อแล้ว"
+      }
+    },
+    "calendar": {
+      "events": {
+        "name": "กิจกรรม Discord"
+      }
+    }
+  },
+  "selector": {
+    "language": {
+      "options": {
+        "auto": "ภาษาของ Home Assistant"
+      }
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "button": "ใช้ปุ่ม เมนู หรือแบบฟอร์ม",
+      "poll_vote": "โหวตโพล",
+      "message": "ข้อความส่วนตัวถึงบอท",
+      "reaction": "รีแอคชัน",
+      "command": "ใช้คำสั่งของตัวเอง",
+      "denied": "ความพยายามถูกปฏิเสธ"
+    },
+    "extra_fields": {
+      "custom_id": "custom_id (ไม่บังคับ)"
     }
   }
 }

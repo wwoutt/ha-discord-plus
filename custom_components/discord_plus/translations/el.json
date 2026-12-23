@@ -16,6 +16,13 @@
         "data": {
           "api_token": "Token bot"
         }
+      },
+      "reconfigure": {
+        "title": "Αλλαγή ονόματος notify",
+        "description": "Η υπηρεσία notify γίνεται notify.όνομα. Οι αυτοματισμοί με το παλιό όνομα πρέπει επίσης να αλλάξουν.",
+        "data": {
+          "notify_name": "Όνομα υπηρεσίας notify"
+        }
       }
     },
     "error": {
@@ -26,7 +33,8 @@
     },
     "abort": {
       "already_configured": "Έχει ήδη ρυθμιστεί",
-      "reauth_successful": "OK"
+      "reauth_successful": "OK",
+      "reconfigure_successful": "Αποθηκεύτηκε"
     }
   },
   "options": {
@@ -34,7 +42,12 @@
       "init": {
         "title": "Διαχειριστές",
         "data": {
-          "allowed_user_ids": "Διαχειριστές: ID χρηστών Discord που μπορούν να χρησιμοποιούν κάθε κουμπί (χωρισμένα με κόμμα)"
+          "allowed_user_ids": "Διαχειριστές: ID χρηστών Discord που μπορούν να χρησιμοποιούν κάθε κουμπί (χωρισμένα με κόμμα)",
+          "language": "Γλώσσα δημόσιων κειμένων του bot",
+          "presence": "Κατάσταση Discord συνδεδεμένων ατόμων (απαιτεί προνομιακά intents)"
+        },
+        "data_description": {
+          "presence": "Ενεργοποίησε πρώτα Presence Intent και Server Members Intent για το bot στο Discord Developer Portal. Χωρίς αυτά η επιλογή απενεργοποιείται μόνη της."
         }
       }
     },
@@ -142,6 +155,10 @@
         "once": {
           "name": "Μόνο μία φορά",
           "description": "Κουμπιά και μενού ισχύουν μόνο για το πρώτο επιτρεπτό κλικ και μετά γίνονται γκρι."
+        },
+        "show_choice": {
+          "name": "Εμφάνιση επιλογής",
+          "description": "Γράφει κάτω από το μήνυμα ποιος επέλεξε τι, για παράδειγμα ✔ Sam επέλεξε Άνοιγμα."
         }
       }
     },
@@ -318,6 +335,38 @@
           "description": "Λίστα εντολών: όνομα, περιγραφή και επιλογές (όνομα, τύπος, υποχρεωτικό, επιλογές)."
         }
       }
+    },
+    "set_status": {
+      "name": "Ορισμός κατάστασης bot",
+      "description": "Τι δείχνει το bot κάτω από το όνομά του στο Discord. Διατηρείται μετά από επανεκκίνηση.",
+      "fields": {
+        "text": {
+          "name": "Κείμενο",
+          "description": "Κείμενο κατάστασης· κενό το αφαιρεί."
+        },
+        "type": {
+          "name": "Τύπος",
+          "description": "custom (μόνο το κείμενο), playing, listening, watching ή competing."
+        },
+        "status": {
+          "name": "Κατάσταση",
+          "description": "online, idle, dnd (μην ενοχλείτε) ή invisible."
+        }
+      }
+    },
+    "send_summary": {
+      "name": "Αποστολή σύνοψης",
+      "description": "Σύνοψη του αρχείου δραστηριότητας με DM στους διαχειριστές· επιστρέφεται και ως απάντηση.",
+      "fields": {
+        "hours": {
+          "name": "Ώρες",
+          "description": "Περίοδος της σύνοψης (1–168 ώρες)."
+        },
+        "send": {
+          "name": "Αποστολή",
+          "description": "Αποστολή με DM στους διαχειριστές. Ανενεργό: μόνο επιστροφή του κειμένου."
+        }
+      }
     }
   },
   "exceptions": {
@@ -362,6 +411,14 @@
     "public_bot": {
       "title": "Το bot Discord {bot} είναι δημόσιο",
       "description": "Οποιοσδήποτε μπορεί τώρα να προσθέσει το bot σας {bot} στον δικό του διακομιστή Discord. Χωρίς δικαιώματα δεν ελέγχει τίποτα, αλλά το /ha εμφανίζεται στον διακομιστή του και οι ρόλοι του εμφανίζονται στον πίνακα Discord Plus, όπου μπορεί κατά λάθος να επιλέξετε λάθος ρόλο.\n\nΑπενεργοποιήστε το στο Discord Developer Portal, στην εφαρμογή σας:\n1. **Installation**: ορίστε το **Install Link** σε **None** και αποθηκεύστε.\n2. **Bot**: απενεργοποιήστε το **Public Bot** και αποθηκεύστε.\n\nΈπειτα επαναφορτώστε το Discord Plus· η προειδοποίηση εξαφανίζεται."
+    },
+    "commands_scope": {
+      "title": "Το Discord Plus δεν μπορεί να δημιουργήσει εντολές καθέτου",
+      "description": "Το Discord αρνήθηκε να καταχωρίσει το /ha ή τις εντολές σου. Συνήθως το bot προστέθηκε χωρίς το scope applications.commands. Πρόσθεσε ξανά το bot με σύνδεσμο πρόσκλησης με bot και applications.commands (δεν χρειάζεται αφαίρεση πρώτα) και μετά φόρτωσε ξανά το Discord Plus."
+    },
+    "privileged_intents": {
+      "title": "Η κατάσταση Discord ατόμων χρειάζεται intents",
+      "description": "Το Discord απέρριψε τα intents παρουσίας, γι’ αυτό το Discord Plus απενεργοποίησε την επιλογή. Στο Discord Developer Portal, στην εφαρμογή σου → Bot, ενεργοποίησε Presence Intent και Server Members Intent και μετά ενεργοποίησε ξανά την επιλογή."
     }
   },
   "bot_messages": {
@@ -525,7 +582,12 @@
     "no_snapshot": "καμία εικόνα κάμερας",
     "cooldown": "⏳ Περίμενε {seconds} s πριν το ξαναχρησιμοποιήσεις.",
     "already_answered": "Έχει ήδη απαντηθεί.",
-    "sent_to_ha": "✅ Στάλθηκε στο Home Assistant."
+    "sent_to_ha": "✅ Στάλθηκε στο Home Assistant.",
+    "rate_limited": "🐢 Πάρα πολλές ενέργειες μαζί. Περίμενε λίγο και δοκίμασε ξανά.",
+    "summary_title": "📋 Discord Plus, τελευταίες {hours} ώρες",
+    "summary_counts": "{clicks} κλικ και επιλογές · {messages} μηνύματα · {reactions} αντιδράσεις · {commands} εντολές · {votes} ψήφοι · {denied} απορρίφθηκαν",
+    "summary_denied": "Απορρίφθηκαν:",
+    "chose": "✔ {user} επέλεξε {choice}"
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -657,7 +719,67 @@
     "pinRemove": "Αφαίρεση PIN",
     "pinHelp": "4 έως 12 ψηφία, ζητούνται σε αναδυόμενο παράθυρο πριν από επικίνδυνες ενέργειες. Αποθηκεύεται μόνο hash. 3 λάθη: κλείδωμα για 5 λεπτά.",
     "assistLabel": "Assist σε άμεσα μηνύματα",
-    "assistHelp": "Οι συνδεδεμένοι χρήστες με δικαίωμα 'Συνομιλία με το Assist' μιλούν μέσω DM με τον φωνητικό βοηθό του Home Assistant ως ο δικός τους χρήστης HA. Ανενεργό: ένα DM προκαλεί μόνο συμβάν."
+    "assistHelp": "Οι συνδεδεμένοι χρήστες με δικαίωμα 'Συνομιλία με το Assist' μιλούν μέσω DM με τον φωνητικό βοηθό του Home Assistant ως ο δικός τους χρήστης HA. Ανενεργό: ένα DM προκαλεί μόνο συμβάν.",
+    "tabRights": "Δικαιώματα",
+    "tabLinks": "Συνδέσεις",
+    "tabActivity": "Δραστηριότητα και ασφάλεια",
+    "tabTools": "Εργαλεία",
+    "roleSearch": "Αναζήτηση ρόλων, χρηστών και ατόμων",
+    "bulkSelect": "Επίλεξε για να αλλάξεις πολλά μαζί",
+    "bulkSelected": "Επιλεγμένα: {n}",
+    "bulkApply": "Εφαρμογή στα επιλεγμένα…",
+    "bulkClear": "Καθαρισμός επιλογής",
+    "copyFrom": "Αντιγραφή δικαιωμάτων από",
+    "limitsTitle": "Όρια: ώρα, ημέρες, ημερομηνία λήξης, κανάλια",
+    "limitsHelp": "Προαιρετικό. Εκτός αυτών των ορίων αυτός ο ρόλος, χρήστης ή άτομο δεν έχει κανένα δικαίωμα (οι διαχειριστές δεν περιορίζονται ποτέ). Κενό: πάντα.",
+    "limitTime": "Ώρα",
+    "limitDays": "Ημέρες",
+    "limitUntil": "Έως",
+    "limitChannels": "Μόνο σε αυτά τα κανάλια (και τα νήματά τους)",
+    "limitsClear": "Αφαίρεση ορίων",
+    "badgeLimited": "Περιορισμένο",
+    "badgeExpired": "Έληξε",
+    "activityTitle": "Δραστηριότητα",
+    "activityHelp": "Οι 100 πιο πρόσφατες ενέργειες και απορριφθείσες προσπάθειες. Κείμενα μηνυμάτων και απαντήσεις φορμών δεν κρατιούνται.",
+    "activityEmpty": "Τίποτα ακόμα.",
+    "refresh": "Ανανέωση",
+    "kindClick": "Κλικ ή επιλογή",
+    "kindPollVote": "Ψήφος δημοσκόπησης",
+    "kindMessage": "Μήνυμα",
+    "kindReaction": "Αντίδραση",
+    "kindCommand": "Εντολή",
+    "kindDenied": "Απορρίφθηκε",
+    "securityTitle": "Λίστα ελέγχου ασφάλειας",
+    "securityHelp": "Σημεία για έλεγχο στο Discord και σε αυτά τα δικαιώματα. Το πορτοκαλί δεν είναι λάθος, αλλά έλεγξε ότι το θέλεις έτσι.",
+    "secPublicOk": "Το Public Bot είναι απενεργοποιημένο",
+    "secPublicBad": "Το Public Bot είναι ενεργό: οποιοσδήποτε μπορεί να προσθέσει το bot στον διακομιστή του",
+    "secMfaOk": "{guild}: οι συντονιστές χρειάζονται 2FA",
+    "secMfaBad": "{guild}: το 2FA για συντονιστές είναι ανενεργό",
+    "secVerifyOk": "{guild}: επίπεδο επαλήθευσης μέτριο ή υψηλότερο",
+    "secVerifyLow": "{guild}: επίπεδο επαλήθευσης χαμηλό ή κανένα",
+    "secEveryone": "Το @everyone έχει δικαιώματα",
+    "secAllButtons": "Όλα τα κουμπιά (και DM και Assist): {names}",
+    "secAllButtonsNone": "Κανείς δεν έχει όλα τα κουμπιά",
+    "secSensitive": "Κλειδαριές, συναγερμοί, βάνες ή κάμερες: {names}",
+    "secSensitiveNone": "Εκτός από τους διαχειριστές κανείς δεν έχει κλειδαριές, συναγερμούς, βάνες ή κάμερες",
+    "secAssist": "Το Assist μέσω DM είναι ενεργό",
+    "secPins": "PIN: {pins} συνδέσεις · δεύτερος διαχειριστής: {approval} συνδέσεις",
+    "builderTitle": "Δημιουργός μηνυμάτων",
+    "builderHelp": "Φτιάξε ένα μήνυμα με κουμπιά, αντίγραψε το YAML σε έναν αυτοματισμό ή στείλε δοκιμή τώρα.",
+    "bChannel": "ID καναλιού ή χρήστη",
+    "bMessage": "Κείμενο",
+    "bButtons": "Κουμπιά, ένα ανά γραμμή",
+    "bButtonsPlaceholder": "Ετικέτα | custom_id | στυλ\nΆνοιγμα | lock.porta | unlock\nΙστότοπος | https://example.com",
+    "bCopy": "Αντιγραφή YAML",
+    "bCopied": "Αντιγράφηκε",
+    "bSend": "Αποστολή δοκιμής",
+    "bSent": "Στάλθηκε",
+    "backupTitle": "Εξαγωγή και εισαγωγή",
+    "backupHelp": "Όλα τα δικαιώματα, όρια και συνδέσεις σε ένα αρχείο. Τα PIN δεν περιλαμβάνονται. Μετά την εισαγωγή έλεγξέ τα όλα και πάτα Αποθήκευση.",
+    "exportBtn": "Εξαγωγή",
+    "importBtn": "Εισαγωγή…",
+    "importDone": "Εισήχθη: έλεγξε και αποθήκευσε",
+    "importBad": "Αυτό δεν είναι αρχείο ρυθμίσεων του Discord Plus"
   },
   "config_subentries": {
     "target": {
@@ -684,6 +806,21 @@
     "sensor": {
       "last_action": {
         "name": "Τελευταία ενέργεια Discord {person}"
+      },
+      "latency": {
+        "name": "Καθυστέρηση"
+      },
+      "voice": {
+        "name": "Σε φωνητικό"
+      },
+      "presence": {
+        "name": "Κατάσταση Discord {person}",
+        "state": {
+          "online": "Συνδεδεμένος",
+          "idle": "Αδρανής",
+          "dnd": "Μην ενοχλείτε",
+          "offline": "Εκτός σύνδεσης"
+        }
       }
     },
     "event": {
@@ -704,6 +841,36 @@
           }
         }
       }
+    },
+    "binary_sensor": {
+      "connected": {
+        "name": "Συνδεδεμένο"
+      }
+    },
+    "calendar": {
+      "events": {
+        "name": "Εκδηλώσεις Discord"
+      }
+    }
+  },
+  "selector": {
+    "language": {
+      "options": {
+        "auto": "Γλώσσα του Home Assistant"
+      }
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "button": "Χρησιμοποιήθηκε κουμπί, μενού ή φόρμα",
+      "poll_vote": "Ψήφος δημοσκόπησης",
+      "message": "Άμεσο μήνυμα στο bot",
+      "reaction": "Αντίδραση",
+      "command": "Χρησιμοποιήθηκε δική εντολή",
+      "denied": "Η προσπάθεια απορρίφθηκε"
+    },
+    "extra_fields": {
+      "custom_id": "custom_id (προαιρετικό)"
     }
   }
 }

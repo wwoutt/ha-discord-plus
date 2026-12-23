@@ -39,7 +39,16 @@ import homeassistant.helpers.config_validation as cv
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.util import slugify
 
+from .activity import Activity, fire_denied, summary_text
+from .persist import BotStatus, LinkRequests, PendingDeletes
+from .devices import signal_guilds, signal_update
 from .const import (
+    CONF_LANGUAGE,
+    CONF_LIMITS,
+    CONF_PRESENCE,
+    ISSUE_PRIVILEGED,
+    SERVICE_SET_STATUS,
+    SERVICE_SUMMARY,
     ATTR_APPEND,
     ATTR_BOARD_ID,
     ATTR_BUTTONS,
@@ -74,7 +83,9 @@ from .const import (
     DATA_HASS_CONFIG,
     DOMAIN,
     EVENT_BUTTON,
+    ISSUE_COMMANDS_SCOPE,
     ISSUE_PUBLIC_BOT,
+    DOCS_URL,
     SECURITY_URL,
     SERVICE_ASK,
     SERVICE_DELETE,
@@ -90,6 +101,9 @@ from .control import MAX_PANEL_ENTITIES, PANEL_MARK, build_panel, handle_control
 from .i18n import I18n, async_get_i18n
 from .entity_rights import (
     ACTIONS,
+    normalize_limits,
+    set_channels,
+    with_limits,
     EntityRules,
     PREFIX,
     normalize_entity_rules,
@@ -129,9 +143,24 @@ from .sender import (
 )
 from .slash import async_sync_command, handle_autocomplete, handle_command
 
-PLATFORMS = [Platform.EVENT, Platform.NOTIFY, Platform.SENSOR]
+PLATFORMS = [Platform.BINARY_SENSOR, Platform.CALENDAR, Platform.EVENT, Platform.NOTIFY, Platform.SENSOR]
 # Not privileged: DMs to the bot (their text comes along), reactions in servers and DMs.
 INPUT_INTENTS = (1 << 12) | (1 << 10) | (1 << 13)
+VOICE_INTENTS = 1 << 7  # voice states: who is in a voice channel (not privileged)
+PRESENCE_INTENTS = (1 << 8) | (1 << 1)  # presences + members: PRIVILEGED, opt-in
+STATUS_SCHEMA = vol.Schema(
+    {
+        vol.Optional("text", default=""): vol.All(cv.string, vol.Length(max=128)),
+        vol.Optional("type", default="custom"): vol.In(["custom", "playing", "listening", "watching", "competing"]),
+        vol.Optional("status", default="online"): vol.In(["online", "idle", "dnd", "invisible"]),
+    }
+)
+SUMMARY_SCHEMA = vol.Schema(
+    {
+        vol.Optional("hours", default=24): vol.All(vol.Coerce(int), vol.Range(min=1, max=168)),
+        vol.Optional("send", default=True): cv.boolean,
+    }
+)
 ASK_TIMEOUT = vol.All(vol.Coerce(int), vol.Range(min=10, max=3600))
 _LOGGER = logging.getLogger(__name__)
 
@@ -309,10 +338,15 @@ def core_discord_entries(hass: HomeAssistant) -> list[ConfigEntry]:
     return hass.config_entries.async_entries("discord")
 
 
-def _intents() -> nextcord.Intents:
-    """Guilds plus poll votes; none of these is privileged."""
+def _intents(presence: bool = False) -> nextcord.Intents:
+    """Guilds, poll votes, DMs, reactions and voice states: none of these is privileged.
+
+    ``presence`` (option, off by default) adds the privileged presence and members intents.
+    """
     intents = nextcord.Intents(guilds=True)
-    intents.value |= POLL_INTENTS | INPUT_INTENTS
+    intents.value |= POLL_INTENTS | INPUT_INTENTS | VOICE_INTENTS
+    if presence:
+        intents.value |= PRESENCE_INTENTS
     return intents
 
 
@@ -336,15 +370,21 @@ class DiscordPlusClient(nextcord.Client):
     inputs: MessageInputs | None = None
     commands: OwnCommands | None = None
     assist_enabled: bool = False
+    activity: Activity | None = None
+    status: BotStatus | None = None
+    language: str = ""  # option; empty: the Home Assistant language
+    presence_enabled: bool = False
+    deletes: PendingDeletes | None = None
+    limits: dict[str, dict[str, Any]] = {}
     subentry_ids: set[str] = set()  # notify targets at setup; a change reloads the entry
 
-    def __init__(self, hass: HomeAssistant, allowed: set[int]) -> None:
+    def __init__(self, hass: HomeAssistant, allowed: set[int], presence: bool = False) -> None:
         nextcord.VoiceClient.warn_nacl = False
         super().__init__(
             # Guilds is not a privileged intent (nothing to turn on in the Developer Portal).
             # Without it nextcord logs "Guilds intent seems to be disabled" and keeps no
             # channel cache, so every send needed an extra fetch_channel call.
-            intents=_intents(),
+            intents=_intents(presence),
             # Raw gateway messages for poll votes, which nextcord 3.1 does not parse itself.
             enable_debug_events=True,
             lazy_load_commands=False,
@@ -355,39 +395,96 @@ class DiscordPlusClient(nextcord.Client):
         )
         self.hass = hass
         self.allowed = allowed
+        self.presence_enabled = presence
+        self.entry_id = ""
+        self.voice_names: dict[int, str] = {}  # user ID -> name, from voice updates
         self.confirmations = Confirmations()
         self.approvals: dict[str, tuple[asyncio.Future, int]] = {}  # four-eyes: token -> (answer, requester)
         self.pin_tries: dict[int, tuple[int, float]] = {}  # user ID -> (wrong PINs, last try)
-        # /link requests: Discord user ID -> Discord name. Kept in memory until an admin links
-        # or rejects them (gone after a restart; the user can ask again).
+        # /link requests: Discord user ID -> Discord name, until an admin links or rejects them
+        # (replaced by the saved LinkRequests in async_setup_entry).
         self.link_requests: dict[str, str] = {}
 
     @property
     def public_lang(self) -> str:
         """Language for public texts: the Home Assistant language (English if not translated)."""
-        return self.i18n.lang(self.hass.config.language)
+        return self.i18n.lang(self.ha_language)
+
+    @property
+    def ha_language(self) -> str:
+        """Language set for Discord Plus, else the Home Assistant language."""
+        return self.language or self.hass.config.language
 
     def lang_for(self, interaction: nextcord.Interaction | None) -> str:
         """Language for a private reply: Discord language of the user, else Home Assistant's."""
-        return self.i18n.lang(getattr(interaction, "locale", None), self.hass.config.language)
+        return self.i18n.lang(getattr(interaction, "locale", None), self.ha_language)
 
     async def on_ready(self) -> None:
         _LOGGER.info("Discord Plus connected as %s", self.user)
+        if self.deletes is not None:
+            self.deletes.resume()
+        if self.status is not None:
+            await self.status.async_apply(self)
+        self._signal(guilds=True)
         await self.async_check_public()
         # Alleen aanzetten: uit gebeurt in _options_updated (dan bestaat het nog).
         if self.slash_enabled or (self.commands and (self.commands.commands or self.commands.owned)):
             await self.async_sync_slash()
 
+    def _signal(self, guilds: bool = False) -> None:
+        """Let the entities refresh (connection, voice, presence, new servers)."""
+        if not self.entry_id:
+            return
+        async_dispatcher_send(self.hass, signal_update(self.entry_id))  # same event loop as HA
+        if guilds:
+            async_dispatcher_send(self.hass, signal_guilds(self.entry_id))
+
+    async def on_disconnect(self) -> None:
+        self._signal()
+
+    async def on_resumed(self) -> None:
+        self._signal()
+
+    async def on_guild_join(self, guild: nextcord.Guild) -> None:
+        self._signal(guilds=True)
+
+    async def on_voice_state_update(
+        self, member: nextcord.Member, before: nextcord.VoiceState, after: nextcord.VoiceState
+    ) -> None:
+        if len(self.voice_names) > 2000:
+            self.voice_names.clear()
+        self.voice_names[member.id] = member.display_name
+        self._signal()
+
+    async def on_presence_update(self, before: nextcord.Member, after: nextcord.Member) -> None:
+        if str(after.id) in self.people:
+            self._signal()
+
     async def on_message(self, message: nextcord.Message) -> None:
-        if self.inputs is not None and message.guild is None:
+        if self.inputs is not None and message.guild is None and not message.author.bot:
+            set_channels(message.channel.id)
+            if self.activity is not None and self.activity.limited(message.author.id):
+                fire_denied(self.hass, "rate_limit", message.author.id, str(message.author), "dm")
+                return
             try:
                 await async_handle_dm(self, message)
             except (nextcord.HTTPException, OSError) as err:
                 _LOGGER.debug("DM not handled: %s", err)
 
     async def on_raw_reaction_add(self, payload: nextcord.RawReactionActionEvent) -> None:
-        if self.inputs is not None:
+        if self.inputs is not None and self.inputs.reaction_id(payload.message_id) is not None:
+            set_channels(payload.channel_id, *self._parent_of(payload.channel_id))
+            if self.activity is not None and self.activity.limited(payload.user_id):
+                return
             await async_handle_reaction(self, payload)
+
+    def _parent_of(self, channel_id: int | None) -> list[int]:
+        """Parent channel of a thread (channel limits of a rule also allow its threads)."""
+        if not channel_id or getattr(self, "_connection", None) is None:
+            return []
+        channel = self.get_channel(channel_id)
+        parent = getattr(channel, "parent_id", None)
+        return [parent] if parent else []
 
     async def async_check_public(self) -> None:
         """Repair warning while Public Bot is on: then anyone can add the bot to their own server."""
@@ -414,11 +511,28 @@ class DiscordPlusClient(nextcord.Client):
     async def async_sync_slash(self) -> None:
         try:
             await async_sync_command(self, self.slash_enabled)
+        except nextcord.Forbidden as err:
+            _LOGGER.warning("Updating /ha failed: %s", err)
+            # Mostly: the bot was added without the applications.commands scope.
+            ir.async_create_issue(
+                self.hass,
+                DOMAIN,
+                ISSUE_COMMANDS_SCOPE,
+                is_fixable=False,
+                severity=ir.IssueSeverity.WARNING,
+                translation_key=ISSUE_COMMANDS_SCOPE,
+                learn_more_url=f"{DOCS_URL}/05-control.md",
+            )
         except (nextcord.HTTPException, OSError) as err:
             _LOGGER.warning("Updating /ha failed: %s", err)
+        else:
+            ir.async_delete_issue(self.hass, DOMAIN, ISSUE_COMMANDS_SCOPE)
 
     async def on_socket_raw_receive(self, raw: str | bytes) -> None:
         if (vote := parse_vote(raw)) is not None:
+            channel_id = vote[1].get("channel_id")
+            if channel_id and str(channel_id).isdigit():
+                set_channels(channel_id, *self._parent_of(int(channel_id)))
             await async_handle_vote(self, *vote)
 
     async def async_roles_in_guild(self, guild_id: int, user_id: int) -> list[int]:
@@ -442,6 +556,22 @@ class DiscordPlusClient(nextcord.Client):
         return roles
 
     async def on_interaction(self, interaction: nextcord.Interaction) -> None:
+        set_channels(interaction.channel_id, *self._parent_of(interaction.channel_id))
+        user = interaction.user
+        if (
+            user is not None
+            and self.activity is not None
+            and interaction.type != nextcord.InteractionType.application_command_autocomplete
+            and self.activity.limited(user.id)
+        ):
+            fire_denied(self.hass, "rate_limit", user.id, str(user), "interaction", interaction.channel_id)
+            try:
+                await interaction.response.send_message(
+                    self.i18n.text(self.lang_for(interaction), "rate_limited"), ephemeral=True
+                )
+            except nextcord.HTTPException:
+                pass
+            return
         try:
             if interaction.type == nextcord.InteractionType.application_command:
                 await handle_command(self, interaction)
@@ -526,6 +656,7 @@ class DiscordPlusClient(nextcord.Client):
             "Discord button '%s' denied for %s (ID %s, roles %s)",
             custom_id, interaction.user, user_id, role_ids,
         )
+        fire_denied(self.hass, "link_rule" if block else "no_access", user_id, str(interaction.user), custom_id, interaction.channel_id)
         lang = self.lang_for(interaction)
         try:
             await interaction.response.send_message(
@@ -567,9 +698,15 @@ class DiscordPlusClient(nextcord.Client):
         self.hass.bus.async_fire(EVENT_BUTTON, event)
         if self.inputs is not None:
             answer_ask(self, event)
-            if self.inputs.clicked(event["message_id"]) and interaction.message is not None:
+            once = self.inputs.clicked(event["message_id"]) and interaction.message is not None
+            line = None
+            if self.inputs.show_choice(event["message_id"]) and interaction.message is not None:
+                # The label of the button or choice; for a form only its name (answers stay private).
+                name = getattr(interaction.user, "display_name", None) or str(interaction.user)
+                line = self.i18n.text(self.public_lang, "chose", user=name, choice=label)[:200]
+            if once or line:
                 # "once": grey out the buttons, so everyone sees it is answered.
-                self.hass.async_create_task(self._disable(event["channel_id"], event["message_id"]))
+                self.hass.async_create_task(self._disable(event["channel_id"], event["message_id"], once, line))
         try:
             await interaction.response.send_message(
                 self.i18n.text(self.lang_for(interaction), "received", label=label),
@@ -578,9 +715,13 @@ class DiscordPlusClient(nextcord.Client):
         except nextcord.HTTPException as err:
             _LOGGER.debug("Could not confirm the click: %s", err)
 
-    async def _disable(self, channel_id: str, message_id: str) -> None:
+    async def _disable(
+        self, channel_id: str, message_id: str, disable: bool = True, append: str | None = None
+    ) -> None:
         try:
-            await async_edit(self.hass, self, channel_id, message_id, disable_buttons=True)
+            await async_edit(
+                self.hass, self, channel_id, message_id, disable_buttons=disable, append=append
+            )
         except HomeAssistantError as err:
             _LOGGER.debug("Buttons not greyed out: %s", err)
 
@@ -662,7 +803,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         entry.options.get(CONF_ALLOWED_USERS, entry.data.get(CONF_ALLOWED_USERS))
     )
 
-    client = DiscordPlusClient(hass, allowed)
+    client = DiscordPlusClient(hass, allowed, bool(entry.options.get(CONF_PRESENCE, False)))
+    client.entry_id = entry.entry_id
     client.i18n = await async_get_i18n(hass)
     _apply_options(client, entry)
     client.known = KnownButtons(hass)
@@ -690,9 +832,19 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await client.inputs.async_load()
     client.commands = OwnCommands(hass)
     await client.commands.async_load()
+    client.activity = Activity(hass)
+    await client.activity.async_load()
+    client.link_requests = LinkRequests(hass)
+    await client.link_requests.async_load()
+    client.deletes = PendingDeletes(hass, client)
+    await client.deletes.async_load()
+    client.status = BotStatus(hass)
+    await client.status.async_load()
 
     async def _close(*_: Any) -> None:
         client.live.async_stop()
+        client.activity.async_stop()
+        client.deletes.stop()
         await client.close()
         task.cancel()
 
@@ -736,6 +888,20 @@ async def _run_gateway(
     """Gateway connection; ask for a new token when Discord rejects it while running."""
     try:
         await client.connect(reconnect=True)
+    except nextcord.PrivilegedIntentsRequired:
+        # Presence is on, but the intents are not switched on in the Developer Portal.
+        _LOGGER.error("Discord refused the presence intents; presence is switched off again")
+        ir.async_create_issue(
+            hass,
+            DOMAIN,
+            ISSUE_PRIVILEGED,
+            is_fixable=False,
+            severity=ir.IssueSeverity.ERROR,
+            translation_key=ISSUE_PRIVILEGED,
+            learn_more_url=f"{DOCS_URL}/12-safety-ha-and-panel.md#discord-status-of-people",
+        )
+        hass.config_entries.async_update_entry(entry, options={**entry.options, CONF_PRESENCE: False})
+        return
     except nextcord.LoginFailure:
         pass
     except nextcord.ConnectionClosed as err:
@@ -751,18 +917,24 @@ def _apply_options(client: DiscordPlusClient, entry: ConfigEntry) -> None:
     client.allowed = parse_user_ids(
         entry.options.get(CONF_ALLOWED_USERS, entry.data.get(CONF_ALLOWED_USERS))
     )
-    client.rules = normalize_rules(entry.options.get(CONF_ROLE_RULES))
-    client.entity_rules = normalize_entity_rules(entry.options.get(CONF_ENTITY_RULES))
+    limits = normalize_limits(entry.options.get(CONF_LIMITS))
+    client.limits = limits
+    client.rules = with_limits(normalize_rules(entry.options.get(CONF_ROLE_RULES)), limits)
+    client.entity_rules = with_limits(normalize_entity_rules(entry.options.get(CONF_ENTITY_RULES)), limits)
     client.slash_enabled = bool(entry.options.get(CONF_SLASH, False))
     client.people = normalize_people(entry.options.get(CONF_PEOPLE))
     client.assist_enabled = bool(entry.options.get(CONF_ASSIST, False))
+    client.language = str(entry.options.get(CONF_LANGUAGE) or "")
 
 
 async def _options_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
     client: DiscordPlusClient = entry.runtime_data
     was_enabled = client.slash_enabled
     _apply_options(client, entry)
-    if set(entry.subentries) != client.subentry_ids:
+    if set(entry.subentries) != client.subentry_ids or bool(
+        entry.options.get(CONF_PRESENCE, False)
+    ) != client.presence_enabled:
+        # Presence changes the intents: those only change with a new connection.
         # A notify target was added or removed: its entity comes with a reload.
         hass.config_entries.async_schedule_reload(entry.entry_id)
         return
@@ -783,6 +955,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         return False
     async_remove_panel(hass)
     ir.async_delete_issue(hass, DOMAIN, ISSUE_PUBLIC_BOT)
+    ir.async_delete_issue(hass, DOMAIN, ISSUE_COMMANDS_SCOPE)
     if not [
         e
         for e in hass.config_entries.async_loaded_entries(DOMAIN)
@@ -796,6 +969,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         hass.services.async_remove(DOMAIN, SERVICE_REMOVE_BOARD)
         hass.services.async_remove(DOMAIN, SERVICE_ASK)
         hass.services.async_remove(DOMAIN, SERVICE_SET_COMMANDS)
+        hass.services.async_remove(DOMAIN, SERVICE_SET_STATUS)
+        hass.services.async_remove(DOMAIN, SERVICE_SUMMARY)
     return True
 
 
@@ -937,3 +1112,23 @@ def _register_services(hass: HomeAssistant) -> None:
         await async_set_commands(_client(hass), call.data["commands"])
 
     hass.services.async_register(DOMAIN, SERVICE_SET_COMMANDS, _set_commands, schema=SET_COMMANDS_SCHEMA)
+
+    async def _set_status(call: ServiceCall) -> None:
+        client = _client(hass)
+        await client.status.async_set(client, dict(call.data))
+
+    hass.services.async_register(DOMAIN, SERVICE_SET_STATUS, _set_status, schema=STATUS_SCHEMA)
+
+    async def _summary(call: ServiceCall) -> ServiceResponse:
+        """Summary of the activity log, by DM to the admins (or only returned)."""
+        client = _client(hass)
+        hours = call.data["hours"]
+        items = client.activity.since(hours) if client.activity else []
+        text = summary_text(client.i18n, client.public_lang, items, hours)
+        if call.data["send"]:
+            await async_send_detail(hass, client, [str(a) for a in sorted(client.allowed)], text)
+        return {"text": text, "count": len(items)}
+
+    hass.services.async_register(
+        DOMAIN, SERVICE_SUMMARY, _summary, schema=SUMMARY_SCHEMA, supports_response=SupportsResponse.OPTIONAL
+    )

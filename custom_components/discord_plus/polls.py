@@ -15,6 +15,7 @@ from typing import Any
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.storage import Store
 
+from .activity import fire_denied
 from .const import EVENT_POLL
 from .layout import poll_answers
 from .people import async_link_block, person_of, who
@@ -97,6 +98,7 @@ async def async_handle_vote(client: Any, kind: str, data: dict[str, Any]) -> Non
     block = await async_link_block(hass, client.people, user_id)
     if block is not None or not is_allowed(user_id, role_ids, custom_id, client.allowed, client.rules, person):
         _LOGGER.warning("Discord poll vote '%s' ignored for user ID %s (roles %s)", custom_id, user_id, role_ids)
+        fire_denied(hass, "link_rule" if block else "no_access", user_id, str(user_id), custom_id, data.get("channel_id"))
         return
     names = await client.async_user_names([str(user_id)])
     user_name = names.get(str(user_id)) or str(user_id)

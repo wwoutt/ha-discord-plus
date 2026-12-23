@@ -35,6 +35,10 @@ stays private until there is a fix.
 - **Diagnostics hold no token, IDs or names**, so you can attach them to an issue.
 - **PIN and a second admin** (per link, optional): risky actions can need a PIN (only a hash is
   stored; 3 wrong tries lock it for 5 minutes) and/or the approval of another admin by DM.
+- **Limits per role, user or person**: a time window, days, an end date and channels; outside
+  them there are no rights at all. A rule limited to channels never works in a DM.
+- **Refused attempts fire `discord_plus_denied`** and a rate limit (20 inputs per 30 seconds per
+  person) stops guessing and spamming. The panel shows an activity log and a safety checklist.
 - **DMs, reactions, commands and the message menu are checked too**, with their own rights
   (`dm`, `assist`, `send_to_ha`, `cmd:<name>`, the `reaction_id`). Without rights nothing happens.
 - **Unlocking and moving covers ask "are you sure?" first.** See
@@ -110,6 +114,18 @@ Disarming an alarm and opening or closing a valve ask "are you sure?" like unloc
 not. An alarm code is asked in a pop-up and passed on to Home Assistant; it is never stored or
 logged. A camera snapshot from a control button or `/ha` only goes to the person who asked, but it
 still leaves your home: keep cameras out of roles unless that is what you want.
+
+### Discord status of people (privileged intents)
+
+The option "Discord status of linked people" needs the privileged Presence and Server Members
+intents. With them the bot receives the online status and member list of your servers. Discord
+Plus only uses the status of linked people and keeps nothing; still, switch them on only if you use
+the sensors.
+
+### The export file
+
+The export in the panel holds Discord user and role IDs and the links to HA people (no token, no
+PINs). Keep it to yourself.
 
 ### Control panels show their states to the whole channel
 

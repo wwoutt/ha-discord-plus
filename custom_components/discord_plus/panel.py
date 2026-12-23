@@ -26,9 +26,19 @@ from homeassistant.helpers import area_registry as ar, label_registry as lr
 from homeassistant.loader import async_get_integration
 
 from .commands import CMD_PREFIX, CONTEXT_ID
-from .const import CONF_ASSIST, CONF_ENTITY_RULES, CONF_PEOPLE, CONF_ROLE_RULES, CONF_SLASH, DOMAIN, PANEL_COMPONENT, PANEL_URL, STATIC_URL
+from .const import CONF_ASSIST, CONF_ENTITY_RULES, CONF_LIMITS, CONF_PEOPLE, CONF_ROLE_RULES, CONF_SLASH, DOMAIN, PANEL_COMPONENT, PANEL_URL, STATIC_URL
 from .inputs import ASSIST_ID, DM_ID
-from .entity_rights import ACTIONS, SENSITIVE_DOMAINS, controllable_entities, entity_facts, normalize_entity_rules
+from .entity_rights import (
+    ACTIONS,
+    ANY_CHANNEL,
+    CURRENT_CHANNELS,
+    SENSITIVE_DOMAINS,
+    controllable_entities,
+    entity_facts,
+    normalize_entity_rules,
+    normalize_limits,
+    with_limits,
+)
 from .people import PERSON_DOMAIN, People, apply_pins, async_link_block, normalize_people, person_of, public_people
 from .slash import link_notification_id
 from .permissions import build_options, is_allowed, normalize_rules
@@ -119,12 +129,68 @@ def _user_rule_ids(client: Any) -> list[str]:
     return sorted(i for i, rule in rules.items() if rule.get("user"))
 
 
+def _bare(rules: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """Rules without their limits (those are sent and saved apart)."""
+    return {k: {kk: vv for kk, vv in v.items() if kk != "limits"} for k, v in rules.items()}
+
+
+def channels_payload(client: Any) -> list[dict[str, str]]:
+    """Text channels of the servers of the bot, for rules limited to channels."""
+    out = []
+    for guild in getattr(client, "guilds", None) or []:
+        for channel in guild.channels:
+            if isinstance(channel, (nextcord.TextChannel, nextcord.ForumChannel, nextcord.VoiceChannel)):
+                out.append({"id": str(channel.id), "name": channel.name, "guild": guild.name})
+    return out[:500]
+
+
+def security_payload(client: Any) -> dict[str, Any]:
+    """Facts for the security checklist; the panel turns them into ok / check this."""
+    everyone = {str(g.id) for g in getattr(client, "guilds", None) or []}  # @everyone role ID = server ID
+    sensitive = sorted(
+        rule.get("name") or key for key, rule in client.entity_rules.items()
+        if rule.get("sensitive") or any(e.split(".")[0] in SENSITIVE_DOMAINS for e in rule.get("entities", []))
+    )
+    all_buttons = sorted(
+        rule.get("name") or key for key, rule in client.rules.items()
+        if any(p in ("*", "**") for p in rule.get("allow", []))
+    )
+    return {
+        "bot_public": client.bot_public,
+        "admins": len(client.allowed),
+        "guilds": [
+            {
+                "name": g.name,
+                "mfa": int(getattr(g.mfa_level, "value", g.mfa_level) or 0),
+                "verification": int(getattr(g.verification_level, "value", g.verification_level) or 0),
+            }
+            for g in getattr(client, "guilds", None) or []
+        ],
+        "sensitive_rules": sensitive,
+        "all_buttons_rules": all_buttons,
+        "everyone_rules": sorted(k for k in {**client.rules, **client.entity_rules} if k in everyone),
+        "assist": client.assist_enabled,
+        "pins": sum(1 for link in client.people.values() if link.get("pin_hash")),
+        "approval": sum(1 for link in client.people.values() if link.get("approval")),
+    }
+
+
+def activity_payload(client: Any) -> list[dict[str, Any]]:
+    """The newest 100 actions and refusals, newest first."""
+    items = list(client.activity.items)[-100:] if getattr(client, "activity", None) else []
+    return items[::-1]
+
+
 def permissions_payload(client: Any, roles: list, roles_error: str | None) -> dict[str, Any]:
     return {
         "status": status_payload(client),
         "admins": sorted(str(i) for i in client.allowed),
-        "rules": client.rules,
-        "entity_rules": client.entity_rules,
+        "rules": _bare(client.rules),
+        "entity_rules": _bare(client.entity_rules),
+        "limits": getattr(client, "limits", {}),
+        "channels": channels_payload(client),
+        "security": security_payload(client),
+        "activity": activity_payload(client),
         "slash_command": client.slash_enabled,
         "assist": client.assist_enabled,
         "buttons": client.known.as_list() if client.known else [],
@@ -207,6 +273,7 @@ async def ws_get_permissions(
         vol.Optional("slash_command"): bool,
         vol.Optional("assist"): bool,
         vol.Optional("people"): dict,
+        vol.Optional("limits"): dict,
     }
 )
 @websocket_api.require_admin
@@ -226,6 +293,7 @@ def ws_save_permissions(
             msg.get("slash_command"),
             apply_pins(msg["people"], getattr(entry.runtime_data, "people", {})) if "people" in msg else None,
             msg.get("assist"),
+            msg.get("limits"),
         )
     except ValueError as err:
         connection.send_error(msg["id"], "invalid", str(err))
@@ -242,6 +310,7 @@ def ws_save_permissions(
             "slash_command": options.get(CONF_SLASH, False),
             "assist": options.get(CONF_ASSIST, False),
             "people": public_people(options.get(CONF_PEOPLE, {})),
+            "limits": options.get(CONF_LIMITS, {}),
         },
     )
 
@@ -270,10 +339,16 @@ def rights_preview(
     entity_rules: Any,
     buttons: list[str],
     person: str | None = None,
+    limits: Any = None,
 ) -> dict[str, Any]:
-    """Welke bekende knoppen en welke entiteiten deze gebruiker met deze rollen mag."""
-    rules = normalize_rules(rules)
-    entity_rules = normalize_entity_rules(entity_rules)
+    """Welke bekende knoppen en welke entiteiten deze gebruiker met deze rollen mag.
+
+    Time windows and end dates count (as they are now); channel limits do not.
+    """
+    limits = normalize_limits(limits)
+    rules = with_limits(normalize_rules(rules), limits)
+    entity_rules = with_limits(normalize_entity_rules(entity_rules), limits)
+    CURRENT_CHANNELS.set(ANY_CHANNEL)
     return {
         "admin": user_id in admins,
         "buttons": [b for b in buttons if is_allowed(user_id, role_ids, b, admins, rules, person)],
@@ -312,6 +387,7 @@ async def person_preview(
         vol.Required("rules"): dict,
         vol.Required("entity_rules"): dict,
         vol.Optional("people"): dict,
+        vol.Optional("limits"): dict,
         vol.Optional("language"): str,
     }
 )
@@ -350,7 +426,7 @@ async def ws_test_user(
             "roles": [str(r) for r in role_ids],
             **rights_preview(
                 hass, user_id, role_ids, admins, msg["rules"], msg["entity_rules"], buttons,
-                person_of(people, msg["user_id"]),
+                person_of(people, msg["user_id"]), msg.get("limits", getattr(client, "limits", {})),
             ),
         },
     )

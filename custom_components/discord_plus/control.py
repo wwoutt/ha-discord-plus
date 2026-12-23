@@ -24,6 +24,7 @@ from homeassistant.core import Context, HomeAssistant, split_entity_id
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.util import dt as dt_util
 
+from .activity import fire_denied
 from .const import DOMAIN, EVENT_BUTTON, MAX_MESSAGE
 from .confirm import Pending
 from .entity_rights import (
@@ -571,6 +572,7 @@ async def _answer_approval(client: DiscordPlusClient, interaction: nextcord.Inte
         return
     future, requester = entry
     if user_id not in client.allowed or user_id == requester or await async_link_block(client.hass, client.people, user_id):
+        fire_denied(client.hass, "no_access", user_id, str(interaction.user), "approval")
         await interaction.response.send_message(i18n.text(lang, "no_access_button", user_id=user_id), ephemeral=True)
         return
     result = (choice == APPROVE, str(interaction.user))
@@ -716,6 +718,7 @@ async def handle_control_click(
         person_of(client.people, user_id),
     ):
         _LOGGER.warning("Discord control '%s' denied for ID %s", custom_id, user_id)
+        fire_denied(hass, "no_access", user_id, str(interaction.user), f"{action} {entity_id}", interaction.channel_id)
         await interaction.response.send_message(
             i18n.text(lang, "no_access_control", user_id=user_id), ephemeral=True
         )

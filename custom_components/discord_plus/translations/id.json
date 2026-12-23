@@ -16,6 +16,13 @@
         "data": {
           "api_token": "Token bot"
         }
+      },
+      "reconfigure": {
+        "title": "Ubah nama notify",
+        "description": "Layanan notify menjadi notify.nama. Otomasi yang memakai nama lama juga harus diubah.",
+        "data": {
+          "notify_name": "Nama layanan notify"
+        }
       }
     },
     "error": {
@@ -26,7 +33,8 @@
     },
     "abort": {
       "already_configured": "Sudah dikonfigurasi",
-      "reauth_successful": "OK"
+      "reauth_successful": "OK",
+      "reconfigure_successful": "Tersimpan"
     }
   },
   "options": {
@@ -34,7 +42,12 @@
       "init": {
         "title": "Admin",
         "data": {
-          "allowed_user_ids": "Admin: ID pengguna Discord yang boleh memakai semua tombol (pisahkan dengan koma)"
+          "allowed_user_ids": "Admin: ID pengguna Discord yang boleh memakai semua tombol (pisahkan dengan koma)",
+          "language": "Bahasa teks publik bot",
+          "presence": "Status Discord orang yang ditautkan (perlu intent istimewa)"
+        },
+        "data_description": {
+          "presence": "Aktifkan dulu Presence Intent dan Server Members Intent untuk bot di Discord Developer Portal. Tanpa itu, opsi ini mati sendiri lagi."
         }
       }
     },
@@ -142,6 +155,10 @@
         "once": {
           "name": "Hanya sekali",
           "description": "Tombol dan menu hanya berlaku untuk klik pertama yang diizinkan, lalu menjadi abu-abu."
+        },
+        "show_choice": {
+          "name": "Tampilkan pilihan",
+          "description": "Menulis di bawah pesan siapa memilih apa, misalnya ✔ Sam memilih Buka."
         }
       }
     },
@@ -318,6 +335,38 @@
           "description": "Daftar perintah: nama, deskripsi, dan opsi (nama, tipe, wajib, pilihan)."
         }
       }
+    },
+    "set_status": {
+      "name": "Atur status bot",
+      "description": "Yang ditampilkan bot di bawah namanya di Discord. Tetap ada setelah dimulai ulang.",
+      "fields": {
+        "text": {
+          "name": "Teks",
+          "description": "Teks status; kosong menghapusnya."
+        },
+        "type": {
+          "name": "Jenis",
+          "description": "custom (hanya teks), playing, listening, watching, atau competing."
+        },
+        "status": {
+          "name": "Status",
+          "description": "online, idle, dnd (jangan ganggu), atau invisible."
+        }
+      }
+    },
+    "send_summary": {
+      "name": "Kirim ringkasan",
+      "description": "Ringkasan log aktivitas lewat DM ke admin; juga dikembalikan sebagai respons.",
+      "fields": {
+        "hours": {
+          "name": "Jam",
+          "description": "Periode ringkasan (1–168 jam)."
+        },
+        "send": {
+          "name": "Kirim",
+          "description": "Kirim lewat DM ke admin. Mati: hanya kembalikan teksnya."
+        }
+      }
     }
   },
   "exceptions": {
@@ -362,6 +411,14 @@
     "public_bot": {
       "title": "Bot Discord {bot} bersifat publik",
       "description": "Sekarang siapa pun dapat menambahkan bot Anda {bot} ke server Discord mereka sendiri. Tanpa hak mereka tidak dapat mengontrol apa pun, tetapi /ha muncul di server mereka dan peran mereka tampil di panel Discord Plus, tempat Anda bisa salah memilih.\n\nMatikan di Discord Developer Portal, pada aplikasi Anda:\n1. **Installation**: setel **Install Link** ke **None** lalu simpan.\n2. **Bot**: matikan **Public Bot** lalu simpan.\n\nLalu muat ulang Discord Plus; peringatan ini akan hilang."
+    },
+    "commands_scope": {
+      "title": "Discord Plus tidak bisa membuat perintah garis miring",
+      "description": "Discord menolak mendaftarkan /ha atau perintahmu sendiri. Biasanya bot ditambahkan tanpa scope applications.commands. Tambahkan bot lagi dengan tautan undangan berisi bot dan applications.commands (tidak perlu dihapus dulu), lalu muat ulang Discord Plus."
+    },
+    "privileged_intents": {
+      "title": "Status Discord orang perlu intent",
+      "description": "Discord menolak intent kehadiran, jadi Discord Plus mematikan opsi itu. Di Discord Developer Portal, di aplikasimu → Bot, aktifkan Presence Intent dan Server Members Intent, lalu aktifkan lagi opsinya."
     }
   },
   "bot_messages": {
@@ -525,7 +582,12 @@
     "no_snapshot": "tidak ada gambar kamera",
     "cooldown": "⏳ Tunggu {seconds} dtk sebelum memakai ini lagi.",
     "already_answered": "Ini sudah dijawab.",
-    "sent_to_ha": "✅ Terkirim ke Home Assistant."
+    "sent_to_ha": "✅ Terkirim ke Home Assistant.",
+    "rate_limited": "🐢 Terlalu banyak tindakan sekaligus. Tunggu sebentar lalu coba lagi.",
+    "summary_title": "📋 Discord Plus, {hours} jam terakhir",
+    "summary_counts": "{clicks} klik dan pilihan · {messages} pesan · {reactions} reaksi · {commands} perintah · {votes} suara · {denied} ditolak",
+    "summary_denied": "Ditolak:",
+    "chose": "✔ {user} memilih {choice}"
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -657,7 +719,67 @@
     "pinRemove": "Hapus PIN",
     "pinHelp": "4 sampai 12 digit, ditanyakan di jendela pop-up sebelum tindakan berisiko. Hanya hash yang disimpan. 3 kali salah: terkunci 5 menit.",
     "assistLabel": "Assist di pesan langsung",
-    "assistHelp": "Pengguna tertaut yang boleh 'Bicara dengan Assist' berbicara lewat DM dengan asisten suara Home Assistant sebagai pengguna HA mereka sendiri. Mati: DM hanya memicu event."
+    "assistHelp": "Pengguna tertaut yang boleh 'Bicara dengan Assist' berbicara lewat DM dengan asisten suara Home Assistant sebagai pengguna HA mereka sendiri. Mati: DM hanya memicu event.",
+    "tabRights": "Hak",
+    "tabLinks": "Tautan",
+    "tabActivity": "Aktivitas dan keamanan",
+    "tabTools": "Alat",
+    "roleSearch": "Cari peran, pengguna, dan orang",
+    "bulkSelect": "Pilih untuk mengubah beberapa sekaligus",
+    "bulkSelected": "{n} dipilih",
+    "bulkApply": "Terapkan ke yang dipilih…",
+    "bulkClear": "Hapus pilihan",
+    "copyFrom": "Salin hak dari",
+    "limitsTitle": "Batas: jam, hari, tanggal akhir, kanal",
+    "limitsHelp": "Opsional. Di luar batas ini peran, pengguna, atau orang ini tidak punya hak apa pun (admin tidak pernah dibatasi). Kosong: selalu.",
+    "limitTime": "Jam",
+    "limitDays": "Hari",
+    "limitUntil": "Sampai",
+    "limitChannels": "Hanya di kanal ini (dan utasnya)",
+    "limitsClear": "Hapus batas",
+    "badgeLimited": "Dibatasi",
+    "badgeExpired": "Kedaluwarsa",
+    "activityTitle": "Aktivitas",
+    "activityHelp": "100 tindakan dan percobaan ditolak terbaru. Teks pesan dan jawaban formulir tidak disimpan.",
+    "activityEmpty": "Belum ada.",
+    "refresh": "Muat ulang",
+    "kindClick": "Klik atau pilihan",
+    "kindPollVote": "Suara polling",
+    "kindMessage": "Pesan",
+    "kindReaction": "Reaksi",
+    "kindCommand": "Perintah",
+    "kindDenied": "Ditolak",
+    "securityTitle": "Daftar periksa keamanan",
+    "securityHelp": "Hal yang perlu diperiksa di Discord dan di hak ini. Oranye bukan salah, tapi pastikan memang itu yang kamu mau.",
+    "secPublicOk": "Public Bot mati",
+    "secPublicBad": "Public Bot aktif: siapa pun bisa menambahkan bot ke servernya",
+    "secMfaOk": "{guild}: moderator wajib 2FA",
+    "secMfaBad": "{guild}: 2FA untuk moderator mati",
+    "secVerifyOk": "{guild}: tingkat verifikasi sedang atau lebih tinggi",
+    "secVerifyLow": "{guild}: tingkat verifikasi rendah atau tidak ada",
+    "secEveryone": "@everyone punya hak",
+    "secAllButtons": "Semua tombol (juga DM dan Assist): {names}",
+    "secAllButtonsNone": "Tidak ada yang punya semua tombol",
+    "secSensitive": "Kunci, alarm, katup, atau kamera: {names}",
+    "secSensitiveNone": "Selain admin, tidak ada yang punya kunci, alarm, katup, atau kamera",
+    "secAssist": "Assist lewat DM aktif",
+    "secPins": "PIN: {pins} tautan · admin kedua: {approval} tautan",
+    "builderTitle": "Pembuat pesan",
+    "builderHelp": "Buat pesan dengan tombol, salin YAML ke otomasi, atau kirim tes sekarang.",
+    "bChannel": "ID kanal atau pengguna",
+    "bMessage": "Teks",
+    "bButtons": "Tombol, satu per baris",
+    "bButtonsPlaceholder": "Label | custom_id | gaya\nBuka | lock.pintu_depan | unlock\nSitus | https://example.com",
+    "bCopy": "Salin YAML",
+    "bCopied": "Disalin",
+    "bSend": "Kirim tes",
+    "bSent": "Terkirim",
+    "backupTitle": "Ekspor dan impor",
+    "backupHelp": "Semua hak, batas, dan tautan dalam satu file. PIN tidak termasuk. Setelah impor, periksa semuanya dan tekan Simpan.",
+    "exportBtn": "Ekspor",
+    "importBtn": "Impor…",
+    "importDone": "Diimpor: periksa dan simpan",
+    "importBad": "Ini bukan file pengaturan Discord Plus"
   },
   "config_subentries": {
     "target": {
@@ -684,6 +806,21 @@
     "sensor": {
       "last_action": {
         "name": "Tindakan Discord terakhir {person}"
+      },
+      "latency": {
+        "name": "Latensi"
+      },
+      "voice": {
+        "name": "Di suara"
+      },
+      "presence": {
+        "name": "Status Discord {person}",
+        "state": {
+          "online": "Online",
+          "idle": "Idle",
+          "dnd": "Jangan ganggu",
+          "offline": "Offline"
+        }
       }
     },
     "event": {
@@ -704,6 +841,36 @@
           }
         }
       }
+    },
+    "binary_sensor": {
+      "connected": {
+        "name": "Terhubung"
+      }
+    },
+    "calendar": {
+      "events": {
+        "name": "Acara Discord"
+      }
+    }
+  },
+  "selector": {
+    "language": {
+      "options": {
+        "auto": "Bahasa Home Assistant"
+      }
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "button": "Tombol, menu, atau formulir dipakai",
+      "poll_vote": "Suara polling",
+      "message": "Pesan langsung ke bot",
+      "reaction": "Reaksi",
+      "command": "Perintah sendiri dipakai",
+      "denied": "Percobaan ditolak"
+    },
+    "extra_fields": {
+      "custom_id": "custom_id (opsional)"
     }
   }
 }

@@ -20,6 +20,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.storage import Store
 
+from .activity import fire_denied
 from .const import EVENT_COMMAND, EVENT_MESSAGE
 from .i18n import DEFAULT_LANGUAGE
 from .inputs import message_event
@@ -183,6 +184,7 @@ async def handle_custom_command(client: DiscordPlusClient, interaction: nextcord
         user_id, role_ids, rights_id, client.allowed, client.rules, person_of(client.people, user_id)
     ):
         _LOGGER.warning("Discord command '%s' denied for ID %s", rights_id, user_id)
+        fire_denied(client.hass, "link_rule" if block else "no_access", user_id, str(interaction.user), rights_id, interaction.channel_id)
         text = i18n.text(lang, block[0], **block[1]) if block else i18n.text(lang, "no_access_button", user_id=user_id)
         await interaction.response.send_message(text, ephemeral=True)
         return

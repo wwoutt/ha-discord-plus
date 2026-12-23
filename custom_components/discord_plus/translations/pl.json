@@ -16,6 +16,13 @@
         "data": {
           "api_token": "Token bota"
         }
+      },
+      "reconfigure": {
+        "title": "Zmień nazwę notify",
+        "description": "Usługa notify stanie się notify.nazwa. Automatyzacje używające starej nazwy też trzeba zmienić.",
+        "data": {
+          "notify_name": "Nazwa usługi notify"
+        }
       }
     },
     "error": {
@@ -26,7 +33,8 @@
     },
     "abort": {
       "already_configured": "Już skonfigurowano",
-      "reauth_successful": "OK"
+      "reauth_successful": "OK",
+      "reconfigure_successful": "Zapisano"
     }
   },
   "options": {
@@ -34,7 +42,12 @@
       "init": {
         "title": "Administratorzy",
         "data": {
-          "allowed_user_ids": "Administratorzy: ID użytkowników Discorda, którzy mogą używać wszystkich przycisków (oddzielone przecinkami)"
+          "allowed_user_ids": "Administratorzy: ID użytkowników Discorda, którzy mogą używać wszystkich przycisków (oddzielone przecinkami)",
+          "language": "Język publicznych tekstów bota",
+          "presence": "Status Discord powiązanych osób (wymaga uprzywilejowanych intencji)"
+        },
+        "data_description": {
+          "presence": "Najpierw włącz Presence Intent i Server Members Intent dla bota w Discord Developer Portal. Bez nich ta opcja sama się wyłączy."
         }
       }
     },
@@ -142,6 +155,10 @@
         "once": {
           "name": "Tylko raz",
           "description": "Przyciski i menu działają tylko dla pierwszego dozwolonego kliknięcia, potem są wyszarzone."
+        },
+        "show_choice": {
+          "name": "Pokaż wybór",
+          "description": "Pisze pod wiadomością, kto co wybrał, na przykład ✔ Sam wybrał Otwórz."
         }
       }
     },
@@ -318,6 +335,38 @@
           "description": "Lista poleceń: nazwa, opis i opcje (nazwa, typ, wymagane, wybory)."
         }
       }
+    },
+    "set_status": {
+      "name": "Ustaw status bota",
+      "description": "To, co bot pokazuje pod nazwą w Discordzie. Zostaje po restarcie.",
+      "fields": {
+        "text": {
+          "name": "Tekst",
+          "description": "Tekst statusu; puste usuwa."
+        },
+        "type": {
+          "name": "Rodzaj",
+          "description": "custom (tylko tekst), playing, listening, watching lub competing."
+        },
+        "status": {
+          "name": "Status",
+          "description": "online, idle, dnd (nie przeszkadzać) lub invisible."
+        }
+      }
+    },
+    "send_summary": {
+      "name": "Wyślij podsumowanie",
+      "description": "Podsumowanie dziennika aktywności przez DM do administratorów; zwracane też jako odpowiedź.",
+      "fields": {
+        "hours": {
+          "name": "Godziny",
+          "description": "Okres podsumowania (1–168 godzin)."
+        },
+        "send": {
+          "name": "Wyślij",
+          "description": "Wyślij przez DM do administratorów. Wyłączone: tylko zwróć tekst."
+        }
+      }
     }
   },
   "exceptions": {
@@ -362,6 +411,14 @@
     "public_bot": {
       "title": "Bot Discorda {bot} jest publiczny",
       "description": "Każdy może teraz dodać twojego bota {bot} do własnego serwera Discorda. Bez uprawnień niczym nie steruje, ale /ha pojawia się na tym serwerze, a jego role widać w panelu Discord Plus, gdzie możesz przez pomyłkę wybrać złą.\n\nWyłącz to w Discord Developer Portal, w swojej aplikacji:\n1. **Installation**: ustaw **Install Link** na **None** i zapisz.\n2. **Bot**: wyłącz **Public Bot** i zapisz.\n\nNastępnie przeładuj Discord Plus; to ostrzeżenie zniknie."
+    },
+    "commands_scope": {
+      "title": "Discord Plus nie może utworzyć poleceń ukośnika",
+      "description": "Discord odmówił zarejestrowania /ha lub Twoich poleceń. Zwykle bot został dodany bez zakresu applications.commands. Dodaj bota ponownie linkiem z bot i applications.commands (nie trzeba go wcześniej usuwać), a potem przeładuj Discord Plus."
+    },
+    "privileged_intents": {
+      "title": "Status Discord osób wymaga intencji",
+      "description": "Discord odrzucił intencje obecności, więc Discord Plus wyłączył tę opcję. W Discord Developer Portal, w swojej aplikacji → Bot, włącz Presence Intent i Server Members Intent, a potem ponownie włącz opcję."
     }
   },
   "bot_messages": {
@@ -525,7 +582,12 @@
     "no_snapshot": "brak obrazu z kamery",
     "cooldown": "⏳ Odczekaj {seconds} s, zanim użyjesz tego ponownie.",
     "already_answered": "Już udzielono odpowiedzi.",
-    "sent_to_ha": "✅ Wysłano do Home Assistant."
+    "sent_to_ha": "✅ Wysłano do Home Assistant.",
+    "rate_limited": "🐢 Za dużo akcji naraz. Poczekaj chwilę i spróbuj ponownie.",
+    "summary_title": "📋 Discord Plus, ostatnie {hours} godz.",
+    "summary_counts": "{clicks} kliknięć i wyborów · {messages} wiadomości · {reactions} reakcji · {commands} poleceń · {votes} głosów · {denied} odrzuconych",
+    "summary_denied": "Odrzucone:",
+    "chose": "✔ {user} wybrał(a) {choice}"
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -657,7 +719,67 @@
     "pinRemove": "Usuń PIN",
     "pinHelp": "Od 4 do 12 cyfr, pytany w okienku przed ryzykownymi akcjami. Przechowywany jest tylko skrót. 3 błędy: blokada na 5 minut.",
     "assistLabel": "Assist w wiadomościach prywatnych",
-    "assistHelp": "Połączeni użytkownicy z prawem 'Rozmowa z Assist' rozmawiają przez DM z asystentem głosowym Home Assistant jako własny użytkownik HA. Wyłączone: DM wywołuje tylko zdarzenie."
+    "assistHelp": "Połączeni użytkownicy z prawem 'Rozmowa z Assist' rozmawiają przez DM z asystentem głosowym Home Assistant jako własny użytkownik HA. Wyłączone: DM wywołuje tylko zdarzenie.",
+    "tabRights": "Uprawnienia",
+    "tabLinks": "Powiązania",
+    "tabActivity": "Aktywność i bezpieczeństwo",
+    "tabTools": "Narzędzia",
+    "roleSearch": "Szukaj ról, użytkowników i osób",
+    "bulkSelect": "Zaznacz, aby zmienić kilka naraz",
+    "bulkSelected": "Zaznaczono: {n}",
+    "bulkApply": "Zastosuj do zaznaczonych…",
+    "bulkClear": "Wyczyść zaznaczenie",
+    "copyFrom": "Kopiuj uprawnienia z",
+    "limitsTitle": "Ograniczenia: godzina, dni, data końca, kanały",
+    "limitsHelp": "Opcjonalne. Poza tymi ograniczeniami ta rola, użytkownik lub osoba nie ma żadnych uprawnień (administratorzy nigdy nie są ograniczani). Puste: zawsze.",
+    "limitTime": "Godzina",
+    "limitDays": "Dni",
+    "limitUntil": "Do",
+    "limitChannels": "Tylko na tych kanałach (i w ich wątkach)",
+    "limitsClear": "Usuń ograniczenia",
+    "badgeLimited": "Ograniczone",
+    "badgeExpired": "Wygasło",
+    "activityTitle": "Aktywność",
+    "activityHelp": "Najnowsze 100 akcji i odrzuconych prób. Treści wiadomości i odpowiedzi z formularzy nie są zapisywane.",
+    "activityEmpty": "Jeszcze nic.",
+    "refresh": "Odśwież",
+    "kindClick": "Kliknięcie lub wybór",
+    "kindPollVote": "Głos w ankiecie",
+    "kindMessage": "Wiadomość",
+    "kindReaction": "Reakcja",
+    "kindCommand": "Polecenie",
+    "kindDenied": "Odrzucone",
+    "securityTitle": "Lista kontrolna bezpieczeństwa",
+    "securityHelp": "Rzeczy do sprawdzenia w Discordzie i w tych uprawnieniach. Pomarańczowy to nie błąd, ale sprawdź, czy tak ma być.",
+    "secPublicOk": "Public Bot jest wyłączony",
+    "secPublicBad": "Public Bot jest włączony: każdy może dodać bota do swojego serwera",
+    "secMfaOk": "{guild}: moderatorzy muszą mieć 2FA",
+    "secMfaBad": "{guild}: 2FA dla moderatorów jest wyłączone",
+    "secVerifyOk": "{guild}: poziom weryfikacji średni lub wyższy",
+    "secVerifyLow": "{guild}: poziom weryfikacji niski lub brak",
+    "secEveryone": "@everyone ma uprawnienia",
+    "secAllButtons": "Wszystkie przyciski (także DM i Assist): {names}",
+    "secAllButtonsNone": "Nikt nie ma wszystkich przycisków",
+    "secSensitive": "Zamki, alarmy, zawory lub kamery: {names}",
+    "secSensitiveNone": "Poza administratorami nikt nie ma zamków, alarmów, zaworów ani kamer",
+    "secAssist": "Assist przez DM jest włączony",
+    "secPins": "PIN: {pins} powiązań · drugi administrator: {approval} powiązań",
+    "builderTitle": "Kreator wiadomości",
+    "builderHelp": "Utwórz wiadomość z przyciskami, skopiuj YAML do automatyzacji lub wyślij teraz test.",
+    "bChannel": "ID kanału lub użytkownika",
+    "bMessage": "Tekst",
+    "bButtons": "Przyciski, jeden na linię",
+    "bButtonsPlaceholder": "Etykieta | custom_id | styl\nOtwórz | lock.drzwi | unlock\nStrona | https://example.com",
+    "bCopy": "Kopiuj YAML",
+    "bCopied": "Skopiowano",
+    "bSend": "Wyślij test",
+    "bSent": "Wysłano",
+    "backupTitle": "Eksport i import",
+    "backupHelp": "Wszystkie uprawnienia, ograniczenia i powiązania w jednym pliku. Bez kodów PIN. Po imporcie sprawdź wszystko i kliknij Zapisz.",
+    "exportBtn": "Eksportuj",
+    "importBtn": "Importuj…",
+    "importDone": "Zaimportowano: sprawdź i zapisz",
+    "importBad": "To nie jest plik ustawień Discord Plus"
   },
   "config_subentries": {
     "target": {
@@ -684,6 +806,21 @@
     "sensor": {
       "last_action": {
         "name": "Ostatnia akcja Discord {person}"
+      },
+      "latency": {
+        "name": "Opóźnienie"
+      },
+      "voice": {
+        "name": "Na głosowym"
+      },
+      "presence": {
+        "name": "Status Discord {person}",
+        "state": {
+          "online": "Dostępny",
+          "idle": "Zaraz wracam",
+          "dnd": "Nie przeszkadzać",
+          "offline": "Niedostępny"
+        }
       }
     },
     "event": {
@@ -704,6 +841,36 @@
           }
         }
       }
+    },
+    "binary_sensor": {
+      "connected": {
+        "name": "Połączony"
+      }
+    },
+    "calendar": {
+      "events": {
+        "name": "Wydarzenia Discord"
+      }
+    }
+  },
+  "selector": {
+    "language": {
+      "options": {
+        "auto": "Język Home Assistant"
+      }
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "button": "Użyto przycisku, menu lub formularza",
+      "poll_vote": "Głos w ankiecie",
+      "message": "Wiadomość prywatna do bota",
+      "reaction": "Reakcja",
+      "command": "Użyto własnego polecenia",
+      "denied": "Próba odrzucona"
+    },
+    "extra_fields": {
+      "custom_id": "custom_id (opcjonalne)"
     }
   }
 }

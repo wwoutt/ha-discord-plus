@@ -16,6 +16,13 @@
         "data": {
           "api_token": "Bot-token"
         }
+      },
+      "reconfigure": {
+        "title": "Notify-naam wijzigen",
+        "description": "De notify-service wordt notify.naam. Automatiseringen die de oude naam gebruiken moeten ook aangepast worden.",
+        "data": {
+          "notify_name": "Naam van de notify-service"
+        }
       }
     },
     "error": {
@@ -26,7 +33,8 @@
     },
     "abort": {
       "already_configured": "Is al ingesteld",
-      "reauth_successful": "OK"
+      "reauth_successful": "OK",
+      "reconfigure_successful": "Opgeslagen"
     }
   },
   "options": {
@@ -34,7 +42,12 @@
       "init": {
         "title": "Beheerders",
         "data": {
-          "allowed_user_ids": "Beheerders: Discord-gebruikers-ID's die alle knoppen mogen gebruiken (komma-gescheiden)"
+          "allowed_user_ids": "Beheerders: Discord-gebruikers-ID's die alle knoppen mogen gebruiken (komma-gescheiden)",
+          "language": "Taal voor openbare bot-teksten",
+          "presence": "Discord-status van gekoppelde personen (vraagt bevoorrechte intents)"
+        },
+        "data_description": {
+          "presence": "Zet eerst Presence Intent en Server Members Intent aan voor de bot in het Discord Developer Portal. Zonder die intents schakelt deze optie zichzelf weer uit."
         }
       }
     },
@@ -142,6 +155,10 @@
         "once": {
           "name": "Maar één keer",
           "description": "Knoppen en menu's werken alleen voor de eerste toegestane klik en worden daarna grijs."
+        },
+        "show_choice": {
+          "name": "Keuze tonen",
+          "description": "Schrijf onder het bericht wie wat koos, bijvoorbeeld ✔ Sam koos Open."
         }
       }
     },
@@ -318,6 +335,38 @@
           "description": "Lijst van commando's: naam, beschrijving en opties (naam, type, verplicht, keuzes)."
         }
       }
+    },
+    "set_status": {
+      "name": "Botstatus instellen",
+      "description": "Wat de bot in Discord onder zijn naam toont. Blijft na een herstart.",
+      "fields": {
+        "text": {
+          "name": "Tekst",
+          "description": "Statustekst; leeg haalt hem weg."
+        },
+        "type": {
+          "name": "Soort",
+          "description": "custom (alleen de tekst), playing, listening, watching of competing."
+        },
+        "status": {
+          "name": "Status",
+          "description": "online, idle, dnd (niet storen) of invisible."
+        }
+      }
+    },
+    "send_summary": {
+      "name": "Samenvatting sturen",
+      "description": "Samenvatting van het activiteitenlog per DM aan de beheerders; ook terug als response.",
+      "fields": {
+        "hours": {
+          "name": "Uren",
+          "description": "Periode van de samenvatting (1–168 uur)."
+        },
+        "send": {
+          "name": "Sturen",
+          "description": "Per DM naar de beheerders sturen. Uit: alleen de tekst teruggeven."
+        }
+      }
     }
   },
   "exceptions": {
@@ -362,6 +411,14 @@
     "public_bot": {
       "title": "Discord-bot {bot} is openbaar",
       "description": "Iedereen kan je bot {bot} nu aan een eigen Discord-server toevoegen. Zonder rechten kan diegene niets bedienen, maar /ha verschijnt op die server en de rollen daarvan staan in het Discord Plus-paneel, waar je per ongeluk de verkeerde kunt kiezen.\n\nZet het uit in het Discord Developer Portal, bij je applicatie:\n1. **Installation**: zet **Install Link** op **None** en sla op.\n2. **Bot**: zet **Public Bot** uit en sla op.\n\nHerlaad daarna Discord Plus; deze waarschuwing verdwijnt dan."
+    },
+    "commands_scope": {
+      "title": "Discord Plus kan geen slash-commando's instellen",
+      "description": "Discord weigerde /ha of je eigen commando's te registreren. Meestal is de bot toegevoegd zonder de scope applications.commands. Voeg de bot opnieuw toe met een uitnodigingslink met bot en applications.commands (eerst verwijderen hoeft niet) en herlaad daarna Discord Plus."
+    },
+    "privileged_intents": {
+      "title": "Discord-status van personen vraagt intents",
+      "description": "Discord weigerde de presence-intents, daarom heeft Discord Plus die optie uitgezet. Zet in het Discord Developer Portal, bij je applicatie → Bot, Presence Intent en Server Members Intent aan en zet de optie daarna weer aan."
     }
   },
   "bot_messages": {
@@ -525,7 +582,12 @@
     "no_snapshot": "geen camerabeeld",
     "cooldown": "⏳ Wacht {seconds} s voor je dit opnieuw gebruikt.",
     "already_answered": "Dit is al beantwoord.",
-    "sent_to_ha": "✅ Naar Home Assistant gestuurd."
+    "sent_to_ha": "✅ Naar Home Assistant gestuurd.",
+    "rate_limited": "🐢 Te veel acties tegelijk. Wacht even en probeer het opnieuw.",
+    "summary_title": "📋 Discord Plus, laatste {hours} uur",
+    "summary_counts": "{clicks} klikken en keuzes · {messages} berichten · {reactions} reacties · {commands} commando's · {votes} stemmen · {denied} geweigerd",
+    "summary_denied": "Geweigerd:",
+    "chose": "✔ {user} koos {choice}"
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -657,7 +719,67 @@
     "pinRemove": "Pincode verwijderen",
     "pinHelp": "4 tot 12 cijfers, gevraagd in een pop-up vóór risicovolle acties. Alleen een hash wordt bewaard. 3 keer fout: 5 minuten geblokkeerd.",
     "assistLabel": "Assist in privéberichten",
-    "assistHelp": "Gekoppelde gebruikers die 'Praten met Assist' mogen, praten per DM met de spraakassistent van Home Assistant, als hun eigen HA-gebruiker. Uit: een DM geeft alleen een event."
+    "assistHelp": "Gekoppelde gebruikers die 'Praten met Assist' mogen, praten per DM met de spraakassistent van Home Assistant, als hun eigen HA-gebruiker. Uit: een DM geeft alleen een event.",
+    "tabRights": "Rechten",
+    "tabLinks": "Koppelingen",
+    "tabActivity": "Activiteit en veiligheid",
+    "tabTools": "Hulpmiddelen",
+    "roleSearch": "Zoek rollen, gebruikers en personen",
+    "bulkSelect": "Selecteer om er meerdere tegelijk te wijzigen",
+    "bulkSelected": "{n} geselecteerd",
+    "bulkApply": "Toepassen op de selectie…",
+    "bulkClear": "Selectie wissen",
+    "copyFrom": "Rechten kopiëren van",
+    "limitsTitle": "Beperkingen: tijd, dagen, einddatum, kanalen",
+    "limitsHelp": "Optioneel. Buiten deze beperkingen heeft deze rol, gebruiker of persoon geen enkel recht (beheerders worden nooit beperkt). Leeg: altijd.",
+    "limitTime": "Tijd",
+    "limitDays": "Dagen",
+    "limitUntil": "Tot",
+    "limitChannels": "Alleen in deze kanalen (en hun threads)",
+    "limitsClear": "Beperkingen verwijderen",
+    "badgeLimited": "Beperkt",
+    "badgeExpired": "Verlopen",
+    "activityTitle": "Activiteit",
+    "activityHelp": "De nieuwste 100 acties en geweigerde pogingen. Berichtteksten en formulierantwoorden worden niet bewaard.",
+    "activityEmpty": "Nog niets.",
+    "refresh": "Vernieuwen",
+    "kindClick": "Klik of keuze",
+    "kindPollVote": "Pollstem",
+    "kindMessage": "Bericht",
+    "kindReaction": "Reactie",
+    "kindCommand": "Commando",
+    "kindDenied": "Geweigerd",
+    "securityTitle": "Veiligheidscontrole",
+    "securityHelp": "Punten om na te gaan bij Discord en in deze rechten. Oranje is niet fout, maar controleer of het is wat je wilt.",
+    "secPublicOk": "Public Bot staat uit",
+    "secPublicBad": "Public Bot staat aan: iedereen kan de bot aan zijn server toevoegen",
+    "secMfaOk": "{guild}: moderators hebben 2FA nodig",
+    "secMfaBad": "{guild}: 2FA voor moderators staat uit",
+    "secVerifyOk": "{guild}: verificatieniveau gemiddeld of hoger",
+    "secVerifyLow": "{guild}: verificatieniveau laag of geen",
+    "secEveryone": "@everyone heeft rechten",
+    "secAllButtons": "Alle knoppen (ook DM's en Assist): {names}",
+    "secAllButtonsNone": "Niemand heeft alle knoppen",
+    "secSensitive": "Sloten, alarmen, kranen of camera's: {names}",
+    "secSensitiveNone": "Behalve de beheerders heeft niemand sloten, alarmen, kranen of camera's",
+    "secAssist": "Assist via DM staat aan",
+    "secPins": "PIN: {pins} koppelingen · tweede beheerder: {approval} koppelingen",
+    "builderTitle": "Berichtenbouwer",
+    "builderHelp": "Maak een bericht met knoppen, kopieer de YAML naar een automatisering of stuur nu een test.",
+    "bChannel": "Kanaal- of gebruikers-ID",
+    "bMessage": "Tekst",
+    "bButtons": "Knoppen, één per regel",
+    "bButtonsPlaceholder": "Label | custom_id | stijl\nOpen | lock.voordeur | unlock\nWebsite | https://example.com",
+    "bCopy": "YAML kopiëren",
+    "bCopied": "Gekopieerd",
+    "bSend": "Test sturen",
+    "bSent": "Verstuurd",
+    "backupTitle": "Exporteren en importeren",
+    "backupHelp": "Alle rechten, beperkingen en koppelingen in één bestand. PIN's zitten er niet in. Controleer na het importeren alles en druk op Opslaan.",
+    "exportBtn": "Exporteren",
+    "importBtn": "Importeren…",
+    "importDone": "Geïmporteerd: controleer en sla op",
+    "importBad": "Dit is geen instellingenbestand van Discord Plus"
   },
   "config_subentries": {
     "target": {
@@ -684,6 +806,21 @@
     "sensor": {
       "last_action": {
         "name": "Laatste Discord-actie {person}"
+      },
+      "latency": {
+        "name": "Latentie"
+      },
+      "voice": {
+        "name": "In spraak"
+      },
+      "presence": {
+        "name": "Discord-status {person}",
+        "state": {
+          "online": "Online",
+          "idle": "Afwezig",
+          "dnd": "Niet storen",
+          "offline": "Offline"
+        }
       }
     },
     "event": {
@@ -704,6 +841,36 @@
           }
         }
       }
+    },
+    "binary_sensor": {
+      "connected": {
+        "name": "Verbonden"
+      }
+    },
+    "calendar": {
+      "events": {
+        "name": "Discord-evenementen"
+      }
+    }
+  },
+  "selector": {
+    "language": {
+      "options": {
+        "auto": "Taal van Home Assistant"
+      }
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "button": "Knop, menu of formulier gebruikt",
+      "poll_vote": "Pollstem",
+      "message": "Direct bericht aan de bot",
+      "reaction": "Reactie",
+      "command": "Eigen commando gebruikt",
+      "denied": "Poging geweigerd"
+    },
+    "extra_fields": {
+      "custom_id": "custom_id (optioneel)"
     }
   }
 }

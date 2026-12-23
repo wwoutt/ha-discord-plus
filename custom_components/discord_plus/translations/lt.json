@@ -16,6 +16,13 @@
         "data": {
           "api_token": "Boto žetonas"
         }
+      },
+      "reconfigure": {
+        "title": "Keisti notify pavadinimą",
+        "description": "Notify paslauga taps notify.pavadinimas. Automatizacijas su senu pavadinimu taip pat reikia pakeisti.",
+        "data": {
+          "notify_name": "Notify paslaugos pavadinimas"
+        }
       }
     },
     "error": {
@@ -26,7 +33,8 @@
     },
     "abort": {
       "already_configured": "Jau sukonfigūruota",
-      "reauth_successful": "OK"
+      "reauth_successful": "OK",
+      "reconfigure_successful": "Išsaugota"
     }
   },
   "options": {
@@ -34,7 +42,12 @@
       "init": {
         "title": "Administratoriai",
         "data": {
-          "allowed_user_ids": "Administratoriai: Discord naudotojų ID, kurie gali naudoti visus mygtukus (atskirti kableliais)"
+          "allowed_user_ids": "Administratoriai: Discord naudotojų ID, kurie gali naudoti visus mygtukus (atskirti kableliais)",
+          "language": "Viešų boto tekstų kalba",
+          "presence": "Susietų asmenų Discord būsena (reikia privilegijuotų intentų)"
+        },
+        "data_description": {
+          "presence": "Pirmiausia Discord Developer Portal įjunk botui Presence Intent ir Server Members Intent. Be jų ši parinktis pati vėl išsijungia."
         }
       }
     },
@@ -142,6 +155,10 @@
         "once": {
           "name": "Tik kartą",
           "description": "Mygtukai ir meniu veikia tik pirmam leidžiamam paspaudimui, paskui tampa pilki."
+        },
+        "show_choice": {
+          "name": "Rodyti pasirinkimą",
+          "description": "Po žinute parašo, kas ką pasirinko, pavyzdžiui ✔ Sam pasirinko Atidaryti."
         }
       }
     },
@@ -318,6 +335,38 @@
           "description": "Komandų sąrašas: pavadinimas, aprašas ir parinktys (pavadinimas, tipas, privaloma, pasirinkimai)."
         }
       }
+    },
+    "set_status": {
+      "name": "Nustatyti boto būseną",
+      "description": "Ką botas rodo po savo vardu Discord. Išlieka po paleidimo iš naujo.",
+      "fields": {
+        "text": {
+          "name": "Tekstas",
+          "description": "Būsenos tekstas; tuščias jį pašalina."
+        },
+        "type": {
+          "name": "Tipas",
+          "description": "custom (tik tekstas), playing, listening, watching arba competing."
+        },
+        "status": {
+          "name": "Būsena",
+          "description": "online, idle, dnd (netrukdyti) arba invisible."
+        }
+      }
+    },
+    "send_summary": {
+      "name": "Siųsti santrauką",
+      "description": "Veiklos žurnalo santrauka per DM administratoriams; grąžinama ir kaip atsakymas.",
+      "fields": {
+        "hours": {
+          "name": "Valandos",
+          "description": "Santraukos laikotarpis (1–168 val.)."
+        },
+        "send": {
+          "name": "Siųsti",
+          "description": "Siųsti administratoriams per DM. Išjungta: tik grąžinti tekstą."
+        }
+      }
     }
   },
   "exceptions": {
@@ -362,6 +411,14 @@
     "public_bot": {
       "title": "Discord botas {bot} yra viešas",
       "description": "Dabar bet kas gali pridėti jūsų botą {bot} į savo Discord serverį. Be teisių jis nieko negali valdyti, bet /ha atsiranda jo serveryje, o jo vaidmenys rodomi Discord Plus skydelyje, kur galite per klaidą pasirinkti ne tą.\n\nIšjunkite tai Discord Developer Portal, savo programoje:\n1. **Installation**: nustatykite **Install Link** į **None** ir išsaugokite.\n2. **Bot**: išjunkite **Public Bot** ir išsaugokite.\n\nTada iš naujo įkelkite Discord Plus; įspėjimas dings."
+    },
+    "commands_scope": {
+      "title": "Discord Plus negali sukurti pasvirojo brūkšnio komandų",
+      "description": "Discord atsisakė užregistruoti /ha ar tavo komandas. Dažniausiai botas pridėtas be applications.commands scope. Pridėk botą iš naujo su kvietimo nuoroda, kurioje yra bot ir applications.commands (pašalinti iš anksto nereikia), tada perkrauk Discord Plus."
+    },
+    "privileged_intents": {
+      "title": "Asmenų Discord būsenai reikia intentų",
+      "description": "Discord atmetė buvimo intentus, todėl Discord Plus išjungė šią parinktį. Discord Developer Portal, savo programoje → Bot, įjunk Presence Intent ir Server Members Intent, tada vėl įjunk parinktį."
     }
   },
   "bot_messages": {
@@ -525,7 +582,12 @@
     "no_snapshot": "nėra kameros vaizdo",
     "cooldown": "⏳ Palauk {seconds} s prieš naudodamas vėl.",
     "already_answered": "Į tai jau atsakyta.",
-    "sent_to_ha": "✅ Išsiųsta į Home Assistant."
+    "sent_to_ha": "✅ Išsiųsta į Home Assistant.",
+    "rate_limited": "🐢 Per daug veiksmų vienu metu. Palauk šiek tiek ir bandyk dar kartą.",
+    "summary_title": "📋 Discord Plus, paskutinės {hours} val.",
+    "summary_counts": "{clicks} paspaudimų ir pasirinkimų · {messages} žinučių · {reactions} reakcijų · {commands} komandų · {votes} balsų · {denied} atmesta",
+    "summary_denied": "Atmesta:",
+    "chose": "✔ {user} pasirinko {choice}"
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -657,7 +719,67 @@
     "pinRemove": "Pašalinti PIN",
     "pinHelp": "Nuo 4 iki 12 skaitmenų, klausiama iššokančiame lange prieš rizikingus veiksmus. Saugoma tik maiša. 3 klaidos: užrakinta 5 minutėms.",
     "assistLabel": "Assist tiesioginėse žinutėse",
-    "assistHelp": "Susieti naudotojai, kuriems leista 'Kalbėti su Assist', per DM kalba su Home Assistant balso asistentu kaip savo HA naudotojas. Išjungta: DM tik sukelia įvykį."
+    "assistHelp": "Susieti naudotojai, kuriems leista 'Kalbėti su Assist', per DM kalba su Home Assistant balso asistentu kaip savo HA naudotojas. Išjungta: DM tik sukelia įvykį.",
+    "tabRights": "Teisės",
+    "tabLinks": "Susiejimai",
+    "tabActivity": "Veikla ir saugumas",
+    "tabTools": "Įrankiai",
+    "roleSearch": "Ieškoti vaidmenų, naudotojų ir asmenų",
+    "bulkSelect": "Pažymėk, kad keistum kelis iš karto",
+    "bulkSelected": "Pažymėta: {n}",
+    "bulkApply": "Taikyti pažymėtiems…",
+    "bulkClear": "Išvalyti žymėjimą",
+    "copyFrom": "Kopijuoti teises iš",
+    "limitsTitle": "Ribos: laikas, dienos, pabaigos data, kanalai",
+    "limitsHelp": "Neprivaloma. Už šių ribų šis vaidmuo, naudotojas ar asmuo neturi jokių teisių (administratoriai niekada neribojami). Tuščia: visada.",
+    "limitTime": "Laikas",
+    "limitDays": "Dienos",
+    "limitUntil": "Iki",
+    "limitChannels": "Tik šiuose kanaluose (ir jų gijose)",
+    "limitsClear": "Pašalinti ribas",
+    "badgeLimited": "Apribota",
+    "badgeExpired": "Pasibaigė",
+    "activityTitle": "Veikla",
+    "activityHelp": "Naujausi 100 veiksmų ir atmestų bandymų. Žinučių tekstai ir formų atsakymai nesaugomi.",
+    "activityEmpty": "Kol kas nieko.",
+    "refresh": "Atnaujinti",
+    "kindClick": "Paspaudimas ar pasirinkimas",
+    "kindPollVote": "Apklausos balsas",
+    "kindMessage": "Žinutė",
+    "kindReaction": "Reakcija",
+    "kindCommand": "Komanda",
+    "kindDenied": "Atmesta",
+    "securityTitle": "Saugumo kontrolinis sąrašas",
+    "securityHelp": "Ką patikrinti Discord pusėje ir šiose teisėse. Oranžinė nėra klaida, bet patikrink, ar taip ir nori.",
+    "secPublicOk": "Public Bot išjungtas",
+    "secPublicBad": "Public Bot įjungtas: bet kas gali pridėti botą į savo serverį",
+    "secMfaOk": "{guild}: moderatoriams reikia 2FA",
+    "secMfaBad": "{guild}: moderatorių 2FA išjungta",
+    "secVerifyOk": "{guild}: patvirtinimo lygis vidutinis ar aukštesnis",
+    "secVerifyLow": "{guild}: patvirtinimo lygis žemas arba jokio",
+    "secEveryone": "@everyone turi teisių",
+    "secAllButtons": "Visi mygtukai (taip pat DM ir Assist): {names}",
+    "secAllButtonsNone": "Niekas neturi visų mygtukų",
+    "secSensitive": "Spynos, signalizacijos, vožtuvai ar kameros: {names}",
+    "secSensitiveNone": "Be administratorių niekas neturi spynų, signalizacijų, vožtuvų ar kamerų",
+    "secAssist": "Assist per DM įjungtas",
+    "secPins": "PIN: {pins} susiejimai · antras administratorius: {approval} susiejimai",
+    "builderTitle": "Žinučių kūrėjas",
+    "builderHelp": "Sukurk žinutę su mygtukais, nukopijuok YAML į automatizaciją arba dabar išsiųsk bandymą.",
+    "bChannel": "Kanalo ar naudotojo ID",
+    "bMessage": "Tekstas",
+    "bButtons": "Mygtukai, po vieną eilutėje",
+    "bButtonsPlaceholder": "Pavadinimas | custom_id | stilius\nAtidaryti | lock.durys | unlock\nSvetainė | https://example.com",
+    "bCopy": "Kopijuoti YAML",
+    "bCopied": "Nukopijuota",
+    "bSend": "Siųsti bandymą",
+    "bSent": "Išsiųsta",
+    "backupTitle": "Eksportas ir importas",
+    "backupHelp": "Visos teisės, ribos ir susiejimai viename faile. PIN kodų jame nėra. Po importo viską patikrink ir spausk Išsaugoti.",
+    "exportBtn": "Eksportuoti",
+    "importBtn": "Importuoti…",
+    "importDone": "Importuota: patikrink ir išsaugok",
+    "importBad": "Tai ne Discord Plus nustatymų failas"
   },
   "config_subentries": {
     "target": {
@@ -684,6 +806,21 @@
     "sensor": {
       "last_action": {
         "name": "Paskutinis Discord veiksmas {person}"
+      },
+      "latency": {
+        "name": "Delsa"
+      },
+      "voice": {
+        "name": "Balso kanale"
+      },
+      "presence": {
+        "name": "Discord būsena {person}",
+        "state": {
+          "online": "Prisijungęs",
+          "idle": "Neaktyvus",
+          "dnd": "Netrukdyti",
+          "offline": "Atsijungęs"
+        }
       }
     },
     "event": {
@@ -704,6 +841,36 @@
           }
         }
       }
+    },
+    "binary_sensor": {
+      "connected": {
+        "name": "Prisijungęs"
+      }
+    },
+    "calendar": {
+      "events": {
+        "name": "Discord renginiai"
+      }
+    }
+  },
+  "selector": {
+    "language": {
+      "options": {
+        "auto": "Home Assistant kalba"
+      }
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "button": "Panaudotas mygtukas, meniu ar forma",
+      "poll_vote": "Apklausos balsas",
+      "message": "Tiesioginė žinutė botui",
+      "reaction": "Reakcija",
+      "command": "Panaudota sava komanda",
+      "denied": "Bandymas atmestas"
+    },
+    "extra_fields": {
+      "custom_id": "custom_id (neprivaloma)"
     }
   }
 }

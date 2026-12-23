@@ -16,6 +16,13 @@
         "data": {
           "api_token": "Bot-token"
         }
+      },
+      "reconfigure": {
+        "title": "Endre notify-navnet",
+        "description": "Notify-tjenesten blir notify.navn. Automatiseringer som bruker det gamle navnet, må også endres.",
+        "data": {
+          "notify_name": "Navn på notify-tjenesten"
+        }
       }
     },
     "error": {
@@ -26,7 +33,8 @@
     },
     "abort": {
       "already_configured": "Allerede konfigurert",
-      "reauth_successful": "OK"
+      "reauth_successful": "OK",
+      "reconfigure_successful": "Lagret"
     }
   },
   "options": {
@@ -34,7 +42,12 @@
       "init": {
         "title": "Administratorer",
         "data": {
-          "allowed_user_ids": "Administratorer: Discord-bruker-ID-er som kan bruke alle knapper (kommaseparert)"
+          "allowed_user_ids": "Administratorer: Discord-bruker-ID-er som kan bruke alle knapper (kommaseparert)",
+          "language": "Språk for offentlige bottekster",
+          "presence": "Discord-status for koblede personer (krever privilegerte intents)"
+        },
+        "data_description": {
+          "presence": "Slå først på Presence Intent og Server Members Intent for boten i Discord Developer Portal. Uten dem slår dette valget seg av igjen."
         }
       }
     },
@@ -142,6 +155,10 @@
         "once": {
           "name": "Bare én gang",
           "description": "Knapper og menyer gjelder bare det første tillatte klikket og blir så grå."
+        },
+        "show_choice": {
+          "name": "Vis valg",
+          "description": "Skriv under meldingen hvem som valgte hva, for eksempel ✔ Sam valgte Åpne."
         }
       }
     },
@@ -318,6 +335,38 @@
           "description": "Liste over kommandoer: navn, beskrivelse og valg (navn, type, påkrevd, valgmuligheter)."
         }
       }
+    },
+    "set_status": {
+      "name": "Angi botstatus",
+      "description": "Det boten viser under navnet sitt i Discord. Beholdes etter omstart.",
+      "fields": {
+        "text": {
+          "name": "Tekst",
+          "description": "Statustekst; tom fjerner den."
+        },
+        "type": {
+          "name": "Type",
+          "description": "custom (bare teksten), playing, listening, watching eller competing."
+        },
+        "status": {
+          "name": "Status",
+          "description": "online, idle, dnd (ikke forstyrr) eller invisible."
+        }
+      }
+    },
+    "send_summary": {
+      "name": "Send sammendrag",
+      "description": "Sammendrag av aktivitetsloggen som DM til administratorene; returneres også som svar.",
+      "fields": {
+        "hours": {
+          "name": "Timer",
+          "description": "Periode for sammendraget (1–168 timer)."
+        },
+        "send": {
+          "name": "Send",
+          "description": "Send det som DM til administratorene. Av: returner bare teksten."
+        }
+      }
     }
   },
   "exceptions": {
@@ -362,6 +411,14 @@
     "public_bot": {
       "title": "Discord-boten {bot} er offentlig",
       "description": "Hvem som helst kan nå legge til boten din {bot} på sin egen Discord-server. Uten rettigheter kan de ikke styre noe, men /ha vises på serveren deres, og rollene deres vises i panelet Discord Plus, der du kan komme til å velge feil.\n\nSlå det av i Discord Developer Portal, under applikasjonen din:\n1. **Installation**: sett **Install Link** til **None** og lagre.\n2. **Bot**: slå av **Public Bot** og lagre.\n\nLast deretter inn Discord Plus på nytt; advarselen forsvinner."
+    },
+    "commands_scope": {
+      "title": "Discord Plus kan ikke opprette skråstrekkommandoer",
+      "description": "Discord nektet å registrere /ha eller dine egne kommandoer. Vanligvis ble boten lagt til uten scopet applications.commands. Legg til boten på nytt med en invitasjonslenke med bot og applications.commands (du trenger ikke fjerne den først), og last så inn Discord Plus på nytt."
+    },
+    "privileged_intents": {
+      "title": "Discord-status for personer krever intents",
+      "description": "Discord avviste presence-intents, så Discord Plus slo av det valget. I Discord Developer Portal, under applikasjonen din → Bot, slå på Presence Intent og Server Members Intent, og slå så på valget igjen."
     }
   },
   "bot_messages": {
@@ -525,7 +582,12 @@
     "no_snapshot": "ikke noe kamerabilde",
     "cooldown": "⏳ Vent {seconds} s før du bruker dette igjen.",
     "already_answered": "Dette er allerede besvart.",
-    "sent_to_ha": "✅ Sendt til Home Assistant."
+    "sent_to_ha": "✅ Sendt til Home Assistant.",
+    "rate_limited": "🐢 For mange handlinger samtidig. Vent litt og prøv igjen.",
+    "summary_title": "📋 Discord Plus, siste {hours} timer",
+    "summary_counts": "{clicks} klikk og valg · {messages} meldinger · {reactions} reaksjoner · {commands} kommandoer · {votes} stemmer · {denied} avvist",
+    "summary_denied": "Avvist:",
+    "chose": "✔ {user} valgte {choice}"
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -657,7 +719,67 @@
     "pinRemove": "Fjern PIN",
     "pinHelp": "4 til 12 sifre, spurt om i et popup-vindu før risikable handlinger. Bare en hash lagres. 3 feil: låst i 5 minutter.",
     "assistLabel": "Assist i direktemeldinger",
-    "assistHelp": "Koblede brukere som får 'Snakk med Assist' snakker med Home Assistants taleassistent via DM, som sin egen HA-bruker. Av: en DM gir bare en hendelse."
+    "assistHelp": "Koblede brukere som får 'Snakk med Assist' snakker med Home Assistants taleassistent via DM, som sin egen HA-bruker. Av: en DM gir bare en hendelse.",
+    "tabRights": "Rettigheter",
+    "tabLinks": "Koblinger",
+    "tabActivity": "Aktivitet og sikkerhet",
+    "tabTools": "Verktøy",
+    "roleSearch": "Søk i roller, brukere og personer",
+    "bulkSelect": "Velg for å endre flere samtidig",
+    "bulkSelected": "{n} valgt",
+    "bulkApply": "Bruk på de valgte…",
+    "bulkClear": "Fjern valg",
+    "copyFrom": "Kopier rettigheter fra",
+    "limitsTitle": "Grenser: tid, dager, sluttdato, kanaler",
+    "limitsHelp": "Valgfritt. Utenfor disse grensene har denne rollen, brukeren eller personen ingen rettigheter (administratorer begrenses aldri). Tom: alltid.",
+    "limitTime": "Tid",
+    "limitDays": "Dager",
+    "limitUntil": "Til",
+    "limitChannels": "Bare i disse kanalene (og trådene deres)",
+    "limitsClear": "Fjern grenser",
+    "badgeLimited": "Begrenset",
+    "badgeExpired": "Utløpt",
+    "activityTitle": "Aktivitet",
+    "activityHelp": "De nyeste 100 handlingene og avviste forsøkene. Meldingstekster og skjemasvar lagres ikke.",
+    "activityEmpty": "Ingenting ennå.",
+    "refresh": "Oppdater",
+    "kindClick": "Klikk eller valg",
+    "kindPollVote": "Avstemningsstemme",
+    "kindMessage": "Melding",
+    "kindReaction": "Reaksjon",
+    "kindCommand": "Kommando",
+    "kindDenied": "Avvist",
+    "securityTitle": "Sikkerhetssjekkliste",
+    "securityHelp": "Punkter å sjekke hos Discord og i disse rettighetene. Oransje er ikke feil, men sjekk at det er det du vil.",
+    "secPublicOk": "Public Bot er av",
+    "secPublicBad": "Public Bot er på: alle kan legge boten til på serveren sin",
+    "secMfaOk": "{guild}: moderatorer må ha 2FA",
+    "secMfaBad": "{guild}: 2FA for moderatorer er av",
+    "secVerifyOk": "{guild}: verifiseringsnivå middels eller høyere",
+    "secVerifyLow": "{guild}: verifiseringsnivå lavt eller ingen",
+    "secEveryone": "@everyone har rettigheter",
+    "secAllButtons": "Alle knapper (også DM-er og Assist): {names}",
+    "secAllButtonsNone": "Ingen har alle knapper",
+    "secSensitive": "Låser, alarmer, ventiler eller kameraer: {names}",
+    "secSensitiveNone": "Bortsett fra administratorene har ingen låser, alarmer, ventiler eller kameraer",
+    "secAssist": "Assist via DM er på",
+    "secPins": "PIN: {pins} koblinger · andre administrator: {approval} koblinger",
+    "builderTitle": "Meldingsbygger",
+    "builderHelp": "Lag en melding med knapper, kopier YAML-en til en automatisering eller send en test nå.",
+    "bChannel": "Kanal- eller bruker-ID",
+    "bMessage": "Tekst",
+    "bButtons": "Knapper, én per linje",
+    "bButtonsPlaceholder": "Etikett | custom_id | stil\nÅpne | lock.inngangsdor | unlock\nNettsted | https://example.com",
+    "bCopy": "Kopier YAML",
+    "bCopied": "Kopiert",
+    "bSend": "Send test",
+    "bSent": "Sendt",
+    "backupTitle": "Eksport og import",
+    "backupHelp": "Alle rettigheter, grenser og koblinger i én fil. PIN-koder er ikke med. Sjekk alt etter import og trykk Lagre.",
+    "exportBtn": "Eksporter",
+    "importBtn": "Importer…",
+    "importDone": "Importert: sjekk og lagre",
+    "importBad": "Dette er ikke en innstillingsfil fra Discord Plus"
   },
   "config_subentries": {
     "target": {
@@ -684,6 +806,21 @@
     "sensor": {
       "last_action": {
         "name": "Siste Discord-handling {person}"
+      },
+      "latency": {
+        "name": "Forsinkelse"
+      },
+      "voice": {
+        "name": "I tale"
+      },
+      "presence": {
+        "name": "Discord-status {person}",
+        "state": {
+          "online": "Pålogget",
+          "idle": "Borte",
+          "dnd": "Ikke forstyrr",
+          "offline": "Frakoblet"
+        }
       }
     },
     "event": {
@@ -704,6 +841,36 @@
           }
         }
       }
+    },
+    "binary_sensor": {
+      "connected": {
+        "name": "Tilkoblet"
+      }
+    },
+    "calendar": {
+      "events": {
+        "name": "Discord-arrangementer"
+      }
+    }
+  },
+  "selector": {
+    "language": {
+      "options": {
+        "auto": "Språket til Home Assistant"
+      }
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "button": "Knapp, meny eller skjema brukt",
+      "poll_vote": "Avstemningsstemme",
+      "message": "Direktemelding til boten",
+      "reaction": "Reaksjon",
+      "command": "Egen kommando brukt",
+      "denied": "Forsøk avvist"
+    },
+    "extra_fields": {
+      "custom_id": "custom_id (valgfritt)"
     }
   }
 }

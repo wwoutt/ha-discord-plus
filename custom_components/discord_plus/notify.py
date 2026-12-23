@@ -74,6 +74,9 @@ def _validate(schema: vol.Schema, value: Any, error_key: str) -> Any:
         ) from err
 
 
+PARALLEL_UPDATES = 0
+
+
 class DiscordPlusNotificationService(BaseNotificationService):
     def __init__(self, hass: HomeAssistant, entry) -> None:
         self.hass = hass

@@ -16,6 +16,13 @@
         "data": {
           "api_token": "Bot belirteci"
         }
+      },
+      "reconfigure": {
+        "title": "Notify adını değiştir",
+        "description": "Notify hizmeti notify.ad olur. Eski adı kullanan otomasyonların da değiştirilmesi gerekir.",
+        "data": {
+          "notify_name": "Notify hizmetinin adı"
+        }
       }
     },
     "error": {
@@ -26,7 +33,8 @@
     },
     "abort": {
       "already_configured": "Zaten yapılandırılmış",
-      "reauth_successful": "OK"
+      "reauth_successful": "OK",
+      "reconfigure_successful": "Kaydedildi"
     }
   },
   "options": {
@@ -34,7 +42,12 @@
       "init": {
         "title": "Yöneticiler",
         "data": {
-          "allowed_user_ids": "Yöneticiler: tüm düğmeleri kullanabilecek Discord kullanıcı kimlikleri (virgülle ayrılmış)"
+          "allowed_user_ids": "Yöneticiler: tüm düğmeleri kullanabilecek Discord kullanıcı kimlikleri (virgülle ayrılmış)",
+          "language": "Herkese açık bot metinlerinin dili",
+          "presence": "Bağlı kişilerin Discord durumu (ayrıcalıklı intent gerekir)"
+        },
+        "data_description": {
+          "presence": "Önce Discord Developer Portal’da bot için Presence Intent ve Server Members Intent’i aç. Onlar olmadan bu seçenek kendini yeniden kapatır."
         }
       }
     },
@@ -142,6 +155,10 @@
         "once": {
           "name": "Yalnızca bir kez",
           "description": "Düğmeler ve menüler yalnızca ilk izinli tıklamada çalışır, sonra grileşir."
+        },
+        "show_choice": {
+          "name": "Seçimi göster",
+          "description": "Mesajın altına kimin neyi seçtiğini yazar, örneğin ✔ Sam şunu seçti: Aç."
         }
       }
     },
@@ -318,6 +335,38 @@
           "description": "Komut listesi: ad, açıklama ve seçenekler (ad, tür, zorunlu, seçimler)."
         }
       }
+    },
+    "set_status": {
+      "name": "Bot durumunu ayarla",
+      "description": "Botun Discord’da adının altında gösterdiği şey. Yeniden başlatmadan sonra korunur.",
+      "fields": {
+        "text": {
+          "name": "Metin",
+          "description": "Durum metni; boş bırakmak kaldırır."
+        },
+        "type": {
+          "name": "Tür",
+          "description": "custom (yalnızca metin), playing, listening, watching veya competing."
+        },
+        "status": {
+          "name": "Durum",
+          "description": "online, idle, dnd (rahatsız etmeyin) veya invisible."
+        }
+      }
+    },
+    "send_summary": {
+      "name": "Özet gönder",
+      "description": "Etkinlik günlüğünün özeti DM ile yöneticilere; yanıt olarak da döner.",
+      "fields": {
+        "hours": {
+          "name": "Saat",
+          "description": "Özetin süresi (1–168 saat)."
+        },
+        "send": {
+          "name": "Gönder",
+          "description": "Yöneticilere DM ile gönder. Kapalı: yalnızca metni döndür."
+        }
+      }
     }
   },
   "exceptions": {
@@ -362,6 +411,14 @@
     "public_bot": {
       "title": "Discord botu {bot} herkese açık",
       "description": "Artık herkes {bot} botunuzu kendi Discord sunucusuna ekleyebilir. Hakları olmadan hiçbir şeyi kontrol edemezler, ancak /ha onların sunucusunda görünür ve rolleri Discord Plus panelinde listelenir; orada yanlışlıkla yanlış rolü seçebilirsiniz.\n\nDiscord Developer Portal'da uygulamanızın altında kapatın:\n1. **Installation**: **Install Link** değerini **None** yapın ve kaydedin.\n2. **Bot**: **Public Bot** seçeneğini kapatın ve kaydedin.\n\nArdından Discord Plus'ı yeniden yükleyin; bu uyarı kaybolur."
+    },
+    "commands_scope": {
+      "title": "Discord Plus eğik çizgi komutları oluşturamıyor",
+      "description": "Discord /ha veya kendi komutlarını kaydetmeyi reddetti. Genellikle bot applications.commands kapsamı olmadan eklenmiştir. Botu bot ve applications.commands içeren bir davet bağlantısıyla yeniden ekle (önce kaldırmana gerek yok), ardından Discord Plus’ı yeniden yükle."
+    },
+    "privileged_intents": {
+      "title": "Kişilerin Discord durumu intent gerektirir",
+      "description": "Discord varlık intentlerini reddetti, bu yüzden Discord Plus bu seçeneği kapattı. Discord Developer Portal’da uygulamanda → Bot altında Presence Intent ve Server Members Intent’i aç, sonra seçeneği tekrar aç."
     }
   },
   "bot_messages": {
@@ -525,7 +582,12 @@
     "no_snapshot": "kamera görüntüsü yok",
     "cooldown": "⏳ Tekrar kullanmadan önce {seconds} sn bekle.",
     "already_answered": "Buna zaten yanıt verildi.",
-    "sent_to_ha": "✅ Home Assistant'a gönderildi."
+    "sent_to_ha": "✅ Home Assistant'a gönderildi.",
+    "rate_limited": "🐢 Aynı anda çok fazla işlem. Biraz bekle ve tekrar dene.",
+    "summary_title": "📋 Discord Plus, son {hours} saat",
+    "summary_counts": "{clicks} tıklama ve seçim · {messages} mesaj · {reactions} tepki · {commands} komut · {votes} oy · {denied} reddedildi",
+    "summary_denied": "Reddedilenler:",
+    "chose": "✔ {user} şunu seçti: {choice}"
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -657,7 +719,67 @@
     "pinRemove": "PIN'i kaldır",
     "pinHelp": "4 ile 12 rakam, riskli işlemlerden önce açılır pencerede sorulur. Yalnızca bir hash saklanır. 3 hata: 5 dakika kilitli.",
     "assistLabel": "Doğrudan mesajlarda Assist",
-    "assistHelp": "'Assist ile konuş' izni olan bağlı kullanıcılar, kendi HA kullanıcıları olarak DM ile Home Assistant sesli asistanıyla konuşur. Kapalı: DM yalnızca bir olay tetikler."
+    "assistHelp": "'Assist ile konuş' izni olan bağlı kullanıcılar, kendi HA kullanıcıları olarak DM ile Home Assistant sesli asistanıyla konuşur. Kapalı: DM yalnızca bir olay tetikler.",
+    "tabRights": "Haklar",
+    "tabLinks": "Bağlantılar",
+    "tabActivity": "Etkinlik ve güvenlik",
+    "tabTools": "Araçlar",
+    "roleSearch": "Rol, kullanıcı ve kişi ara",
+    "bulkSelect": "Birden fazlasını aynı anda değiştirmek için seç",
+    "bulkSelected": "{n} seçili",
+    "bulkApply": "Seçilenlere uygula…",
+    "bulkClear": "Seçimi temizle",
+    "copyFrom": "Hakları şuradan kopyala",
+    "limitsTitle": "Sınırlar: saat, günler, bitiş tarihi, kanallar",
+    "limitsHelp": "İsteğe bağlı. Bu sınırların dışında bu rolün, kullanıcının veya kişinin hiçbir hakkı yoktur (yöneticiler asla sınırlanmaz). Boş: her zaman.",
+    "limitTime": "Saat",
+    "limitDays": "Günler",
+    "limitUntil": "Bitiş",
+    "limitChannels": "Yalnızca bu kanallarda (ve alt başlıklarında)",
+    "limitsClear": "Sınırları kaldır",
+    "badgeLimited": "Sınırlı",
+    "badgeExpired": "Süresi doldu",
+    "activityTitle": "Etkinlik",
+    "activityHelp": "En yeni 100 işlem ve reddedilen deneme. Mesaj metinleri ve form yanıtları saklanmaz.",
+    "activityEmpty": "Henüz bir şey yok.",
+    "refresh": "Yenile",
+    "kindClick": "Tıklama veya seçim",
+    "kindPollVote": "Anket oyu",
+    "kindMessage": "Mesaj",
+    "kindReaction": "Tepki",
+    "kindCommand": "Komut",
+    "kindDenied": "Reddedildi",
+    "securityTitle": "Güvenlik kontrol listesi",
+    "securityHelp": "Discord tarafında ve bu haklarda kontrol edilecek noktalar. Turuncu hata değildir ama istediğin bu mu, kontrol et.",
+    "secPublicOk": "Public Bot kapalı",
+    "secPublicBad": "Public Bot açık: herkes botu kendi sunucusuna ekleyebilir",
+    "secMfaOk": "{guild}: moderatörler için 2FA gerekli",
+    "secMfaBad": "{guild}: moderatörler için 2FA kapalı",
+    "secVerifyOk": "{guild}: doğrulama seviyesi orta veya üstü",
+    "secVerifyLow": "{guild}: doğrulama seviyesi düşük veya yok",
+    "secEveryone": "@everyone rolünün hakları var",
+    "secAllButtons": "Tüm düğmeler (DM ve Assist dahil): {names}",
+    "secAllButtonsNone": "Kimsede tüm düğmeler yok",
+    "secSensitive": "Kilitler, alarmlar, vanalar veya kameralar: {names}",
+    "secSensitiveNone": "Yöneticiler dışında kimsede kilit, alarm, vana veya kamera yok",
+    "secAssist": "DM ile Assist açık",
+    "secPins": "PIN: {pins} bağlantı · ikinci yönetici: {approval} bağlantı",
+    "builderTitle": "Mesaj oluşturucu",
+    "builderHelp": "Düğmeli bir mesaj yap, YAML'ı bir otomasyona kopyala veya şimdi test gönder.",
+    "bChannel": "Kanal veya kullanıcı kimliği",
+    "bMessage": "Metin",
+    "bButtons": "Düğmeler, satır başına bir",
+    "bButtonsPlaceholder": "Etiket | custom_id | stil\nAç | lock.on_kapi | unlock\nSite | https://example.com",
+    "bCopy": "YAML'ı kopyala",
+    "bCopied": "Kopyalandı",
+    "bSend": "Test gönder",
+    "bSent": "Gönderildi",
+    "backupTitle": "Dışa ve içe aktar",
+    "backupHelp": "Tüm haklar, sınırlar ve bağlantılar tek dosyada. PIN'ler içinde değil. İçe aktardıktan sonra her şeyi kontrol et ve Kaydet'e bas.",
+    "exportBtn": "Dışa aktar",
+    "importBtn": "İçe aktar…",
+    "importDone": "İçe aktarıldı: kontrol et ve kaydet",
+    "importBad": "Bu bir Discord Plus ayar dosyası değil"
   },
   "config_subentries": {
     "target": {
@@ -684,6 +806,21 @@
     "sensor": {
       "last_action": {
         "name": "Son Discord işlemi {person}"
+      },
+      "latency": {
+        "name": "Gecikme"
+      },
+      "voice": {
+        "name": "Seste"
+      },
+      "presence": {
+        "name": "Discord durumu {person}",
+        "state": {
+          "online": "Çevrim içi",
+          "idle": "Boşta",
+          "dnd": "Rahatsız etmeyin",
+          "offline": "Çevrim dışı"
+        }
       }
     },
     "event": {
@@ -704,6 +841,36 @@
           }
         }
       }
+    },
+    "binary_sensor": {
+      "connected": {
+        "name": "Bağlı"
+      }
+    },
+    "calendar": {
+      "events": {
+        "name": "Discord etkinlikleri"
+      }
+    }
+  },
+  "selector": {
+    "language": {
+      "options": {
+        "auto": "Home Assistant dili"
+      }
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "button": "Düğme, menü veya form kullanıldı",
+      "poll_vote": "Anket oyu",
+      "message": "Bota doğrudan mesaj",
+      "reaction": "Tepki",
+      "command": "Kendi komut kullanıldı",
+      "denied": "Deneme reddedildi"
+    },
+    "extra_fields": {
+      "custom_id": "custom_id (isteğe bağlı)"
     }
   }
 }

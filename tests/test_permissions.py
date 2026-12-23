@@ -85,7 +85,7 @@ async def test_role_click_on_other_button_denied():
     client = _client()
     inter = _interaction(222, [555], "pb_negeer")
     await DiscordPlusClient.on_interaction(client, inter)
-    client.hass.bus.async_fire.assert_not_called()
+    assert all(c.args[0] == "discord_plus_denied" for c in client.hass.bus.async_fire.call_args_list)
     assert inter.response.send_message.await_args.kwargs["ephemeral"] is True
 
 

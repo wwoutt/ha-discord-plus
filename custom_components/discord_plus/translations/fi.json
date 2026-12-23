@@ -16,6 +16,13 @@
         "data": {
           "api_token": "Botin tunnus"
         }
+      },
+      "reconfigure": {
+        "title": "Vaihda notify-nimi",
+        "description": "Notify-palvelusta tulee notify.nimi. Myös vanhaa nimeä käyttävät automaatiot pitää muuttaa.",
+        "data": {
+          "notify_name": "Notify-palvelun nimi"
+        }
       }
     },
     "error": {
@@ -26,7 +33,8 @@
     },
     "abort": {
       "already_configured": "Jo määritetty",
-      "reauth_successful": "OK"
+      "reauth_successful": "OK",
+      "reconfigure_successful": "Tallennettu"
     }
   },
   "options": {
@@ -34,7 +42,12 @@
       "init": {
         "title": "Ylläpitäjät",
         "data": {
-          "allowed_user_ids": "Ylläpitäjät: Discord-käyttäjätunnukset, jotka saavat käyttää kaikkia painikkeita (pilkulla erotettuina)"
+          "allowed_user_ids": "Ylläpitäjät: Discord-käyttäjätunnukset, jotka saavat käyttää kaikkia painikkeita (pilkulla erotettuina)",
+          "language": "Julkisten bottitekstien kieli",
+          "presence": "Linkitettyjen henkilöiden Discord-tila (vaatii etuoikeutetut intentit)"
+        },
+        "data_description": {
+          "presence": "Ota ensin Presence Intent ja Server Members Intent käyttöön botille Discord Developer Portalissa. Ilman niitä tämä asetus kytkeytyy itsestään pois."
         }
       }
     },
@@ -142,6 +155,10 @@
         "once": {
           "name": "Vain kerran",
           "description": "Painikkeet ja valikot toimivat vain ensimmäiselle sallitulle napsautukselle ja harmaantuvat sitten."
+        },
+        "show_choice": {
+          "name": "Näytä valinta",
+          "description": "Kirjoittaa viestin alle, kuka valitsi mitä, esimerkiksi ✔ Sam valitsi Avaa."
         }
       }
     },
@@ -318,6 +335,38 @@
           "description": "Komentoluettelo: nimi, kuvaus ja asetukset (nimi, tyyppi, pakollinen, vaihtoehdot)."
         }
       }
+    },
+    "set_status": {
+      "name": "Aseta botin tila",
+      "description": "Mitä botti näyttää nimensä alla Discordissa. Säilyy uudelleenkäynnistyksen jälkeen.",
+      "fields": {
+        "text": {
+          "name": "Teksti",
+          "description": "Tilateksti; tyhjä poistaa sen."
+        },
+        "type": {
+          "name": "Tyyppi",
+          "description": "custom (vain teksti), playing, listening, watching tai competing."
+        },
+        "status": {
+          "name": "Tila",
+          "description": "online, idle, dnd (älä häiritse) tai invisible."
+        }
+      }
+    },
+    "send_summary": {
+      "name": "Lähetä yhteenveto",
+      "description": "Yhteenveto toimintalokista yksityisviestinä ylläpitäjille; palautetaan myös vastauksena.",
+      "fields": {
+        "hours": {
+          "name": "Tunnit",
+          "description": "Yhteenvedon jakso (1–168 tuntia)."
+        },
+        "send": {
+          "name": "Lähetä",
+          "description": "Lähetä ylläpitäjille yksityisviestinä. Pois: palauta vain teksti."
+        }
+      }
     }
   },
   "exceptions": {
@@ -362,6 +411,14 @@
     "public_bot": {
       "title": "Discord-botti {bot} on julkinen",
       "description": "Kuka tahansa voi nyt lisätä bottisi {bot} omalle Discord-palvelimelleen. Ilman oikeuksia he eivät voi ohjata mitään, mutta /ha näkyy heidän palvelimellaan ja heidän roolinsa näkyvät Discord Plus -paneelissa, jossa voit vahingossa valita väärän.\n\nPoista se käytöstä Discord Developer Portalissa sovelluksesi kohdalla:\n1. **Installation**: aseta **Install Link** arvoon **None** ja tallenna.\n2. **Bot**: poista **Public Bot** käytöstä ja tallenna.\n\nLataa sitten Discord Plus uudelleen; varoitus katoaa."
+    },
+    "commands_scope": {
+      "title": "Discord Plus ei voi luoda vinoviivakomentoja",
+      "description": "Discord kieltäytyi rekisteröimästä /ha:ta tai omia komentojasi. Yleensä botti on lisätty ilman applications.commands-scopea. Lisää botti uudelleen kutsulinkillä, jossa on bot ja applications.commands (poistaminen ensin ei ole tarpeen), ja lataa sitten Discord Plus uudelleen."
+    },
+    "privileged_intents": {
+      "title": "Henkilöiden Discord-tila vaatii intentit",
+      "description": "Discord hylkäsi presence-intentit, joten Discord Plus kytki asetuksen pois. Discord Developer Portalissa, sovelluksesi kohdassa → Bot, ota käyttöön Presence Intent ja Server Members Intent ja kytke asetus sitten uudelleen päälle."
     }
   },
   "bot_messages": {
@@ -525,7 +582,12 @@
     "no_snapshot": "ei kamerakuvaa",
     "cooldown": "⏳ Odota {seconds} s ennen kuin käytät tätä uudelleen.",
     "already_answered": "Tähän on jo vastattu.",
-    "sent_to_ha": "✅ Lähetetty Home Assistantiin."
+    "sent_to_ha": "✅ Lähetetty Home Assistantiin.",
+    "rate_limited": "🐢 Liian monta toimintoa kerralla. Odota hetki ja yritä uudelleen.",
+    "summary_title": "📋 Discord Plus, viimeiset {hours} tuntia",
+    "summary_counts": "{clicks} napsautusta ja valintaa · {messages} viestiä · {reactions} reaktiota · {commands} komentoa · {votes} ääntä · {denied} hylätty",
+    "summary_denied": "Hylätyt:",
+    "chose": "✔ {user} valitsi {choice}"
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -657,7 +719,67 @@
     "pinRemove": "Poista PIN",
     "pinHelp": "4–12 numeroa, kysytään ponnahdusikkunassa ennen riskialttiita toimintoja. Vain tiiviste tallennetaan. 3 virhettä: lukittu 5 minuutiksi.",
     "assistLabel": "Assist yksityisviesteissä",
-    "assistHelp": "Linkitetyt käyttäjät, joille 'Puhu Assistille' on sallittu, puhuvat Home Assistantin puheavustajalle yksityisviestillä omana HA-käyttäjänään. Pois: yksityisviesti laukaisee vain tapahtuman."
+    "assistHelp": "Linkitetyt käyttäjät, joille 'Puhu Assistille' on sallittu, puhuvat Home Assistantin puheavustajalle yksityisviestillä omana HA-käyttäjänään. Pois: yksityisviesti laukaisee vain tapahtuman.",
+    "tabRights": "Oikeudet",
+    "tabLinks": "Linkitykset",
+    "tabActivity": "Toiminta ja turvallisuus",
+    "tabTools": "Työkalut",
+    "roleSearch": "Hae rooleja, käyttäjiä ja henkilöitä",
+    "bulkSelect": "Valitse muuttaaksesi useita kerralla",
+    "bulkSelected": "{n} valittu",
+    "bulkApply": "Käytä valittuihin…",
+    "bulkClear": "Tyhjennä valinta",
+    "copyFrom": "Kopioi oikeudet kohteesta",
+    "limitsTitle": "Rajat: aika, päivät, päättymispäivä, kanavat",
+    "limitsHelp": "Valinnainen. Näiden rajojen ulkopuolella tällä roolilla, käyttäjällä tai henkilöllä ei ole mitään oikeuksia (ylläpitäjiä ei koskaan rajata). Tyhjä: aina.",
+    "limitTime": "Aika",
+    "limitDays": "Päivät",
+    "limitUntil": "Asti",
+    "limitChannels": "Vain näillä kanavilla (ja niiden ketjuissa)",
+    "limitsClear": "Poista rajat",
+    "badgeLimited": "Rajattu",
+    "badgeExpired": "Vanhentunut",
+    "activityTitle": "Toiminta",
+    "activityHelp": "Uusimmat 100 toimintoa ja hylättyä yritystä. Viestien tekstejä ja lomakevastauksia ei tallenneta.",
+    "activityEmpty": "Ei vielä mitään.",
+    "refresh": "Päivitä",
+    "kindClick": "Napsautus tai valinta",
+    "kindPollVote": "Kyselyääni",
+    "kindMessage": "Viesti",
+    "kindReaction": "Reaktio",
+    "kindCommand": "Komento",
+    "kindDenied": "Hylätty",
+    "securityTitle": "Turvallisuuden tarkistuslista",
+    "securityHelp": "Asioita, jotka kannattaa tarkistaa Discordissa ja näissä oikeuksissa. Oranssi ei ole virhe, mutta tarkista, että se on tarkoituksellista.",
+    "secPublicOk": "Public Bot on pois päältä",
+    "secPublicBad": "Public Bot on päällä: kuka tahansa voi lisätä botin palvelimelleen",
+    "secMfaOk": "{guild}: valvojilta vaaditaan 2FA",
+    "secMfaBad": "{guild}: valvojien 2FA on pois päältä",
+    "secVerifyOk": "{guild}: vahvistustaso keskitaso tai korkeampi",
+    "secVerifyLow": "{guild}: vahvistustaso matala tai ei mitään",
+    "secEveryone": "@everyone-roolilla on oikeuksia",
+    "secAllButtons": "Kaikki painikkeet (myös yksityisviestit ja Assist): {names}",
+    "secAllButtonsNone": "Kenelläkään ei ole kaikkia painikkeita",
+    "secSensitive": "Lukot, hälytykset, venttiilit tai kamerat: {names}",
+    "secSensitiveNone": "Ylläpitäjien lisäksi kenelläkään ei ole lukkoja, hälytyksiä, venttiileitä tai kameroita",
+    "secAssist": "Assist yksityisviestillä on päällä",
+    "secPins": "PIN: {pins} linkitystä · toinen ylläpitäjä: {approval} linkitystä",
+    "builderTitle": "Viestin rakentaja",
+    "builderHelp": "Tee viesti painikkeilla, kopioi YAML automaatioon tai lähetä testi nyt.",
+    "bChannel": "Kanavan tai käyttäjän ID",
+    "bMessage": "Teksti",
+    "bButtons": "Painikkeet, yksi per rivi",
+    "bButtonsPlaceholder": "Nimi | custom_id | tyyli\nAvaa | lock.etuovi | unlock\nSivusto | https://example.com",
+    "bCopy": "Kopioi YAML",
+    "bCopied": "Kopioitu",
+    "bSend": "Lähetä testi",
+    "bSent": "Lähetetty",
+    "backupTitle": "Vienti ja tuonti",
+    "backupHelp": "Kaikki oikeudet, rajat ja linkitykset yhdessä tiedostossa. PIN-koodit eivät ole mukana. Tarkista kaikki tuonnin jälkeen ja paina Tallenna.",
+    "exportBtn": "Vie",
+    "importBtn": "Tuo…",
+    "importDone": "Tuotu: tarkista ja tallenna",
+    "importBad": "Tämä ei ole Discord Plusin asetustiedosto"
   },
   "config_subentries": {
     "target": {
@@ -684,6 +806,21 @@
     "sensor": {
       "last_action": {
         "name": "Viimeisin Discord-toiminto {person}"
+      },
+      "latency": {
+        "name": "Viive"
+      },
+      "voice": {
+        "name": "Puheessa"
+      },
+      "presence": {
+        "name": "Discord-tila {person}",
+        "state": {
+          "online": "Paikalla",
+          "idle": "Poissa",
+          "dnd": "Älä häiritse",
+          "offline": "Offline"
+        }
       }
     },
     "event": {
@@ -704,6 +841,36 @@
           }
         }
       }
+    },
+    "binary_sensor": {
+      "connected": {
+        "name": "Yhdistetty"
+      }
+    },
+    "calendar": {
+      "events": {
+        "name": "Discord-tapahtumat"
+      }
+    }
+  },
+  "selector": {
+    "language": {
+      "options": {
+        "auto": "Home Assistantin kieli"
+      }
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "button": "Painiketta, valikkoa tai lomaketta käytetty",
+      "poll_vote": "Kyselyääni",
+      "message": "Yksityisviesti botille",
+      "reaction": "Reaktio",
+      "command": "Omaa komentoa käytetty",
+      "denied": "Yritys hylätty"
+    },
+    "extra_fields": {
+      "custom_id": "custom_id (valinnainen)"
     }
   }
 }

@@ -85,6 +85,18 @@ Restart HA afterwards. Turn it back off later: debug logging is noisy.
 | "The PIN is locked" | After 3 wrong PINs, wait 5 minutes. An admin can set a new PIN in the panel. |
 | "No other admin could be asked" | A second admin is needed: someone else in the admin list who allows DMs from the bot. |
 
+## Limits, entities and the panel tools
+
+| Problem | Solution |
+|---|---|
+| A role with limits can do nothing | Check the time zone of HA, the days and the end date. A rule limited to channels never works in a DM or in another channel. The badge **Expired** shows when the end date passed. |
+| "Too many actions at once" | One person did more than 20 things in 30 seconds. Wait half a minute. |
+| Repair "cannot set up slash commands" | Add the bot again with an invite link with `bot` and `applications.commands`, then reload. |
+| Repair "Discord status of people needs intents" | Switch on Presence Intent and Server Members Intent in the Developer Portal, then switch the option on again. |
+| The voice sensor shows IDs instead of names | The names come in when people join or leave a voice channel. |
+| The calendar is empty | Only scheduled events of servers the bot is in count; it reads them every 15 minutes. |
+| Import says "not a settings file" | Only files exported from this panel can be imported. |
+
 ## Links and phones
 
 | Problem | Solution |

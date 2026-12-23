@@ -16,6 +16,13 @@
         "data": {
           "api_token": "Bot token"
         }
+      },
+      "reconfigure": {
+        "title": "Change the notify name",
+        "description": "The notify service becomes notify.name. Automations that use the old name must be changed too.",
+        "data": {
+          "notify_name": "Notify service name"
+        }
       }
     },
     "error": {
@@ -26,7 +33,8 @@
     },
     "abort": {
       "already_configured": "Already configured",
-      "reauth_successful": "OK"
+      "reauth_successful": "OK",
+      "reconfigure_successful": "Saved"
     }
   },
   "options": {
@@ -34,7 +42,12 @@
       "init": {
         "title": "Admins",
         "data": {
-          "allowed_user_ids": "Admins: Discord user IDs that may use every button (comma separated)"
+          "allowed_user_ids": "Admins: Discord user IDs that may use every button (comma separated)",
+          "language": "Language for public bot texts",
+          "presence": "Discord status of linked people (needs privileged intents)"
+        },
+        "data_description": {
+          "presence": "First switch on Presence Intent and Server Members Intent for the bot in the Discord Developer Portal. Without them this option switches itself off again."
         }
       }
     },
@@ -142,6 +155,10 @@
         "once": {
           "name": "Only once",
           "description": "Buttons and menus work for the first allowed click only, then they are greyed out."
+        },
+        "show_choice": {
+          "name": "Show choice",
+          "description": "Write under the message who chose what, for example ✔ Sam chose Open."
         }
       }
     },
@@ -318,6 +335,38 @@
           "description": "List of commands: name, description and options (name, type, required, choices)."
         }
       }
+    },
+    "set_status": {
+      "name": "Set bot status",
+      "description": "What the bot shows under its name in Discord. Kept after a restart.",
+      "fields": {
+        "text": {
+          "name": "Text",
+          "description": "Status text; empty removes it."
+        },
+        "type": {
+          "name": "Type",
+          "description": "custom (only the text), playing, listening, watching or competing."
+        },
+        "status": {
+          "name": "Status",
+          "description": "online, idle, dnd (do not disturb) or invisible."
+        }
+      }
+    },
+    "send_summary": {
+      "name": "Send summary",
+      "description": "Summary of the activity log by DM to the admins; also returned as response.",
+      "fields": {
+        "hours": {
+          "name": "Hours",
+          "description": "Period of the summary (1–168 hours)."
+        },
+        "send": {
+          "name": "Send",
+          "description": "Send it to the admins by DM. Off: only return the text."
+        }
+      }
     }
   },
   "exceptions": {
@@ -362,6 +411,14 @@
     "public_bot": {
       "title": "Discord bot {bot} is public",
       "description": "Anyone can now add your bot {bot} to their own Discord server. They cannot control anything without rights, but /ha appears on their server and their roles show up in the Discord Plus panel, where you could pick the wrong one.\n\nTurn it off in the Discord Developer Portal, under your application:\n1. **Installation**: set **Install Link** to **None** and save.\n2. **Bot**: turn off **Public Bot** and save.\n\nThen reload Discord Plus; this warning disappears."
+    },
+    "commands_scope": {
+      "title": "Discord Plus cannot set up slash commands",
+      "description": "Discord refused to register /ha or your own commands. Usually the bot was added without the applications.commands scope. Add the bot again with an invite link that has bot and applications.commands (no need to remove it first), then reload Discord Plus."
+    },
+    "privileged_intents": {
+      "title": "Discord status of people needs intents",
+      "description": "Discord refused the presence intents, so Discord Plus switched that option off. In the Discord Developer Portal, under your application → Bot, switch on Presence Intent and Server Members Intent, then switch the option on again."
     }
   },
   "bot_messages": {
@@ -525,7 +582,12 @@
     "no_snapshot": "no camera image",
     "cooldown": "⏳ Wait {seconds} s before using this again.",
     "already_answered": "This has already been answered.",
-    "sent_to_ha": "✅ Sent to Home Assistant."
+    "sent_to_ha": "✅ Sent to Home Assistant.",
+    "rate_limited": "🐢 Too many actions at once. Wait a moment and try again.",
+    "summary_title": "📋 Discord Plus, last {hours} hours",
+    "summary_counts": "{clicks} clicks and choices · {messages} messages · {reactions} reactions · {commands} commands · {votes} votes · {denied} refused",
+    "summary_denied": "Refused:",
+    "chose": "✔ {user} chose {choice}"
   },
   "sidebar_panel": {
     "title": "Discord Plus",
@@ -657,7 +719,67 @@
     "pinRemove": "Remove PIN",
     "pinHelp": "4 to 12 digits, asked in a pop-up before risky actions. Only a hash is stored. 3 wrong tries: locked for 5 minutes.",
     "assistLabel": "Assist in direct messages",
-    "assistHelp": "Linked users who may 'Talk to Assist' can talk to the Home Assistant voice assistant by DM, as their own HA user. Off: a DM only fires an event."
+    "assistHelp": "Linked users who may 'Talk to Assist' can talk to the Home Assistant voice assistant by DM, as their own HA user. Off: a DM only fires an event.",
+    "tabRights": "Rights",
+    "tabLinks": "Links",
+    "tabActivity": "Activity and safety",
+    "tabTools": "Tools",
+    "roleSearch": "Search roles, users and people",
+    "bulkSelect": "Select to change several at once",
+    "bulkSelected": "{n} selected",
+    "bulkApply": "Apply to the selected…",
+    "bulkClear": "Clear selection",
+    "copyFrom": "Copy rights from",
+    "limitsTitle": "Limits: time, days, end date, channels",
+    "limitsHelp": "Optional. Outside these limits this role, user or person has no rights at all (admins are never limited). Empty: always.",
+    "limitTime": "Time",
+    "limitDays": "Days",
+    "limitUntil": "Until",
+    "limitChannels": "Only in these channels (and their threads)",
+    "limitsClear": "Remove limits",
+    "badgeLimited": "Limited",
+    "badgeExpired": "Expired",
+    "activityTitle": "Activity",
+    "activityHelp": "The newest 100 actions and refused attempts. Message texts and form answers are not kept.",
+    "activityEmpty": "Nothing yet.",
+    "refresh": "Refresh",
+    "kindClick": "Click or choice",
+    "kindPollVote": "Poll vote",
+    "kindMessage": "Message",
+    "kindReaction": "Reaction",
+    "kindCommand": "Command",
+    "kindDenied": "Refused",
+    "securityTitle": "Safety checklist",
+    "securityHelp": "Points to check on Discord's side and in these rights. Orange is not wrong, but check that it is what you want.",
+    "secPublicOk": "Public Bot is off",
+    "secPublicBad": "Public Bot is on: anyone can add the bot to their server",
+    "secMfaOk": "{guild}: moderators need 2FA",
+    "secMfaBad": "{guild}: 2FA for moderators is off",
+    "secVerifyOk": "{guild}: verification level medium or higher",
+    "secVerifyLow": "{guild}: verification level low or none",
+    "secEveryone": "@everyone has rights",
+    "secAllButtons": "All buttons (also DMs and Assist): {names}",
+    "secAllButtonsNone": "Nobody has all buttons",
+    "secSensitive": "Locks, alarms, valves or cameras: {names}",
+    "secSensitiveNone": "Nobody except the admins has locks, alarms, valves or cameras",
+    "secAssist": "Assist by DM is on",
+    "secPins": "PIN: {pins} links · second admin: {approval} links",
+    "builderTitle": "Message builder",
+    "builderHelp": "Make a message with buttons, copy the YAML into an automation or send a test now.",
+    "bChannel": "Channel or user ID",
+    "bMessage": "Text",
+    "bButtons": "Buttons, one per line",
+    "bButtonsPlaceholder": "Label | custom_id | style\nOpen | lock.front_door | unlock\nWebsite | https://example.com",
+    "bCopy": "Copy YAML",
+    "bCopied": "Copied",
+    "bSend": "Send test",
+    "bSent": "Sent",
+    "backupTitle": "Export and import",
+    "backupHelp": "All rights, limits and links in one file. PINs are not in it. After importing, check everything and press Save.",
+    "exportBtn": "Export",
+    "importBtn": "Import…",
+    "importDone": "Imported: check and save",
+    "importBad": "This is not a Discord Plus settings file"
   },
   "config_subentries": {
     "target": {
@@ -684,6 +806,21 @@
     "sensor": {
       "last_action": {
         "name": "Last Discord action {person}"
+      },
+      "latency": {
+        "name": "Latency"
+      },
+      "voice": {
+        "name": "In voice"
+      },
+      "presence": {
+        "name": "Discord status {person}",
+        "state": {
+          "online": "Online",
+          "idle": "Idle",
+          "dnd": "Do not disturb",
+          "offline": "Offline"
+        }
       }
     },
     "event": {
@@ -704,6 +841,36 @@
           }
         }
       }
+    },
+    "binary_sensor": {
+      "connected": {
+        "name": "Connected"
+      }
+    },
+    "calendar": {
+      "events": {
+        "name": "Discord events"
+      }
+    }
+  },
+  "selector": {
+    "language": {
+      "options": {
+        "auto": "Home Assistant language"
+      }
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "button": "Button, menu or form used",
+      "poll_vote": "Poll vote",
+      "message": "Direct message to the bot",
+      "reaction": "Reaction",
+      "command": "Own command used",
+      "denied": "Attempt refused"
+    },
+    "extra_fields": {
+      "custom_id": "custom_id (optional)"
     }
   }
 }
