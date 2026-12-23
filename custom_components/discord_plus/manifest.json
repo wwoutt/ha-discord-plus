@@ -25,7 +25,7 @@
     "nextcord"
   ],
   "requirements": [
-    "nextcord==3.1.0"
+    "nextcord>=3.1.0"
   ],
   "version": "1.16.0"
 }
